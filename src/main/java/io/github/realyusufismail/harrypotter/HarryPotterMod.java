@@ -1,5 +1,7 @@
 package io.github.realyusufismail.harrypotter;
 
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -33,8 +35,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(HarryPotterMod.MODID)
 public class HarryPotterMod {
-    // Define mod id in a common place for everything to reference
     public static final String MODID = "harrypottermod";
-    // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
+
+    public HarryPotterMod(IEventBus bus) {
+        HarryPotterBlocksInit.BLOCKS.register(bus);
+        HarryPotterItemsInit.ITEMS.register(bus);
+
+        NeoForge.EVENT_BUS.register(this);
+    }
 }
