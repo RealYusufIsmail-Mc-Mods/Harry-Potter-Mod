@@ -1,9 +1,12 @@
 package io.github.realyusufismail.harrypotter.core.init;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.items.ManaPotionItem;
 import io.github.realyusufismail.harrypotter.items.SpellBookItem;
 import io.github.realyusufismail.harrypotter.items.WandItem;
+import io.github.realyusufismail.harrypotter.items.WizardsHandbookItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -45,4 +48,18 @@ public class HarryPotterItemsInit {
 
     public static final DeferredItem<Item> SPELL_BOOK_STUPEFY = ITEMS.register("spell_book_stupefy",
             () -> new SpellBookItem(new Item.Properties().stacksTo(1), "stupefy", 0xFF4444)); // Red
+
+    // Guide Book - Teaches players how to use the mod
+    public static final DeferredItem<Item> WIZARDS_HANDBOOK = ITEMS.register("wizards_handbook",
+            WizardsHandbookItem::new);
+
+    // Mana Potions - Restore mana instantly
+    public static final DeferredItem<Item> MINOR_MANA_POTION = ITEMS.register("minor_mana_potion",
+            () -> new ManaPotionItem(25, "Minor", Rarity.UNCOMMON));
+
+    public static final DeferredItem<Item> MANA_POTION = ITEMS.register("mana_potion",
+            () -> new ManaPotionItem(50, "Standard", Rarity.RARE));
+
+    public static final DeferredItem<Item> GREATER_MANA_POTION = ITEMS.register("greater_mana_potion",
+            () -> new ManaPotionItem(100, "Greater", Rarity.EPIC));
 }

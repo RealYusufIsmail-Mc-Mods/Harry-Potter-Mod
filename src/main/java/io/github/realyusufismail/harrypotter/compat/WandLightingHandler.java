@@ -18,12 +18,14 @@ import java.util.UUID;
 
 /**
  * Handles wand dynamic lighting based on Lumos status.
- * Adds/removes dynamic light behaviors for players holding wands.
+ * Optimized to reduce performance impact.
  */
 @EventBusSubscriber
 public class WandLightingHandler {
     private static DynamicLightBehaviorManager lightManager;
     private static final Map<UUID, WandLumosDynamicLight> playerLights = new HashMap<>();
+    private static final Map<UUID, Integer> tickCounters = new HashMap<>();
+    private static final int UPDATE_FREQUENCY = 10; // Only update every 10 ticks (0.5 seconds)
 
     public static void initialize(DynamicLightsContext context) {
         lightManager = context.dynamicLightBehaviorManager();
@@ -40,6 +42,21 @@ public class WandLightingHandler {
         if (player != Minecraft.getInstance().player) return;
 
         UUID playerId = player.getUUID();
+
+        // Throttle updates to reduce performance impact
+        int tickCount = tickCounters.getOrDefault(playerId, 0);
+        tickCount++;
+        tickCounters.put(playerId, tickCount);
+
+        if (tickCount % UPDATE_FREQUENCY != 0) {
+            // Still update position of existing light every tick
+            WandLumosDynamicLight existingLight = playerLights.get(playerId);
+            if (existingLight != null) {
+                existingLight.tick();
+            }
+            return;
+        }
+
         boolean hasWand = isHoldingWand(player);
         boolean hasLumos = LumosSpell.hasActiveLumos(player);
         boolean shouldHaveLight = hasWand && hasLumos;
@@ -52,15 +69,25 @@ public class WandLightingHandler {
                 WandLumosDynamicLight light = new WandLumosDynamicLight(player);
                 playerLights.put(playerId, light);
                 lightManager.add(light);
-            } else {
-                // ALWAYS update existing light every tick so it follows the player
-                existingLight.tick();
             }
         } else if (existingLight != null) {
             // Remove light source when wand is not held or Lumos is off
             lightManager.remove(existingLight);
             playerLights.remove(playerId);
         }
+    }
+
+    /**
+     * Clean up lights for disconnecting player
+     */
+    public static void cleanupPlayer(UUID playerId) {
+        if (lightManager == null) return;
+
+        WandLumosDynamicLight light = playerLights.remove(playerId);
+        if (light != null) {
+            lightManager.remove(light);
+        }
+        tickCounters.remove(playerId);
     }
 
     private static boolean isHoldingWand(Player player) {

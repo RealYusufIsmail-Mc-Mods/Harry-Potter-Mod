@@ -1,9 +1,11 @@
 package io.github.realyusufismail.harrypotter.items;
 
 import io.github.realyusufismail.harrypotter.capabilities.IManaCapability;
+import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.util.PlayerDataHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -22,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class WandItem extends Item {
     private static final Map<Player, Long> COOLDOWNS = new HashMap<>();
@@ -50,24 +53,39 @@ public class WandItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
+        // Shift+Right-Click: Open spell selector GUI
         if (player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
-                player.sendSystemMessage(Component.literal("Spell selector coming in Phase 2!"));
+            if (level.isClientSide) {
+                // Open spell selector screen on client side
+                net.minecraft.client.Minecraft.getInstance().setScreen(
+                        new io.github.realyusufismail.harrypotter.gui.SpellSelectorScreen(player)
+                );
             }
             return InteractionResultHolder.success(stack);
         }
 
-        // Check if Lumos is actually active
-        boolean lumosCurrentlyActive = io.github.realyusufismail.harrypotter.spells.impl.LumosSpell.hasActiveLumos(player);
-        String spellName = lumosCurrentlyActive ? "nox" : "lumos";
+        // Normal Right-Click: Cast selected spell
+        String selectedSpellId = SelectedSpellHelper.getSelectedSpell(player);
 
-        Spell spell = SpellRegistry.getSpell(spellName).orElse(null);
+        // Special handling for Lumos toggle
+        if ("lumos".equals(selectedSpellId) && LumosSpell.hasActiveLumos(player)) {
+            // Turn off Lumos if it's already active
+            if (!level.isClientSide) {
+                LumosSpell.removeLumos(player, level);
+            }
+            return InteractionResultHolder.success(stack);
+        }
+
+        Spell spell = SpellRegistry.getSpell(selectedSpellId).orElse(null);
         if (spell == null) {
+            if (!level.isClientSide) {
+                player.sendSystemMessage(Component.literal("§cNo spell selected! Shift+Right-Click to select a spell."));
+            }
             return InteractionResultHolder.fail(stack);
         }
 
         SpellKnowledgeCapability spellKnowledge = PlayerDataHelper.getSpellKnowledge(player);
-        if (!spellKnowledge.knowsSpell(spellName)) {
+        if (!spellKnowledge.knowsSpell(selectedSpellId)) {
             if (!level.isClientSide) {
                 player.sendSystemMessage(Component.literal("§cYou haven't learned this spell yet!"));
             }
@@ -102,12 +120,11 @@ public class WandItem extends Item {
                 COOLDOWNS.put(player, currentTime);
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
 
-                // Send feedback with fancy formatting
-                player.sendSystemMessage(Component.literal(
-                    lumosCurrentlyActive
-                        ? "§8✦ §7Nox! §8✦ §7(Light extinguished)"
-                        : "§e✦ §6Lumos! §e✦ §7(Light created)"
-                ));
+                // Send feedback with spell name
+                player.displayClientMessage(
+                    Component.literal("§e✦ §6" + spell.getName().toUpperCase() + "! §e✦"),
+                    true
+                );
             }
         } else {
             spell.playEffects(player, level);
@@ -118,13 +135,28 @@ public class WandItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-
         tooltip.add(Component.literal("§5Core: §d" + coreType));
         tooltip.add(Component.literal("§6Power: §e" + (int)(powerMultiplier * 100) + "%"));
         tooltip.add(Component.literal("§7Durability: " + (stack.getMaxDamage() - stack.getDamageValue()) + "/" + stack.getMaxDamage()));
         tooltip.add(Component.literal(""));
-        tooltip.add(Component.literal("§7Right-click to toggle §eLumos§7/§8Nox"));
-        tooltip.add(Component.literal("§7Shift + Right-click for spell menu (Phase 2)"));
+
+        // Show currently selected spell (client-side only)
+        if (context.level() != null && Objects.requireNonNull(context.level(), "Context is null").isClientSide()) {
+            Player player = net.minecraft.client.Minecraft.getInstance().player;
+            if (player != null) {
+                String selectedSpellId = SelectedSpellHelper.getSelectedSpell(player);
+                Spell selectedSpell =
+                    SpellRegistry.getSpell(selectedSpellId).orElse(null);
+
+                if (selectedSpell != null) {
+                    tooltip.add(Component.literal("§aSelected: §e" + selectedSpell.getName()));
+                    tooltip.add(Component.literal(""));
+                }
+            }
+        }
+
+        tooltip.add(Component.literal("§7Right-click to cast selected spell"));
+        tooltip.add(Component.literal("§7Shift + Right-click to open spell selector"));
     }
 
     @Override

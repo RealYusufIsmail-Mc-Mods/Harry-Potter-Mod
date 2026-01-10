@@ -1,73 +1,96 @@
 package io.github.realyusufismail.harrypotter.events;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
-import io.github.realyusufismail.harrypotter.capabilities.IManaCapability;
+import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
+import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
-import io.github.realyusufismail.harrypotter.util.PlayerDataHelper;
+import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Handles player-related events such as joining, ticking, and spawning.
+ * Handles player-related events such as joining, spawning, and disconnecting.
  */
 @EventBusSubscriber(modid = HarryPotterMod.MODID)
 public class PlayerEventHandler {
 
+    private static final String FIRST_JOIN_TAG = "harrypottermod:first_join";
+
     /**
-     * Give new players a basic wand and initialize their capabilities.
+     * Give new players a basic wand and starter spell.
      */
     @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         Player player = event.getEntity();
 
-        // Check if player already has a wand
-        boolean hasWand = false;
-        for (ItemStack stack : player.getInventory().items) {
-            if (stack.getItem() == HarryPotterItemsInit.BASIC_WAND.get()) {
-                hasWand = true;
-                break;
-            }
-        }
+        // Check if this is the player's first join
+        boolean isFirstJoin = !player.getPersistentData().getBoolean(FIRST_JOIN_TAG);
 
-        // Give starter items to new players
-        if (!hasWand) {
+        if (isFirstJoin) {
+            // Mark as joined
+            player.getPersistentData().putBoolean(FIRST_JOIN_TAG, true);
+
+            // Give basic wand
             player.getInventory().add(new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
-            player.sendSystemMessage(Component.literal("§6You have received a Basic Wand!"));
-            player.sendSystemMessage(Component.literal("§7Right-click to cast Lumos (your starter spell)"));
 
-            // Initialize player data
-            PlayerDataHelper.initializeNewPlayer(player);
+            // Teach Lumos and Nox spells automatically (starter spells!)
+            SpellKnowledgeHelper.learnSpell(player, "lumos", "Lumos");
+            SpellKnowledgeHelper.learnSpell(player, "nox", "Nox");
+
+            // Set Lumos as the default selected spell
+            io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper.setSelectedSpell(player, "lumos");
+
+            // Welcome message
+            player.sendSystemMessage(Component.literal(""));
+            player.sendSystemMessage(Component.literal("§6§l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
+            player.sendSystemMessage(Component.literal("§5§l    Welcome to the Harry Potter Mod!"));
+            player.sendSystemMessage(Component.literal("§6§l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
+            player.sendSystemMessage(Component.literal(""));
+            player.sendSystemMessage(Component.literal("§7You've received:"));
+            player.sendSystemMessage(Component.literal("  §e• Basic Wand"));
+            player.sendSystemMessage(Component.literal("  §e• Lumos spell (create light)"));
+            player.sendSystemMessage(Component.literal("  §e• Nox spell (remove light)"));
+            player.sendSystemMessage(Component.literal(""));
+            player.sendSystemMessage(Component.literal("§6How to use:"));
+            player.sendSystemMessage(Component.literal("  §7• §eRight-Click§7 wand to cast selected spell"));
+            player.sendSystemMessage(Component.literal("  §7• §eShift+Right-Click§7 to open spell selector"));
+            player.sendSystemMessage(Component.literal("  §7• Select §eNox§7 to turn off Lumos"));
+            player.sendSystemMessage(Component.literal(""));
+            player.sendSystemMessage(Component.literal("§7Find spell books to learn more spells!"));
+            player.sendSystemMessage(Component.literal("§7Use §e/handbook§7 to view the guide."));
+            player.sendSystemMessage(Component.literal(""));
         }
     }
 
     /**
-     * Tick mana regeneration for all players.
-     */
-    @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player player = event.getEntity();
-
-        if (!player.level().isClientSide) {
-            IManaCapability mana = PlayerDataHelper.getMana(player);
-            mana.tick();
-        }
-    }
-
-    /**
-     * Initialize capabilities when player respawns.
+     * Restore mana when player respawns.
      */
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         Player player = event.getEntity();
 
-        // Restore mana to full
-        IManaCapability mana = PlayerDataHelper.getMana(player);
-        mana.setMana(mana.getMaxMana());
+        // Restore mana to full on respawn
+        int maxMana = ManaHelper.getMaxMana(player);
+        ManaHelper.setMana(player, maxMana);
+
+        player.sendSystemMessage(Component.literal("§bYour mana has been restored!"));
+    }
+
+    /**
+     * Clean up lights when player disconnects to prevent memory leaks and lag.
+     */
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        Player player = event.getEntity();
+
+        // Remove all Lumos lights for this player
+        if (!player.level().isClientSide()) {
+            LumosSpell.removeAllPlayerLights(player.getUUID(), player.level());
+        }
     }
 }
 

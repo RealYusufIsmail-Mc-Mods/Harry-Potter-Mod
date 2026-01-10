@@ -5,22 +5,25 @@ import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 
 /**
- * Implementation of the mana capability.
- * Handles mana storage, consumption, and regeneration.
+ * Default implementation of mana capability.
+ * Handles mana storage, regeneration, and consumption.
  */
 public class ManaCapability implements IManaCapability, INBTSerializable<CompoundTag> {
+
+    // Default values
+    private static final int DEFAULT_MAX_MANA = 100;
+    private static final float DEFAULT_REGEN_RATE = 0.1f; // 0.1 mana per tick = 2 per second
+
     private int mana;
     private int maxMana;
-    private int regenCooldown = 0;
-
-    private static final int DEFAULT_MAX_MANA = 100;
-    private static final int REGEN_DELAY = 60; // 3 seconds after casting
-    private static final int REGEN_RATE = 1; // Mana per tick during regen
-    private static final int REGEN_INTERVAL = 10; // Ticks between regen
+    private float regenRate;
+    private float regenAccumulator; // Accumulates fractional regen
 
     public ManaCapability() {
         this.maxMana = DEFAULT_MAX_MANA;
-        this.mana = maxMana;
+        this.mana = DEFAULT_MAX_MANA; // Start with full mana
+        this.regenRate = DEFAULT_REGEN_RATE;
+        this.regenAccumulator = 0.0f;
     }
 
     @Override
@@ -40,33 +43,64 @@ public class ManaCapability implements IManaCapability, INBTSerializable<Compoun
 
     @Override
     public void setMaxMana(int maxMana) {
-        this.maxMana = maxMana;
-        if (this.mana > maxMana) {
-            this.mana = maxMana;
+        this.maxMana = Math.max(0, maxMana);
+        // Clamp current mana to new max
+        if (this.mana > this.maxMana) {
+            this.mana = this.maxMana;
         }
+    }
+
+    @Override
+    public boolean addMana(int amount) {
+        if (mana >= maxMana) {
+            return false;
+        }
+
+        int oldMana = mana;
+        mana = Math.min(mana + amount, maxMana);
+        return mana != oldMana;
     }
 
     @Override
     public boolean consumeMana(int amount) {
-        if (mana >= amount) {
-            mana -= amount;
-            regenCooldown = REGEN_DELAY;
-            return true;
+        if (mana < amount) {
+            return false;
         }
-        return false;
+
+        mana -= amount;
+        return true;
     }
 
     @Override
-    public void tick() {
-        if (mana < maxMana) {
-            if (regenCooldown > 0) {
-                regenCooldown--;
-            } else {
-                if (mana < maxMana && regenCooldown % REGEN_INTERVAL == 0) {
-                    setMana(mana + REGEN_RATE);
-                }
-            }
+    public boolean hasMana(int amount) {
+        return mana >= amount;
+    }
+
+    @Override
+    public void regenerate() {
+        if (mana >= maxMana) {
+            return;
         }
+
+        // Accumulate fractional regeneration
+        regenAccumulator += regenRate;
+
+        // Convert to whole mana points
+        if (regenAccumulator >= 1.0f) {
+            int regenAmount = (int) regenAccumulator;
+            regenAccumulator -= regenAmount;
+            addMana(regenAmount);
+        }
+    }
+
+    @Override
+    public float getRegenRate() {
+        return regenRate;
+    }
+
+    @Override
+    public void setRegenRate(float rate) {
+        this.regenRate = Math.max(0, rate);
     }
 
     @Override
@@ -74,13 +108,17 @@ public class ManaCapability implements IManaCapability, INBTSerializable<Compoun
         CompoundTag tag = new CompoundTag();
         tag.putInt("mana", mana);
         tag.putInt("maxMana", maxMana);
+        tag.putFloat("regenRate", regenRate);
+        tag.putFloat("regenAccumulator", regenAccumulator);
         return tag;
     }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
-        this.maxMana = tag.getInt("maxMana");
         this.mana = tag.getInt("mana");
+        this.maxMana = tag.getInt("maxMana");
+        this.regenRate = tag.getFloat("regenRate");
+        this.regenAccumulator = tag.getFloat("regenAccumulator");
     }
 }
 
