@@ -147,10 +147,15 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
         "minecraft_version" to project.property("minecraft_version"),
         "minecraft_version_range" to project.property("minecraft_version_range"),
         "neo_version" to project.property("neo_version"),
+        "loader_version_range" to project.property("loader_version_range"),
         "mod_id" to project.property("mod_id"),
         "mod_name" to project.property("mod_name"),
         "mod_license" to project.property("mod_license"),
-        "mod_version" to project.property("mod_version")
+        "mod_version" to project.property("mod_version"),
+        "mod_authors" to project.property("mod_authors"),
+        "mod_description" to project.property("mod_description"),
+        "mod_display_url" to project.property("mod_display_url"),
+        "mod_issue_tracker_url" to project.property("mod_issue_tracker_url")
     )
     inputs.properties(replaceProperties)
     expand(replaceProperties)

@@ -1,0 +1,12 @@
+{
+  "item.harrypottermod.basic_wand": "Basic Wand",
+  "item.harrypottermod.spell_book_accio": "Spell Book: Accio",
+  "item.harrypottermod.spell_book_stupefy": "Spell Book: Stupefy",
+  "itemGroup.harrypottermod.harry_potter_tab": "Harry Potter Magic",
+  "spell.harrypottermod.accio": "Accio",
+  "spell.harrypottermod.accio.desc": "Summons nearby items to you",
+  "spell.harrypottermod.lumos": "Lumos",
+  "spell.harrypottermod.lumos.desc": "Creates a temporary light source",
+  "spell.harrypottermod.stupefy": "Stupefy",
+  "spell.harrypottermod.stupefy.desc": "Stuns and damages enemies"
+}
