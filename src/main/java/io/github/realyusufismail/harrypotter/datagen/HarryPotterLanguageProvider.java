@@ -39,6 +39,9 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
 
         // Villager Profession
         add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker (Ollivander)");
+
+        // Structures
+        add("structure.harrypottermod.wand_shop", "Gregorovitch's Wand Emporium");
     }
 }
 

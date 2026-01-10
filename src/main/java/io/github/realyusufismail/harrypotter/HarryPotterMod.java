@@ -4,6 +4,8 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.datagen.DataGenerators;
 import io.github.realyusufismail.harrypotter.network.PacketHandler;
@@ -36,6 +38,10 @@ public class HarryPotterMod {
         // Register villager professions
         HarryPotterVillagers.POI_TYPES.register(modBus);
         HarryPotterVillagers.VILLAGER_PROFESSIONS.register(modBus);
+
+        // Register structures
+        HarryPotterStructures.STRUCTURE_TYPES.register(modBus);
+        HarryPotterStructurePieces.STRUCTURE_PIECE_TYPES.register(modBus);
 
         // Register network packets
         modBus.addListener(PacketHandler::register);
