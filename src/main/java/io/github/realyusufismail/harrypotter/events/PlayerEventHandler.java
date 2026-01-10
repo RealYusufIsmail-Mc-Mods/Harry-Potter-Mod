@@ -2,7 +2,9 @@ package io.github.realyusufismail.harrypotter.events;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
+import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
+import io.github.realyusufismail.harrypotter.compat.WandLightingHandler;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import net.minecraft.network.chat.Component;
@@ -42,7 +44,7 @@ public class PlayerEventHandler {
             SpellKnowledgeHelper.learnSpell(player, "nox", "Nox");
 
             // Set Lumos as the default selected spell
-            io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper.setSelectedSpell(player, "lumos");
+            SelectedSpellHelper.setSelectedSpell(player, "lumos");
 
             // Welcome message
             player.sendSystemMessage(Component.literal(""));
@@ -91,6 +93,9 @@ public class PlayerEventHandler {
         if (!player.level().isClientSide()) {
             LumosSpell.removeAllPlayerLights(player.getUUID(), player.level());
         }
+
+        // Clean up dynamic wand lighting
+        WandLightingHandler.cleanupPlayer(player.getUUID());
     }
 }
 
