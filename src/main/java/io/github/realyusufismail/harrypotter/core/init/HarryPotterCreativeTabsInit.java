@@ -19,14 +19,26 @@ public class HarryPotterCreativeTabsInit {
                     .title(Component.translatable("itemGroup.harrypottermod.harry_potter_tab"))
                     .icon(() -> new ItemStack(HarryPotterItemsInit.MASTER_WAND.get()))
                     .displayItems((parameters, output) -> {
+                        // Guide Book
+                        output.accept(HarryPotterItemsInit.WIZARDS_HANDBOOK.get());
+
                         // Wands
                         output.accept(HarryPotterItemsInit.BASIC_WAND.get());
                         output.accept(HarryPotterItemsInit.APPRENTICE_WAND.get());
                         output.accept(HarryPotterItemsInit.MASTER_WAND.get());
+                        output.accept(HarryPotterItemsInit.PHOENIX_WAND.get());
+                        output.accept(HarryPotterItemsInit.DRAGON_WAND.get());
+                        output.accept(HarryPotterItemsInit.UNICORN_WAND.get());
+                        output.accept(HarryPotterItemsInit.ELDER_WAND.get());
 
                         // Spell Books
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
+
+                        // Mana Potions
+                        output.accept(HarryPotterItemsInit.MINOR_MANA_POTION.get());
+                        output.accept(HarryPotterItemsInit.MANA_POTION.get());
+                        output.accept(HarryPotterItemsInit.GREATER_MANA_POTION.get());
                     })
                     .build()
     );

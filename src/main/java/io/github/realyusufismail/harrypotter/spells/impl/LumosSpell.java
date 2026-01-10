@@ -1,25 +1,35 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Lumos Spell - Creates magical light using Night Vision instead of light blocks.
+ * This prevents severe performance issues with LambDynamicLights tracking thousands of blocks.
+ *
+ * How it works:
+ * - Player gets Night Vision effect (provides lighting)
+ * - Wand glows via LambDynamicLights integration (visual effect)
+ * - No light blocks placed (prevents lag)
+ */
 public class LumosSpell extends Spell {
-    // Track light blocks per player - stores the position of their light
-    private static final Map<UUID, BlockPos> PLAYER_LIGHTS = new HashMap<>();
-    private static final int LIGHT_RANGE = 3; // Light appears 3 blocks in front
+    // Track which players have Lumos active (for wand glowing)
+    private static final Set<UUID> ACTIVE_LUMOS = new HashSet<>();
+    private static final int NIGHT_VISION_DURATION = 999999; // Essentially infinite
 
     public LumosSpell() {
         super("lumos", 5, 40, SpellType.CHARM);
@@ -31,44 +41,52 @@ public class LumosSpell extends Spell {
             return true;
         }
 
-        UUID playerUUID = player.getUUID();
-
-        // Calculate position for light (3 blocks in front of player at head level)
-        BlockPos lightPos = player.blockPosition()
-                .offset((int) (player.getLookAngle().x * LIGHT_RANGE),
-                        1, // At head level
-                        (int) (player.getLookAngle().z * LIGHT_RANGE));
-
-        // Check if player already has a light
-        BlockPos existingLight = PLAYER_LIGHTS.get(playerUUID);
-
-        if (existingLight != null) {
-            // Remove old light if it exists
-            if (level.getBlockState(existingLight).is(Blocks.LIGHT)) {
-                level.setBlockAndUpdate(existingLight, Blocks.AIR.defaultBlockState());
-            }
+        // Check if already active
+        if (hasActiveLumos(player)) {
+            player.displayClientMessage(
+                Component.literal("§eLumos is already active! Use Nox to deactivate."),
+                true
+            );
+            return false;
         }
 
-        // Place new light block if the position is valid
-        BlockState targetBlock = level.getBlockState(lightPos);
-        if (targetBlock.isAir() || targetBlock.is(Blocks.LIGHT)) {
-            level.setBlockAndUpdate(lightPos, Blocks.LIGHT.defaultBlockState());
-            PLAYER_LIGHTS.put(playerUUID, lightPos);
-        } else {
-            // If blocked, try one block higher
-            BlockPos altPos = lightPos.above();
-            if (level.getBlockState(altPos).isAir()) {
-                level.setBlockAndUpdate(altPos, Blocks.LIGHT.defaultBlockState());
-                PLAYER_LIGHTS.put(playerUUID, altPos);
-            }
+        // Check mana
+        if (!ManaHelper.hasMana(player, getManaCost())) {
+            player.displayClientMessage(
+                Component.literal("§cNot enough mana! (" + ManaHelper.getMana(player) + "/" + getManaCost() + ")"),
+                true
+            );
+            return false;
         }
+
+        // Consume mana
+        ManaHelper.consumeMana(player, getManaCost());
+
+        // Activate Lumos
+        ACTIVE_LUMOS.add(player.getUUID());
+
+        // Apply night vision for lighting effect
+        player.addEffect(new MobEffectInstance(
+            MobEffects.NIGHT_VISION,
+            NIGHT_VISION_DURATION,
+            0,
+            false, // No ambient particles
+            false, // No visible particles
+            false  // No icon in inventory
+        ));
+
+        // Success message
+        player.displayClientMessage(
+            Component.literal("§e✦ Lumos! ✦ §7(Light created)"),
+            true
+        );
 
         playEffects(player, level);
         return true;
     }
 
     /**
-     * Remove a player's light when Nox is cast
+     * Remove Lumos effect (called by Nox spell)
      */
     public static void removeLumos(Player player, Level level) {
         if (level.isClientSide) {
@@ -76,18 +94,39 @@ public class LumosSpell extends Spell {
         }
 
         UUID playerUUID = player.getUUID();
-        BlockPos lightPos = PLAYER_LIGHTS.remove(playerUUID);
+        boolean wasActive = ACTIVE_LUMOS.remove(playerUUID);
 
-        if (lightPos != null && level.getBlockState(lightPos).is(Blocks.LIGHT)) {
-            level.setBlockAndUpdate(lightPos, Blocks.AIR.defaultBlockState());
+        if (wasActive) {
+            // Remove night vision effect
+            player.removeEffect(MobEffects.NIGHT_VISION);
+
+            player.displayClientMessage(
+                Component.literal("§7✦ Nox! ✦ §8(Light extinguished)"),
+                true
+            );
         }
     }
 
     /**
-     * Check if player has an active Lumos light
+     * Remove Lumos when player disconnects
+     */
+    public static void removeAllPlayerLights(UUID playerUUID, Level level) {
+        ACTIVE_LUMOS.remove(playerUUID);
+        // Night vision will be cleared automatically on disconnect
+    }
+
+    /**
+     * Check if player has active Lumos
      */
     public static boolean hasActiveLumos(Player player) {
-        return PLAYER_LIGHTS.containsKey(player.getUUID());
+        return ACTIVE_LUMOS.contains(player.getUUID());
+    }
+
+    /**
+     * Get total active Lumos count (for debugging)
+     */
+    public static int getActiveLightCount() {
+        return ACTIVE_LUMOS.size();
     }
 
     @Override
@@ -116,13 +155,18 @@ public class LumosSpell extends Spell {
                         player.getX() + offsetX,
                         player.getEyeY() + offsetY,
                         player.getZ() + offsetZ,
-                        0, 0.02, 0);
+                        0, 0, 0);
             }
         }
 
-        level.playSound(null, player.blockPosition(),
-                SoundEvents.AMETHYST_BLOCK_CHIME,
-                SoundSource.PLAYERS, 0.7f, 1.8f);
+        // Sound effect (server-side)
+        if (!level.isClientSide) {
+            level.playSound(null,
+                    player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS,
+                    0.7f, 1.5f);
+        }
     }
 }
 

@@ -16,6 +16,9 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
+        // Guide Book
+        simpleItem(HarryPotterItemsInit.WIZARDS_HANDBOOK.get());
+
         // Wands - handheld models (each has unique texture)
         handheldModItem(HarryPotterItemsInit.BASIC_WAND.get());
         handheldModItem(HarryPotterItemsInit.APPRENTICE_WAND.get());
@@ -28,6 +31,17 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
         // Spell Books - ALL use spell_book.png (no duplication needed!)
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
+
+        // Mana Potions
+        simpleItem(HarryPotterItemsInit.MINOR_MANA_POTION.get());
+        simpleItem(HarryPotterItemsInit.MANA_POTION.get());
+        simpleItem(HarryPotterItemsInit.GREATER_MANA_POTION.get());
+    }
+
+    private void simpleItem(Item item) {
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        withExistingParent(name, "item/generated")
+                .texture("layer0", ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "item/" + name));
     }
 
     private void handheldModItem(Item item) {
