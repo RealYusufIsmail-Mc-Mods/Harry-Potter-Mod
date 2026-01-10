@@ -17,10 +17,14 @@ public class HarryPotterCreativeTabsInit {
             "harry_potter_tab",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.harrypottermod.harry_potter_tab"))
-                    .icon(() -> new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()))
+                    .icon(() -> new ItemStack(HarryPotterItemsInit.MASTER_WAND.get()))
                     .displayItems((parameters, output) -> {
-                        // Add all items to the creative tab
+                        // Wands
                         output.accept(HarryPotterItemsInit.BASIC_WAND.get());
+                        output.accept(HarryPotterItemsInit.APPRENTICE_WAND.get());
+                        output.accept(HarryPotterItemsInit.MASTER_WAND.get());
+
+                        // Spell Books
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
                     })

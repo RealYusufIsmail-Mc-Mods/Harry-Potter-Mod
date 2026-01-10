@@ -16,6 +16,8 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         handheldModItem(HarryPotterItemsInit.BASIC_WAND.get());
+        handheldModItem(HarryPotterItemsInit.APPRENTICE_WAND.get());
+        handheldModItem(HarryPotterItemsInit.MASTER_WAND.get());
         basicItem(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
         basicItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
     }

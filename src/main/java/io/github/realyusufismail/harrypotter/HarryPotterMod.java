@@ -4,6 +4,7 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.datagen.DataGenerators;
 import org.slf4j.Logger;
 
@@ -29,6 +30,10 @@ public class HarryPotterMod {
         HarryPotterItemsInit.ITEMS.register(modBus);
         HarryPotterAttachments.ATTACHMENT_TYPES.register(modBus);
         HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS.register(modBus);
+
+        // Register villager professions
+        HarryPotterVillagers.POI_TYPES.register(modBus);
+        HarryPotterVillagers.VILLAGER_PROFESSIONS.register(modBus);
 
         // Register data generation
         modBus.addListener(DataGenerators::gatherData);

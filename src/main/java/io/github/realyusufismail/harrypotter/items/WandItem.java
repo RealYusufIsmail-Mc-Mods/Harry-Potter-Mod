@@ -25,9 +25,15 @@ import java.util.Map;
 
 public class WandItem extends Item {
     private static final Map<Player, Long> COOLDOWNS = new HashMap<>();
+    private final float powerMultiplier;
 
-    public WandItem(Properties properties) {
-        super(properties.stacksTo(1).durability(100));
+    public WandItem(Properties properties, float powerMultiplier, int durability) {
+        super(properties.stacksTo(1).durability(durability));
+        this.powerMultiplier = powerMultiplier;
+    }
+
+    public float getPowerMultiplier() {
+        return powerMultiplier;
     }
 
     @Override
@@ -93,9 +99,11 @@ public class WandItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Selected Spell: §6Lumos"));
-        tooltip.add(Component.literal("§7Right-click to cast"));
+        tooltip.add(Component.literal("Selected Spell: §6Lumos/Nox"));
+        tooltip.add(Component.literal("§7Right-click to toggle light"));
         tooltip.add(Component.literal("§7Shift + Right-click for spell menu (Phase 2)"));
+        tooltip.add(Component.literal("§ePower: " + (int)(powerMultiplier * 100) + "%"));
+        tooltip.add(Component.literal("§7Durability: " + (stack.getMaxDamage() - stack.getDamageValue()) + "/" + stack.getMaxDamage()));
     }
 
     @Override
