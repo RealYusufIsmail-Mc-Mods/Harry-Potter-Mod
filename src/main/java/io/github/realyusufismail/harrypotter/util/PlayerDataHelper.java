@@ -20,13 +20,14 @@ public class PlayerDataHelper {
     }
 
     /**
-     * Give the player a starter spell when they first join.
+     * Give the player starter spells when they first join.
      */
     public static void initializeNewPlayer(Player player) {
         SpellKnowledgeCapability knowledge = getSpellKnowledge(player);
 
-        // Start with basic spells
+        // Start with basic light spells (Lumos and Nox are paired)
         knowledge.learnSpell("lumos");
+        knowledge.learnSpell("nox");
 
         // Start with full mana
         IManaCapability mana = getMana(player);

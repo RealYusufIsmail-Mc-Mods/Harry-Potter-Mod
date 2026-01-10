@@ -1,4 +1,10 @@
-// 1.21.1	2026-01-10T19:32:55.726224	Item Models: harrypottermod
+// 1.21.1	2026-01-10T20:09:12.143895	Item Models: harrypottermod
+a27fdd7cd8c35cd49722e0e4d1939903b980540a assets/harrypottermod/models/item/apprentice_wand.json
 04cda19d0b6527421029061875880470c79e6186 assets/harrypottermod/models/item/basic_wand.json
-5f3370d5a3a072c729b53866c2ec1a82fca07eda assets/harrypottermod/models/item/spell_book_accio.json
-351984bb78379dcbb2b78f1f1be79618f9e57f84 assets/harrypottermod/models/item/spell_book_stupefy.json
+282fc16a70e05460d0b8d21bd38c353a91198c1d assets/harrypottermod/models/item/dragon_wand.json
+d8dd64a7da611a51f747f90bf4bab4ff5ebc0e14 assets/harrypottermod/models/item/elder_wand.json
+bf59d5702cd43576de9209d7a724a6633e67c633 assets/harrypottermod/models/item/master_wand.json
+d215ee547b9b8f61130b089b6708eed7511e32d1 assets/harrypottermod/models/item/phoenix_wand.json
+b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_accio.json
+b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_stupefy.json
+6f995af857d83827d3aee7c4cafe0174785facef assets/harrypottermod/models/item/unicorn_wand.json

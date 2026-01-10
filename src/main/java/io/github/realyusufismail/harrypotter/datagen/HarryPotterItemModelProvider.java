@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.datagen;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -15,17 +16,34 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
+        // Wands - handheld models (each has unique texture)
         handheldModItem(HarryPotterItemsInit.BASIC_WAND.get());
         handheldModItem(HarryPotterItemsInit.APPRENTICE_WAND.get());
         handheldModItem(HarryPotterItemsInit.MASTER_WAND.get());
-        basicItem(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
-        basicItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
+        handheldModItem(HarryPotterItemsInit.PHOENIX_WAND.get());
+        handheldModItem(HarryPotterItemsInit.DRAGON_WAND.get());
+        handheldModItem(HarryPotterItemsInit.UNICORN_WAND.get());
+        handheldModItem(HarryPotterItemsInit.ELDER_WAND.get());
+
+        // Spell Books - ALL use spell_book.png (no duplication needed!)
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
     }
 
     private void handheldModItem(Item item) {
-        String name = item.builtInRegistryHolder().key().location().getPath();
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
         withExistingParent(name, "item/handheld")
                 .texture("layer0", ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "item/" + name));
+    }
+
+    /**
+     * Creates a spell book model that uses the shared spell_book.png texture.
+     * All spell books use the same base texture - visual differences come from the foil effect.
+     */
+    private void spellBookItem(Item item) {
+        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+        withExistingParent(name, "item/generated")
+                .texture("layer0", ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "item/spell_book"));
     }
 }
 

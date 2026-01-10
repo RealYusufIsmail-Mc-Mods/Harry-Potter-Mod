@@ -1,12 +1,21 @@
 {
-  "item.harrypottermod.basic_wand": "Basic Wand",
+  "entity.minecraft.villager.harrypottermod.wandmaker": "Wandmaker (Ollivander)",
+  "item.harrypottermod.apprentice_wand": "Vine Wand",
+  "item.harrypottermod.basic_wand": "Basic Oak Wand",
+  "item.harrypottermod.dragon_wand": "Dragon Heartstring Wand",
+  "item.harrypottermod.elder_wand": "The Elder Wand",
+  "item.harrypottermod.master_wand": "Elder Wood Wand",
+  "item.harrypottermod.phoenix_wand": "Phoenix Feather Wand",
   "item.harrypottermod.spell_book_accio": "Spell Book: Accio",
   "item.harrypottermod.spell_book_stupefy": "Spell Book: Stupefy",
+  "item.harrypottermod.unicorn_wand": "Unicorn Hair Wand",
   "itemGroup.harrypottermod.harry_potter_tab": "Harry Potter Magic",
   "spell.harrypottermod.accio": "Accio",
   "spell.harrypottermod.accio.desc": "Summons nearby items to you",
   "spell.harrypottermod.lumos": "Lumos",
-  "spell.harrypottermod.lumos.desc": "Creates a temporary light source",
+  "spell.harrypottermod.lumos.desc": "Creates a magical light in front of you",
+  "spell.harrypottermod.nox": "Nox",
+  "spell.harrypottermod.nox.desc": "Extinguishes the light from Lumos",
   "spell.harrypottermod.stupefy": "Stupefy",
   "spell.harrypottermod.stupefy.desc": "Stuns and damages enemies"
 }

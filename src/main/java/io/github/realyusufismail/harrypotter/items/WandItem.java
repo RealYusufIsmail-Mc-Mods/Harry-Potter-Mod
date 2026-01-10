@@ -26,14 +26,24 @@ import java.util.Map;
 public class WandItem extends Item {
     private static final Map<Player, Long> COOLDOWNS = new HashMap<>();
     private final float powerMultiplier;
+    private final String coreType;
 
     public WandItem(Properties properties, float powerMultiplier, int durability) {
+        this(properties, powerMultiplier, durability, "Basic");
+    }
+
+    public WandItem(Properties properties, float powerMultiplier, int durability, String coreType) {
         super(properties.stacksTo(1).durability(durability));
         this.powerMultiplier = powerMultiplier;
+        this.coreType = coreType;
     }
 
     public float getPowerMultiplier() {
         return powerMultiplier;
+    }
+
+    public String getCoreType() {
+        return coreType;
     }
 
     @Override
@@ -47,7 +57,9 @@ public class WandItem extends Item {
             return InteractionResultHolder.success(stack);
         }
 
-        String spellName = "lumos";
+        // Check if Lumos is actually active
+        boolean lumosCurrentlyActive = io.github.realyusufismail.harrypotter.spells.impl.LumosSpell.hasActiveLumos(player);
+        String spellName = lumosCurrentlyActive ? "nox" : "lumos";
 
         Spell spell = SpellRegistry.getSpell(spellName).orElse(null);
         if (spell == null) {
@@ -57,7 +69,7 @@ public class WandItem extends Item {
         SpellKnowledgeCapability spellKnowledge = PlayerDataHelper.getSpellKnowledge(player);
         if (!spellKnowledge.knowsSpell(spellName)) {
             if (!level.isClientSide) {
-                player.sendSystemMessage(Component.literal("You haven't learned this spell yet!"));
+                player.sendSystemMessage(Component.literal("§cYou haven't learned this spell yet!"));
             }
             return InteractionResultHolder.fail(stack);
         }
@@ -71,7 +83,7 @@ public class WandItem extends Item {
         IManaCapability mana = PlayerDataHelper.getMana(player);
         if (!mana.consumeMana(spell.getManaCost())) {
             if (!level.isClientSide) {
-                player.sendSystemMessage(Component.literal("Not enough mana!"));
+                player.sendSystemMessage(Component.literal("§cNot enough mana!"));
             }
             return InteractionResultHolder.fail(stack);
         }
@@ -89,6 +101,13 @@ public class WandItem extends Item {
             if (success) {
                 COOLDOWNS.put(player, currentTime);
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+
+                // Send feedback with fancy formatting
+                player.sendSystemMessage(Component.literal(
+                    lumosCurrentlyActive
+                        ? "§8✦ §7Nox! §8✦ §7(Light extinguished)"
+                        : "§e✦ §6Lumos! §e✦ §7(Light created)"
+                ));
             }
         } else {
             spell.playEffects(player, level);
@@ -99,11 +118,13 @@ public class WandItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Selected Spell: §6Lumos/Nox"));
-        tooltip.add(Component.literal("§7Right-click to toggle light"));
-        tooltip.add(Component.literal("§7Shift + Right-click for spell menu (Phase 2)"));
-        tooltip.add(Component.literal("§ePower: " + (int)(powerMultiplier * 100) + "%"));
+
+        tooltip.add(Component.literal("§5Core: §d" + coreType));
+        tooltip.add(Component.literal("§6Power: §e" + (int)(powerMultiplier * 100) + "%"));
         tooltip.add(Component.literal("§7Durability: " + (stack.getMaxDamage() - stack.getDamageValue()) + "/" + stack.getMaxDamage()));
+        tooltip.add(Component.literal(""));
+        tooltip.add(Component.literal("§7Right-click to toggle §eLumos§7/§8Nox"));
+        tooltip.add(Component.literal("§7Shift + Right-click for spell menu (Phase 2)"));
     }
 
     @Override

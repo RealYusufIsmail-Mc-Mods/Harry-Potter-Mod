@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.spells;
 
 import io.github.realyusufismail.harrypotter.spells.impl.AccioSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
+import io.github.realyusufismail.harrypotter.spells.impl.NoxSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.StupefySpell;
 
 import java.util.HashMap;
@@ -16,6 +17,7 @@ public class SpellRegistry {
 
     // Register all spells here
     public static final Spell LUMOS = register(new LumosSpell());
+    public static final Spell NOX = register(new NoxSpell());
     public static final Spell ACCIO = register(new AccioSpell());
     public static final Spell STUPEFY = register(new StupefySpell());
 

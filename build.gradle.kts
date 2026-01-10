@@ -18,7 +18,10 @@ version = project.property("mod_version") as String
 group = project.property("mod_group_id") as String
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    maven {
+        name = "Gegy"
+        url = uri("https://maven.gegy.dev")
+    }
 }
 
 base {
@@ -112,11 +115,33 @@ sourceSets.main.get().resources { srcDir("src/generated/resources") }
 // This configuration should be used instead of 'runtimeOnly' to declare
 // a dependency that will be present for runtime testing but that is
 // "optional", meaning it will not be pulled by dependents of this mod.
+val mappingsAttribute = Attribute.of("net.minecraft.mappings", String::class.java)
+
 configurations {
-    runtimeClasspath.get().extendsFrom(create("localRuntime"))
+    val localRuntime by creating
+    runtimeClasspath.get().extendsFrom(localRuntime)
 }
 
 dependencies {
+    val localRuntime by configurations.getting
+
+    attributesSchema {
+        attribute(mappingsAttribute)
+    }
+
+    // LambDynamicLights - for wand glowing and dynamic lighting
+    compileOnly("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:4.8.7+1.21.1") {
+        attributes {
+            attribute(mappingsAttribute, "mojmap")
+        }
+    }
+
+    localRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.8.7+1.21.1") {
+        attributes {
+            attribute(mappingsAttribute, "mojmap")
+        }
+    }
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly("mezz.jei:jei-${mc_version}-common-api:${jei_version}")

@@ -15,9 +15,13 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("itemGroup.harrypottermod.harry_potter_tab", "Harry Potter Magic");
 
         // Wands
-        add(HarryPotterItemsInit.BASIC_WAND.get(), "Basic Wand");
-        add(HarryPotterItemsInit.APPRENTICE_WAND.get(), "Apprentice Wand");
-        add(HarryPotterItemsInit.MASTER_WAND.get(), "Master Wand");
+        add(HarryPotterItemsInit.BASIC_WAND.get(), "Basic Oak Wand");
+        add(HarryPotterItemsInit.APPRENTICE_WAND.get(), "Vine Wand");
+        add(HarryPotterItemsInit.MASTER_WAND.get(), "Elder Wood Wand");
+        add(HarryPotterItemsInit.PHOENIX_WAND.get(), "Phoenix Feather Wand");
+        add(HarryPotterItemsInit.DRAGON_WAND.get(), "Dragon Heartstring Wand");
+        add(HarryPotterItemsInit.UNICORN_WAND.get(), "Unicorn Hair Wand");
+        add(HarryPotterItemsInit.ELDER_WAND.get(), "The Elder Wand");
 
         // Spell Books
         add(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get(), "Spell Book: Accio");
@@ -25,14 +29,16 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
 
         // Spells
         add("spell.harrypottermod.lumos", "Lumos");
-        add("spell.harrypottermod.lumos.desc", "Creates a temporary light source");
+        add("spell.harrypottermod.lumos.desc", "Creates a magical light in front of you");
+        add("spell.harrypottermod.nox", "Nox");
+        add("spell.harrypottermod.nox.desc", "Extinguishes the light from Lumos");
         add("spell.harrypottermod.accio", "Accio");
         add("spell.harrypottermod.accio.desc", "Summons nearby items to you");
         add("spell.harrypottermod.stupefy", "Stupefy");
         add("spell.harrypottermod.stupefy.desc", "Stuns and damages enemies");
 
         // Villager Profession
-        add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker");
+        add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker (Ollivander)");
     }
 }
 
