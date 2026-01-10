@@ -6,6 +6,7 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsIn
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.datagen.DataGenerators;
+import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -16,6 +17,7 @@ import net.neoforged.fml.common.Mod;
 /**
  * Main mod class for Harry Potter Mod.
  * Phase 1: Core magic system with wands, spells, and mana.
+ * Phase 2: Spell learning and progression system.
  */
 @Mod(HarryPotterMod.MODID)
 public class HarryPotterMod {
@@ -34,6 +36,9 @@ public class HarryPotterMod {
         // Register villager professions
         HarryPotterVillagers.POI_TYPES.register(modBus);
         HarryPotterVillagers.VILLAGER_PROFESSIONS.register(modBus);
+
+        // Register network packets
+        modBus.addListener(PacketHandler::register);
 
         // Register data generation
         modBus.addListener(DataGenerators::gatherData);

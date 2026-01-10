@@ -3,6 +3,7 @@ package io.github.realyusufismail.harrypotter.core.init;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.IManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
+import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -26,5 +27,9 @@ public class HarryPotterAttachments {
             "spell_knowledge",
             () -> AttachmentType.serializable(SpellKnowledgeCapability::new).build()
     );
-}
 
+    public static final Supplier<AttachmentType<SelectedSpellCapability>> SELECTED_SPELL = ATTACHMENT_TYPES.register(
+            "selected_spell",
+            () -> AttachmentType.serializable(SelectedSpellCapability::new).build()
+    );
+}
