@@ -23,6 +23,9 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add(HarryPotterItemsInit.UNICORN_WAND.get(), "Unicorn Hair Wand");
         add(HarryPotterItemsInit.ELDER_WAND.get(), "The Elder Wand");
 
+        // Guidebook
+        add(HarryPotterItemsInit.WIZARDS_HANDBOOK.get(), "Wizard's Handbook");
+
         // Spell Books
         add(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get(), "Spell Book: Accio");
         add(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get(), "Spell Book: Stupefy");
