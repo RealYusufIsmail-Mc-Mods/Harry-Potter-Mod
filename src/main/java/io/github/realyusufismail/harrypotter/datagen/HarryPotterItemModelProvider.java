@@ -31,6 +31,7 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
         // Spell Books - ALL use spell_book.png (no duplication needed!)
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get());
 
         // Mana Potions
         simpleItem(HarryPotterItemsInit.MINOR_MANA_POTION.get());

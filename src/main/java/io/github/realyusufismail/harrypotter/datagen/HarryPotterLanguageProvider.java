@@ -23,9 +23,13 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add(HarryPotterItemsInit.UNICORN_WAND.get(), "Unicorn Hair Wand");
         add(HarryPotterItemsInit.ELDER_WAND.get(), "The Elder Wand");
 
+        // Guidebook
+        add(HarryPotterItemsInit.WIZARDS_HANDBOOK.get(), "Wizard's Handbook");
+
         // Spell Books
         add(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get(), "Spell Book: Accio");
         add(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get(), "Spell Book: Stupefy");
+        add(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get(), "Spell Book: Avada Kedavra");
 
         // Spells
         add("spell.harrypottermod.lumos", "Lumos");
@@ -36,9 +40,24 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("spell.harrypottermod.accio.desc", "Summons nearby items to you");
         add("spell.harrypottermod.stupefy", "Stupefy");
         add("spell.harrypottermod.stupefy.desc", "Stuns and damages enemies");
+        add("spell.harrypottermod.avada_kedavra", "Avada Kedavra");
+        add("spell.harrypottermod.avada_kedavra.desc", "The Killing Curse - Instantly kills target but permanently removes half a heart from YOU");
+
+        // Karma System
+        add("karma.harrypottermod.dark_wizard", "Dark Wizard");
+        add("karma.harrypottermod.light_wizard", "Light Wizard");
+        add("karma.harrypottermod.neutral", "Neutral");
+        add("karma.harrypottermod.warning", "WARNING: Unforgivable curses permanently reduce your max health!");
 
         // Villager Profession
         add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker (Ollivander)");
+
+        // Structures
+        add("structure.harrypottermod.wand_shop", "Gregorovitch's Wand Emporium");
+
+        // Villagers
+        add("entity.minecraft.villager.wandmaker", "Wandmaker");
+        add("entity.minecraft.villager.harrypottermod.wandmaker", "Grindelwald (Wandmaker)");
     }
 }
 

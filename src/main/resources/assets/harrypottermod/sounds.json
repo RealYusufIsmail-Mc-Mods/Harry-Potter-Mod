@@ -1,0 +1,79 @@
+{
+  "avada_kedavra_cast": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.avada_kedavra.cast",
+    "sounds": [
+      {
+        "name": "harrypottermod:avad",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "stream": false
+      }
+    ]
+  },
+  "avada_kedavra_hit": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.avada_kedavra.hit",
+    "sounds": [
+      {
+        "name": "harrypottermod:avad",
+        "volume": 0.8,
+        "pitch": 0.8,
+        "stream": false
+      }
+    ]
+  },
+  "lumos_cast": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.lumos.cast",
+    "sounds": [
+      {
+        "name": "harrypottermod:lumous",
+        "volume": 1.5,
+        "pitch": 1.0,
+        "stream": false
+      }
+    ]
+  },
+  "nox_cast": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.nox.cast",
+    "sounds": [
+      {
+        "name": "harrypottermod:lumous",
+        "volume": 0.7,
+        "pitch": 0.8,
+        "stream": false
+      }
+    ]
+  },
+  "accio_cast": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.accio.cast",
+    "sounds": [
+      "minecraft:entity.evoker.prepare_attack"
+    ]
+  },
+  "stupefy_cast": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.stupefy.cast",
+    "sounds": [
+      "minecraft:entity.lightning_bolt.thunder"
+    ]
+  },
+  "wand_whoosh": {
+    "category": "player",
+    "subtitle": "item.harrypottermod.wand.whoosh",
+    "sounds": [
+      "minecraft:item.trident.throw"
+    ]
+  },
+  "spell_impact": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.impact",
+    "sounds": [
+      "minecraft:entity.generic.explode"
+    ]
+  }
+}
+

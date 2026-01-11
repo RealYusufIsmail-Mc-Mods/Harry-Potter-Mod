@@ -2,7 +2,9 @@ package io.github.realyusufismail.harrypotter.events;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
+import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
+import io.github.realyusufismail.harrypotter.compat.WandLightingHandler;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import net.minecraft.network.chat.Component;
@@ -27,6 +29,18 @@ public class PlayerEventHandler {
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         Player player = event.getEntity();
 
+        // Sync spell knowledge to client
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            java.util.Set<String> knownSpells = SpellKnowledgeHelper.getSpellKnowledge(serverPlayer).getKnownSpells();
+            io.github.realyusufismail.harrypotter.network.PacketHandler.sendToPlayer(
+                new io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket(knownSpells),
+                serverPlayer
+            );
+        }
+
+        // Apply karma health penalty (ensures it persists across logins)
+        io.github.realyusufismail.harrypotter.capabilities.KarmaHelper.applyHealthPenalty(player);
+
         // Check if this is the player's first join
         boolean isFirstJoin = !player.getPersistentData().getBoolean(FIRST_JOIN_TAG);
 
@@ -42,7 +56,7 @@ public class PlayerEventHandler {
             SpellKnowledgeHelper.learnSpell(player, "nox", "Nox");
 
             // Set Lumos as the default selected spell
-            io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper.setSelectedSpell(player, "lumos");
+            SelectedSpellHelper.setSelectedSpell(player, "lumos");
 
             // Welcome message
             player.sendSystemMessage(Component.literal(""));
@@ -91,6 +105,9 @@ public class PlayerEventHandler {
         if (!player.level().isClientSide()) {
             LumosSpell.removeAllPlayerLights(player.getUUID(), player.level());
         }
+
+        // Clean up dynamic wand lighting
+        WandLightingHandler.cleanupPlayer(player.getUUID());
     }
 }
 

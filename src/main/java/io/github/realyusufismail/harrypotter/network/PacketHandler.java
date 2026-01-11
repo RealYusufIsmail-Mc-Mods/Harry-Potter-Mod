@@ -21,6 +21,13 @@ public class PacketHandler {
                 SelectSpellPacket.CODEC,
                 SelectSpellPacket::handle
         );
+
+        // Register SyncSpellKnowledgePacket (server -> client)
+        registrar.playToClient(
+                SyncSpellKnowledgePacket.TYPE,
+                SyncSpellKnowledgePacket.STREAM_CODEC,
+                SyncSpellKnowledgePacket::handle
+        );
     }
 
     /**

@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells;
 
 import io.github.realyusufismail.harrypotter.spells.impl.AccioSpell;
+import io.github.realyusufismail.harrypotter.spells.impl.AvadaKedavraSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.NoxSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.StupefySpell;
@@ -20,6 +21,7 @@ public class SpellRegistry {
     public static final Spell NOX = register(new NoxSpell());
     public static final Spell ACCIO = register(new AccioSpell());
     public static final Spell STUPEFY = register(new StupefySpell());
+    public static final Spell AVADA_KEDAVRA = register(new AvadaKedavraSpell());
 
     private static Spell register(Spell spell) {
         SPELLS.put(spell.getName(), spell);

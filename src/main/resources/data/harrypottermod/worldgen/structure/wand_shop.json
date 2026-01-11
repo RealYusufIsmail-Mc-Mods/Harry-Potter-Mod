@@ -1,0 +1,9 @@
+{
+  "_comment": "Wand shop structure - only generates as part of villages via template pools, not as standalone structure",
+  "type": "harrypottermod:wand_shop",
+  "biomes": [],
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}
+

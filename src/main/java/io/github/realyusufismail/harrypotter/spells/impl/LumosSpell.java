@@ -5,7 +5,6 @@ import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -132,8 +131,38 @@ public class LumosSpell extends Spell {
     @Override
     public void playEffects(Player player, Level level) {
         if (level.isClientSide) {
-            // Bright golden particles
-            for (int i = 0; i < 20; i++) {
+            // BLAST WAVE EFFECT - Golden expanding ring
+            for (int ring = 0; ring < 3; ring++) {
+                double radius = 0.5 + (ring * 0.5);
+                int particlesInRing = 15 + (ring * 8);
+
+                for (int i = 0; i < particlesInRing; i++) {
+                    double angle = (2 * Math.PI * i) / particlesInRing;
+                    double offsetX = Math.cos(angle) * radius;
+                    double offsetZ = Math.sin(angle) * radius;
+
+                    // Expanding outward motion
+                    double velocityX = Math.cos(angle) * 0.2;
+                    double velocityZ = Math.sin(angle) * 0.2;
+
+                    // Golden white particles
+                    level.addParticle(ParticleTypes.END_ROD,
+                            player.getX() + offsetX,
+                            player.getEyeY(),
+                            player.getZ() + offsetZ,
+                            velocityX, 0, velocityZ);
+
+                    // Glow effect
+                    level.addParticle(ParticleTypes.GLOW,
+                            player.getX() + offsetX,
+                            player.getEyeY(),
+                            player.getZ() + offsetZ,
+                            velocityX * 0.3, 0, velocityZ * 0.3);
+                }
+            }
+
+            // Bright golden particles burst upward
+            for (int i = 0; i < 30; i++) {
                 double offsetX = (player.getRandom().nextDouble() - 0.5) * 2;
                 double offsetY = (player.getRandom().nextDouble() - 0.5) * 2;
                 double offsetZ = (player.getRandom().nextDouble() - 0.5) * 2;
@@ -146,7 +175,7 @@ public class LumosSpell extends Spell {
             }
 
             // Add some yellow sparkles
-            for (int i = 0; i < 10; i++) {
+            for (int i = 0; i < 15; i++) {
                 double offsetX = (player.getRandom().nextDouble() - 0.5) * 1.5;
                 double offsetY = (player.getRandom().nextDouble() - 0.5) * 1.5;
                 double offsetZ = (player.getRandom().nextDouble() - 0.5) * 1.5;
@@ -157,15 +186,27 @@ public class LumosSpell extends Spell {
                         player.getZ() + offsetZ,
                         0, 0, 0);
             }
+
+            // Flash effect at feet
+            for (int i = 0; i < 10; i++) {
+                double offsetX = (player.getRandom().nextDouble() - 0.5) * 1.0;
+                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 1.0;
+
+                level.addParticle(ParticleTypes.FLASH,
+                        player.getX() + offsetX,
+                        player.getY() + 0.1,
+                        player.getZ() + offsetZ,
+                        0, 0, 0);
+            }
         }
 
-        // Sound effect (server-side)
+        // Custom sound support
         if (!level.isClientSide) {
             level.playSound(null,
                     player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds.LUMOS_CAST.get(),
                     SoundSource.PLAYERS,
-                    0.7f, 1.5f);
+                    1.5f, 1.0f);
         }
     }
 }

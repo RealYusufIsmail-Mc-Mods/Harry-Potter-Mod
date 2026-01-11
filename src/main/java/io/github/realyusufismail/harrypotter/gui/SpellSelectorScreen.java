@@ -15,13 +15,13 @@ import java.util.Set;
 
 /**
  * Spell selection screen shown when shift+right-clicking a wand.
- * Displays all known spells in a grid and allows selection.
+ * Displays all known spells in a vertical list and allows selection.
  */
 public class SpellSelectorScreen extends Screen {
 
-    private static final int SPELL_SLOT_SIZE = 60;
-    private static final int SPELL_SLOT_PADDING = 10;
-    private static final int SLOTS_PER_ROW = 5;
+    private static final int SPELL_SLOT_WIDTH = 200;
+    private static final int SPELL_SLOT_HEIGHT = 30;
+    private static final int SPELL_SLOT_PADDING = 5;
 
     private final Player player;
     private final List<SpellSlot> spellSlots = new ArrayList<>();
@@ -49,28 +49,28 @@ public class SpellSelectorScreen extends Screen {
         List<String> spellList = new ArrayList<>(knownSpells);
         spellList.sort(String::compareTo); // Alphabetical order
 
-        // Calculate grid layout
-        int totalSlots = spellList.size();
-        int rows = (totalSlots + SLOTS_PER_ROW - 1) / SLOTS_PER_ROW;
+        // Get currently selected spell
+        String currentlySelected = io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper.getSelectedSpell(player);
 
-        int totalWidth = SLOTS_PER_ROW * (SPELL_SLOT_SIZE + SPELL_SLOT_PADDING) - SPELL_SLOT_PADDING;
-        int totalHeight = rows * (SPELL_SLOT_SIZE + SPELL_SLOT_PADDING) - SPELL_SLOT_PADDING;
-
-        int startX = (this.width - totalWidth) / 2;
+        // Calculate vertical list layout (centered)
+        int totalHeight = spellList.size() * (SPELL_SLOT_HEIGHT + SPELL_SLOT_PADDING) - SPELL_SLOT_PADDING;
+        int startX = (this.width - SPELL_SLOT_WIDTH) / 2;
         int startY = (this.height - totalHeight) / 2;
 
-        // Create spell slots
+        // Create spell slots in vertical list
         for (int i = 0; i < spellList.size(); i++) {
             String spellId = spellList.get(i);
             Spell spell = SpellRegistry.getSpell(spellId).orElse(null);
 
-            int row = i / SLOTS_PER_ROW;
-            int col = i % SLOTS_PER_ROW;
-
-            int x = startX + col * (SPELL_SLOT_SIZE + SPELL_SLOT_PADDING);
-            int y = startY + row * (SPELL_SLOT_SIZE + SPELL_SLOT_PADDING);
+            int x = startX;
+            int y = startY + (i * (SPELL_SLOT_HEIGHT + SPELL_SLOT_PADDING));
 
             spellSlots.add(new SpellSlot(spellId, spell, x, y, i));
+
+            // Mark currently selected spell
+            if (spellId.equals(currentlySelected)) {
+                selectedIndex = i;
+            }
         }
     }
 
@@ -196,8 +196,8 @@ public class SpellSelectorScreen extends Screen {
         }
 
         public boolean isMouseOver(int mouseX, int mouseY) {
-            return mouseX >= x && mouseX < x + SPELL_SLOT_SIZE &&
-                   mouseY >= y && mouseY < y + SPELL_SLOT_SIZE;
+            return mouseX >= x && mouseX < x + SPELL_SLOT_WIDTH &&
+                   mouseY >= y && mouseY < y + SPELL_SLOT_HEIGHT;
         }
 
         public void render(GuiGraphics graphics, net.minecraft.client.gui.Font font, boolean hovered, boolean selected) {
@@ -211,41 +211,45 @@ public class SpellSelectorScreen extends Screen {
                 bgColor = 0xFF424242; // Gray default
             }
 
-            // Draw slot background
-            graphics.fill(x, y, x + SPELL_SLOT_SIZE, y + SPELL_SLOT_SIZE, bgColor);
+            // Draw slot background (rectangular for list)
+            graphics.fill(x, y, x + SPELL_SLOT_WIDTH, y + SPELL_SLOT_HEIGHT, bgColor);
 
             // Draw border
             int borderColor = selected ? 0xFFFFEB3B : (hovered ? 0xFF64B5F6 : 0xFF757575);
             // Top border
-            graphics.fill(x, y, x + SPELL_SLOT_SIZE, y + 2, borderColor);
+            graphics.fill(x, y, x + SPELL_SLOT_WIDTH, y + 2, borderColor);
             // Bottom border
-            graphics.fill(x, y + SPELL_SLOT_SIZE - 2, x + SPELL_SLOT_SIZE, y + SPELL_SLOT_SIZE, borderColor);
+            graphics.fill(x, y + SPELL_SLOT_HEIGHT - 2, x + SPELL_SLOT_WIDTH, y + SPELL_SLOT_HEIGHT, borderColor);
             // Left border
-            graphics.fill(x, y, x + 2, y + SPELL_SLOT_SIZE, borderColor);
+            graphics.fill(x, y, x + 2, y + SPELL_SLOT_HEIGHT, borderColor);
             // Right border
-            graphics.fill(x + SPELL_SLOT_SIZE - 2, y, x + SPELL_SLOT_SIZE, y + SPELL_SLOT_SIZE, borderColor);
+            graphics.fill(x + SPELL_SLOT_WIDTH - 2, y, x + SPELL_SLOT_WIDTH, y + SPELL_SLOT_HEIGHT, borderColor);
 
-            // Spell name (first line)
-            String displayName = spell != null ? spell.getName() : spellId.toUpperCase();
+            // Get translated spell name
+            String translationKey = "spell.harrypottermod." + spellId;
+            Component spellName = Component.translatable(translationKey);
+            String displayName = spellName.getString();
+
             int textColor = selected ? 0xFFFFEB3B : 0xFFFFFFFF;
 
-            // Draw spell name centered (split into multiple lines if needed)
-            List<String> lines = splitText(displayName, font, SPELL_SLOT_SIZE - 10);
-            int lineHeight = 10;
-            int totalTextHeight = lines.size() * lineHeight;
-            int textStartY = y + (SPELL_SLOT_SIZE - totalTextHeight) / 2;
-
-            for (int i = 0; i < lines.size(); i++) {
-                String line = lines.get(i);
-                int lineWidth = font.width(line);
-                int lineX = x + (SPELL_SLOT_SIZE - lineWidth) / 2;
-                graphics.drawString(font, line, lineX, textStartY + i * lineHeight, textColor);
+            // Show number for quick selection (1-9) on the left
+            int textStartX = x + 10;
+            if (index < 9) {
+                String number = "§8[" + (index + 1) + "]";
+                graphics.drawString(font, number, x + 4, y + (SPELL_SLOT_HEIGHT - font.lineHeight) / 2, 0xFFFFFFFF);
+                // Move text start to the right to make room for number
+                textStartX = x + 30;
             }
 
-            // Show number for quick selection (1-9)
-            if (index < 9) {
-                String number = String.valueOf(index + 1);
-                graphics.drawString(font, "§7" + number, x + 4, y + 4, 0xFFFFFFFF);
+            // Draw spell name (left-aligned after the number)
+            int textY = y + (SPELL_SLOT_HEIGHT - font.lineHeight) / 2;
+            graphics.drawString(font, displayName, textStartX, textY, textColor);
+
+            // Show mana cost on the right
+            if (spell != null) {
+                String manaCost = "§b" + spell.getManaCost() + " ✦";
+                int costX = x + SPELL_SLOT_WIDTH - font.width(manaCost) - 10;
+                graphics.drawString(font, manaCost, costX, textY, 0xFFFFFFFF);
             }
         }
 
