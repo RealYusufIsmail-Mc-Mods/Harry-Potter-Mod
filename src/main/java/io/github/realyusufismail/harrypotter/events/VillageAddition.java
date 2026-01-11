@@ -68,29 +68,40 @@ public class VillageAddition {
 
         // Get current templates using mixin accessor
         StructureTemplatePoolAccessor poolAccessor = (StructureTemplatePoolAccessor) pool;
-        List<Pair<StructurePoolElement, Integer>> oldTemplates = poolAccessor.getTemplates();
+        List<Pair<StructurePoolElement, Integer>> templates = poolAccessor.getTemplates();
 
-        // Create a new mutable list with our addition
-        List<Pair<StructurePoolElement, Integer>> newTemplates = new java.util.ArrayList<>(oldTemplates);
-        newTemplates.add(Pair.of(piece, weight));
+        // Check if already added
+        boolean alreadyAdded = templates.stream()
+                .anyMatch(pair -> pair.getFirst().toString().contains("wand_shop"));
 
-        // Use reflection to modify the final field
+        if (alreadyAdded) {
+            HarryPotterMod.LOGGER.info("Wand shop already in village pool");
+            return;
+        }
+
+        // Add directly to the list (if it's mutable)
         try {
-            java.lang.reflect.Field field = StructureTemplatePool.class.getDeclaredField("rawTemplates");
-            field.setAccessible(true);
-
-            // Remove final modifier using unsafe field offset
-            java.lang.reflect.Field modifiersField = java.lang.reflect.Field.class.getDeclaredField("modifiers");
-            modifiersField.setAccessible(true);
-            modifiersField.setInt(field, field.getModifiers() & ~java.lang.reflect.Modifier.FINAL);
-
-            // Now set the field
-            field.set(pool, newTemplates);
-
+            templates.add(Pair.of(piece, weight));
             HarryPotterMod.LOGGER.info("Successfully added {} to pool {} with weight {}", nbtPieceRL, poolRL, weight);
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            HarryPotterMod.LOGGER.error("Failed to add wand shop to village pool: {}", e.getMessage());
-            e.printStackTrace();
+        } catch (UnsupportedOperationException e) {
+            // List is immutable, need to use reflection
+            HarryPotterMod.LOGGER.warn("Pool list is immutable, using reflection fallback");
+
+            try {
+                java.lang.reflect.Field field = StructureTemplatePool.class.getDeclaredField("rawTemplates");
+                field.setAccessible(true);
+
+                // Create new mutable list
+                List<Pair<StructurePoolElement, Integer>> newTemplates = new java.util.ArrayList<>(templates);
+                newTemplates.add(Pair.of(piece, weight));
+
+                // Set via reflection
+                field.set(pool, newTemplates);
+
+                HarryPotterMod.LOGGER.info("Successfully added {} via reflection to pool {} with weight {}", nbtPieceRL, poolRL, weight);
+            } catch (Exception ex) {
+                HarryPotterMod.LOGGER.error("Failed to add wand shop to village pool: {}", ex.getMessage(), ex);
+            }
         }
     }
 }
