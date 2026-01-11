@@ -29,7 +29,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         // Spell Books
         add(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get(), "Spell Book: Accio");
         add(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get(), "Spell Book: Stupefy");
-        add(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get(), "Spell Book:  tAvada Kedavra");
+        add(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get(), "Spell Book: Avada Kedavra");
 
         // Spells
         add("spell.harrypottermod.lumos", "Lumos");
