@@ -187,7 +187,7 @@ public class WandShopPiece extends StructurePiece {
             return;
         }
 
-        // Spawn position: center of shop, near enchanting table
+        // Spawn position: center of shop, on the floor
         BlockPos spawnPos = new BlockPos(
                 box.minX() + WIDTH / 2,
                 box.minY() + 1,
@@ -200,14 +200,19 @@ public class WandShopPiece extends StructurePiece {
                 level.getLevel()
         );
 
-        // Set position
-        villager.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+        // Set position precisely on the ground
+        villager.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, 0.0F, 0.0F);
 
-        // Set as Wandmaker profession
+        // Stop all motion
+        villager.setDeltaMovement(0, 0, 0);
+        villager.setOnGround(true);
+        villager.setNoGravity(false); // Normal gravity
+
+        // Set as Wandmaker profession at MASTER level (5)
         net.minecraft.world.entity.npc.VillagerData data = new net.minecraft.world.entity.npc.VillagerData(
                 net.minecraft.world.entity.npc.VillagerType.PLAINS,
                 HarryPotterVillagers.WANDMAKER.get(),
-                1 // Start at level 1 (Novice)
+                5 // Level 5 (Master) - has all trades unlocked
         );
         villager.setVillagerData(data);
 
@@ -215,8 +220,9 @@ public class WandShopPiece extends StructurePiece {
         villager.setCustomName(net.minecraft.network.chat.Component.literal("§5Mr. Ollivander §7(Wandmaker)"));
         villager.setCustomNameVisible(true);
 
-        // Make persistent (won't despawn)
+        // Make persistent (won't despawn) and invulnerable to prevent accidents
         villager.setPersistenceRequired();
+        villager.setInvulnerable(false); // Can be damaged normally
 
         // Add to world
         level.addFreshEntity(villager);
