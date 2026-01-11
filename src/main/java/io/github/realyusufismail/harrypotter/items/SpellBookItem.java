@@ -66,6 +66,15 @@ public class SpellBookItem extends Item {
         // Learn the spell
         boolean learned = SpellKnowledgeHelper.learnSpell(player, spellId, displayName);
 
+        // Sync to client
+        if (learned && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            java.util.Set<String> knownSpells = SpellKnowledgeHelper.getSpellKnowledge(serverPlayer).getKnownSpells();
+            io.github.realyusufismail.harrypotter.network.PacketHandler.sendToPlayer(
+                new io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket(knownSpells),
+                serverPlayer
+            );
+        }
+
         if (learned && spell != null) {
             // Show spell description
             player.sendSystemMessage(spell.getDescription());

@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
  * /mana check - Check current mana
  * /mana set <amount> - Set mana (admin only)
  * /mana add <amount> - Add mana (admin only)
+ * /mana restore - Restore to full mana (admin only)
  */
 public class ManaCommand {
 
@@ -30,6 +31,9 @@ public class ManaCommand {
                                 .requires(source -> source.hasPermission(2))
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(0))
                                         .executes(ManaCommand::addMana)))
+                        .then(Commands.literal("restore")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(ManaCommand::restoreMana))
         );
     }
 
@@ -73,6 +77,41 @@ public class ManaCommand {
                             amount, before, after)
             ));
             return after;
+        }
+        return 0;
+    }
+
+    private static int restoreMana(CommandContext<CommandSourceStack> context) {
+        if (context.getSource().getEntity() instanceof Player player) {
+            int before = ManaHelper.getMana(player);
+            int maxMana = ManaHelper.getMaxMana(player);
+            ManaHelper.setMana(player, maxMana);
+
+            player.sendSystemMessage(Component.literal(
+                    "§a✦ Mana fully restored! §7(§e" + before + " §7→ §e" + maxMana + "§7)"
+            ));
+
+            // Visual feedback particles
+            if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                for (int i = 0; i < 30; i++) {
+                    double angle = (2 * Math.PI * i) / 30;
+                    double radius = 1.0;
+                    double offsetX = Math.cos(angle) * radius;
+                    double offsetZ = Math.sin(angle) * radius;
+
+                    serverLevel.sendParticles(
+                            net.minecraft.core.particles.ParticleTypes.ENCHANT,
+                            player.getX() + offsetX,
+                            player.getY() + 1.0,
+                            player.getZ() + offsetZ,
+                            1,
+                            0, 0.5, 0,
+                            0.1
+                    );
+                }
+            }
+
+            return maxMana;
         }
         return 0;
     }

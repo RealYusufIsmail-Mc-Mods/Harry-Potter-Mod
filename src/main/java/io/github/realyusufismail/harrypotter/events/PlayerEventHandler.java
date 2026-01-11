@@ -29,6 +29,18 @@ public class PlayerEventHandler {
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         Player player = event.getEntity();
 
+        // Sync spell knowledge to client
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            java.util.Set<String> knownSpells = SpellKnowledgeHelper.getSpellKnowledge(serverPlayer).getKnownSpells();
+            io.github.realyusufismail.harrypotter.network.PacketHandler.sendToPlayer(
+                new io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket(knownSpells),
+                serverPlayer
+            );
+        }
+
+        // Apply karma health penalty (ensures it persists across logins)
+        io.github.realyusufismail.harrypotter.capabilities.KarmaHelper.applyHealthPenalty(player);
+
         // Check if this is the player's first join
         boolean isFirstJoin = !player.getPersistentData().getBoolean(FIRST_JOIN_TAG);
 

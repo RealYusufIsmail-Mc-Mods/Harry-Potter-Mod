@@ -10,6 +10,7 @@ public enum SpellType {
     TRANSFIGURATION, // Transformation spells
     DEFENSIVE,  // Protection spells
     HEALING,    // Restorative spells
-    ADVANCED    // Complex/late-game spells
+    ADVANCED,   // Complex/late-game spells
+    UNFORGIVABLE // Dark curses with permanent consequences (Avada Kedavra, Crucio, Imperio)
 }
 

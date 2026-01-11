@@ -1,262 +1,175 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
+import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
+import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Avada Kedavra - The Killing Curse (Unforgivable Curse)
+ * Avada Kedavra - The Killing Curse (Unforgivable)
+ * Shoots a green projectile that kills on impact.
  *
- * WARNING: This is an UNFORGIVABLE CURSE with severe consequences!
- *
- * Effects:
- * - Launches a green projectile that travels until it hits an entity
- * - Instant death on direct hit (like an arrow but unavoidable)
- * - Green particle effects
- * - Creepy lightning/thunder sound in background
- *
- * SIDE EFFECTS for the caster (to discourage careless use):
- * - Damages the caster's soul (Wither effect)
- * - Reduces max health temporarily
- * - Negative karma/reputation system
- * - Chance of attracting hostile mobs
- * - Visual corruption effects
- *
- * This spell should NOT be used carelessly!
- *
- * TODO: Full implementation pending
+ * WARNING: Using this spell has severe consequences:
+ * - Permanently reduces max health by 1 HP (half a heart)
+ * - Severely damages karma (-25)
+ * - Marks you as a dark wizard
+ * - The health penalty can NEVER be recovered
+ * - Damages wand by HALF its durability due to immense power
  */
 public class AvadaKedavraSpell extends Spell {
 
-    // Spell configuration
-    private static final int MANA_COST = 100; // Very high mana cost
-    private static final int SPELL_COOLDOWN = 200; // 10 seconds - very long cooldown
-    private static final int MIN_WAND_POWER = 200; // Requires powerful wand (Dragon/Elder)
-
-    // Side effect configuration
-    private static final int SOUL_DAMAGE_DURATION = 600; // 30 seconds of Wither
-    private static final int CORRUPTION_CHANCE = 30; // 30% chance of attracting mobs
-
     public AvadaKedavraSpell() {
-        super("avada_kedavra", MANA_COST, SPELL_COOLDOWN, SpellType.CURSE);
+        super("avada_kedavra", 50, 200, SpellType.UNFORGIVABLE); // High cost, long cooldown
     }
 
     @Override
     public boolean cast(Player player, Level level, HitResult hitResult) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
+            return true;
+        }
+
+        // Check mana
+        if (!ManaHelper.hasMana(player, getManaCost())) {
+            player.displayClientMessage(
+                Component.literal("§cNot enough mana! (" + ManaHelper.getMana(player) + "/" + getManaCost() + ")"),
+                true
+            );
             return false;
         }
 
-        // TODO: Check wand power requirement
-        // ItemStack wandStack = player.getMainHandItem();
-        // if (wandStack.getItem() instanceof WandItem wand) {
-        //     int wandPower = wand.getPowerPercentage();
-        //     if (wandPower < MIN_WAND_POWER) {
-        //         player.displayClientMessage(
-        //             Component.literal("§4Your wand is not powerful enough!"),
-        //             true
-        //         );
-        //         return false;
-        //     }
-        // }
+        // Consume mana
+        ManaHelper.consumeMana(player, getManaCost());
 
-        // TODO: Warning message
-        // player.displayClientMessage(
-        //     Component.literal("§2§l✦ Avada Kedavra! ✦§r §4(UNFORGIVABLE CURSE!)"),
-        //     false
-        // );
+        // PERMANENT CONSEQUENCE: Remove half a heart from caster
+        KarmaHelper.useUnforgivableCurse(player);
 
-        // TODO: Launch the killing curse projectile
-        launchKillingCurseProjectile(player, level);
+        // Get new max health after penalty
+        float newMaxHealth = player.getMaxHealth();
+        int penaltyCount = KarmaHelper.getUnforgivableCount(player);
 
-        // TODO: Apply side effects to caster
-        applyCasterSideEffects(player, (ServerLevel) level);
+        // Warning message about permanent consequence
+        player.displayClientMessage(
+            Component.literal("§4⚠ AVADA KEDAVRA! ⚠"),
+            false
+        );
+        player.displayClientMessage(
+            Component.literal("§c§lYour soul is torn! Max health permanently reduced to "
+                + (newMaxHealth / 2.0f) + " hearts."),
+            false
+        );
+        player.displayClientMessage(
+            Component.literal("§8Unforgivable curses used: " + penaltyCount),
+            false
+        );
 
-        // Play creepy sounds
-        playCreepySounds(level, player.position());
+        // DAMAGE WAND: The immense power damages wand by HALF its durability
+        ItemStack wand = player.getMainHandItem();
+        if (wand.isDamageableItem()) {
+            int currentDamage = wand.getDamageValue();
+            int maxDurability = wand.getMaxDamage();
+            int halfDurability = maxDurability / 2;
 
-        // TODO: Spawn corruption particles
-        spawnCorruptionParticles((ServerLevel) level, player.position());
+            // Damage wand by half its total durability
+            wand.setDamageValue(Math.min(maxDurability - 1, currentDamage + halfDurability));
+
+            player.displayClientMessage(
+                Component.literal("§c§lThe immense dark power damages your wand severely!"),
+                false
+            );
+        }
+
+        // Shoot green killing curse projectile
+        AvadaKedavraEntity projectile = new AvadaKedavraEntity(level, player);
+
+        // Set projectile velocity based on player's look direction
+        Vec3 lookVec = player.getLookAngle();
+        projectile.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
+        projectile.shoot(lookVec.x, lookVec.y, lookVec.z, 1.5f, 0.5f);
+
+        level.addFreshEntity(projectile);
+
+        // Dramatic effects
+        playEffects(player, level);
 
         return true;
     }
 
     @Override
     public void playEffects(Player player, Level level) {
-        // TODO: Client-side visual effects
-        // Spawn green particles
-        // Play whooshing sound
-    }
+        if (level.isClientSide) {
+            // BLAST WAVE EFFECT - Green expanding ring
+            for (int ring = 0; ring < 3; ring++) {
+                double radius = 0.5 + (ring * 0.5);
+                int particlesInRing = 20 + (ring * 10);
 
-    /**
-     * Launch the green projectile that travels until it hits an entity.
-     * Similar to arrow mechanics but with custom behavior.
-     *
-     * TODO: Implementation pending
-     * - Create KillingCurseProjectile entity
-     * - Set velocity and direction
-     * - Add green particle trail
-     * - Make it travel until it hits entity or block
-     */
-    private void launchKillingCurseProjectile(Player player, Level level) {
-        // TODO: Create custom projectile entity
-        // KillingCurseProjectile projectile = new KillingCurseProjectile(level, player);
-        // projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.0F, 0.0F);
-        // level.addFreshEntity(projectile);
+                for (int i = 0; i < particlesInRing; i++) {
+                    double angle = (2 * Math.PI * i) / particlesInRing;
+                    double offsetX = Math.cos(angle) * radius;
+                    double offsetZ = Math.sin(angle) * radius;
 
-        // TODO: Spawn green particles along projectile path
-        // Vec3 lookVec = player.getLookAngle();
-        // Vec3 startPos = player.getEyePosition();
-        // for (int i = 0; i < 20; i++) {
-        //     Vec3 particlePos = startPos.add(lookVec.scale(i * 0.5));
-        //     ((ServerLevel) level).sendParticles(
-        //         ParticleTypes.SOUL_FIRE_FLAME, // Green-ish particles
-        //         particlePos.x, particlePos.y, particlePos.z,
-        //         5, 0.1, 0.1, 0.1, 0.02
-        //     );
-        // }
-    }
+                    // Expanding outward motion
+                    double velocityX = Math.cos(angle) * 0.3;
+                    double velocityZ = Math.sin(angle) * 0.3;
 
-    /**
-     * Apply negative side effects to the caster for using an Unforgivable Curse.
-     * This makes players think twice before using it!
-     *
-     * TODO: Implement all side effects
-     * - Soul damage (Wither effect for 30 seconds)
-     * - Temporary max health reduction (-2 hearts)
-     * - Dark magic karma increase
-     * - Chance to attract hostile mobs
-     * - Visual corruption (darkened screen, particles)
-     */
-    private void applyCasterSideEffects(Player player, ServerLevel level) {
-        // Warning about consequences
-        // player.displayClientMessage(
-        //     Component.literal("§8§oYou feel your soul darken..."),
-        //     true
-        // );
+                    level.addParticle(ParticleTypes.SOUL,
+                            player.getX() + offsetX,
+                            player.getEyeY(),
+                            player.getZ() + offsetZ,
+                            velocityX, 0, velocityZ);
 
-        // TODO: Soul damage - Wither effect
-        // MobEffectInstance witherEffect = new MobEffectInstance(
-        //     MobEffects.WITHER,
-        //     SOUL_DAMAGE_DURATION,
-        //     1, // Level 2 Wither
-        //     false,
-        //     true
-        // );
-        // player.addEffect(witherEffect);
+                    // Add glow for extra effect
+                    level.addParticle(ParticleTypes.GLOW,
+                            player.getX() + offsetX,
+                            player.getEyeY(),
+                            player.getZ() + offsetZ,
+                            velocityX * 0.5, 0, velocityZ * 0.5);
+                }
+            }
 
-        // TODO: Temporary max health reduction
-        // AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
-        // if (maxHealth != null) {
-        //     maxHealth.addTransientModifier(new AttributeModifier(
-        //         ResourceLocation.fromNamespaceAndPath("harrypottermod", "avada_kedavra_curse"),
-        //         -4.0, // Lose 2 hearts
-        //         AttributeModifier.Operation.ADD_VALUE
-        //     ));
-        // }
+            // Dark green soul particles burst from caster (upward)
+            for (int i = 0; i < 40; i++) {
+                double offsetX = (player.getRandom().nextDouble() - 0.5) * 2.0;
+                double offsetY = player.getRandom().nextDouble() * 0.5;
+                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 2.0;
 
-        // TODO: Karma/reputation decrease
-        // player.getData(DARK_MAGIC_KARMA).set(player.getData(DARK_MAGIC_KARMA).get() + 10);
+                level.addParticle(ParticleTypes.SOUL,
+                        player.getX() + offsetX,
+                        player.getEyeY() + offsetY,
+                        player.getZ() + offsetZ,
+                        0, 0.1, 0);
+            }
 
-        // TODO: Chance to attract hostile mobs
-        // if (level.random.nextInt(100) < CORRUPTION_CHANCE) {
-        //     attractDarkCreatures(player, level);
-        // }
-    }
+            // Explosion particles at feet
+            for (int i = 0; i < 15; i++) {
+                double offsetX = (player.getRandom().nextDouble() - 0.5) * 1.5;
+                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 1.5;
 
-    /**
-     * Play creepy ambient sounds to make the spell feel dark and dangerous.
-     */
-    private void playCreepySounds(Level level, Vec3 position) {
-        // Lightning/thunder sound in background
-        level.playSound(
-            null,
-            position.x, position.y, position.z,
-            SoundEvents.LIGHTNING_BOLT_THUNDER,
-            SoundSource.PLAYERS,
-            0.3F, // Quiet, ambient
-            0.8F  // Lower pitch for creepiness
-        );
+                level.addParticle(ParticleTypes.EXPLOSION,
+                        player.getX() + offsetX,
+                        player.getY() + 0.1,
+                        player.getZ() + offsetZ,
+                        0, 0, 0);
+            }
+        }
 
-        // TODO: Add custom "Avada Kedavra" voice sound effect
-        // level.playSound(
-        //     null,
-        //     position.x, position.y, position.z,
-        //     HarryPotterSoundsInit.AVADA_KEDAVRA_CAST.get(),
-        //     SoundSource.PLAYERS,
-        //     1.0F,
-        //     1.0F
-        // );
-
-        // Eerie wind/whisper sound
-        level.playSound(
-            null,
-            position.x, position.y, position.z,
-            SoundEvents.SOUL_ESCAPE,
-            SoundSource.PLAYERS,
-            0.5F,
-            0.7F
-        );
-    }
-
-    /**
-     * Spawn dark corruption particles around the caster.
-     *
-     * TODO: Implementation pending
-     * - Green soul fire particles
-     * - Black smoke
-     * - Dark aura effect
-     */
-    private void spawnCorruptionParticles(ServerLevel level, Vec3 position) {
-        // TODO: Spawn dark particles around player
-        // level.sendParticles(
-        //     ParticleTypes.SOUL_FIRE_FLAME,
-        //     position.x, position.y + 1.0, position.z,
-        //     20, 0.5, 0.5, 0.5, 0.1
-        // );
-
-        // TODO: Black smoke particles
-        // level.sendParticles(
-        //     ParticleTypes.LARGE_SMOKE,
-        //     position.x, position.y, position.z,
-        //     10, 0.3, 0.3, 0.3, 0.05
-        // );
-    }
-
-    /**
-     * Attract dark creatures to the player as punishment for using dark magic.
-     *
-     * TODO: Implementation pending
-     * - Spawn phantoms, vexes, or wither skeletons nearby
-     * - Make them aggressive toward the caster
-     * - Add visual warning effects
-     */
-    private void attractDarkCreatures(Player player, ServerLevel level) {
-        // TODO: Spawn hostile mobs nearby
-        // List<EntityType<?>> darkCreatures = List.of(
-        //     EntityType.PHANTOM,
-        //     EntityType.VEX,
-        //     EntityType.WITHER_SKELETON
-        // );
-        //
-        // EntityType<?> creatureType = darkCreatures.get(level.random.nextInt(darkCreatures.size()));
-        // Vec3 spawnPos = player.position().add(
-        //     level.random.nextInt(10) - 5,
-        //     0,
-        //     level.random.nextInt(10) - 5
-        // );
-        //
-        // Entity creature = creatureType.create(level);
-        // if (creature != null) {
-        //     creature.moveTo(spawnPos);
-        //     level.addFreshEntity(creature);
-        // }
+        // Custom sound - uses registered sound event
+        if (!level.isClientSide) {
+            level.playSound(null,
+                    player.getX(), player.getY(), player.getZ(),
+                    io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds.AVADA_KEDAVRA_CAST.get(),
+                    SoundSource.PLAYERS,
+                    1.5f, 1.0f);
+        }
     }
 }
 

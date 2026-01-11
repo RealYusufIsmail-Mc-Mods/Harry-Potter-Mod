@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.core.init;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.IManaCapability;
+import io.github.realyusufismail.harrypotter.capabilities.KarmaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
@@ -31,5 +32,10 @@ public class HarryPotterAttachments {
     public static final Supplier<AttachmentType<SelectedSpellCapability>> SELECTED_SPELL = ATTACHMENT_TYPES.register(
             "selected_spell",
             () -> AttachmentType.serializable(SelectedSpellCapability::new).build()
+    );
+
+    public static final Supplier<AttachmentType<KarmaCapability>> KARMA = ATTACHMENT_TYPES.register(
+            "karma",
+            () -> AttachmentType.serializable(KarmaCapability::new).build()
     );
 }

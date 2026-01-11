@@ -49,6 +49,9 @@ public class HarryPotterItemsInit {
     public static final DeferredItem<Item> SPELL_BOOK_STUPEFY = ITEMS.register("spell_book_stupefy",
             () -> new SpellBookItem(new Item.Properties().stacksTo(1), "stupefy", 0xFF4444)); // Red
 
+    public static final DeferredItem<Item> SPELL_BOOK_AVADA_KEDAVRA = ITEMS.register("spell_book_avada_kedavra",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), "avada_kedavra", 0x00FF00)); // Dark Green
+
     // Guide Book - Teaches players how to use the mod
     public static final DeferredItem<Item> WIZARDS_HANDBOOK = ITEMS.register("wizards_handbook",
             WizardsHandbookItem::new);

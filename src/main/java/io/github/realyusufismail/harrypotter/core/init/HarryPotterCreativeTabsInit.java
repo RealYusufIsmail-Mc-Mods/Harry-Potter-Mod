@@ -34,6 +34,7 @@ public class HarryPotterCreativeTabsInit {
                         // Spell Books
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get());
 
                         // Mana Potions
                         output.accept(HarryPotterItemsInit.MINOR_MANA_POTION.get());

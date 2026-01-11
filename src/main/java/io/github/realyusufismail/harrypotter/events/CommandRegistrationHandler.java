@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.events;
 
 import io.github.realyusufismail.harrypotter.commands.HandbookCommand;
+import io.github.realyusufismail.harrypotter.commands.KarmaCommand;
 import io.github.realyusufismail.harrypotter.commands.ManaCommand;
 import io.github.realyusufismail.harrypotter.commands.SpellCommand;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,6 +19,7 @@ public class CommandRegistrationHandler {
         ManaCommand.register(event.getDispatcher());
         HandbookCommand.register(event.getDispatcher());
         SpellCommand.register(event.getDispatcher());
+        KarmaCommand.register(event.getDispatcher());
     }
 }
 

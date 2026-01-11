@@ -3,7 +3,9 @@ package io.github.realyusufismail.harrypotter;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
@@ -34,6 +36,12 @@ public class HarryPotterMod {
         HarryPotterItemsInit.ITEMS.register(modBus);
         HarryPotterAttachments.ATTACHMENT_TYPES.register(modBus);
         HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS.register(modBus);
+
+        // Register entities
+        HarryPotterEntities.ENTITY_TYPES.register(modBus);
+
+        // Register sounds
+        HarryPotterSounds.SOUND_EVENTS.register(modBus);
 
         // Register villager professions
         HarryPotterVillagers.POI_TYPES.register(modBus);
