@@ -49,8 +49,8 @@ public class WandShopPiece extends StructurePiece {
         // Build the wand shop
         generateShop(level, box);
 
-        // Spawn Grindelwald the Wandmaker
-        spawnGrindelwald(level, box);
+        // Spawn Mr. Ollivander the Wandmaker
+        spawnOllivander(level, box);
     }
 
     private void generateShop(WorldGenLevel level, BoundingBox box) {
@@ -179,9 +179,9 @@ public class WandShopPiece extends StructurePiece {
     }
 
     /**
-     * Spawn Grindelwald the Wandmaker inside the wand shop
+     * Spawn Mr. Ollivander the Wandmaker inside the wand shop
      */
-    private void spawnGrindelwald(WorldGenLevel level, BoundingBox box) {
+    private void spawnOllivander(WorldGenLevel level, BoundingBox box) {
         // Only spawn on server side
         if (level.getLevel().isClientSide()) {
             return;
@@ -211,8 +211,8 @@ public class WandShopPiece extends StructurePiece {
         );
         villager.setVillagerData(data);
 
-        // Set custom name: "Grindelwald"
-        villager.setCustomName(net.minecraft.network.chat.Component.literal("§5Grindelwald §7(Wandmaker)"));
+        // Set custom name: "Mr. Ollivander"
+        villager.setCustomName(net.minecraft.network.chat.Component.literal("§5Mr. Ollivander §7(Wandmaker)"));
         villager.setCustomNameVisible(true);
 
         // Make persistent (won't despawn)

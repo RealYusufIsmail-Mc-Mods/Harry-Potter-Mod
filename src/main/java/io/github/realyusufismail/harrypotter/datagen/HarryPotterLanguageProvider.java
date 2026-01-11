@@ -29,7 +29,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         // Spell Books
         add(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get(), "Spell Book: Accio");
         add(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get(), "Spell Book: Stupefy");
-        add(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get(), "Spell Book: Avada Kedavra");
+        add(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get(), "Spell Book:  tAvada Kedavra");
 
         // Spells
         add("spell.harrypottermod.lumos", "Lumos");
@@ -50,14 +50,10 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("karma.harrypottermod.warning", "WARNING: Unforgivable curses permanently reduce your max health!");
 
         // Villager Profession
-        add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker (Ollivander)");
+        add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker");
 
         // Structures
-        add("structure.harrypottermod.wand_shop", "Gregorovitch's Wand Emporium");
-
-        // Villagers
-        add("entity.minecraft.villager.wandmaker", "Wandmaker");
-        add("entity.minecraft.villager.harrypottermod.wandmaker", "Grindelwald (Wandmaker)");
+        add("structure.harrypottermod.wand_shop", "Ollivanders Wand Shop");
     }
 }
 
