@@ -68,12 +68,25 @@ public class WandShopPiece extends StructurePiece {
             for (int x = 0; x < WIDTH; x++) {
                 for (int z = 0; z < DEPTH; z++) {
                     boolean isWall = x == 0 || x == WIDTH - 1 || z == 0 || z == DEPTH - 1;
-                    boolean isDoor = (x == WIDTH / 2 && z == 0 && y <= 2);
+                    boolean isDoorLocation = (x == WIDTH / 2 && z == 0);
                     boolean isWindow = ((x == 2 || x == WIDTH - 3) && z == 0 && y == 2) ||
                                      ((x == 0 || x == WIDTH - 1) && (z == 2 || z == DEPTH - 3) && y == 2);
 
-                    if (isDoor && y == 1) {
-                        placeBlock(level, Blocks.DARK_OAK_DOOR.defaultBlockState(), x, y, z, box);
+                    if (isDoorLocation && (y == 1 || y == 2)) {
+                        // Place door with both halves
+                        if (y == 1) {
+                            // Bottom half of door
+                            placeBlock(level, Blocks.DARK_OAK_DOOR.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH),
+                                    x, y, z, box);
+                        } else {
+                            // Top half of door
+                            placeBlock(level, Blocks.DARK_OAK_DOOR.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH),
+                                    x, y, z, box);
+                        }
                     } else if (isWindow) {
                         // Purple stained glass for magical look
                         placeBlock(level, Blocks.PURPLE_STAINED_GLASS_PANE.defaultBlockState(), x, y, z, box);

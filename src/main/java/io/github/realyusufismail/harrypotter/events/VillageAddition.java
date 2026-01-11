@@ -26,15 +26,6 @@ public class VillageAddition {
 
     @SubscribeEvent
     public static void addNewVillageBuilding(ServerAboutToStartEvent event) {
-        // DISABLED: Wand shop generation requires NBT structure file
-        // Run /generatewandshopnbt in-game to create the NBT file
-        // Then copy it to: src/main/resources/data/harrypottermod/structure/village/plains/wand_shop.nbt
-        // After that, uncomment this code and rebuild
-
-        HarryPotterMod.LOGGER.info("Wand shop village generation is disabled - NBT file required");
-        HarryPotterMod.LOGGER.info("Use /generatewandshopnbt command to create the structure file");
-
-        /* UNCOMMENT AFTER ADDING NBT FILE:
         Registry<StructureTemplatePool> templatePoolRegistry =
                 event.getServer().registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
         Registry<StructureProcessorList> processorListRegistry =
@@ -50,10 +41,8 @@ public class VillageAddition {
         );
 
         HarryPotterMod.LOGGER.info("Added wand shop to village generation pools");
-        */
     }
 
-    /* UNCOMMENT AFTER ADDING NBT FILE:
     private static void addBuildingToPool(
             Registry<StructureTemplatePool> templatePoolRegistry,
             Registry<StructureProcessorList> processorListRegistry,
@@ -104,6 +93,5 @@ public class VillageAddition {
             e.printStackTrace();
         }
     }
-    */
 }
 

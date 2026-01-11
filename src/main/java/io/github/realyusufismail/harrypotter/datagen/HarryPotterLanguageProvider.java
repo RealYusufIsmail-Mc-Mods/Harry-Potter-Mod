@@ -17,7 +17,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         // Wands
         add(HarryPotterItemsInit.BASIC_WAND.get(), "Basic Oak Wand");
         add(HarryPotterItemsInit.APPRENTICE_WAND.get(), "Vine Wand");
-        add(HarryPotterItemsInit.MASTER_WAND.get(), "Elder Wood Wand");
+        add(HarryPotterItemsInit.MASTER_WAND.get(), "The Sensi Wand");
         add(HarryPotterItemsInit.PHOENIX_WAND.get(), "Phoenix Feather Wand");
         add(HarryPotterItemsInit.DRAGON_WAND.get(), "Dragon Heartstring Wand");
         add(HarryPotterItemsInit.UNICORN_WAND.get(), "Unicorn Hair Wand");
@@ -29,7 +29,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         // Spell Books
         add(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get(), "Spell Book: Accio");
         add(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get(), "Spell Book: Stupefy");
-        add(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get(), "Spell Book:  tAvada Kedavra");
+        add(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get(), "Spell Book: Avada Kedavra");
 
         // Spells
         add("spell.harrypottermod.lumos", "Lumos");
