@@ -232,23 +232,24 @@ public class SpellSelectorScreen extends Screen {
 
             int textColor = selected ? 0xFFFFEB3B : 0xFFFFFFFF;
 
-            // Draw spell name (left-aligned)
-            int textX = x + 10;
+            // Show number for quick selection (1-9) on the left
+            int textStartX = x + 10;
+            if (index < 9) {
+                String number = "§8[" + (index + 1) + "]";
+                graphics.drawString(font, number, x + 4, y + (SPELL_SLOT_HEIGHT - font.lineHeight) / 2, 0xFFFFFFFF);
+                // Move text start to the right to make room for number
+                textStartX = x + 30;
+            }
+
+            // Draw spell name (left-aligned after the number)
             int textY = y + (SPELL_SLOT_HEIGHT - font.lineHeight) / 2;
-            graphics.drawString(font, displayName, textX, textY, textColor);
+            graphics.drawString(font, displayName, textStartX, textY, textColor);
 
             // Show mana cost on the right
             if (spell != null) {
                 String manaCost = "§b" + spell.getManaCost() + " ✦";
                 int costX = x + SPELL_SLOT_WIDTH - font.width(manaCost) - 10;
                 graphics.drawString(font, manaCost, costX, textY, 0xFFFFFFFF);
-            }
-
-            // Show number for quick selection (1-9)
-            if (index < 9) {
-                String number = "§8[" + (index + 1) + "]";
-                int numX = x + 4;
-                graphics.drawString(font, number, numX, textY, 0xFFFFFFFF);
             }
         }
 
