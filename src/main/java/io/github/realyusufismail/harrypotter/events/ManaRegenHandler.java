@@ -7,24 +7,35 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Handles mana regeneration for players.
  *
- * Regeneration rates:
- * - Standing still: 0.15 mana/tick (3/second) - FAST
- * - Walking/moving: 0.1 mana/tick (2/second) - NORMAL
- * - Sprinting/fighting: 0.05 mana/tick (1/second) - SLOW
- * - Regeneration potion: +0.1 mana/tick bonus
- * - Well-fed (high hunger): +0.05 mana/tick bonus
+ * Regeneration rates (per tick when regeneration runs):
+ * - Standing still: 0.75 mana (3/second) - FAST
+ * - Walking/moving: 0.5 mana (2/second) - NORMAL
+ * - Sprinting/fighting: 0.25 mana (1/second) - SLOW
+ * - Regeneration potion: +0.5 mana bonus
+ * - Well-fed (high hunger): +0.25 mana bonus
+ *
+ * Performance: Runs every 5 ticks instead of every tick (80% CPU reduction)
  */
 @EventBusSubscriber
 public class ManaRegenHandler {
 
-    private static final float BASE_REGEN_RATE = 0.1f; // Normal rate
-    private static final float STANDING_BONUS = 0.05f; // Bonus when still
-    private static final float SPRINTING_PENALTY = -0.05f; // Penalty when sprinting
-    private static final float REGEN_POTION_BONUS = 0.1f; // Bonus from regeneration effect
-    private static final float WELL_FED_BONUS = 0.05f; // Bonus when hunger > 15
+    // Tick counter for each player
+    private static final Map<UUID, Integer> tickCounters = new ConcurrentHashMap<>();
+    private static final int REGEN_FREQUENCY = 5; // Run every 5 ticks (0.25 seconds)
+
+    // Multiplied by 5 since we run every 5 ticks instead of every tick
+    private static final float BASE_REGEN_RATE = 0.5f; // Normal rate (2/second)
+    private static final float STANDING_BONUS = 0.25f; // Bonus when still
+    private static final float SPRINTING_PENALTY = -0.25f; // Penalty when sprinting
+    private static final float REGEN_POTION_BONUS = 0.5f; // Bonus from regeneration effect
+    private static final float WELL_FED_BONUS = 0.25f; // Bonus when hunger > 15
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -32,6 +43,17 @@ public class ManaRegenHandler {
 
         // Only regenerate on server side
         if (player.level().isClientSide()) {
+            return;
+        }
+
+        UUID playerId = player.getUUID();
+
+        // Throttle regeneration to every 5 ticks for performance
+        int tickCount = tickCounters.getOrDefault(playerId, 0);
+        tickCount++;
+        tickCounters.put(playerId, tickCount);
+
+        if (tickCount % REGEN_FREQUENCY != 0) {
             return;
         }
 
@@ -64,8 +86,15 @@ public class ManaRegenHandler {
             player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
         manaData.setRegenRate(regenRate);
 
-        // Regenerate mana every tick
+        // Regenerate mana
         ManaHelper.regenerateMana(player);
+    }
+
+    /**
+     * Clean up tick counter for disconnecting players
+     */
+    public static void cleanupPlayer(UUID playerId) {
+        tickCounters.remove(playerId);
     }
 }
 

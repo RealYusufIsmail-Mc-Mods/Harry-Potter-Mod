@@ -18,12 +18,14 @@ public class ManaCapability implements IManaCapability, INBTSerializable<Compoun
     private int maxMana;
     private float regenRate;
     private float regenAccumulator; // Accumulates fractional regen
+    private boolean hasLumosActive; // Persistent Lumos state
 
     public ManaCapability() {
         this.maxMana = DEFAULT_MAX_MANA;
         this.mana = DEFAULT_MAX_MANA; // Start with full mana
         this.regenRate = DEFAULT_REGEN_RATE;
         this.regenAccumulator = 0.0f;
+        this.hasLumosActive = false;
     }
 
     @Override
@@ -103,6 +105,15 @@ public class ManaCapability implements IManaCapability, INBTSerializable<Compoun
         this.regenRate = Math.max(0, rate);
     }
 
+    // Lumos state persistence
+    public boolean hasLumosActive() {
+        return hasLumosActive;
+    }
+
+    public void setLumosActive(boolean active) {
+        this.hasLumosActive = active;
+    }
+
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
@@ -110,6 +121,7 @@ public class ManaCapability implements IManaCapability, INBTSerializable<Compoun
         tag.putInt("maxMana", maxMana);
         tag.putFloat("regenRate", regenRate);
         tag.putFloat("regenAccumulator", regenAccumulator);
+        tag.putBoolean("hasLumosActive", hasLumosActive);
         return tag;
     }
 
@@ -119,6 +131,7 @@ public class ManaCapability implements IManaCapability, INBTSerializable<Compoun
         this.maxMana = tag.getInt("maxMana");
         this.regenRate = tag.getFloat("regenRate");
         this.regenAccumulator = tag.getFloat("regenAccumulator");
+        this.hasLumosActive = tag.getBoolean("hasLumosActive");
     }
 }
 

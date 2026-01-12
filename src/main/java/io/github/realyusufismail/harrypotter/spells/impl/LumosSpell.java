@@ -12,9 +12,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lumos Spell - Creates magical light using Night Vision instead of light blocks.
@@ -27,7 +27,8 @@ import java.util.UUID;
  */
 public class LumosSpell extends Spell {
     // Track which players have Lumos active (for wand glowing)
-    private static final Set<UUID> ACTIVE_LUMOS = new HashSet<>();
+    // Using ConcurrentHashMap.newKeySet() for thread-safe Set
+    private static final Set<UUID> ACTIVE_LUMOS = ConcurrentHashMap.newKeySet();
     private static final int NIGHT_VISION_DURATION = 999999; // Essentially infinite
 
     public LumosSpell() {
@@ -64,6 +65,11 @@ public class LumosSpell extends Spell {
         // Activate Lumos
         ACTIVE_LUMOS.add(player.getUUID());
 
+        // Save to persistent data
+        io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
+            player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
+        manaData.setLumosActive(true);
+
         // Apply night vision for lighting effect
         player.addEffect(new MobEffectInstance(
             MobEffects.NIGHT_VISION,
@@ -96,6 +102,11 @@ public class LumosSpell extends Spell {
         boolean wasActive = ACTIVE_LUMOS.remove(playerUUID);
 
         if (wasActive) {
+            // Save to persistent data
+            io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
+                player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
+            manaData.setLumosActive(false);
+
             // Remove night vision effect
             player.removeEffect(MobEffects.NIGHT_VISION);
 
@@ -112,6 +123,45 @@ public class LumosSpell extends Spell {
     public static void removeAllPlayerLights(UUID playerUUID, Level level) {
         ACTIVE_LUMOS.remove(playerUUID);
         // Night vision will be cleared automatically on disconnect
+    }
+
+    /**
+     * Clear all Lumos states (called on world unload)
+     */
+    public static void clearAllLumos() {
+        ACTIVE_LUMOS.clear();
+    }
+
+    /**
+     * Sync Lumos state from persistent data (called on player login)
+     */
+    public static void syncLumosStateFromData(Player player) {
+        if (player.level().isClientSide) {
+            return;
+        }
+
+        io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
+            player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
+
+        if (manaData.hasLumosActive()) {
+            // Restore Lumos state
+            ACTIVE_LUMOS.add(player.getUUID());
+
+            // Reapply night vision effect
+            player.addEffect(new MobEffectInstance(
+                MobEffects.NIGHT_VISION,
+                NIGHT_VISION_DURATION,
+                0,
+                false,
+                false,
+                false
+            ));
+
+            player.displayClientMessage(
+                Component.literal("§e✦ Lumos Restored ✦ §7(from previous session)"),
+                true
+            );
+        }
     }
 
     /**

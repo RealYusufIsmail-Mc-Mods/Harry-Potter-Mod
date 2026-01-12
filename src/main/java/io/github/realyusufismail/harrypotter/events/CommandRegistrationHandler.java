@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.events;
 
+import io.github.realyusufismail.harrypotter.commands.DiagonAlleyCommand;
 import io.github.realyusufismail.harrypotter.commands.GenerateWandShopNBTCommand;
 import io.github.realyusufismail.harrypotter.commands.HandbookCommand;
 import io.github.realyusufismail.harrypotter.commands.KarmaCommand;
@@ -22,6 +23,7 @@ public class CommandRegistrationHandler {
         HandbookCommand.register(event.getDispatcher());
         SpellCommand.register(event.getDispatcher());
         KarmaCommand.register(event.getDispatcher());
+        DiagonAlleyCommand.register(event.getDispatcher()); // NEW: Diagon Alley teleport
         LocateWandShopCommand.register(event.getDispatcher());
         GenerateWandShopNBTCommand.register(event.getDispatcher());
     }

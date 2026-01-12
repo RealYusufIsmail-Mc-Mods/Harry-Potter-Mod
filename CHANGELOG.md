@@ -1,200 +1,127 @@
 # Changelog
-
 All notable changes to the Harry Potter Mod will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-- **Wand System** - 7 different wands with varying stats and durability
-  - Basic Wand (50 uses, 5 mana cost)
-  - Oak Wand (75 uses, 4 mana cost)
-  - Elder Wand (200 uses, 2 mana cost)
-  - Birch Wand (60 uses, 4 mana cost)
-  - Spruce Wand (70 uses, 4 mana cost)
-  - Phoenix Wand (150 uses, 3 mana cost)
-  - Dragon Heartstring Wand (100 uses, 3 mana cost)
-
-- **Spell System** - 5 implemented spells
-  - Lumos - Creates light using night vision effect
-  - Nox - Extinguishes Lumos light
-  - Accio - Pulls items/entities toward you
-  - Stupefy - Stuns enemies temporarily
-  - Avada Kedavra - Unforgivable killing curse (creative only)
-
-- **Spell Selector GUI** - Press 'R' to open spell selection menu
-  - Grid layout showing all learned spells
-  - Visual spell icons
-  - Shows currently selected spell
-  - Number indicators for quick selection
-
-- **Mana System** - Complete resource management for spell casting
-  - Max mana: 100 points per player
-  - Regeneration rates based on activity:
-    - Standing still: 0.15 mana/tick (fastest)
-    - Walking: 0.1 mana/tick (normal)
-    - Sprinting: 0.05 mana/tick (slowest)
-  - Bonus regeneration when well-fed
-  - `/mana` command to check/restore mana (admin only)
-
-- **Karma System** - Tracks use of unforgivable curses
-  - Permanently reduces max health when using Avada Kedavra
-  - -0.5 hearts per curse cast
-  - Warning messages in chat
-  - `/karma` command to check karma status
-  - Wand damage: Casting Avada Kedavra reduces wand durability by 50%
-
-- **Mr. Ollivander (Wandmaker Villager)**
-  - Custom purple name: "§5Mr. Ollivander §7(Wandmaker)"
-  - Spawns in wand shops at level 5 (Master)
-  - 5 tiers of trades:
-    - Basic wands (5 emeralds)
-    - Advanced wands (10-20 emeralds)
-    - Spell books (15-30 emeralds)
-    - Phoenix wand (50 emeralds + diamonds)
-    - Elder wand (100 emeralds + nether star)
-  - All trades unlocked from the start
-  - Custom dialogue system on interaction
-
-- **Dialogue System** - Interactive NPC conversations
-  - First-time meeting: Full introduction about wandlore
-  - 7 different random greetings for return visits
-  - Lore-accurate Harry Potter dialogue
-  - Triggers before opening trading interface
-
-- **Wand Shop Structure** - Generates in plains villages
-  - 9x7x9 block building
-  - Purple/dark magical theme
-  - Checkered purple terracotta and blackstone floor
-  - Dark prismarine and purple concrete walls
-  - Purple stained glass windows
-  - Dark oak door entrance
-  - Enchanting table centerpiece
-  - Glowstone lighting
-  - Bookshelves for decoration
-  - Counter with dark oak fences
-  - Mr. Ollivander spawns inside
-  - Generation rate: ~1 in 25 village houses
-
-- **Dynamic Lighting Integration**
-  - LambDynamicLights support for Lumos spell
-  - Wand glows when Lumos is active
-  - Performance optimized (no light block spam)
-  - Automatic cleanup on player disconnect
-
-- **Spell Effects & Particles**
-  - Lumos: Minimal golden sparkles (5 particles)
-  - Avada Kedavra: Green projectile with trail particles
-  - Stupefy: Red stunning effect
-  - Custom sound effects for spell casting
-
-- **Commands**
-  - `/spell <learn|forget|check> <spell_name>` - Manage known spells
-  - `/mana [amount]` - Check or restore mana (admin only)
-  - `/karma` - Check karma status
-  - `/handbook` - Get the Wizard's Handbook
-  - `/locatewandshop` - Find nearest wand shop (5000 block radius)
-  - `/generatewandshopnbt` - Generate structure NBT file (debug)
-
-- **Wizard's Handbook** - In-game guide book
-  - Information about wands
-  - Spell descriptions
-  - How to use the mod
-  - Obtainable via `/handbook` command or creative menu
-
-- **Creative Tab** - Custom "Harry Potter Mod" tab
-  - All wands
-  - All spell books
-  - Wizard's Handbook
-  - Organized for easy access
-
-### Changed
-- Lumos spell particles reduced from 124 to 5 for better performance
-- Spell selector menu layout improved for better visibility
-- Wand durability system rebalanced
-- Mr. Ollivander renamed from "Grindelwald" for lore accuracy
-
-### Fixed
-- Lumos light cleanup on player disconnect (prevents memory leaks)
-- Spell selector showing "No spell" fixed
-- Avada Kedavra projectile rendering (no more crashes)
-- Wand shop door properly generates (both top and bottom halves)
-- Mr. Ollivander spawns at correct level (5 - Master)
-- Village structure integration (proper NBT generation)
-- Mana overlay rendering (black boxes removed)
-- Sound volume increased for spell casting
-
-### Technical
-- Added mixin support for structure pool modification
-- Implemented custom entity renderer for Avada Kedavra
-- Created capability system for mana storage
-- Player data persistence for karma tracking
-- Event handlers for spell casting, villager interaction
-- Structure template pool injection for village generation
-- Custom villager profession with unique trades
-- LambDynamicLights API integration
-
-### Dependencies
-- **Required**: LambDynamicLights 4.8.7+1.21.1
-- NeoForge 21.1.217
-- Minecraft 1.21.1
-
-### Known Issues
-- Wand shops only generate in NEW worlds/chunks (not retroactive)
-- Avada Kedavra only obtainable in creative mode currently
-
 ---
-
-## Version Template for Future Releases
-
-When releasing a new version, copy this template and fill it in:
-
-```markdown
-## [Version Number] - YYYY-MM-DD
+## [0.0.3] - 2026-01-12
 
 ### Added
-- New feature 1
-- New feature 2
+- **Performance Monitoring**: Added light source count tracking and memory leak safeguards
+- **World Unload Cleanup**: Automatic cleanup of all light sources when world unloads
+- **Stale Light Cleanup**: Automatic detection and removal of invalid light sources
+- **PlayerCleanupHandler**: New event handler for proper cleanup on player login/logout and world unload
+- Automatic mana regeneration tick counter cleanup on player disconnect
+- **Lumos State Persistence**: Lumos spell state is now saved to player data (NBT)
+  - When you leave the game with Lumos active, it will automatically restore when you rejoin
+  - State syncs on login with message: "§e✦ Lumos Restored ✦ §7(from previous session)"
+  - Saves to ManaCapability for proper persistence across sessions
+- **`/diagonalley` Command**: Teleport to Diagon Alley with Ollivander's Wand Shop
+  - Creates a magical platform at coordinates (10000, 100, 10000)
+  - Automatically builds Ollivander's shop with purple/blackstone theme
+  - Spawns Mr. Ollivander NPC (Wandmaker) inside the shop
+  - Platform features checkerboard purple concrete and blackstone pattern
+  - Shop includes glowstone lighting and welcoming message
 
 ### Changed
-- Modified feature 1
-- Updated feature 2
-
-### Fixed
-- Bug fix 1
-- Bug fix 2
+- **PERFORMANCE: Optimized Lumos light system** - Uses ConcurrentHashMap for thread safety
+- **PERFORMANCE: Optimized wand checking** - Uses lazy-initialized Set for O(1) lookup instead of multiple == checks
+- **PERFORMANCE: Optimized mana regeneration** - Runs every 5 ticks instead of every tick (80% CPU reduction)
+  - Adjusted mana rates to compensate: 0.5 base, 0.25 standing bonus, 0.5 regen potion bonus
+  - Still provides same effective rates: 2 mana/sec normal, 3 mana/sec standing, 1 mana/sec sprinting
+- **Thread Safety**: Changed ACTIVE_LUMOS Set to use ConcurrentHashMap.newKeySet() for thread-safe operations
+- **Lumos Light Level**: Reduced from 15 to 14 (torch brightness) for more balanced lighting
 
 ### Removed
-- Deprecated feature 1
-```
+- **Village wand shop integration** (was broken/not working properly)
+  - Removed corrupted wand_shop.nbt file
+  - Removed VillageAddition event handler
+  - Removed StructureTemplatePoolAccessor mixin
+  - Removed worldgen structure/template_pool/structure_set files
+  - **Replaced with `/diagonalley` command for immediate functionality**
+  - **Change of Plans**: Natural worldgen Diagon Alley structure will be properly implemented in **v0.0.4+**
+    - Will include multiple buildings (Ollivander's, Flourish & Blotts, Apothecary, etc.)
+    - Will use proper jigsaw structure system
+    - Will naturally generate in plains biomes like a village
+    - Current `/diagonalley` command provides immediate access until then
+
+### Fixed
+- **CRITICAL: Fixed class loading order crash on game startup**
+  - Error: `NullPointerException: Trying to access unbound value: ResourceKey[minecraft:item / harrypottermod:basic_wand]`
+  - Root cause: Wand items were being accessed during LambDynamicLights initialization, before items were registered
+  - Solution: Implemented truly lazy initialization - wand cache is only initialized when first accessed in `isHoldingWand()`, not during `initialize()`
+  - Added error handling with fallback to empty set if initialization fails
+  - This ensures items are fully registered before any access attempts
+- **CRITICAL: Fixed Lumos spell memory leak** that caused infinite dynamic light sources to spawn
+  - The bug caused LambDynamicLights spatial lookup to continuously resize (1024 → 2048 → 4096 → ... → 8388608)
+  - This led to severe lag, freezing, and crashes when casting Lumos while moving, flying, or standing
+  - Root cause #1: Bounding box was being recreated every tick even when player hadn't moved blocks
+  - Root cause #2: ACTIVE_LUMOS Set was never cleared when players logged out or worlds unloaded
+  - Root cause #3: **`hasChanged()` was reporting position changes, causing LambDynamicLights to recreate spatial lookup entries**
+  - **This caused persistent memory leak when leaving and rejoining worlds, or even just moving around**
+  - Solution: 
+    - Only update bounding box when player actually moves to different block
+    - **Modified `hasChanged()` to ONLY report luminance changes, not position changes** - this is the KEY fix
+    - Position tracking is handled by `lightAtPos()` calculations instead
+    - Clear ACTIVE_LUMOS Set on player **login** (PlayerLoggedInEvent) - ensures clean slate
+    - Clear ACTIVE_LUMOS Set on player **logout** (PlayerLoggedOutEvent)
+    - Clear all Lumos states on world unload (LevelEvent.Unload)
+    - Clear all client light sources on world unload
+    - Added **circuit breaker** that detects multiple light sources for single player and immediately clears all lights
+    - Added PlayerCleanupHandler for proper resource cleanup on login/logout/world unload
+    - Added debug logging for light source addition/removal to help diagnose future issues
+- Fixed village structure pool modification to work with Java 21 final fields
+- Fixed mixin accessor to properly use @Mutable annotation
+- Resolved structure generation crashes
+
+### Performance Improvements Summary
+- **Lumos lighting**: Prevented memory leak, added max light source limit (100), automatic cleanup
+- **Mana regeneration**: 80% CPU reduction by running every 5 ticks instead of every tick
+- **Wand detection**: O(1) lookup using lazy-initialized cached Set instead of 7 equality checks
+- **Thread safety**: Using ConcurrentHashMap for multi-threaded environments
+- **Memory management**: Automatic cleanup on world unload, player logout, and stale light detection
 
 ---
 
-## Guidelines for Updating This Changelog
+## [0.0.2] - 2026-01-11
 
-1. **Keep it updated**: Add changes as you implement them
-2. **Use present tense**: "Add feature" not "Added feature" (in Unreleased)
-3. **Group by category**: Added, Changed, Deprecated, Removed, Fixed, Security
-4. **Be specific**: Include version numbers, names, details
-5. **Link issues**: Reference issue numbers if applicable
-6. **Date releases**: Use YYYY-MM-DD format
-7. **Move from Unreleased**: When releasing, move items to a new version section
+### Added
+- Mr. Ollivander NPC (Wandmaker) who sells wands
+- Custom villager profession: Wandmaker
+- Wand shop location command: `/locate wandshop` (deprecated in v0.0.3)
+- Attempted village structure integration (removed in v0.0.3 - see `/diagonalley` command instead)
 
-## Release Checklist
-
-Before releasing a new version:
-- [ ] Update version number in `gradle.properties`
-- [ ] Move all "Unreleased" changes to new version section
-- [ ] Add release date
-- [ ] Test all new features
-- [ ] Update README.md if needed
-- [ ] Create Git tag for release
-- [ ] Upload to CurseForge with changelog
-- [ ] Create GitHub release
+### Notes
+- Village generation was attempted but not functioning properly
+- Replaced with `/diagonalley` command in v0.0.3
+- Proper natural worldgen planned for v0.0.4+
 
 ---
 
-**Happy Modding!** 🪄✨
+## Version History
+
+<!-- Template for future releases:
+
+## [X.X.X] - YYYY-MM-DD
+
+### Added
+- New features
+
+### Changed
+- Changes to existing features
+
+### Deprecated
+- Features that will be removed in future versions
+
+### Removed
+- Features that were removed
+
+### Fixed
+- Bug fixes
+
+### Security
+- Security patches
+
+-->
 

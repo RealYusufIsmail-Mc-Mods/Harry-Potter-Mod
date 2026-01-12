@@ -5,7 +5,6 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "harrypottermod.refmap.json",
   "mixins": [
-    "StructureTemplatePoolAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
