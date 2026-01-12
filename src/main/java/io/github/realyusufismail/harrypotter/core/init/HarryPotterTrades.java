@@ -24,57 +24,57 @@ public class HarryPotterTrades {
         if (event.getType() == HarryPotterVillagers.WANDMAKER.get()) {
             Int2ObjectMap<List<VillagerTrades.ItemListing>> trades = event.getTrades();
 
-            // Novice Level (1) - Basic Wand + Basic Spell Book
+            // Novice Level (1) - Basic Wand + Basic Spell Book (MORE EXPENSIVE)
             trades.get(1).add(new BasicTrade(
-                    new ItemStack(Items.EMERALD, 5),
+                    new ItemStack(Items.EMERALD, 16),  // Was 5, now 16 - wands are rare!
                     new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()),
-                    8, 2, 0.05f
+                    3, 5, 0.05f  // Only 3 max trades instead of 8
             ));
 
             trades.get(1).add(new BasicTrade(
-                    new ItemStack(Items.EMERALD, 3),
+                    new ItemStack(Items.EMERALD, 8),  // Was 3, now 8
                     new ItemStack(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get()),
-                    8, 1, 0.05f
+                    5, 2, 0.05f
             ));
 
-            // Apprentice Level (2) - Phoenix Feather Wand (balanced)
+            // Apprentice Level (2) - Phoenix Feather Wand (MUCH MORE EXPENSIVE)
             trades.get(2).add(new BasicTrade(
-                    new ItemStack(Items.EMERALD, 12),
+                    new ItemStack(Items.EMERALD, 32),  // Was 12, now 32 - phoenix feather is rare!
                     new ItemStack(HarryPotterItemsInit.PHOENIX_WAND.get()),
-                    5, 5, 0.05f
+                    2, 10, 0.05f  // Only 2 max trades
             ));
 
-            // Journeyman Level (3) - Unicorn Hair & Dragon Heartstring options
+            // Journeyman Level (3) - Unicorn Hair & Dragon Heartstring options (EXPENSIVE)
             trades.get(3).add(new BasicTrade(
-                    new ItemStack(Items.EMERALD, 10),
+                    new ItemStack(Items.EMERALD, 28),  // Was 10, now 28
                     new ItemStack(HarryPotterItemsInit.UNICORN_WAND.get()),
-                    4, 10, 0.05f
-            ));
-
-            trades.get(3).add(new BasicTrade(
-                    new ItemStack(Items.EMERALD, 15),
-                    new ItemStack(HarryPotterItemsInit.DRAGON_WAND.get()),
-                    4, 10, 0.05f
-            ));
-
-            trades.get(3).add(new BasicTrade(
-                    new ItemStack(Items.EMERALD, 5),
-                    new ItemStack(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get()),
-                    6, 10, 0.05f
-            ));
-
-            // Expert Level (4) - Master Wand (legacy)
-            trades.get(4).add(new BasicTrade(
-                    new ItemStack(Items.EMERALD, 25),
-                    new ItemStack(HarryPotterItemsInit.MASTER_WAND.get()),
                     2, 15, 0.05f
+            ));
+
+            trades.get(3).add(new BasicTrade(
+                    new ItemStack(Items.EMERALD, 40),  // Was 15, now 40 - dragon heartstring is VERY rare!
+                    new ItemStack(HarryPotterItemsInit.DRAGON_WAND.get()),
+                    2, 20, 0.05f
+            ));
+
+            trades.get(3).add(new BasicTrade(
+                    new ItemStack(Items.EMERALD, 12),  // Was 5, now 12
+                    new ItemStack(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get()),
+                    4, 10, 0.05f
+            ));
+
+            // Expert Level (4) - Master Wand (VERY EXPENSIVE)
+            trades.get(4).add(new BasicTrade(
+                    new ItemStack(Items.EMERALD, 50),  // Was 25, now 50 - master wand is legendary!
+                    new ItemStack(HarryPotterItemsInit.MASTER_WAND.get()),
+                    1, 30, 0.05f  // Only 1 per restock
             ));
 
             // Master Level (5) - Rare trades (Elder Wand NOT sold - quest only)
             trades.get(5).add(new BasicTrade(
-                    new ItemStack(Items.EMERALD, 20),
+                    new ItemStack(Items.EMERALD, 64),  // Was 20, now 64 - max stack!
                     new ItemStack(Items.ENCHANTED_BOOK), // Placeholder for rare spell books
-                    1, 30, 0.05f
+                    1, 50, 0.05f
             ));
 
             HarryPotterMod.LOGGER.info("Registered Wandmaker (Ollivander) trades - {} levels", trades.size());

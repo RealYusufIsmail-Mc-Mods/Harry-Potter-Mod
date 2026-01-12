@@ -1,0 +1,8 @@
+{
+  "type": "harrypottermod:diagon_alley",
+  "biomes": "#harrypottermod:has_structure/diagon_alley",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "bury"
+}
+
