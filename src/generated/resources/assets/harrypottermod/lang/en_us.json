@@ -1,10 +1,10 @@
 {
-  "entity.minecraft.villager.harrypottermod.wandmaker": "Wandmaker (Ollivander)",
+  "entity.minecraft.villager.harrypottermod.wandmaker": "Wandmaker",
   "item.harrypottermod.apprentice_wand": "Vine Wand",
   "item.harrypottermod.basic_wand": "Basic Oak Wand",
   "item.harrypottermod.dragon_wand": "Dragon Heartstring Wand",
   "item.harrypottermod.elder_wand": "The Elder Wand",
-  "item.harrypottermod.master_wand": "Elder Wood Wand",
+  "item.harrypottermod.master_wand": "The Sensi Wand",
   "item.harrypottermod.phoenix_wand": "Phoenix Feather Wand",
   "item.harrypottermod.spell_book_accio": "Spell Book: Accio",
   "item.harrypottermod.spell_book_avada_kedavra": "Spell Book: Avada Kedavra",
@@ -26,5 +26,5 @@
   "spell.harrypottermod.nox.desc": "Extinguishes the light from Lumos",
   "spell.harrypottermod.stupefy": "Stupefy",
   "spell.harrypottermod.stupefy.desc": "Stuns and damages enemies",
-  "structure.harrypottermod.wand_shop": "Gregorovitch's Wand Emporium"
+  "structure.harrypottermod.wand_shop": "Ollivanders Wand Shop"
 }

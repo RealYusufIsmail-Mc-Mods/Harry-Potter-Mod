@@ -23,27 +23,33 @@ public class WandLumosDynamicLight implements DynamicLightBehavior {
     public WandLumosDynamicLight(Player player) {
         this.player = player;
         this.lastPlayerPos = player.blockPosition();
-        updateBoundingBox();
+        this.boundingBox = createBoundingBox(lastPlayerPos);
+    }
+
+    /**
+     * Create a bounding box around a position.
+     */
+    private BoundingBox createBoundingBox(BlockPos pos) {
+        return new BoundingBox(
+                pos.getX() - 15, pos.getX() + 15,
+                pos.getY() - 15, pos.getY() + 15,
+                pos.getZ() - 15, pos.getZ() + 15
+        );
     }
 
     /**
      * Update the bounding box to follow the player.
+     * Only marks as changed if the player has actually moved to a different block.
      */
     private void updateBoundingBox() {
         BlockPos playerPos = player.blockPosition();
 
-        // Check if player has moved
+        // Only update if player has moved to a different block position
         if (!playerPos.equals(lastPlayerPos)) {
-            positionChanged = true;
             lastPlayerPos = playerPos;
+            boundingBox = createBoundingBox(playerPos);
+            positionChanged = true;
         }
-
-        // Create bounding box around player (15 block radius for max light)
-        this.boundingBox = new BoundingBox(
-                playerPos.getX() - 15, playerPos.getX() + 15,
-                playerPos.getY() - 15, playerPos.getY() + 15,
-                playerPos.getZ() - 15, playerPos.getZ() + 15
-        );
     }
 
     /**
@@ -54,7 +60,7 @@ public class WandLumosDynamicLight implements DynamicLightBehavior {
 
         // Check if player has Lumos active
         boolean hasLumos = LumosSpell.hasActiveLumos(player);
-        currentLuminance = hasLumos ? 15 : 0;
+        currentLuminance = hasLumos ? 14 : 0; // Level 14 = torch brightness
     }
 
     @Override
@@ -82,17 +88,21 @@ public class WandLumosDynamicLight implements DynamicLightBehavior {
 
     @Override
     public boolean hasChanged() {
+        // Only report change if luminance actually changed
+        // Do NOT report position changes to avoid triggering spatial lookup resize
         boolean luminanceChanged = (currentLuminance != lastLuminance);
         if (luminanceChanged) {
             lastLuminance = currentLuminance;
         }
 
-        boolean changed = luminanceChanged || positionChanged;
+        // Always reset position changed flag without reporting it
         if (positionChanged) {
-            positionChanged = false; // Reset flag after reporting
+            positionChanged = false;
         }
 
-        return changed;
+        // ONLY report luminance changes (turning light on/off)
+        // Position updates will be handled by lightAtPos() calculations
+        return luminanceChanged;
     }
 
     @Override

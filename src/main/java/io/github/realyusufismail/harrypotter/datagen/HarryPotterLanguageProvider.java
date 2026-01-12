@@ -17,7 +17,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         // Wands
         add(HarryPotterItemsInit.BASIC_WAND.get(), "Basic Oak Wand");
         add(HarryPotterItemsInit.APPRENTICE_WAND.get(), "Vine Wand");
-        add(HarryPotterItemsInit.MASTER_WAND.get(), "Elder Wood Wand");
+        add(HarryPotterItemsInit.MASTER_WAND.get(), "The Sensi Wand");
         add(HarryPotterItemsInit.PHOENIX_WAND.get(), "Phoenix Feather Wand");
         add(HarryPotterItemsInit.DRAGON_WAND.get(), "Dragon Heartstring Wand");
         add(HarryPotterItemsInit.UNICORN_WAND.get(), "Unicorn Hair Wand");
@@ -50,14 +50,10 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("karma.harrypottermod.warning", "WARNING: Unforgivable curses permanently reduce your max health!");
 
         // Villager Profession
-        add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker (Ollivander)");
+        add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker");
 
         // Structures
-        add("structure.harrypottermod.wand_shop", "Gregorovitch's Wand Emporium");
-
-        // Villagers
-        add("entity.minecraft.villager.wandmaker", "Wandmaker");
-        add("entity.minecraft.villager.harrypottermod.wandmaker", "Grindelwald (Wandmaker)");
+        add("structure.harrypottermod.wand_shop", "Ollivanders Wand Shop");
     }
 }
 

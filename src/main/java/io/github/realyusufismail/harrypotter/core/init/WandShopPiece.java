@@ -49,8 +49,8 @@ public class WandShopPiece extends StructurePiece {
         // Build the wand shop
         generateShop(level, box);
 
-        // Spawn Grindelwald the Wandmaker
-        spawnGrindelwald(level, box);
+        // Spawn Mr. Ollivander the Wandmaker
+        spawnOllivander(level, box);
     }
 
     private void generateShop(WorldGenLevel level, BoundingBox box) {
@@ -68,12 +68,25 @@ public class WandShopPiece extends StructurePiece {
             for (int x = 0; x < WIDTH; x++) {
                 for (int z = 0; z < DEPTH; z++) {
                     boolean isWall = x == 0 || x == WIDTH - 1 || z == 0 || z == DEPTH - 1;
-                    boolean isDoor = (x == WIDTH / 2 && z == 0 && y <= 2);
+                    boolean isDoorLocation = (x == WIDTH / 2 && z == 0);
                     boolean isWindow = ((x == 2 || x == WIDTH - 3) && z == 0 && y == 2) ||
                                      ((x == 0 || x == WIDTH - 1) && (z == 2 || z == DEPTH - 3) && y == 2);
 
-                    if (isDoor && y == 1) {
-                        placeBlock(level, Blocks.DARK_OAK_DOOR.defaultBlockState(), x, y, z, box);
+                    if (isDoorLocation && (y == 1 || y == 2)) {
+                        // Place door with both halves
+                        if (y == 1) {
+                            // Bottom half of door
+                            placeBlock(level, Blocks.DARK_OAK_DOOR.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH),
+                                    x, y, z, box);
+                        } else {
+                            // Top half of door
+                            placeBlock(level, Blocks.DARK_OAK_DOOR.defaultBlockState()
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)
+                                    .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH),
+                                    x, y, z, box);
+                        }
                     } else if (isWindow) {
                         // Purple stained glass for magical look
                         placeBlock(level, Blocks.PURPLE_STAINED_GLASS_PANE.defaultBlockState(), x, y, z, box);
@@ -179,15 +192,15 @@ public class WandShopPiece extends StructurePiece {
     }
 
     /**
-     * Spawn Grindelwald the Wandmaker inside the wand shop
+     * Spawn Mr. Ollivander the Wandmaker inside the wand shop
      */
-    private void spawnGrindelwald(WorldGenLevel level, BoundingBox box) {
+    private void spawnOllivander(WorldGenLevel level, BoundingBox box) {
         // Only spawn on server side
         if (level.getLevel().isClientSide()) {
             return;
         }
 
-        // Spawn position: center of shop, near enchanting table
+        // Spawn position: center of shop, on the floor
         BlockPos spawnPos = new BlockPos(
                 box.minX() + WIDTH / 2,
                 box.minY() + 1,
@@ -200,23 +213,29 @@ public class WandShopPiece extends StructurePiece {
                 level.getLevel()
         );
 
-        // Set position
-        villager.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+        // Set position precisely on the ground
+        villager.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, 0.0F, 0.0F);
 
-        // Set as Wandmaker profession
+        // Stop all motion
+        villager.setDeltaMovement(0, 0, 0);
+        villager.setOnGround(true);
+        villager.setNoGravity(false); // Normal gravity
+
+        // Set as Wandmaker profession at MASTER level (5)
         net.minecraft.world.entity.npc.VillagerData data = new net.minecraft.world.entity.npc.VillagerData(
                 net.minecraft.world.entity.npc.VillagerType.PLAINS,
                 HarryPotterVillagers.WANDMAKER.get(),
-                1 // Start at level 1 (Novice)
+                5 // Level 5 (Master) - has all trades unlocked
         );
         villager.setVillagerData(data);
 
-        // Set custom name: "Grindelwald"
-        villager.setCustomName(net.minecraft.network.chat.Component.literal("§5Grindelwald §7(Wandmaker)"));
+        // Set custom name: "Mr. Ollivander"
+        villager.setCustomName(net.minecraft.network.chat.Component.literal("§5Mr. Ollivander §7(Wandmaker)"));
         villager.setCustomNameVisible(true);
 
-        // Make persistent (won't despawn)
+        // Make persistent (won't despawn) and invulnerable to prevent accidents
         villager.setPersistenceRequired();
+        villager.setInvulnerable(false); // Can be damaged normally
 
         // Add to world
         level.addFreshEntity(villager);

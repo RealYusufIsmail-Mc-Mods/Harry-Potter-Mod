@@ -12,9 +12,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lumos Spell - Creates magical light using Night Vision instead of light blocks.
@@ -27,7 +27,8 @@ import java.util.UUID;
  */
 public class LumosSpell extends Spell {
     // Track which players have Lumos active (for wand glowing)
-    private static final Set<UUID> ACTIVE_LUMOS = new HashSet<>();
+    // Using ConcurrentHashMap.newKeySet() for thread-safe Set
+    private static final Set<UUID> ACTIVE_LUMOS = ConcurrentHashMap.newKeySet();
     private static final int NIGHT_VISION_DURATION = 999999; // Essentially infinite
 
     public LumosSpell() {
@@ -64,6 +65,11 @@ public class LumosSpell extends Spell {
         // Activate Lumos
         ACTIVE_LUMOS.add(player.getUUID());
 
+        // Save to persistent data
+        io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
+            player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
+        manaData.setLumosActive(true);
+
         // Apply night vision for lighting effect
         player.addEffect(new MobEffectInstance(
             MobEffects.NIGHT_VISION,
@@ -96,6 +102,11 @@ public class LumosSpell extends Spell {
         boolean wasActive = ACTIVE_LUMOS.remove(playerUUID);
 
         if (wasActive) {
+            // Save to persistent data
+            io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
+                player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
+            manaData.setLumosActive(false);
+
             // Remove night vision effect
             player.removeEffect(MobEffects.NIGHT_VISION);
 
@@ -115,6 +126,45 @@ public class LumosSpell extends Spell {
     }
 
     /**
+     * Clear all Lumos states (called on world unload)
+     */
+    public static void clearAllLumos() {
+        ACTIVE_LUMOS.clear();
+    }
+
+    /**
+     * Sync Lumos state from persistent data (called on player login)
+     */
+    public static void syncLumosStateFromData(Player player) {
+        if (player.level().isClientSide) {
+            return;
+        }
+
+        io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
+            player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
+
+        if (manaData.hasLumosActive()) {
+            // Restore Lumos state
+            ACTIVE_LUMOS.add(player.getUUID());
+
+            // Reapply night vision effect
+            player.addEffect(new MobEffectInstance(
+                MobEffects.NIGHT_VISION,
+                NIGHT_VISION_DURATION,
+                0,
+                false,
+                false,
+                false
+            ));
+
+            player.displayClientMessage(
+                Component.literal("§e✦ Lumos Restored ✦ §7(from previous session)"),
+                true
+            );
+        }
+    }
+
+    /**
      * Check if player has active Lumos
      */
     public static boolean hasActiveLumos(Player player) {
@@ -131,72 +181,18 @@ public class LumosSpell extends Spell {
     @Override
     public void playEffects(Player player, Level level) {
         if (level.isClientSide) {
-            // BLAST WAVE EFFECT - Golden expanding ring
-            for (int ring = 0; ring < 3; ring++) {
-                double radius = 0.5 + (ring * 0.5);
-                int particlesInRing = 15 + (ring * 8);
+            // Simple light indicator - just a few gentle sparkles around the wand tip
+            for (int i = 0; i < 5; i++) {
+                double offsetX = (player.getRandom().nextDouble() - 0.5) * 0.3;
+                double offsetY = (player.getRandom().nextDouble() - 0.5) * 0.3;
+                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 0.3;
 
-                for (int i = 0; i < particlesInRing; i++) {
-                    double angle = (2 * Math.PI * i) / particlesInRing;
-                    double offsetX = Math.cos(angle) * radius;
-                    double offsetZ = Math.sin(angle) * radius;
-
-                    // Expanding outward motion
-                    double velocityX = Math.cos(angle) * 0.2;
-                    double velocityZ = Math.sin(angle) * 0.2;
-
-                    // Golden white particles
-                    level.addParticle(ParticleTypes.END_ROD,
-                            player.getX() + offsetX,
-                            player.getEyeY(),
-                            player.getZ() + offsetZ,
-                            velocityX, 0, velocityZ);
-
-                    // Glow effect
-                    level.addParticle(ParticleTypes.GLOW,
-                            player.getX() + offsetX,
-                            player.getEyeY(),
-                            player.getZ() + offsetZ,
-                            velocityX * 0.3, 0, velocityZ * 0.3);
-                }
-            }
-
-            // Bright golden particles burst upward
-            for (int i = 0; i < 30; i++) {
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 2;
-                double offsetY = (player.getRandom().nextDouble() - 0.5) * 2;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 2;
-
+                // Subtle golden sparkles
                 level.addParticle(ParticleTypes.END_ROD,
                         player.getX() + offsetX,
                         player.getEyeY() + offsetY,
                         player.getZ() + offsetZ,
-                        0, 0.05, 0);
-            }
-
-            // Add some yellow sparkles
-            for (int i = 0; i < 15; i++) {
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 1.5;
-                double offsetY = (player.getRandom().nextDouble() - 0.5) * 1.5;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 1.5;
-
-                level.addParticle(ParticleTypes.WAX_ON,
-                        player.getX() + offsetX,
-                        player.getEyeY() + offsetY,
-                        player.getZ() + offsetZ,
-                        0, 0, 0);
-            }
-
-            // Flash effect at feet
-            for (int i = 0; i < 10; i++) {
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 1.0;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 1.0;
-
-                level.addParticle(ParticleTypes.FLASH,
-                        player.getX() + offsetX,
-                        player.getY() + 0.1,
-                        player.getZ() + offsetZ,
-                        0, 0, 0);
+                        0, 0.02, 0);
             }
         }
 
