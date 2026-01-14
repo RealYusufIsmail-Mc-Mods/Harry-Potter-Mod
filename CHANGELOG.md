@@ -9,10 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Diagon Alley Natural Worldgen** ✅ Proper Mini-City!
-  - **80-block long, 30-block WIDE mini-city** - proper magical shopping district with space between buildings
+  - **80-block long, 50-block WIDE mini-city** - proper magical shopping district with ample space between buildings
   - **Generates AT GROUND LEVEL** with stone foundations (NO MORE FLOATING IN SKY!)
   - **Terrain adaptation: "bury"** - properly integrates with terrain, foundations go underground
-  - **Improved spacing** - Buildings are spread out properly (not cramped together)
+  - **Improved spacing** - Buildings are spread out properly with ~25 blocks of open street between sides
   - **All shops have functional doors** - Dark oak, oak, spruce, warped, birch, iron, and jungle doors
   - **8 unique buildings** with different themes and heights:
     - **Ollivander's Wand Shop** (3 stories) - Dark prismarine, Mr. Ollivander NPC, enchanting table, windows
@@ -59,10 +59,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Structure generation now uses proper Minecraft worldgen system
 
 ### Fixed
-- **Multiple Ollivanders spawning** - Now checks for existing Ollivander within 50 blocks before spawning
+- **Multiple Ollivanders spawning** - Now checks for existing Ollivander within 100 blocks before spawning
 - **Overpowered wand trades** - Balanced to reflect magical rarity (16-50 emeralds)
-- **Cramped building spacing** - Buildings now properly spaced 18 blocks apart (was touching)
-- **Narrow street width** - Increased from 12 to **30 blocks** for proper wide city street (not narrow alley)
+- **Cramped building spacing** - Buildings now properly spaced with ~25 blocks of open street between left/right sides
+- **Narrow street width** - Increased from 12 to **50 blocks** for proper WIDE city street (no longer narrow/cramped)
 - **Missing shop doors** - All 8 shops now have functional doors matching their theme
 - **Structure generating in mountains/valleys** - Now checks for flat terrain (±8 blocks max variation)
 - **Underground generation** - Structure only generates at Y 60-90 on relatively flat ground

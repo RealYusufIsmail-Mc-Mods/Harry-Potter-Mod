@@ -98,7 +98,7 @@ public class DiagonAlleyStructure extends Structure {
      */
     public static class DiagonAlleyPiece extends StructurePiece {
         private static final int STREET_LENGTH = 80; // Long street - 80 blocks
-        private static final int STREET_WIDTH = 30; // WIDER for proper city street with space between buildings
+        private static final int STREET_WIDTH = 50; // MUCH WIDER for proper city street with space between buildings
 
         // Track spawned Ollivanders to prevent duplicates (static across all instances)
         private static final java.util.Set<Long> SPAWNED_OLLIVANDER_POSITIONS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
@@ -143,17 +143,17 @@ public class DiagonAlleyStructure extends Structure {
             generateDiagonAlleyStreet(level, bounds, groundY, random);
 
             // Step 3: Generate buildings along both sides of street
-            // LEFT SIDE (west) - spaced out more
-            generateOllivandersShop(level, bounds.minX() + 2, groundY + 1, bounds.minZ() + 5);
-            generateFlourishAndBlotts(level, bounds.minX() + 2, groundY + 1, bounds.minZ() + 23);
-            generateApothecary(level, bounds.minX() + 2, groundY + 1, bounds.minZ() + 41);
-            generateMagicalEmporium(level, bounds.minX() + 2, groundY + 1, bounds.minZ() + 59);
+            // LEFT SIDE (west) - more spaced out with wider street
+            generateOllivandersShop(level, bounds.minX() + 3, groundY + 1, bounds.minZ() + 5);
+            generateFlourishAndBlotts(level, bounds.minX() + 3, groundY + 1, bounds.minZ() + 23);
+            generateApothecary(level, bounds.minX() + 3, groundY + 1, bounds.minZ() + 41);
+            generateMagicalEmporium(level, bounds.minX() + 3, groundY + 1, bounds.minZ() + 59);
 
-            // RIGHT SIDE (east) - spaced out more, with offset
-            generateWizardSupplies(level, bounds.maxX() - 8, groundY + 1, bounds.minZ() + 12);
-            generateCauldronShop(level, bounds.maxX() - 8, groundY + 1, bounds.minZ() + 30);
-            generateRobeShop(level, bounds.maxX() - 8, groundY + 1, bounds.minZ() + 48);
-            generateEelylopsOwlEmporium(level, bounds.maxX() - 8, groundY + 1, bounds.minZ() + 66);
+            // RIGHT SIDE (east) - more spaced out with wider street, further from left side
+            generateWizardSupplies(level, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 12);
+            generateCauldronShop(level, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 30);
+            generateRobeShop(level, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 48);
+            generateEelylopsOwlEmporium(level, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 66);
 
             // Step 4: Add street decorations
             generateStreetDecorations(level, bounds, groundY, random);
@@ -579,14 +579,14 @@ public class DiagonAlleyStructure extends Structure {
         }
 
         private void generateStreetDecorations(WorldGenLevel level, BoundingBox bounds, int groundY, RandomSource random) {
-            // Add lampposts along the street
+            // Add lampposts along the street CENTER
             int centerX = (bounds.minX() + bounds.maxX()) / 2;
 
             for (int z = bounds.minZ() + 3; z < bounds.maxZ(); z += 10) {
-                // Left lamppost
-                addLamppost(level, centerX - 5, groundY + 1, z);
-                // Right lamppost
-                addLamppost(level, centerX + 5, groundY + 1, z);
+                // Center left lamppost
+                addLamppost(level, centerX - 8, groundY + 1, z);
+                // Center right lamppost
+                addLamppost(level, centerX + 8, groundY + 1, z);
             }
         }
 
