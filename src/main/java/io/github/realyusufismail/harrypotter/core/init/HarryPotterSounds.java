@@ -43,6 +43,18 @@ public class HarryPotterSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STUPEFY_CAST =
             registerSound("stupefy_cast");
 
+    // Expelliarmus Spell Sounds
+    public static final DeferredHolder<SoundEvent, SoundEvent> EXPELLIARMUS_CAST =
+            registerSound("expelliarmus_cast");
+
+    // Protego Spell Sounds
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROTEGO_CAST =
+            registerSound("protego_cast");
+
+    // Wingardium Leviosa Spell Sounds
+    public static final DeferredHolder<SoundEvent, SoundEvent> WINGARDIUM_LEVIOSA_CAST =
+            registerSound("wingardium_leviosa_cast");
+
     // General Spell Sounds
     public static final DeferredHolder<SoundEvent, SoundEvent> WAND_WHOOSH =
             registerSound("wand_whoosh");

@@ -3,28 +3,32 @@ package io.github.realyusufismail.harrypotter.compat;
 import dev.lambdaurora.lambdynlights.api.DynamicLightsContext;
 import dev.lambdaurora.lambdynlights.api.DynamicLightsInitializer;
 import dev.lambdaurora.lambdynlights.api.item.ItemLightSourceManager;
+import io.github.realyusufismail.harrypotter.HarryPotterMod;
 
 /**
- * Integration with LambDynamicLights for wand glowing.
+ * Entry point for LambDynamicLights integration.
+ * <p>
+ * Registers wand items as dynamic light sources using the Item Light Source API,
+ * which is designed for items held by moving entities.
+ * </p>
  *
- * Uses DynamicLightBehavior system to create conditional lighting:
- * - Wands emit light at level 15 ONLY when Lumos is active
- * - Light follows the player holding the wand
- * - Light turns off when Lumos is deactivated
+ * @author RealYusufIsmail
+ * @see WandItemLightSource
+ * @since 0.0.5
  */
 public class HarryPotterDynamicLightsInit implements DynamicLightsInitializer {
 
     @Override
     public void onInitializeDynamicLights(DynamicLightsContext context) {
-        // Initialize the dynamic light behavior handler
-        WandLightingHandler.initialize(context);
+        HarryPotterMod.LOGGER.info("Initializing LambDynamicLights integration");
+        WandItemLightSource.register(context.itemLightSourceManager());
     }
 
     @Override
     @Deprecated
     @SuppressWarnings("removal")
     public void onInitializeDynamicLights(ItemLightSourceManager itemLightSourceManager) {
-        // Deprecated method - using new API above
+        // Deprecated method - using new DynamicLightsContext API
     }
 }
 

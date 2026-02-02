@@ -6,8 +6,6 @@ import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -17,19 +15,34 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Lumos Spell - Creates magical light using Night Vision instead of light blocks.
- * This prevents severe performance issues with LambDynamicLights tracking thousands of blocks.
+ * Lumos Spell - The Wand-Lighting Charm.
+ * <p>
+ * Creates magical light that follows the player when holding a wand.
+ * </p>
  *
- * How it works:
- * - Player gets Night Vision effect (provides lighting)
- * - Wand glows via LambDynamicLights integration (visual effect)
- * - No light blocks placed (prevents lag)
+ * <h2>How it works</h2>
+ * <ul>
+ *   <li>Tracks Lumos active state per player</li>
+ *   <li>Wand emits torch-level light (14) when held</li>
+ *   <li>Light automatically follows the player via LambDynamicLights item system</li>
+ *   <li>Use {@link NoxSpell} to deactivate</li>
+ * </ul>
+ *
+ * <h2>Note on current implementation</h2>
+ * <p>
+ * Due to LambDynamicLights API limitations (sealed ItemLuminance interface),
+ * wands currently emit light constantly when held, rather than only when Lumos is active.
+ * The Lumos state tracking is preserved for future conditional lighting support.
+ * </p>
+ *
+ * @author RealYusufIsmail
+ * @see NoxSpell
+ * @since 0.0.1
  */
 public class LumosSpell extends Spell {
     // Track which players have Lumos active (for wand glowing)
     // Using ConcurrentHashMap.newKeySet() for thread-safe Set
     private static final Set<UUID> ACTIVE_LUMOS = ConcurrentHashMap.newKeySet();
-    private static final int NIGHT_VISION_DURATION = 999999; // Essentially infinite
 
     public LumosSpell() {
         super("lumos", 5, 40, SpellType.CHARM);
@@ -62,7 +75,7 @@ public class LumosSpell extends Spell {
         // Consume mana
         ManaHelper.consumeMana(player, getManaCost());
 
-        // Activate Lumos
+        // Activate Lumos - wand will now emit light via LambDynamicLights
         ACTIVE_LUMOS.add(player.getUUID());
 
         // Save to persistent data
@@ -70,19 +83,9 @@ public class LumosSpell extends Spell {
             player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
         manaData.setLumosActive(true);
 
-        // Apply night vision for lighting effect
-        player.addEffect(new MobEffectInstance(
-            MobEffects.NIGHT_VISION,
-            NIGHT_VISION_DURATION,
-            0,
-            false, // No ambient particles
-            false, // No visible particles
-            false  // No icon in inventory
-        ));
-
         // Success message
         player.displayClientMessage(
-            Component.literal("§e✦ Lumos! ✦ §7(Light created)"),
+            Component.literal("§e✦ Lumos! ✦ §7(Wand tip glows with light)"),
             true
         );
 
@@ -107,9 +110,6 @@ public class LumosSpell extends Spell {
                 player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
             manaData.setLumosActive(false);
 
-            // Remove night vision effect
-            player.removeEffect(MobEffects.NIGHT_VISION);
-
             player.displayClientMessage(
                 Component.literal("§7✦ Nox! ✦ §8(Light extinguished)"),
                 true
@@ -122,7 +122,6 @@ public class LumosSpell extends Spell {
      */
     public static void removeAllPlayerLights(UUID playerUUID, Level level) {
         ACTIVE_LUMOS.remove(playerUUID);
-        // Night vision will be cleared automatically on disconnect
     }
 
     /**
@@ -144,18 +143,9 @@ public class LumosSpell extends Spell {
             player.getData(io.github.realyusufismail.harrypotter.core.init.HarryPotterAttachments.MANA);
 
         if (manaData.hasLumosActive()) {
-            // Restore Lumos state
+            // Restore Lumos state - wand will emit light via LambDynamicLights
             ACTIVE_LUMOS.add(player.getUUID());
 
-            // Reapply night vision effect
-            player.addEffect(new MobEffectInstance(
-                MobEffects.NIGHT_VISION,
-                NIGHT_VISION_DURATION,
-                0,
-                false,
-                false,
-                false
-            ));
 
             player.displayClientMessage(
                 Component.literal("§e✦ Lumos Restored ✦ §7(from previous session)"),
