@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [0.0.5.1] - 02/02/2026
+
+### Fixed
+
+#### 🐛 Spell Targeting Fixes
+- **Incendio, Stupefy, Reducto** - Fixed spells not properly targeting entities
+  - Spells now prioritize hitting entities over blocks
+  - Previously, if an entity (like a sheep) was in front of a block, the spell would hit the block instead
+  - Now correctly damages/affects entities when aiming at them
+
+- **Avada Kedavra** - Fixed the killing curse not reliably killing all entity types
+  - Changed from `kill()` to proper magic damage that bypasses armor and resistances
+  - Now reliably kills any living entity on impact
+
+---
 ## [0.0.5] - 02/02/2026
 
 ### Added

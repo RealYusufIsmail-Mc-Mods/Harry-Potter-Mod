@@ -72,11 +72,17 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
             if (result.getEntity() instanceof LivingEntity target) {
                 // Can't kill the caster
                 if (target != this.getOwner()) {
-                    // Kill the target instantly
-                    target.kill();
-
-                    // Death effects
+                    // Death effects first (before entity might be removed)
                     playDeathEffects(target);
+
+                    // Deal massive damage to kill instantly (Float.MAX_VALUE ensures death)
+                    // Using hurt() with magic damage bypasses armor and resistances
+                    target.hurt(target.damageSources().magic(), Float.MAX_VALUE);
+
+                    // If still alive (somehow), force kill
+                    if (target.isAlive()) {
+                        target.setHealth(0);
+                    }
                 }
             }
 

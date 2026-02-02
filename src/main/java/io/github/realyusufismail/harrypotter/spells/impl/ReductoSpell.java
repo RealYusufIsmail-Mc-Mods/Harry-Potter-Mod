@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,28 +45,26 @@ public class ReductoSpell extends Spell {
         boolean success = false;
         Vec3 impactPoint = null;
 
-        // Check for entity hit
-        if (hitResult.getType() == HitResult.Type.ENTITY) {
-            EntityHitResult entityHit = (EntityHitResult) hitResult;
-            if (entityHit.getEntity() instanceof LivingEntity target && target != player) {
-                target.hurt(level.damageSources().explosion(player, player), DAMAGE);
+        // FIRST: Check for entities in cone (priority over blocks)
+        LivingEntity target = findTarget(player, level);
+        if (target != null) {
+            target.hurt(level.damageSources().explosion(player, player), DAMAGE);
 
-                // Strong knockback
-                Vec3 knockbackDir = target.position().subtract(player.position()).normalize();
-                target.knockback(1.5, -knockbackDir.x, -knockbackDir.z);
+            // Strong knockback
+            Vec3 knockbackDir = target.position().subtract(player.position()).normalize();
+            target.knockback(1.5, -knockbackDir.x, -knockbackDir.z);
 
-                impactPoint = target.position().add(0, target.getBbHeight() / 2, 0);
+            impactPoint = target.position().add(0, target.getBbHeight() / 2, 0);
 
-                player.displayClientMessage(
-                    Component.literal("§4✦ §cREDUCTO! §4✦ §7Blasted " + target.getName().getString()),
-                    true
-                );
-                success = true;
-            }
+            player.displayClientMessage(
+                Component.literal("§4✦ §cREDUCTO! §4✦ §7Blasted " + target.getName().getString()),
+                true
+            );
+            success = true;
         }
 
-        // Check for block hit
-        if (hitResult.getType() == HitResult.Type.BLOCK) {
+        // SECOND: Check for block hit (only if no entity found)
+        if (!success && hitResult.getType() == HitResult.Type.BLOCK) {
             BlockHitResult blockHit = (BlockHitResult) hitResult;
             BlockPos targetPos = blockHit.getBlockPos();
             BlockState blockState = level.getBlockState(targetPos);
@@ -96,24 +93,6 @@ public class ReductoSpell extends Spell {
                     );
                     success = true;
                 }
-            }
-        }
-
-        // Cone attack for nearby entities
-        if (!success) {
-            LivingEntity target = findTarget(player, level);
-            if (target != null) {
-                target.hurt(level.damageSources().explosion(player, player), DAMAGE);
-                Vec3 knockbackDir = target.position().subtract(player.position()).normalize();
-                target.knockback(1.5, -knockbackDir.x, -knockbackDir.z);
-
-                impactPoint = target.position().add(0, target.getBbHeight() / 2, 0);
-
-                player.displayClientMessage(
-                    Component.literal("§4✦ §cREDUCTO! §4✦ §7Blasted " + target.getName().getString()),
-                    true
-                );
-                success = true;
             }
         }
 

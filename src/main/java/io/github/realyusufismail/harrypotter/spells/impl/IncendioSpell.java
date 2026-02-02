@@ -11,11 +11,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,27 +41,25 @@ public class IncendioSpell extends Spell {
             return true;
         }
 
-        // Check for entity hit first
-        if (hitResult.getType() == HitResult.Type.ENTITY) {
-            EntityHitResult entityHit = (EntityHitResult) hitResult;
-            if (entityHit.getEntity() instanceof LivingEntity target && target != player) {
-                // Set entity on fire
-                target.setRemainingFireTicks(FIRE_DURATION_SECONDS * 20);
-                target.hurt(level.damageSources().magic(), FIRE_DAMAGE);
+        // FIRST: Try to hit entities in the line of fire (cone attack)
+        // This takes priority over block placement
+        LivingEntity target = findTarget(player, level);
+        if (target != null) {
+            target.setRemainingFireTicks(FIRE_DURATION_SECONDS * 20);
+            target.hurt(level.damageSources().magic(), FIRE_DAMAGE);
 
-                level.playSound(null, target.getX(), target.getY(), target.getZ(),
-                    SoundEvents.FIRECHARGE_USE,
-                    SoundSource.PLAYERS, 1.0f, 1.0f);
+            level.playSound(null, target.getX(), target.getY(), target.getZ(),
+                SoundEvents.FIRECHARGE_USE,
+                SoundSource.PLAYERS, 1.0f, 1.0f);
 
-                player.displayClientMessage(
-                    Component.literal("§6✦ §cINCENDIO! §6✦ §7" + target.getName().getString() + " is burning!"),
-                    true
-                );
-                return true;
-            }
+            player.displayClientMessage(
+                Component.literal("§6✦ §cINCENDIO! §6✦ §7" + target.getName().getString() + " is burning!"),
+                true
+            );
+            return true;
         }
 
-        // Place fire at block target
+        // SECOND: Place fire at block target if no entity found
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             BlockHitResult blockHit = (BlockHitResult) hitResult;
             BlockPos targetPos = blockHit.getBlockPos().relative(blockHit.getDirection());
@@ -82,23 +78,6 @@ public class IncendioSpell extends Spell {
                 );
                 return true;
             }
-        }
-
-        // Try to hit nearby entities with cone attack
-        LivingEntity target = findTarget(player, level);
-        if (target != null) {
-            target.setRemainingFireTicks(FIRE_DURATION_SECONDS * 20);
-            target.hurt(level.damageSources().magic(), FIRE_DAMAGE);
-
-            level.playSound(null, target.getX(), target.getY(), target.getZ(),
-                SoundEvents.FIRECHARGE_USE,
-                SoundSource.PLAYERS, 1.0f, 1.0f);
-
-            player.displayClientMessage(
-                Component.literal("§6✦ §cINCENDIO! §6✦ §7" + target.getName().getString() + " is burning!"),
-                true
-            );
-            return true;
         }
 
         player.displayClientMessage(

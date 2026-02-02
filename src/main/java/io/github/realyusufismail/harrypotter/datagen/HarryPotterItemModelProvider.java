@@ -29,8 +29,32 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
         handheldModItem(HarryPotterItemsInit.ELDER_WAND.get());
 
         // Spell Books - ALL use spell_book.png (no duplication needed!)
+        // Utility/Charm Spells
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_ALOHOMORA.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_REPARO.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_AGUAMENTI.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_APARECIUM.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_WINGARDIUM_LEVIOSA.get());
+
+        // Combat Spells
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_EXPELLIARMUS.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_PETRIFICUS_TOTALUS.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_INCENDIO.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_OBLIVIATE.get());
+
+        // Defensive Spells
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_PROTEGO.get());
+
+        // Healing Spells
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_EPISKEY.get());
+
+        // Dark Curses
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_REDUCTO.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_SECTUMSEMPRA.get());
+
+        // Unforgivable Curses
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get());
 
         // Mana Potions

@@ -1,6 +1,6 @@
 package io.github.realyusufismail.harrypotter.items;
 
-import io.github.realyusufismail.harrypotter.capabilities.IManaCapability;
+import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -18,13 +18,17 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 public class WandItem extends Item {
     private static final Map<Player, Long> COOLDOWNS = new HashMap<>();
@@ -98,21 +102,16 @@ public class WandItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        IManaCapability mana = PlayerDataHelper.getMana(player);
-        if (!mana.consumeMana(spell.getManaCost())) {
+        // Check and consume mana (ManaHelper handles creative mode unlimited mana)
+        if (!ManaHelper.consumeMana(player, spell.getManaCost())) {
             if (!level.isClientSide) {
                 player.sendSystemMessage(Component.literal("§cNot enough mana!"));
             }
             return InteractionResultHolder.fail(stack);
         }
 
-        HitResult hitResult = level.clip(new ClipContext(
-                player.getEyePosition(),
-                player.getEyePosition().add(player.getLookAngle().scale(50)),
-                ClipContext.Block.OUTLINE,
-                ClipContext.Fluid.NONE,
-                player
-        ));
+        // Raycast for blocks (entity raycasting is done by individual spells that need it)
+        HitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
 
         if (!level.isClientSide) {
             boolean success = spell.cast(player, level, hitResult);

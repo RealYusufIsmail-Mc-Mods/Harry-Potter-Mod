@@ -11,7 +11,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -40,20 +39,8 @@ public class StupefySpell extends Spell {
             return true;
         }
 
-        // Try to find target - first check direct hit, then cone search
-        LivingEntity target = null;
-
-        if (hitResult.getType() == HitResult.Type.ENTITY) {
-            EntityHitResult entityHit = (EntityHitResult) hitResult;
-            if (entityHit.getEntity() instanceof LivingEntity living && living != player) {
-                target = living;
-            }
-        }
-
-        // If no direct hit, search in a cone
-        if (target == null) {
-            target = findTarget(player, level);
-        }
+        // Find target using cone search (HitResult doesn't contain entity info from WandItem)
+        LivingEntity target = findTarget(player, level);
 
         if (target == null) {
             player.displayClientMessage(

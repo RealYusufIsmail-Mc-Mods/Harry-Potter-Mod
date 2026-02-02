@@ -52,17 +52,27 @@ public class ManaHelper {
 
     /**
      * Consume mana from player.
-     * @return true if mana was consumed, false if not enough mana
+     * Creative mode players have unlimited mana.
+     * @return true if mana was consumed (or player is in creative), false if not enough mana
      */
     public static boolean consumeMana(Player player, int amount) {
+        // Creative mode = unlimited mana
+        if (player.isCreative()) {
+            return true;
+        }
         ManaCapability data = player.getData(HarryPotterAttachments.MANA);
         return data.consumeMana(amount);
     }
 
     /**
      * Check if player has enough mana.
+     * Creative mode players always have enough mana.
      */
     public static boolean hasMana(Player player, int amount) {
+        // Creative mode = unlimited mana
+        if (player.isCreative()) {
+            return true;
+        }
         ManaCapability data = player.getData(HarryPotterAttachments.MANA);
         return data.hasMana(amount);
     }
