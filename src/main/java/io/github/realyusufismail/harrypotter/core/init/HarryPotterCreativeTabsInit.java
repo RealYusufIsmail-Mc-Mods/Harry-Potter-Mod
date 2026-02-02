@@ -31,9 +31,32 @@ public class HarryPotterCreativeTabsInit {
                         output.accept(HarryPotterItemsInit.UNICORN_WAND.get());
                         output.accept(HarryPotterItemsInit.ELDER_WAND.get());
 
-                        // Spell Books
+                        // Spell Books - Utility/Charm
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_ALOHOMORA.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_REPARO.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_AGUAMENTI.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_APARECIUM.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_WINGARDIUM_LEVIOSA.get());
+
+                        // Spell Books - Combat
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_EXPELLIARMUS.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_PETRIFICUS_TOTALUS.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_INCENDIO.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_OBLIVIATE.get());
+
+                        // Spell Books - Defensive
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_PROTEGO.get());
+
+                        // Spell Books - Healing
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_EPISKEY.get());
+
+                        // Spell Books - Dark Curses (Rare)
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_REDUCTO.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_SECTUMSEMPRA.get());
+
+                        // Spell Books - Unforgivable (Epic)
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get());
 
                         // Mana Potions

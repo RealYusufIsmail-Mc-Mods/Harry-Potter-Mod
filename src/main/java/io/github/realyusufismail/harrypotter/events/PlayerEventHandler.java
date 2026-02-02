@@ -4,7 +4,6 @@ import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
-import io.github.realyusufismail.harrypotter.compat.WandLightingHandler;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import net.minecraft.network.chat.Component;
@@ -105,9 +104,7 @@ public class PlayerEventHandler {
         if (!player.level().isClientSide()) {
             LumosSpell.removeAllPlayerLights(player.getUUID(), player.level());
         }
-
-        // Clean up dynamic wand lighting
-        WandLightingHandler.cleanupPlayer(player.getUUID());
+        // LambDynamicLights handles item-based light cleanup automatically
     }
 }
 

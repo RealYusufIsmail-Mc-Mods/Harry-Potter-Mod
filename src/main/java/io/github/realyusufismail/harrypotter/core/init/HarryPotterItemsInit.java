@@ -43,12 +43,58 @@ public class HarryPotterItemsInit {
 
     // Spell Books - Used to learn new spells
     // Each has a unique color for programmatic glow effects (no texture needed!)
+
+    // Basic/Utility Spell Books
     public static final DeferredItem<Item> SPELL_BOOK_ACCIO = ITEMS.register("spell_book_accio",
             () -> new SpellBookItem(new Item.Properties().stacksTo(1), "accio", 0x00BFFF)); // Deep Sky Blue
 
+    public static final DeferredItem<Item> SPELL_BOOK_ALOHOMORA = ITEMS.register("spell_book_alohomora",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "alohomora", 0xFFD700)); // Gold
+
+    public static final DeferredItem<Item> SPELL_BOOK_REPARO = ITEMS.register("spell_book_reparo",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "reparo", 0x32CD32)); // Lime Green
+
+    public static final DeferredItem<Item> SPELL_BOOK_AGUAMENTI = ITEMS.register("spell_book_aguamenti",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "aguamenti", 0x1E90FF)); // Dodger Blue
+
+    public static final DeferredItem<Item> SPELL_BOOK_APARECIUM = ITEMS.register("spell_book_aparecium",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "aparecium", 0xFFFFE0)); // Light Yellow
+
+    public static final DeferredItem<Item> SPELL_BOOK_WINGARDIUM_LEVIOSA = ITEMS.register("spell_book_wingardium_leviosa",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "wingardium_leviosa", 0xE6E6FA)); // Lavender
+
+    // Combat Spell Books
     public static final DeferredItem<Item> SPELL_BOOK_STUPEFY = ITEMS.register("spell_book_stupefy",
             () -> new SpellBookItem(new Item.Properties().stacksTo(1), "stupefy", 0xFF4444)); // Red
 
+    public static final DeferredItem<Item> SPELL_BOOK_EXPELLIARMUS = ITEMS.register("spell_book_expelliarmus",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "expelliarmus", 0xFF6B6B)); // Coral Red
+
+    public static final DeferredItem<Item> SPELL_BOOK_PETRIFICUS_TOTALUS = ITEMS.register("spell_book_petrificus_totalus",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "petrificus_totalus", 0x808080)); // Gray
+
+    public static final DeferredItem<Item> SPELL_BOOK_INCENDIO = ITEMS.register("spell_book_incendio",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "incendio", 0xFF4500)); // Orange Red
+
+    public static final DeferredItem<Item> SPELL_BOOK_OBLIVIATE = ITEMS.register("spell_book_obliviate",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "obliviate", 0xDA70D6)); // Orchid Purple
+
+    // Defensive Spell Books
+    public static final DeferredItem<Item> SPELL_BOOK_PROTEGO = ITEMS.register("spell_book_protego",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "protego", 0x87CEEB)); // Sky Blue
+
+    // Healing Spell Books
+    public static final DeferredItem<Item> SPELL_BOOK_EPISKEY = ITEMS.register("spell_book_episkey",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "episkey", 0xFF69B4)); // Hot Pink
+
+    // Dark Curse Spell Books (Rare)
+    public static final DeferredItem<Item> SPELL_BOOK_REDUCTO = ITEMS.register("spell_book_reducto",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), "reducto", 0xDC143C)); // Crimson
+
+    public static final DeferredItem<Item> SPELL_BOOK_SECTUMSEMPRA = ITEMS.register("spell_book_sectumsempra",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE), "sectumsempra", 0x8B0000)); // Dark Red
+
+    // Unforgivable Curse Spell Books (Epic/Dangerous)
     public static final DeferredItem<Item> SPELL_BOOK_AVADA_KEDAVRA = ITEMS.register("spell_book_avada_kedavra",
             () -> new SpellBookItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC), "avada_kedavra", 0x00FF00)); // Dark Green
 

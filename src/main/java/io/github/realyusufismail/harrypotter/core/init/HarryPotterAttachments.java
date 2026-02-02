@@ -1,11 +1,11 @@
 package io.github.realyusufismail.harrypotter.core.init;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
-import io.github.realyusufismail.harrypotter.capabilities.IManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsCapability;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -37,5 +37,10 @@ public class HarryPotterAttachments {
     public static final Supplier<AttachmentType<KarmaCapability>> KARMA = ATTACHMENT_TYPES.register(
             "karma",
             () -> AttachmentType.serializable(KarmaCapability::new).build()
+    );
+
+    public static final Supplier<AttachmentType<WizardStatsCapability>> WIZARD_STATS = ATTACHMENT_TYPES.register(
+            "wizard_stats",
+            () -> AttachmentType.serializable(WizardStatsCapability::new).build()
     );
 }
