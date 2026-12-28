@@ -1,0 +1,16 @@
+{
+  "extraKnownMarketplaces": {
+    "yusuf-mods": {
+      "source": {
+        "source": "github",
+        "repo": "RealYusufIsmail-Mc-Mods/Mod-Claude-Setup"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "mod-kit@yusuf-mods": true
+  },
+  "worktree": {
+    "baseRef": "head"
+  }
+}
