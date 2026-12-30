@@ -274,6 +274,83 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void lightStopsAtAWall(GameTestHelper helper) {
+        GameTestChecks.lightStopsAtAWall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightDoesNotSqueezeBetweenEdges(GameTestHelper helper) {
+        GameTestChecks.lightDoesNotSqueezeBetweenEdges(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightFollowsVanillaBlocks(GameTestHelper helper) {
+        GameTestChecks.lightFollowsVanillaBlocks(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightWeakensWithDistance(GameTestHelper helper) {
+        GameTestChecks.lightWeakensWithDistance(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightFadesInAndOut(GameTestHelper helper) {
+        GameTestChecks.lightFadesInAndOut(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void unmovedLightDoesNoWork(GameTestHelper helper) {
+        GameTestChecks.unmovedLightDoesNoWork(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void movedLightFloodsOnlyInANewBlock(GameTestHelper helper) {
+        GameTestChecks.movedLightFloodsOnlyInANewBlock(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void changedBlockUpdatesNearbyLights(GameTestHelper helper) {
+        GameTestChecks.changedBlockUpdatesNearbyLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void loadedChunkUpdatesNearbyLights(GameTestHelper helper) {
+        GameTestChecks.loadedChunkUpdatesNearbyLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightCanBeStartedAgain(GameTestHelper helper) {
+        GameTestChecks.lightCanBeStartedAgain(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
+        GameTestChecks.lightStaysOnTheNearSideOfAWall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightReportsTheSectionsThatChanged(GameTestHelper helper) {
+        GameTestChecks.lightReportsTheSectionsThatChanged(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
+        GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

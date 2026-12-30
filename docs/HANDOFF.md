@@ -14,7 +14,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0. The light core (#34), then Lumos and Nox (#35). The other wands (#32) wait for the user's answer on #31.
+3. 0.1.0. Lumos and Nox (#35), on the light core. The other wands (#32) wait for the user's answer on #31.
 
 Waiting for the user: licence and sound sources (#24), public or private repo (#27), and whether they like the Phoenix Wand (#31).
 
@@ -46,6 +46,14 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
 
 ## Done (newest first)
+
+### 30 December 2026: the light core (#34)
+
+- The `light` package works out light that spreads through open space and stops at walls. Nothing draws it yet. How it behaves and the measured times are in `docs/design/lighting.md`.
+- 8 lights all entering a new block take 3.4 ms on this Mac, and 6.2 ms with real blocks on a test server. A light that hasn't moved costs nothing. The client isn't measured yet: do it in #35.
+- An independent review is closed: sections next to a changed block are redrawn too, a light can be started again, `blockLevel` gives the whole number to draw, and `chunkChanged` handles loaded chunks.
+- Left as it is: in tight clutter a block can jump by a few levels when the light enters a new block, and lights started together do their work in the same frame.
+- Checked: 56 GameTests on each loader, `build`, and 28,800 random updates against a second implementation.
 
 ### 30 December 2026: the first 3D wand (#31)
 

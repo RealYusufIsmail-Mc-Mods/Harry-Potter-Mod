@@ -1,6 +1,6 @@
 # Light engine
 
-Status: agreed 30 December 2026, not built.
+Status: agreed 30 December 2026. The core is built and tested (`light` package). Nothing draws it yet.
 
 ## Today
 
@@ -23,7 +23,21 @@ Light that comes from the wand tip and moves smoothly with you, on Fabric, NeoFo
 
 ## How it works
 
-**Core.** A list of lights in `common`, each with a position, radius, strength, colour and fade. Every frame it works out where they are. For each one it spreads light outwards through open blocks, about 14 blocks at most, and gives every block a brightness. This part has no drawing code, so it can be tested without the game window.
+**Core.** A list of lights in `common`, each with a position, radius, strength, colour and fade. For each one that moved or changed it spreads light outwards through open blocks, about 14 blocks at most, and gives every block a brightness. This part has no drawing code, so it can be tested without the game window.
+
+How the core behaves:
+
+- Light stops at the same blocks and faces as torch light. Water and leaves dim it no more than air, as in vanilla.
+- It cuts diagonally only through fully open blocks, so it never slips between two walls that touch at an edge. Slabs, stairs and other shaped blocks are reached through their faces.
+- A wand tip inside a wall lights the near side only.
+- A light updates at most every 50 ms. It searches the blocks again only when it enters a new block or a block near it changes.
+- `update` runs on one thread and returns the chunk sections to redraw, including a section next to a changed block, because a face is lit by the block in front of it. `level` and `blockLevel` can be read from any thread. Everything else belongs to the `update` thread.
+- For block light, use `blockLevel`. Sections are only reported when that whole number changes.
+- The drawing code must call `blockChanged` for block changes and `chunkChanged` for chunks that load or unload. The core can't see either.
+- `clear` returns the sections to redraw, for turning the light off in the settings.
+- Starting a light again while it fades out carries on from its current strength.
+- The clock given to `update` must never go back. Use `Util.getMillis()`.
+- Known limit: in tight clutter a block can jump by a few levels when the light enters a new block, because the way around is measured between block centres.
 
 **Drawing, step 1: block light.** When Minecraft draws a block it asks `LevelRenderer.getLightColor` how bright it is. We answer with our light when it is brighter, do the same for entities and the held item, and redraw the chunk sections the light touches.
 
@@ -45,6 +59,23 @@ Light that comes from the wand tip and moves smoothly with you, on Fabric, NeoFo
 - 60 frames a second or better with 8 lights moving, measured on this Mac
 - At most one update of the same light every 50 ms, and none when it hasn't moved
 - Settings: off, fast, smooth
+
+## Measured
+
+Apple M4, `java -cp common/build/classes/java/main tools/light/Benchmark.java`. One `update` of 8 lights with radius 14:
+
+| Case | Median | 95th percentile | Worst |
+|---|---|---|---|
+| Open space, none moving | under 0.001 ms | under 0.001 ms | under 0.001 ms |
+| Open space, moving within a block | 0.26 ms | 0.27 ms | 1.4 ms |
+| Open space, all changing block | 3.5 ms | 3.8 ms | 4.7 ms |
+| Cave, none moving | under 0.001 ms | under 0.001 ms | 0.01 ms |
+| Cave, moving within a block | 0.25 ms | 0.26 ms | 1.3 ms |
+| Cave, all changing block | 3.2 ms | 3.4 ms | 4.8 ms |
+
+A million `level` reads take 24 ms with 8 lights, about 24 ns each, and 0.7 ms with none. Numbers go up when the Mac is busy.
+
+The benchmark uses made-up blocks, so it leaves out Minecraft's own block lookups. A one-off timing with real blocks on a Fabric test server, with all 8 changing block, took 6.2 ms median and 8.5 ms at the 95th percentile. The client has not been measured.
 
 ## Order
 
