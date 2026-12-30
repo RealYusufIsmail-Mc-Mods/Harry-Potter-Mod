@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Fabric and Forge versions, next to NeoForge
+- The Phoenix Wand is a carved 3D wand. The other six are still flat
 
 ### Changed
 - Your selected spell and starter kit now survive death

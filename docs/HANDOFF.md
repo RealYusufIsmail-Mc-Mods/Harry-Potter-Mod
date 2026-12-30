@@ -8,14 +8,15 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 - Everything left to do is a GitHub issue, #12 to #50, in the milestones 0.0.6, Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order.
 - All the 0.0.6 bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. None of it has been seen in game.
 - The player wiki is built from the mod's files (#28, `docs/wiki.md`). It isn't online.
+- The Phoenix Wand is the first 3D wand (#31, `docs/wands.md`). The user has to see it before the other six (#32) start.
 
 ## Next
 
 1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0. Start with one finished wand (#31) and the light core (#34), so the user can try them before the rest.
+3. 0.1.0. The light core (#34), then Lumos and Nox (#35). The other wands (#32) wait for the user's answer on #31.
 
-Waiting for the user: licence and sound sources (#24), public or private repo (#27).
+Waiting for the user: licence and sound sources (#24), public or private repo (#27), and whether they like the Phoenix Wand (#31).
 
 ## Decisions
 
@@ -45,6 +46,14 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
 
 ## Done (newest first)
+
+### 30 December 2026: the first 3D wand (#31)
+
+- `tools/wands` writes the Phoenix Wand's model, texture and wiki icon, and a preview sheet. The generator owns those files, so the wand is no longer in `HarryPotterItemModelProvider`.
+- Model boxes turn 22.5 degrees, never 45. At 45 degrees Minecraft picks each section's light at random, which left dark patches that only the real client showed.
+- Checked: screenshots from a real client on each loader, taken by a temporary script: both hands, third person, item frame, dropped and hotbar. The generator gives the same files twice.
+- `:forge:runClient` couldn't open on a Mac, because `-XstartOnFirstThread` was missing. It's in `forge/build.gradle` now.
+- With the Mac's display asleep, the NeoForge client stops at "Failed to locate a primary monitor". Set `earlyWindowControl = false` in `neoforge/run/config/fml.toml`, or wake the display.
 
 ### 30 December 2026: player wiki, and the bugs it found (#28, #55)
 

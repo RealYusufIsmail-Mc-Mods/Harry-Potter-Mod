@@ -21,8 +21,7 @@ class WandTest(unittest.TestCase):
         for element in model["elements"]:
             for value in element["from"] + element["to"]:
                 self.assertTrue(-16 <= value <= 32, value)
-            if "rotation" in element:
-                self.assertIn(element["rotation"]["angle"], (-45, -22.5, 0, 22.5, 45))
+            self.assertIn(element["rotation"]["angle"], (-22.5, 22.5), "a face at 45 degrees is lit at random")
             for face in element["faces"].values():
                 self.assertIn(face["texture"].lstrip("#"), model["textures"])
                 self.assertTrue(all(0 <= v <= 16 for v in face["uv"]), face["uv"])

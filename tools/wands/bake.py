@@ -20,12 +20,13 @@ SHAFT_STEP = 0.05
 # sections for each turn of a carved spiral
 TWIST_STEPS = 7
 
-# box axis, turned by 45 degrees, then face name and the facet it shows (0 = east, 2 = south)
+# box axis, turn, then face name and the facet it shows (facet 0 is just south of east)
+# No face may sit at 45 degrees: it is as near one axis as the next, so Minecraft lights each section differently
 BOXES = (
-    ("x", False, (("east", 0), ("west", 4))),
-    ("z", False, (("south", 2), ("north", 6))),
-    ("x", True, (("east", 7), ("west", 3))),
-    ("z", True, (("south", 1), ("north", 5))),
+    ("x", -22.5, (("east", 0), ("west", 4))),
+    ("x", 22.5, (("east", 7), ("west", 3))),
+    ("z", 22.5, (("south", 1), ("north", 5))),
+    ("z", -22.5, (("south", 2), ("north", 6))),
 )
 
 VANILLA_HANDLE = (3.0, 3.0, 8.0)
@@ -137,7 +138,7 @@ def elements(wand, shade):
         above = parts[i + 1] if i + 1 < len(parts) else None
         x, z = 8 + part["x"], 8 + part["z"]
         wide, thin = part["width"] / 2, part["width"] / 2 * NARROW
-        for k, (axis, turned, faces) in enumerate(BOXES):
+        for k, (axis, angle, faces) in enumerate(BOXES):
             half_x, half_z = (wide, thin) if axis == "x" else (thin, wide)
             low, high = base + part["from"], base + part["to"]
             cap_down = not covers(below, part)
@@ -149,10 +150,9 @@ def elements(wand, shade):
             element = {
                 "from": [number(x - half_x), number(low), number(z - half_z)],
                 "to": [number(x + half_x), number(high), number(z + half_z)],
+                "rotation": {"origin": [number(x), number(low), number(z)], "axis": "y", "angle": angle},
                 "faces": {},
             }
-            if turned:
-                element["rotation"] = {"origin": [number(x), number(low), number(z)], "axis": "y", "angle": 45}
             for name, facet in faces:
                 element["faces"][name] = {"uv": side_uv(facet, part["from"], part["to"], half), "texture": "#wood"}
             if cap_up:
@@ -383,8 +383,6 @@ def texture(wand):
         turn = (np.arange(fine_w) + 0.5) / fine_w
         position = (strip + 1) * half - (np.arange(fine_h) + 0.5) / fine_h * half
         turn, position = np.meshgrid(turn, position)
-        # facet 0 is centred on angle zero, so its left edge sits half a facet before it
-        turn = turn - 1 / 16
         value = wood_values(wand, turn, position)
         if wand.get("twist"):
             value = 0.64 + (value - 0.64) * (1 - 0.45 * twist_fade(wand["twist"], position))

@@ -20,7 +20,7 @@ You need Python 3.9 or newer, numpy and Pillow.
 
 A wand made here must not also be in `HarryPotterItemModelProvider`, or two files claim one path.
 
-The preview is drawn with vanilla's lighting. NeoForge and Forge may shade the slanted faces a little more smoothly. Check a change in game too.
+The preview is drawn with vanilla's lighting, but check a change in game too. The first version had dark patches that only the real client showed.
 
 ## A wand's data
 
@@ -33,10 +33,10 @@ Each wand is a dictionary in `tools/wands/wand_data.py`, listed in `WANDS`. Leng
 | `rings` | Cross sections from pommel to tip: position, width, x offset, z offset and carving. The last position is the length |
 | `grip_centre` | The position that sits in the hand |
 | `shaft`, `tip` | Where the knife-cut shaft and the rounded tip begin |
-| `twist` | Optional. Winds the grip off centre like a rope |
+| `twist` | Optional. A spiral carved into the grip: where it starts and ends, how far it leans off centre, turns for each unit and how dark the groove is |
 | `wood` | Colours from darkest (0) to lightest (1) |
 | `grain` | Grain lines, how far they wander and how dark they are, colour drift, pores, scratches and knots |
 
 The offsets bend the wand. The carving is `GROOVE` (a dark cut with a light lip), `CREST` (a worn high edge) or `PLAIN`. The generator adds sections between rings where the width changes, so the taper doesn't step.
 
-Item models can only turn a box on one axis, so each section is four boxes making an octagon.
+Item models can only turn a box on one axis, so each section is four boxes making an octagon. They turn 22.5 degrees, never 45: Minecraft lights a face by its nearest axis, and at 45 degrees that is a tie, so sections go light or dark at random.
