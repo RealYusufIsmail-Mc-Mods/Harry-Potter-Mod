@@ -6,12 +6,13 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 - #11 is merged: the mod runs on Fabric, NeoForge and Forge from one codebase, and 12 GameTests pass on each. #7 and #9 stay open until the client check (#23).
 - Everything left to do is a GitHub issue, #12 to #50, in the milestones 0.0.6, Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order.
-- All the 0.0.6 bugs (#12 to #22) are fixed in code, with a GameTest for each. None of it has been seen in game.
+- All the 0.0.6 bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. None of it has been seen in game.
+- The player wiki is built from the mod's files (#28, `docs/wiki.md`). It isn't online.
 
 ## Next
 
 1. Before a release, the user has to play it (#23) and answer #24 and #27.
-2. The player wiki (#28). It can be built at any time, but going online (#29) waits for #27.
+2. The wiki goes online (#29) after #27 is answered.
 3. 0.1.0. Start with one finished wand (#31) and the light core (#34), so the user can try them before the rest.
 
 Waiting for the user: licence and sound sources (#24), public or private repo (#27).
@@ -31,6 +32,8 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 ## Needs a client check
 
+- `/handbook 0` to `6`, spell book tooltips and the cast message read well. `/diagonalley` puts you on the street.
+- A villager next to an enchanting table becomes a wandmaker and sells wands.
 - Everything, on each loader. Nobody has played the mod since work restarted.
 - The mana bar follows casting, regeneration, potions and `/mana`, and is right after joining, dying and using a portal. Particles only show for a cast that works.
 - The mana bar and F1, the spell selector, learning a book, the Avada Kedavra projectile, and changing dimension.
@@ -42,6 +45,13 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
 
 ## Done (newest first)
+
+### 30 December 2026: player wiki, and the bugs it found (#28, #55)
+
+- The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages. GitHub fails a PR when that file is out of date or a link is broken.
+- Reading every spell for the wiki found bugs: villagers could never become wandmakers, `/diagonalley` landed at height 2, Petrificus Totalus launched its target, lifted items never fell, Expelliarmus emptied the wrong hand, and the handbook described things that don't exist.
+- Left as it is: walking gives as much mana as standing (#56). Mr. Ollivander only sells two level 5 trades (#46). Avada Kedavra kills Creative players and wears the main hand item even when the wand is in the other hand (#48).
+- Checked: 43 GameTests on each loader, `build`, `runData`, the link check, and pages at phone and desktop size in a browser. Not seen in game.
 
 ### 30 December 2026: upload command (#25)
 

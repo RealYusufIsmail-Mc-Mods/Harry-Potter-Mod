@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Command to locate and teleport to naturally generated Diagon Alley mini-city.
@@ -59,13 +60,14 @@ public class DiagonAlleyCommand {
 
             if (pair != null) {
                 BlockPos structurePos = pair.getFirst();
-                int distance = (int) Math.sqrt(playerPos.distSqr(structurePos));
+                BlockPos landing = landingSpot(level, structurePos);
+                int distance = (int) Math.sqrt(playerPos.distSqr(landing));
 
                 // Teleport player to the structure
                 player.teleportTo(level,
-                    structurePos.getX() + 0.5,
-                    structurePos.getY() + 2,
-                    structurePos.getZ() + 0.5,
+                    landing.getX() + 0.5,
+                    landing.getY(),
+                    landing.getZ() + 0.5,
                     0, 0);
 
                 player.displayClientMessage(
@@ -74,19 +76,25 @@ public class DiagonAlleyCommand {
                 );
 
                 HarryPotterMod.LOGGER.info("Player {} teleported to Diagon Alley at {}",
-                    player.getName().getString(), structurePos);
+                    player.getName().getString(), landing);
 
                 return 1;
             }
         }
 
         // No structure found nearby
-        source.sendFailure(Component.literal("§c✗ No Diagon Alley found within 1600 blocks!"));
+        source.sendFailure(Component.literal("§c✗ No Diagon Alley found near you!"));
         source.sendFailure(Component.literal("§e§lDid you create a NEW world?"));
         source.sendFailure(Component.literal("§7Structures only generate in newly-explored chunks."));
         source.sendFailure(Component.literal("§7Try exploring plains biomes, or create a fresh world!"));
 
         return 0;
+    }
+
+    public static BlockPos landingSpot(ServerLevel level, BlockPos structurePos) {
+        BlockPos street = structurePos.offset(8, 0, 8);
+        level.getChunkAt(street);
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, street);
     }
 }
 

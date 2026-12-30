@@ -364,6 +364,7 @@
       "mana": 15,
       "usesWandPower": false,
       "values": {
+        "PICK_UP_DELAY_TICKS": 40,
         "RANGE": 10.0
       }
     },

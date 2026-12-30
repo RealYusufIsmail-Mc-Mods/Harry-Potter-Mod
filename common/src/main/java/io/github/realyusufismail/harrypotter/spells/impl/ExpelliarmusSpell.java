@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 public class ExpelliarmusSpell extends Spell {
 
     private static final double RANGE = 10;
+    private static final int PICK_UP_DELAY_TICKS = 40;
 
     public ExpelliarmusSpell() {
         super("expelliarmus", 15, 60, SpellType.CHARM); // 15 mana, 3 second cooldown
@@ -68,6 +69,7 @@ public class ExpelliarmusSpell extends Spell {
                 knockbackDir.z * 0.5
             );
 
+            droppedItem.setPickUpDelay(PICK_UP_DELAY_TICKS);
             level.addFreshEntity(droppedItem);
             target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 

@@ -256,6 +256,12 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void diagonAlleyCommandLandsOnTheGround(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyCommandLandsOnTheGround(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void handbookListsEverySpell(GameTestHelper helper) {
         GameTestChecks.handbookListsEverySpell(helper);
         helper.succeed();

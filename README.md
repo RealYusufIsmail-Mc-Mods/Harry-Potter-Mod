@@ -45,6 +45,8 @@ You need JDK 21.
 ./gradlew :fabric:runClient     # starts the game with the mod, or use :neoforge or :forge
 ```
 
+The player wiki is built from the mod's own files. [docs/wiki.md](docs/wiki.md) says how.
+
 ## Work on it with Claude
 
 The repo is set up for Claude Code. [CLAUDE.md](CLAUDE.md) describes the code and [docs/HANDOFF.md](docs/HANDOFF.md) says what is happening now. The shared skills and tools come from [Mod-Claude-Setup](https://github.com/RealYusufIsmail-Mc-Mods/Mod-Claude-Setup), which has a short install step for each computer.

@@ -40,7 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Villagers can become wandmakers: place an enchanting table near one without a job
 - Petrificus Totalus no longer launches its target into the air
 - Items lifted by Wingardium Leviosa come back down
-- Expelliarmus takes the item in the main hand and leaves a raised shield alone
+- Expelliarmus takes the item in the main hand and leaves a raised shield alone. The item can't be picked up for 2 seconds
+- `/diagonalley` puts you on the street instead of deep underground
 
 ## [0.0.5.1] - 02/02/2026
 

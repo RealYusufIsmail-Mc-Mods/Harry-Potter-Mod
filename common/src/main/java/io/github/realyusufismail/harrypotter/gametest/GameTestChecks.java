@@ -42,6 +42,7 @@ import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import io.github.realyusufismail.harrypotter.commands.DiagonAlleyCommand;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -697,7 +698,20 @@ public final class GameTestChecks {
 
         helper.assertTrue(target.getMainHandItem().isEmpty(), "The target kept the sword");
         helper.assertTrue(target.getOffhandItem().is(Items.SHIELD), "The target lost the shield");
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, target.getBoundingBox().inflate(3),
+                item -> item.getItem().is(Items.IRON_SWORD) && item.hasPickUpDelay()).size() == 1,
+                "The sword can be picked up at once");
         clearArea(helper, target);
+    }
+
+    public static void diagonAlleyCommandLandsOnTheGround(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(3, 5, 3), Blocks.STONE);
+        BlockPos ground = helper.absolutePos(new BlockPos(3, 5, 3));
+
+        BlockPos landing = DiagonAlleyCommand.landingSpot(helper.getLevel(), ground.offset(-8, 0, -8).atY(0));
+
+        helper.assertTrue(landing.getY() > ground.getY(), "The command lands below the ground");
+        helper.assertFalse(helper.getLevel().getBlockState(landing.below()).isAir(), "The command lands in mid-air");
     }
 
     public static void handbookListsEverySpell(GameTestHelper helper) {

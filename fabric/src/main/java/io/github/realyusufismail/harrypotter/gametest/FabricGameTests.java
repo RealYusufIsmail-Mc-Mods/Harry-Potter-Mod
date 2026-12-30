@@ -257,6 +257,12 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void diagonAlleyCommandLandsOnTheGround(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyCommandLandsOnTheGround(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void handbookListsEverySpell(GameTestHelper helper) {
         GameTestChecks.handbookListsEverySpell(helper);
         helper.succeed();

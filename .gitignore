@@ -25,3 +25,5 @@ run-data
 
 repo
 .DS_Store
+# python
+__pycache__

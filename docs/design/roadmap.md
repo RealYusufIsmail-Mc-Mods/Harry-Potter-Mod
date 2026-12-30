@@ -23,6 +23,7 @@ Every item is a GitHub issue, grouped by milestone. The issue holds the details,
 - [x] Duels can be won, and stats are recorded (#18)
 - [x] Diagon Alley generates once (#22)
 - [x] One command uploads all three jars, and a tag makes a GitHub release (#25)
+- [x] Villagers become wandmakers, and other bugs found while writing the wiki (#55)
 - [ ] Before release: client check (#23), licence, sounds and fan notice (#24), public or private repo (#27)
 - [ ] Release (#26)
 
@@ -30,7 +31,8 @@ Every item is a GitHub issue, grouped by milestone. The issue holds the details,
 
 Not tied to a version of the mod.
 
-- [ ] Build it (#28), put it online (#29), and show the wands in 3D (#30)
+- [x] Build it (#28)
+- [ ] Put it online (#29), and show the wands in 3D (#30)
 
 ## 0.1.0: wands and light
 
@@ -46,6 +48,7 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 
 - [ ] The wand chooses you (#42), wood and core matter (#43), loyalty and the Elder Wand (#44)
 - [ ] Every spell book and potion in survival (#45), and one trade list (#46)
+- [ ] Mana while walking (#56)
 - [ ] Diagon Alley rebuilt from templates (#47)
 - [ ] Spells act as they do in the books (#48)
 - [ ] Lore notes updated after the HBO season ends on 7 February 2027 (#49)

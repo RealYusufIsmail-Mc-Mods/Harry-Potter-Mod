@@ -37,6 +37,28 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
+      - name: Check the generated files are up to date
+        run: |
+          ./gradlew :neoforge:runData
+          git add --intent-to-add wiki/data common/src/generated/resources ':!common/src/generated/resources/.cache'
+          git diff --exit-code -- wiki/data common/src/generated/resources ':!common/src/generated/resources/.cache'
+
+  wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the wiki and check its links
+        run: |
+          python tools/wiki/build.py
+          python tools/wiki/check_links.py
+
   gametest:
     runs-on: ubuntu-latest
     strategy:
