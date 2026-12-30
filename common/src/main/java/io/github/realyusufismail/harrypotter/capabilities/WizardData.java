@@ -79,8 +79,8 @@ public class WizardData {
 
     public void copyFrom(WizardData other, boolean keepEverything, HolderLookup.Provider provider) {
         load(other.save(provider), provider);
-        stats.endDuel();
         if (!keepEverything) {
+            stats.endDuel();
             mana.setMana(mana.getMaxMana());
             mana.setLumosActive(false);
         }

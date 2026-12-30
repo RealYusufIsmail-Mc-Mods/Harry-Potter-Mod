@@ -38,6 +38,8 @@ public class WizardStatsCommand {
         player.sendSystemMessage(Component.literal("§7Title: §e" + title));
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§7Spells Cast: §b" + spellsCast));
+        player.sendSystemMessage(Component.literal("§7Magic Kills: §4"
+                + WizardStatsHelper.getStats(player).getKillsWithMagic()));
         player.sendSystemMessage(Component.literal("§7Duels Won: §a" + duelsWon));
         player.sendSystemMessage(Component.literal("§7Duels Lost: §c" + duelsLost));
 

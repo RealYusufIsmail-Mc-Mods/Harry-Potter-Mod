@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellAfterEffects;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,7 +56,7 @@ public class SectumsempraSpell extends Spell {
         }
 
         // Deal initial slashing damage
-        target.hurt(level.damageSources().magic(), INITIAL_DAMAGE * power);
+        hurt(player, target, level.damageSources().magic(), INITIAL_DAMAGE * power);
 
         // Apply bleeding effect (using Wither as damage-over-time)
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
@@ -64,6 +65,7 @@ public class SectumsempraSpell extends Spell {
             1,   // Wither II
             false, true, true
         ));
+        SpellAfterEffects.start(player, target, scaleTicks(BLEED_DURATION_TICKS, power));
 
         // Additional visual blood effect - knockback
         Vec3 knockbackDir = target.position().subtract(player.position()).normalize();

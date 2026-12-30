@@ -6,11 +6,11 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 - #11 is merged: the mod runs on Fabric, NeoForge and Forge from one codebase, and 12 GameTests pass on each. #7 and #9 stay open until the client check (#23).
 - Everything left to do is a GitHub issue, #12 to #50, in the milestones 0.0.6, Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order.
-- The quick fixes (#20, #15, #14, #21) are done, with a GameTest for each. So is casting (#13, #16, #19, #17). Mana and spell syncing (#12) is done too. Duels and stats (#18) are next.
+- All the 0.0.6 bugs (#12 to #22) are fixed in code, with a GameTest for each. None of it has been seen in game.
 
 ## Next
 
-1. #18, then #22.
+1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The player wiki (#28). It can be built at any time, but going online (#29) waits for #27.
 3. 0.1.0. Start with one finished wand (#31) and the light core (#34), so the user can try them before the rest.
 
@@ -34,12 +34,33 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - Everything, on each loader. Nobody has played the mod since work restarted.
 - The mana bar follows casting, regeneration, potions and `/mana`, and is right after joining, dying and using a portal. Particles only show for a cast that works.
 - The mana bar and F1, the spell selector, learning a book, the Avada Kedavra projectile, and changing dimension.
+- Diagon Alley in a new world: the street is complete, with one Mr. Ollivander, and flying towards it doesn't stutter.
+- A duel between two players, ended by a death and by leaving.
 - How wand power feels in play: the Basic Wand halves spells and the Elder Wand triples them.
 - A shipped jar on a real server, on each loader. The GameTests only run the development setup.
 - A world from 0.0.5.1 still has its mana, spells and karma.
 - Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
 
 ## Done (newest first)
+
+### 30 December 2026: upload command (#25)
+
+- `publishCurseForge` uploads the three jars, `curseForgeDryRun` only shows them, and `release.yml` makes a GitHub release from a tag. CurseForgeGradle stays on 1.1.28, because newer versions need Java 25.
+- Checked: the dry run, and the errors for no token and an unreleased changelog. Not checked: a real upload, and the workflow on GitHub.
+
+### 30 December 2026: Diagon Alley (#22)
+
+- Every placement is limited to the area the call is given, and the paving depends on the position. The entrance arch moved two blocks in, because it stood outside the structure's box.
+- The test builds the street chunk by chunk and in one go, and compares them. Before, it placed 2.6 million blocks outside its area.
+- Checked: 31 GameTests on each loader and `build`. Not seen in a world.
+
+### 30 December 2026: duels and stats (#18)
+
+- Dying in any way or leaving loses a duel. Two mixins do it (`ServerPlayer.die`, `PlayerList.remove`), so there is no event for each loader. A server that stops gives nobody a loss.
+- A kill by the spell's hit counts as a magic kill, and so does later burning or bleeding (`SpellAfterEffects`). The last caster gets it.
+- An independent review of this and #22 is closed: dead players can't start a duel, armour stands survive Avada Kedavra, and a flying Ender Dragon counts.
+- Left as it is: a server crash could count as one player leaving a duel, and a street half built by 0.0.5.1 could get a second arch or Mr. Ollivander.
+- Checked: 36 GameTests on each loader and `build`. Not checked with two real players.
 
 ### 30 December 2026: the screen matches the server (#12)
 

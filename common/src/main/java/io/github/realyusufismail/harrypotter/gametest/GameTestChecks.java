@@ -1,11 +1,14 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsCapability;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
@@ -13,8 +16,10 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
+import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
+import io.github.realyusufismail.harrypotter.events.PlayerTickHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
@@ -28,6 +33,7 @@ import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
+import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.commands.CommandSourceStack;
@@ -36,23 +42,32 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.npc.Villager;
@@ -61,19 +76,28 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public final class GameTestChecks {
@@ -433,6 +457,179 @@ public final class GameTestChecks {
         helper.assertValueEqual(sent.size(), 3, "packets after the first try could not be sent");
     }
 
+    public static void beatingTheOpponentEndsTheDuel(GameTestHelper helper) {
+        ServerPlayer winner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer loser = helper.makeMockServerPlayerInLevel();
+        WizardStatsHelper.startDuel(winner, loser);
+
+        loser.die(loser.damageSources().magic());
+
+        assertDuelOver(helper, winner, loser);
+        leave(winner);
+        leave(loser);
+    }
+
+    public static void leavingEndsTheDuel(GameTestHelper helper) {
+        ServerPlayer winner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer leaver = helper.makeMockServerPlayerInLevel();
+        WizardStatsHelper.startDuel(leaver, winner);
+
+        leave(leaver);
+
+        assertDuelOver(helper, winner, leaver);
+        CompoundTag saved = helper.getLevel().getServer().getPlayerList().load(leaver).orElseThrow();
+        helper.assertValueEqual(saved.getCompound(HarryPotterMod.MODID).getCompound("wizard_stats").getInt("duelsLost"),
+                1, "saved duels lost after leaving");
+        leave(winner);
+    }
+
+    public static void duelSurvivesLeavingTheEnd(GameTestHelper helper, ServerPlayer player, ServerPlayer returned) {
+        WizardStatsHelper.startDuel(player, helper.makeMockServerPlayerInLevel());
+        ServerPlayer opponent = helper.getLevel().getServer().getPlayerList()
+                .getPlayer(WizardStatsHelper.getStats(player).getDuelOpponent());
+
+        returned.restoreFrom(player, true);
+
+        helper.assertTrue(WizardStatsHelper.isInDuel(returned), "Leaving the End dropped one side of the duel");
+        leave(opponent);
+    }
+
+    public static void spellsAndMagicKillsCount(GameTestHelper helper, ServerPlayer player, ServerPlayer rejoined) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "stupefy");
+        player.setXRot(-90);
+        useWand(helper, player);
+        WizardStatsCapability stats = WizardStatsHelper.getStats(player);
+        helper.assertValueEqual(stats.getSpellsCast(), 0, "spells cast after a failed cast");
+
+        player.setXRot(0);
+        Husk target = spawnTarget(helper);
+        target.setHealth(1);
+        useWand(helper, player);
+        helper.assertValueEqual(stats.getSpellsCast(), 1, "spells cast");
+        helper.assertValueEqual(stats.getSpellMastery("stupefy"), 1, "Stupefy uses");
+        helper.assertValueEqual(stats.getKillsWithMagic(), 1, "magic kills");
+        clearArea(helper, target);
+
+        rejoined.load(player.saveWithoutId(new CompoundTag()));
+        WizardStatsCapability loaded = WizardStatsHelper.getStats(rejoined);
+        helper.assertValueEqual(loaded.getSpellsCast(), 1, "spells cast after rejoining");
+        helper.assertValueEqual(loaded.getKillsWithMagic(), 1, "magic kills after rejoining");
+        player.restoreFrom(rejoined, false);
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills after death");
+    }
+
+    public static void killingCurseIsARealDeath(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "avada_kedavra");
+        Husk target = spawnTarget(helper);
+        target.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+        target.setDropChance(EquipmentSlot.MAINHAND, 2);
+        shootKillingCurse(helper, player);
+
+        helper.assertTrue(target.isDeadOrDying(), "The killing curse did not kill");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills");
+        helper.assertFalse(helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(),
+                item -> item.getItem().is(Items.STICK)).isEmpty(), "The target died without dropping its items");
+        clearArea(helper, target);
+    }
+
+    public static void deadPlayersCannotStartADuel(GameTestHelper helper) {
+        ServerPlayer challenger = helper.makeMockServerPlayerInLevel();
+        ServerPlayer challenged = helper.makeMockServerPlayerInLevel();
+        challenged.addTag("challenged");
+        for (ServerPlayer dead : List.of(challenger, challenged)) {
+            runCommand(challenger, "duel @a[tag=challenged,limit=1]");
+            dead.setHealth(0);
+            runCommand(challenged, "duel accept");
+            helper.assertFalse(WizardStatsHelper.isInDuel(challenger) || WizardStatsHelper.isInDuel(challenged),
+                    "A duel started with a dead player");
+            dead.setHealth(20);
+        }
+
+        runCommand(challenger, "duel @a[tag=challenged,limit=1]");
+        runCommand(challenged, "duel accept");
+        helper.assertTrue(WizardStatsHelper.isInDuel(challenger) && WizardStatsHelper.isInDuel(challenged),
+                "The duel did not start");
+        leave(challenger);
+        leave(challenged);
+    }
+
+    public static void lastingSpellDamageCounts(GameTestHelper helper, ServerPlayer player) {
+        WizardStatsCapability stats = WizardStatsHelper.getStats(player);
+        DamageSources sources = helper.getLevel().damageSources();
+        Map<String, DamageSource> spells = Map.of("incendio", sources.onFire(), "sectumsempra", sources.wither());
+        int kills = 0;
+        for (Map.Entry<String, DamageSource> spell : spells.entrySet()) {
+            aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), spell.getKey());
+            Husk target = spawnTarget(helper);
+            useWand(helper, player);
+            helper.assertTrue(target.isAlive() && target.getHealth() < target.getMaxHealth(), spell.getKey() + " missed");
+            target.invulnerableTime = 0;
+            target.setHealth(1);
+            target.hurt(spell.getValue(), 5);
+            helper.assertTrue(target.isDeadOrDying(), "The target survived " + spell.getKey());
+            PlayerTickHandler.onPlayerTick(player);
+            PlayerTickHandler.onPlayerTick(player);
+            helper.assertValueEqual(stats.getKillsWithMagic(), ++kills, "magic kills after " + spell.getKey());
+            clearArea(helper, target);
+        }
+    }
+
+    public static void otherDeathsAreNotMagicKills(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "incendio");
+        Husk target = spawnTarget(helper);
+        useWand(helper, player);
+        target.invulnerableTime = 0;
+        target.setHealth(1);
+        target.hurt(helper.getLevel().damageSources().fall(), 5);
+        PlayerTickHandler.onPlayerTick(player);
+        helper.assertTrue(target.isDeadOrDying(), "The target survived the fall");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 0, "magic kills after a fall");
+        clearArea(helper, target);
+    }
+
+    public static void killingCurseSparesArmourStands(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "avada_kedavra");
+        ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, new Vec3(4.5, 2, 5.5));
+        shootKillingCurse(helper, player);
+
+        helper.assertTrue(stand.isAlive(), "The killing curse destroyed an armour stand");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 0, "magic kills");
+        clearArea(helper, stand);
+    }
+
+    public static void dragonCountsAsAMagicKill(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "reducto");
+        EnderDragon dragon = helper.spawn(EntityType.ENDER_DRAGON, new Vec3(4.5, 2, 5.5));
+        dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
+        dragon.setHealth(1);
+        useWand(helper, player);
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills");
+        clearArea(helper, dragon);
+    }
+
+    public static void diagonAlleyStaysInItsChunk(GameTestHelper helper) {
+        var alley = new DiagonAlleyStructure.DiagonAlleyPiece(new BlockPos(8, 70, 8), RandomSource.create(1));
+        BoundingBox bounds = alley.getBoundingBox();
+        AlleyBlocks whole = new AlleyBlocks();
+        whole.place(helper, alley, bounds, 1);
+
+        AlleyBlocks byChunk = new AlleyBlocks();
+        ChunkPos.rangeClosed(new ChunkPos(bounds.minX() >> 4, bounds.minZ() >> 4),
+                new ChunkPos(bounds.maxX() >> 4, bounds.maxZ() >> 4)).forEach(chunk -> {
+                    BoundingBox box = new BoundingBox(chunk.getMinBlockX(), 0, chunk.getMinBlockZ(),
+                            chunk.getMaxBlockX(), 255, chunk.getMaxBlockZ());
+                    byChunk.place(helper, alley, box, chunk.toLong());
+                });
+
+        helper.assertValueEqual(whole.outside + byChunk.outside, 0, "blocks placed outside the given area");
+        helper.assertValueEqual(byChunk.villagers, 1, "villagers in the street");
+        helper.assertValueEqual(byChunk.count(Blocks.CHEST), 1L, "chests in the street");
+        helper.assertValueEqual(byChunk.count(Blocks.ENCHANTING_TABLE), 1L, "wandmaker job sites in the street");
+        helper.assertTrue(byChunk.blocks.equals(whole.blocks), "The street differs when built chunk by chunk");
+        helper.assertTrue(byChunk.blocks.keySet().stream().anyMatch(pos -> pos.getZ() == bounds.minZ()
+                && byChunk.blocks.get(pos).is(Blocks.LANTERN)), "The entrance arch is missing");
+    }
+
     private static <T> void assertRegistered(GameTestHelper helper, Registry<T> registry,
                                              RegistrationProvider<T> provider, int expected) {
         helper.assertValueEqual(provider.getEntries().size(), expected,
@@ -493,6 +690,25 @@ public final class GameTestChecks {
         return data;
     }
 
+    private static void shootKillingCurse(GameTestHelper helper, ServerPlayer player) {
+        AvadaKedavraEntity curse = new AvadaKedavraEntity(helper.getLevel(), player);
+        curse.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
+        curse.shoot(0, 0, 1, 1.5f, 0);
+        for (int tick = 0; tick < 10 && !curse.isRemoved(); tick++) {
+            curse.tick();
+        }
+        helper.assertTrue(curse.isRemoved(), "The killing curse hit nothing");
+    }
+
+    private static void runCommand(ServerPlayer player, String command) {
+        try {
+            player.server.getCommands().getDispatcher()
+                    .execute(command, player.createCommandSourceStack().withPermission(2));
+        } catch (CommandSyntaxException e) {
+            throw new GameTestAssertException("/" + command + ": " + e.getMessage());
+        }
+    }
+
     private static Husk spawnTarget(GameTestHelper helper) {
         Husk target = helper.spawn(EntityType.HUSK, new Vec3(4.5, 2, 5.5));
         target.setNoAi(true);
@@ -515,6 +731,21 @@ public final class GameTestChecks {
         helper.getLevel().getEntitiesOfClass(Entity.class, helper.getBounds(), entity -> !(entity instanceof Player))
                 .forEach(Entity::discard);
         BlockPos.betweenClosed(0, 1, 0, 7, 7, 7).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.AIR));
+    }
+
+    private static void assertDuelOver(GameTestHelper helper, ServerPlayer winner, ServerPlayer loser) {
+        helper.assertFalse(WizardStatsHelper.isInDuel(winner), "The winner is still in a duel");
+        helper.assertFalse(WizardStatsHelper.isInDuel(loser), "The loser is still in a duel");
+        helper.assertValueEqual(WizardStatsHelper.getDuelsWon(winner), 1, "duels won by the winner");
+        helper.assertValueEqual(WizardStatsHelper.getDuelsLost(winner), 0, "duels lost by the winner");
+        helper.assertValueEqual(WizardStatsHelper.getDuelsWon(loser), 0, "duels won by the loser");
+        helper.assertValueEqual(WizardStatsHelper.getDuelsLost(loser), 1, "duels lost by the loser");
+    }
+
+    private static void leave(ServerPlayer player) {
+        if (player.server.getPlayerList().getPlayer(player.getUUID()) == player) {
+            player.server.getPlayerList().remove(player);
+        }
     }
 
     private static void assertSynced(GameTestHelper helper, ServerPlayer player, ServerPlayer screen, int packets,
@@ -635,6 +866,40 @@ public final class GameTestChecks {
             return GsonHelper.parse(new InputStreamReader(stream, StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    private static final class AlleyBlocks {
+        private final Map<BlockPos, BlockState> blocks = new HashMap<>();
+        private int outside;
+        private int villagers;
+
+        private void place(GameTestHelper helper, StructurePiece piece, BoundingBox box, long seed) {
+            WorldGenLevel level = (WorldGenLevel) Proxy.newProxyInstance(WorldGenLevel.class.getClassLoader(),
+                    new Class<?>[]{WorldGenLevel.class}, (proxy, method, args) -> {
+                        if (args != null && args.length > 1 && args[0] instanceof BlockPos pos
+                                && args[1] instanceof BlockState state) {
+                            outside += box.isInside(pos) ? 0 : 1;
+                            blocks.put(pos.immutable(), state);
+                            return true;
+                        }
+                        if (args != null && args.length > 0 && args[0] instanceof Villager) {
+                            villagers++;
+                            return method.getReturnType() == boolean.class ? true : null;
+                        }
+                        if (method.getReturnType() == ServerLevel.class) {
+                            return helper.getLevel();
+                        }
+                        if (List.class.isAssignableFrom(method.getReturnType())) {
+                            return List.of();
+                        }
+                        throw new UnsupportedOperationException(method.toString());
+                    });
+            piece.postProcess(level, null, null, RandomSource.create(seed), box, new ChunkPos(0), BlockPos.ZERO);
+        }
+
+        private long count(Block block) {
+            return blocks.values().stream().filter(state -> state.is(block)).count();
         }
     }
 }

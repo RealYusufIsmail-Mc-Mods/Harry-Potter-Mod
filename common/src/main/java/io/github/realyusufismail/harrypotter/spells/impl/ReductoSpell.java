@@ -50,7 +50,7 @@ public class ReductoSpell extends Spell {
         // FIRST: Check for entities in cone (priority over blocks)
         LivingEntity target = SpellTargets.findLiving(player, 15, 0.85);
         if (target != null) {
-            target.hurt(level.damageSources().explosion(player, player), DAMAGE * power);
+            hurt(player, target, level.damageSources().explosion(player, player), DAMAGE * power);
 
             // Strong knockback
             Vec3 knockbackDir = target.position().subtract(player.position()).normalize();

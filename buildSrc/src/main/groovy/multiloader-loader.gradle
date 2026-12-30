@@ -1,5 +1,8 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
 plugins {
     id 'multiloader-common'
+    id 'net.darkhax.curseforgegradle'
 }
 
 configurations {
@@ -26,5 +29,62 @@ processResources {
     from(configurations.commonResources)
     from(rootProject.file('common/src/generated/resources')) {
         exclude '.cache/**'
+    }
+}
+
+def curseForge = [
+        neoforge: [loader: 'NeoForge', jarTask: 'jar', requires: []],
+        fabric  : [loader: 'Fabric', jarTask: 'remapJar', requires: ['fabric-api']],
+        forge   : [loader: 'Forge', jarTask: 'jar', requires: []],
+][project.name]
+
+def curseForgeChangelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText
+        .map { '## [' + it.split(/(?m)^## \[/)[1].trim() }
+def curseForgeName = "Harry Potter Mod ${mod_version} (${curseForge.loader} ${minecraft_version})".toString()
+
+tasks.register('publishCurseForge', TaskPublishCurseForge) {
+    group = 'publishing'
+    description = 'Uploads this jar to CurseForge. Needs CURSEFORGE_TOKEN.'
+    notCompatibleWithConfigurationCache('holds the CurseForge token')
+    dependsOn(curseForge.jarTask)
+    disableVersionDetection()
+
+    def file = upload(curseforge_project_id, tasks.named(curseForge.jarTask).flatMap { it.archiveFile })
+    file.displayName = curseForgeName
+    file.changelog = curseForgeChangelog.get()
+    file.changelogType = 'markdown'
+    file.releaseType = 'release'
+    file.addGameVersion(minecraft_version)
+    file.addGameVersion('Client', 'Server')
+    file.addJavaVersion("Java ${java_version}")
+    file.addModLoader(curseForge.loader)
+    curseForge.requires.each { file.addRequirement(it) }
+
+    doFirst {
+        if (curseForgeChangelog.get().readLines().first() =~ /(?i)unreleased/) {
+            throw new GradleException('Set the release date in CHANGELOG.md first.')
+        }
+        apiToken = System.getenv('CURSEFORGE_TOKEN')
+        if (!apiToken) {
+            throw new GradleException('Set CURSEFORGE_TOKEN to upload to CurseForge.')
+        }
+    }
+}
+
+tasks.register('curseForgeDryRun') {
+    group = 'publishing'
+    description = 'Shows what publishCurseForge would upload. Sends nothing.'
+    def jar = tasks.named(curseForge.jarTask).flatMap { it.archiveFile }
+    def changelog = curseForgeChangelog
+    def lines = [
+            "CurseForge project ${curseforge_project_id}, ${curseForgeName}",
+            "  Minecraft ${minecraft_version}, Client, Server, Java ${java_version}, ${curseForge.loader}",
+            "  Needs: ${curseForge.requires.join(', ') ?: 'nothing'}",
+    ]*.toString()
+    inputs.file(jar)
+    doLast {
+        def file = jar.get().asFile
+        println((lines + "  File: ${file.name} (${file.length()} bytes)" + '  Changelog:'
+                + changelog.get().readLines().collect { "    $it" }).join('\n'))
     }
 }

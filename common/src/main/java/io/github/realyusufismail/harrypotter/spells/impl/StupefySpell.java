@@ -53,7 +53,7 @@ public class StupefySpell extends Spell {
         }
 
         // Apply damage
-        target.hurt(level.damageSources().magic(), DAMAGE * power);
+        hurt(player, target, level.damageSources().magic(), DAMAGE * power);
 
         // Apply stun effects (Slowness IV + Weakness II)
         target.addEffect(new MobEffectInstance(

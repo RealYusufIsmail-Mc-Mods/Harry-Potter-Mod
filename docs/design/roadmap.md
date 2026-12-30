@@ -20,9 +20,10 @@ Every item is a GitHub issue, grouped by milestone. The issue holds the details,
 - [x] Quick fixes: village data (#20), `/spell` permissions (#15), clearing spells (#14), wandmaker dialogue (#21)
 - [x] Casting: mana charged once (#13), a cooldown for each spell (#16), walls (#19), wand power (#17)
 - [x] Mana, known spells and selected spell on screen match the server (#12)
-- [ ] Duels can be won, and stats are recorded (#18)
-- [ ] Diagon Alley generates once (#22)
-- [ ] Before release: client check (#23), licence, sounds and fan notice (#24), upload command (#25), public or private repo (#27)
+- [x] Duels can be won, and stats are recorded (#18)
+- [x] Diagon Alley generates once (#22)
+- [x] One command uploads all three jars, and a tag makes a GitHub release (#25)
+- [ ] Before release: client check (#23), licence, sounds and fan notice (#24), public or private repo (#27)
 - [ ] Release (#26)
 
 ## Wiki

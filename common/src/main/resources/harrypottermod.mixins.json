@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "harrypottermod.refmap.json",
   "mixins": [
+    "PlayerListMixin",
     "PlayerMixin",
     "ServerPlayerMixin"
   ],

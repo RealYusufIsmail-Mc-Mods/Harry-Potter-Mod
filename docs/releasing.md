@@ -14,12 +14,13 @@ The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest file
 ## Release
 
 7. Get a clear yes from the user for this version.
-8. Uploading is not set up. Ben 10's `publishCurseForge` task in `forge/build.gradle` is the one to copy, with the token in `CURSEFORGE_TOKEN` and project id 1426384. There are three files to upload: Fabric, NeoForge and Forge.
-9. Tag `v1.21.1-<version>` and push the tag.
-10. Open a `sync/main-<version>` PR from `1.21.1` into `main`, and merge it with a merge commit.
+8. Run `mod-gradle curseForgeDryRun`. It builds the three jars, shows what would be uploaded and sends nothing. Check the versions and the changelog.
+9. Run `mod-gradle publishCurseForge` with the token in `CURSEFORGE_TOKEN`. It uploads the Fabric, NeoForge and Forge files. If one loader fails, run only that one again (`:forge:publishCurseForge`), or the others are uploaded twice.
+10. Tag `v1.21.1-<version>` and push the tag. `release.yml` then makes a GitHub release with the three jars.
+11. Open a `sync/main-<version>` PR from `1.21.1` into `main`, and merge it with a merge commit.
 
 ## After
 
-11. Check that the file is on the site. Approval can take a while.
-12. Set `mod_version` to the next version, so test builds don't look like the released one.
-13. Add an entry to `docs/HANDOFF.md`.
+12. Check that the file is on the site. Approval can take a while.
+13. Set `mod_version` to the next version, so test builds don't look like the released one.
+14. Add an entry to `docs/HANDOFF.md`.

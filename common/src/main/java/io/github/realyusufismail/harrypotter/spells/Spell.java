@@ -1,6 +1,11 @@
 package io.github.realyusufismail.harrypotter.spells;
 
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -39,6 +44,19 @@ public abstract class Spell {
 
     public boolean usesWandPower() {
         return false;
+    }
+
+    protected static void hurt(Player caster, LivingEntity target, DamageSource source, float amount) {
+        boolean wasDefeated = isDefeated(target);
+        target.hurt(source, amount);
+        if (!wasDefeated && isDefeated(target)) {
+            WizardStatsHelper.recordMagicKill(caster);
+        }
+    }
+
+    public static boolean isDefeated(LivingEntity target) {
+        return target.isDeadOrDying() || target instanceof EnderDragon dragon
+                && dragon.getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.DYING;
     }
 
     protected static int scaleTicks(int ticks, float power) {

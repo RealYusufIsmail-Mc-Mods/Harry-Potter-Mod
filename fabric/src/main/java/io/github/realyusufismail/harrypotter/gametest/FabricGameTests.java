@@ -168,6 +168,72 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void beatingTheOpponentEndsTheDuel(GameTestHelper helper) {
+        GameTestChecks.beatingTheOpponentEndsTheDuel(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void leavingEndsTheDuel(GameTestHelper helper) {
+        GameTestChecks.leavingEndsTheDuel(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void duelSurvivesLeavingTheEnd(GameTestHelper helper) {
+        GameTestChecks.duelSurvivesLeavingTheEnd(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellsAndMagicKillsCount(GameTestHelper helper) {
+        GameTestChecks.spellsAndMagicKillsCount(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void killingCurseIsARealDeath(GameTestHelper helper) {
+        GameTestChecks.killingCurseIsARealDeath(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyStaysInItsChunk(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStaysInItsChunk(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void deadPlayersCannotStartADuel(GameTestHelper helper) {
+        GameTestChecks.deadPlayersCannotStartADuel(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lastingSpellDamageCounts(GameTestHelper helper) {
+        GameTestChecks.lastingSpellDamageCounts(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void otherDeathsAreNotMagicKills(GameTestHelper helper) {
+        GameTestChecks.otherDeathsAreNotMagicKills(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void killingCurseSparesArmourStands(GameTestHelper helper) {
+        GameTestChecks.killingCurseSparesArmourStands(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void dragonCountsAsAMagicKill(GameTestHelper helper) {
+        GameTestChecks.dragonCountsAsAMagicKill(helper, player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }
