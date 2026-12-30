@@ -2,7 +2,6 @@ package io.github.realyusufismail.harrypotter.events;
 
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import net.minecraft.world.item.Item;
-import org.apache.commons.lang3.StringUtils;
 import java.util.List;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
@@ -42,7 +41,7 @@ public class PlayerJoinHandler {
         player.getInventory().add(new ItemStack(STARTER_WAND.get()));
 
         for (String spell : STARTER_SPELLS) {
-            SpellKnowledgeHelper.learnSpell(player, spell, StringUtils.capitalize(spell));
+            SpellKnowledgeHelper.learnSpell(player, spell);
         }
 
         SelectedSpellHelper.setSelectedSpell(player, STARTER_SELECTED_SPELL);
@@ -54,15 +53,15 @@ public class PlayerJoinHandler {
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§7You've received:"));
         player.sendSystemMessage(Component.literal("  §e• Basic Wand"));
-        player.sendSystemMessage(Component.literal("  §e• Lumos spell (create light)"));
-        player.sendSystemMessage(Component.literal("  §e• Nox spell (remove light)"));
+        player.sendSystemMessage(Component.literal("  §e• Lumos spell (light your wand tip)"));
+        player.sendSystemMessage(Component.literal("  §e• Nox spell (turn Lumos off)"));
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§6How to use:"));
         player.sendSystemMessage(Component.literal("  §7• §eRight-Click§7 wand to cast selected spell"));
         player.sendSystemMessage(Component.literal("  §7• §eShift+Right-Click§7 to open spell selector"));
         player.sendSystemMessage(Component.literal("  §7• Select §eNox§7 to turn off Lumos"));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§7Find spell books to learn more spells!"));
+        player.sendSystemMessage(Component.literal("§7Spell books teach you more spells."));
         player.sendSystemMessage(Component.literal("§7Use §e/handbook§7 to view the guide."));
         player.sendSystemMessage(Component.literal(""));
     }

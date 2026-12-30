@@ -3,6 +3,7 @@ package io.github.realyusufismail.harrypotter.gui;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -161,10 +162,9 @@ public class SpellSelectorScreen extends Screen {
 
         // Show confirmation message
         if (minecraft != null && minecraft.player != null) {
-            Spell spell = SpellRegistry.getSpell(spellId).orElse(null);
-            String spellName = spell != null ? spell.getName() : spellId.toUpperCase();
             minecraft.player.displayClientMessage(
-                    Component.literal("§aSelected spell: §e" + spellName),
+                    Component.literal("§aSelected spell: ")
+                            .append(SpellRegistry.getDisplayName(spellId).copy().withStyle(ChatFormatting.YELLOW)),
                     true
             );
         }
@@ -281,7 +281,7 @@ public class SpellSelectorScreen extends Screen {
             List<Component> tooltip = new ArrayList<>();
 
             if (spell != null) {
-                tooltip.add(Component.literal("§6" + spell.getName()));
+                tooltip.add(spell.getDisplayName().copy().withStyle(ChatFormatting.GOLD));
                 tooltip.add(Component.literal(""));
                 tooltip.add(Component.literal("§7Mana Cost: §b" + spell.getManaCost()));
                 tooltip.add(Component.literal("§7Cooldown: §b" + (spell.getCooldownTicks() / 20.0) + "s"));

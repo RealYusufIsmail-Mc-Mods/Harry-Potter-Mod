@@ -6,6 +6,7 @@ import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -68,7 +69,7 @@ public class ExpelliarmusSpell extends Spell {
             );
 
             level.addFreshEntity(droppedItem);
-            target.setItemInHand(target.getUsedItemHand(), ItemStack.EMPTY);
+            target.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 
             player.displayClientMessage(
                 Component.literal("§e✦ §6Disarmed " + target.getName().getString() + "! §e✦"),

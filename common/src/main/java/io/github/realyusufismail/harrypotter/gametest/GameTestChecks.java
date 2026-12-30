@@ -1,5 +1,11 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.tags.PoiTypeTags;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.chat.contents.PlainTextContents;
+import net.minecraft.network.chat.Component;
+import io.github.realyusufismail.harrypotter.items.HandbookPages;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
@@ -408,7 +414,7 @@ public final class GameTestChecks {
                 player.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "mana set 70");
         helper.assertValueEqual(data.getMana().getMana(), 70, "mana after /mana set");
         assertSynced(helper, player, screen, 1, "/mana set");
-        SpellKnowledgeHelper.learnSpell(player, "nox", "Nox");
+        SpellKnowledgeHelper.learnSpell(player, "nox");
         assertSynced(helper, player, screen, 1, "learning a spell");
         SelectSpellPacket.handle(new SelectSpellPacket("nox"), player);
         assertSynced(helper, player, screen, 1, "selecting a spell");
@@ -628,6 +634,108 @@ public final class GameTestChecks {
         helper.assertTrue(byChunk.blocks.equals(whole.blocks), "The street differs when built chunk by chunk");
         helper.assertTrue(byChunk.blocks.keySet().stream().anyMatch(pos -> pos.getZ() == bounds.minZ()
                 && byChunk.blocks.get(pos).is(Blocks.LANTERN)), "The entrance arch is missing");
+    }
+
+    public static void villagerBecomesWandmaker(GameTestHelper helper) {
+        layFloor(helper);
+        for (BlockState state : Blocks.ENCHANTING_TABLE.getStateDefinition().getPossibleStates()) {
+            helper.assertTrue(PoiTypes.forState(state)
+                    .filter(holder -> holder.value() == HarryPotterVillagers.WANDMAKER_POI.get())
+                    .isPresent(), state + " is not the wandmaker job site");
+        }
+        for (BlockPos table : List.of(new BlockPos(3, 2, 2), new BlockPos(1, 2, 2), new BlockPos(2, 2, 3))) {
+            helper.setBlock(table, Blocks.ENCHANTING_TABLE);
+        }
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(villager.getVillagerData().getProfession() == HarryPotterVillagers.WANDMAKER.get(),
+                    "The villager did not become a wandmaker");
+            helper.assertTrue(PoiTypes.forState(Blocks.ENCHANTING_TABLE.defaultBlockState()).orElseThrow()
+                    .is(PoiTypeTags.ACQUIRABLE_JOB_SITE), "The job site is not in the acquirable tag");
+        });
+    }
+
+    public static void petrifiedTargetIsNotGivenJumpBoost(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "petrificus_totalus");
+        Husk target = spawnTarget(helper);
+
+        useWand(helper, player);
+
+        helper.assertTrue(target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "The target was not petrified");
+        helper.assertFalse(target.hasEffect(MobEffects.JUMP), "Petrificus Totalus gave the target jump boost");
+        clearArea(helper, target);
+    }
+
+    public static void levitatedItemComesDown(GameTestHelper helper, ServerPlayer player) {
+        layFloor(helper);
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "wingardium_leviosa");
+        Vec3 position = helper.absoluteVec(new Vec3(5.5, 2, 5.5));
+        ItemEntity item = new ItemEntity(helper.getLevel(), position.x, position.y, position.z,
+                new ItemStack(Items.NETHER_STAR), 0, 0, 0);
+        helper.getLevel().addFreshEntity(item);
+
+        useWand(helper, player);
+
+        double[] highest = {position.y};
+        helper.succeedWhen(() -> {
+            highest[0] = Math.max(highest[0], item.getY());
+            helper.assertTrue(highest[0] - position.y > 3, "The item did not rise");
+            helper.assertTrue(item.onGround() && item.getY() - position.y < 0.5, "The item did not come down");
+            helper.assertFalse(item.isNoGravity(), "The item has no gravity");
+        });
+    }
+
+    public static void expelliarmusEmptiesTheMainHand(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "expelliarmus");
+        Husk target = spawnTarget(helper);
+        target.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        target.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        target.startUsingItem(InteractionHand.OFF_HAND);
+
+        useWand(helper, player);
+
+        helper.assertTrue(target.getMainHandItem().isEmpty(), "The target kept the sword");
+        helper.assertTrue(target.getOffhandItem().is(Items.SHIELD), "The target lost the shield");
+        clearArea(helper, target);
+    }
+
+    public static void handbookListsEverySpell(GameTestHelper helper) {
+        List<String> keys = new ArrayList<>();
+        for (int page = 0; page <= HandbookPages.LAST_PAGE; page++) {
+            HandbookPages.page(page).forEach(line -> collectText(line, keys, new StringBuilder()));
+        }
+        for (String spell : SpellRegistry.getAllSpells().keySet()) {
+            helper.assertTrue(keys.contains("spell." + HarryPotterMod.MODID + "." + spell),
+                    "The handbook does not list " + spell);
+        }
+    }
+
+    public static void spellBooksShowTheSpellName(GameTestHelper helper) {
+        Item book = HarryPotterItemsInit.SPELL_BOOK_PETRIFICUS_TOTALUS.get();
+        List<Component> tooltip = new ArrayList<>();
+        book.appendHoverText(new ItemStack(book), Item.TooltipContext.EMPTY, tooltip, TooltipFlag.NORMAL);
+
+        List<String> keys = new ArrayList<>();
+        StringBuilder literal = new StringBuilder();
+        tooltip.forEach(line -> collectText(line, keys, literal));
+
+        helper.assertFalse(literal.toString().contains("petrificus_totalus"), "The tooltip shows the spell id");
+        helper.assertTrue(keys.contains("spell." + HarryPotterMod.MODID + ".petrificus_totalus"),
+                "The tooltip does not show the spell name");
+    }
+
+    private static void layFloor(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 7, 1, 7).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
+    }
+
+    private static void collectText(Component component, List<String> keys, StringBuilder literal) {
+        if (component.getContents() instanceof TranslatableContents translatable) {
+            keys.add(translatable.getKey());
+        } else if (component.getContents() instanceof PlainTextContents text) {
+            literal.append(text.text());
+        }
+        component.getSiblings().forEach(sibling -> collectText(sibling, keys, literal));
     }
 
     private static <T> void assertRegistered(GameTestHelper helper, Registry<T> registry,

@@ -33,6 +33,7 @@ public class WingardiumLeviosaSpell extends Spell {
     private static final int LEVITATION_AMPLIFIER = 1;
     private static final int SLOW_FALLING_EXTRA_TICKS = 60;
     private static final int SLOW_FALLING_AMPLIFIER = 0;
+    private static final double ITEM_LIFT_SPEED = 0.8;
 
     public WingardiumLeviosaSpell() {
         super("wingardium_leviosa", 12, 80, SpellType.CHARM); // 12 mana, 4 second cooldown
@@ -89,11 +90,7 @@ public class WingardiumLeviosaSpell extends Spell {
                 true
             ));
         } else if (target instanceof ItemEntity item) {
-            // For items, just give them upward velocity
-            item.setDeltaMovement(item.getDeltaMovement().add(0, 0.8, 0));
-            item.setNoGravity(true);
-            // Schedule gravity to return after duration
-            // (In practice, this would need a tick handler, but for simplicity we just boost it)
+            item.setDeltaMovement(item.getDeltaMovement().add(0, ITEM_LIFT_SPEED * Math.sqrt(power), 0));
         } else {
             // Generic entity - apply velocity
             target.setDeltaMovement(target.getDeltaMovement().add(0, 0.5, 0));

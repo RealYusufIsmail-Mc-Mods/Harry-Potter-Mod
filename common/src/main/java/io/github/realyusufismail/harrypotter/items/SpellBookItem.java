@@ -3,6 +3,7 @@ package io.github.realyusufismail.harrypotter.items;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -61,10 +62,7 @@ public class SpellBookItem extends Item {
 
         // Get spell info for display
         Spell spell = SpellRegistry.getSpell(spellId).orElse(null);
-        String displayName = spell != null ? spell.getName() : spellId.toUpperCase();
-
-        // Learn the spell
-        boolean learned = SpellKnowledgeHelper.learnSpell(player, spellId, displayName);
+        boolean learned = SpellKnowledgeHelper.learnSpell(player, spellId);
 
         if (learned && spell != null) {
             // Show spell description
@@ -108,7 +106,8 @@ public class SpellBookItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         Spell spell = SpellRegistry.getSpell(spellId).orElse(null);
         if (spell != null) {
-            tooltip.add(Component.literal("§6Teaches: " + spell.getName()));
+            tooltip.add(Component.literal("§6Teaches: ")
+                    .append(spell.getDisplayName().copy().withStyle(ChatFormatting.GOLD)));
             tooltip.add(Component.literal("§7Mana Cost: " + spell.getManaCost()));
             tooltip.add(Component.literal("§7Type: " + spell.getType().name()));
             if (spell.usesWandPower()) {

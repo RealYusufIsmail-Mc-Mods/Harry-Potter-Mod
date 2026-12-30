@@ -237,6 +237,40 @@ public class ForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void villagerBecomesWandmaker(GameTestHelper helper) {
+        GameTestChecks.villagerBecomesWandmaker(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void petrifiedTargetIsNotGivenJumpBoost(GameTestHelper helper) {
+        GameTestChecks.petrifiedTargetIsNotGivenJumpBoost(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void levitatedItemComesDown(GameTestHelper helper) {
+        GameTestChecks.levitatedItemComesDown(helper, player(helper));
+    }
+
+    @GameTest(template = EMPTY)
+    public static void expelliarmusEmptiesTheMainHand(GameTestHelper helper) {
+        GameTestChecks.expelliarmusEmptiesTheMainHand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookListsEverySpell(GameTestHelper helper) {
+        GameTestChecks.handbookListsEverySpell(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellBooksShowTheSpellName(GameTestHelper helper) {
+        GameTestChecks.spellBooksShowTheSpellName(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         GameProfile profile = new GameProfile(UUID.randomUUID(), "wizard");

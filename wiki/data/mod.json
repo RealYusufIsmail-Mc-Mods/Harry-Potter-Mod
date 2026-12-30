@@ -422,7 +422,6 @@
         "BIND_DURATION_TICKS": 160,
         "BLINDNESS_AMPLIFIER": 0,
         "BLINDNESS_DURATION_TICKS": 80,
-        "JUMP_BOOST_AMPLIFIER": 128,
         "MINING_FATIGUE_AMPLIFIER": 4,
         "RANGE": 12.0,
         "SLOWNESS_AMPLIFIER": 255,
@@ -500,6 +499,7 @@
       "mana": 12,
       "usesWandPower": true,
       "values": {
+        "ITEM_LIFT_SPEED": 0.8,
         "LEVITATION_AMPLIFIER": 1,
         "LEVITATION_DURATION_TICKS": 80,
         "RANGE": 8.0,

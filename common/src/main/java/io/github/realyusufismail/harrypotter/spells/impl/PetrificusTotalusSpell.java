@@ -29,7 +29,6 @@ public class PetrificusTotalusSpell extends Spell {
     private static final double RANGE = 12;
     private static final int BLINDNESS_DURATION_TICKS = BIND_DURATION_TICKS / 2;
     private static final int SLOWNESS_AMPLIFIER = 255;
-    private static final int JUMP_BOOST_AMPLIFIER = 128;
     private static final int MINING_FATIGUE_AMPLIFIER = 4;
     private static final int WEAKNESS_AMPLIFIER = 4;
     private static final int BLINDNESS_AMPLIFIER = 0;
@@ -65,14 +64,6 @@ public class PetrificusTotalusSpell extends Spell {
             MobEffects.MOVEMENT_SLOWDOWN,
             scaleTicks(BIND_DURATION_TICKS, power),
             SLOWNESS_AMPLIFIER,
-            false, true, true
-        ));
-
-        // Prevent jumping
-        target.addEffect(new MobEffectInstance(
-            MobEffects.JUMP,
-            scaleTicks(BIND_DURATION_TICKS, power),
-            JUMP_BOOST_AMPLIFIER,
             false, true, true
         ));
 
