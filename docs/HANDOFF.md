@@ -5,7 +5,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 ## Now (30 December 2026)
 
 - The mod is being split into `common`, `fabric`, `neoforge` and `forge` (#9), on branch `t3/multi-loader-fabric-neoforge-forge`.
-- NeoForge runs from the shared code. Fabric and Forge are being built.
+- All three loaders run from the shared code and pass the same 12 GameTests. The PR into `1.21.1` closes #9 and #7.
 - The research and designs for new wands, textures and a light engine are written, and the user said to go ahead: `docs/design/lore.md`, `wands.md`, `lighting.md`.
 
 ## Next
@@ -29,6 +29,8 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 ## Needs a client check
 
 - Everything, on each loader. Nobody has played the mod since work restarted.
+- The mana bar and F1, the spell selector, learning a book, the Avada Kedavra projectile, and changing dimension.
+- A shipped jar on a real server, on each loader. The GameTests only run the development setup.
 - A world from 0.0.5.1 still has its mana, spells and karma.
 
 ## Done (newest first)

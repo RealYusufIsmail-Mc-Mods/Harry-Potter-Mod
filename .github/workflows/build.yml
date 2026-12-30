@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: [neoforge]
+        loader: [neoforge, fabric, forge]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

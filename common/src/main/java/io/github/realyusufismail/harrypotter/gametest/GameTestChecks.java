@@ -37,6 +37,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 public final class GameTestChecks {
     private GameTestChecks() {
@@ -160,6 +161,13 @@ public final class GameTestChecks {
                 helper.assertFalse(listing.getOffer(player, player.getRandom()).getResult().isEmpty(),
                         "Empty trade at level " + level);
             }
+        }
+    }
+
+    public static void commandsRegistered(GameTestHelper helper) {
+        var root = helper.getLevel().getServer().getCommands().getDispatcher().getRoot();
+        for (String name : List.of("diagonalley", "duel", "handbook", "karma", "mana", "spell", "wizardstats")) {
+            helper.assertTrue(root.getChild(name) != null, "command not registered: " + name);
         }
     }
 
