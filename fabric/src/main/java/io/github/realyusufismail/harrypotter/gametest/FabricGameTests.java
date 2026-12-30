@@ -322,6 +322,18 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void loadedChunkUpdatesNearbyLights(GameTestHelper helper) {
+        GameTestChecks.loadedChunkUpdatesNearbyLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightCanBeStartedAgain(GameTestHelper helper) {
+        GameTestChecks.lightCanBeStartedAgain(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
         GameTestChecks.lightStaysOnTheNearSideOfAWall(helper);
         helper.succeed();

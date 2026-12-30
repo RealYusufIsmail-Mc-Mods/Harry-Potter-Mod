@@ -321,6 +321,18 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void loadedChunkUpdatesNearbyLights(GameTestHelper helper) {
+        GameTestChecks.loadedChunkUpdatesNearbyLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightCanBeStartedAgain(GameTestHelper helper) {
+        GameTestChecks.lightCanBeStartedAgain(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
         GameTestChecks.lightStaysOnTheNearSideOfAWall(helper);
         helper.succeed();

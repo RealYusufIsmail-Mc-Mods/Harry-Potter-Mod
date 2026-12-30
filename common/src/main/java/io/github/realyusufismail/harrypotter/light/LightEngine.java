@@ -25,20 +25,35 @@ public final class LightEngine {
     }
 
     public void start(LightSource source) {
-        sources.add(source);
+        if (sources.contains(source)) {
+            source.restart();
+        } else {
+            source.reset();
+            sources.add(source);
+        }
     }
 
     public float level(int x, int y, int z) {
         return brightest(fields, x, y, z) / 16f;
     }
 
+    public int blockLevel(int x, int y, int z) {
+        return rounded(brightest(fields, x, y, z));
+    }
+
     public void blockChanged(int x, int y, int z) {
         for (LightSource source : sources) {
-            int atX = source.lit ? source.blockX : (int) Math.floor(source.anchorX);
-            int atY = source.lit ? source.blockY : (int) Math.floor(source.anchorY);
-            int atZ = source.lit ? source.blockZ : (int) Math.floor(source.anchorZ);
-            if (Math.abs(x - atX) <= source.reach && Math.abs(y - atY) <= source.reach
-                    && Math.abs(z - atZ) <= source.reach) {
+            if (source.dependsOn(x, x, z, z) && source.dependsOnHeight(y)) {
+                source.blocksChanged = true;
+            }
+        }
+    }
+
+    public void chunkChanged(int chunkX, int chunkZ) {
+        int minX = chunkX << 4;
+        int minZ = chunkZ << 4;
+        for (LightSource source : sources) {
+            if (source.dependsOn(minX, minX + 15, minZ, minZ + 15)) {
                 source.blocksChanged = true;
             }
         }
@@ -73,9 +88,19 @@ public final class LightEngine {
         return changedSections(before, after);
     }
 
-    public void clear() {
+    public Set<Section> clear() {
+        replaced.clear();
+        replacements.clear();
+        for (LightSource source : sources) {
+            if (source.field != null) {
+                replaced.add(source.field);
+                replacements.add(null);
+            }
+        }
         sources.clear();
+        Field[] before = fields;
         fields = DARK;
+        return changedSections(before, DARK);
     }
 
     public int sources() {
@@ -94,6 +119,7 @@ public final class LightEngine {
         if (!source.started) {
             source.started = true;
             source.fadeStart = now;
+            source.fadeFrom = source.fade;
         }
         if (source.stopRequested && !source.stopping) {
             source.stopping = true;
@@ -114,7 +140,7 @@ public final class LightEngine {
             source.fade = source.fadeOutMillis == 0 ? 0
                     : Math.max(0, source.fadeFrom - elapsed / (float) source.fadeOutMillis);
         } else {
-            source.fade = source.fadeInMillis == 0 ? 1 : Math.min(1, elapsed / (float) source.fadeInMillis);
+            source.fade = source.fadeInMillis == 0 ? 1 : Math.min(1, source.fadeFrom + elapsed / (float) source.fadeInMillis);
         }
         return true;
     }
@@ -202,12 +228,9 @@ public final class LightEngine {
         if (area == null) {
             return;
         }
-        int maxX = area.minX + area.side - 1;
-        int maxY = area.minY + area.side - 1;
-        int maxZ = area.minZ + area.side - 1;
-        for (int x = area.minX >> 4; x <= maxX >> 4; x++) {
-            for (int y = area.minY >> 4; y <= maxY >> 4; y++) {
-                for (int z = area.minZ >> 4; z <= maxZ >> 4; z++) {
+        for (int x = area.minX - 1 >> 4; x <= area.minX + area.side >> 4; x++) {
+            for (int y = area.minY - 1 >> 4; y <= area.minY + area.side >> 4; y++) {
+                for (int z = area.minZ - 1 >> 4; z <= area.minZ + area.side >> 4; z++) {
                     Section section = new Section(x, y, z);
                     if (!changed.contains(section) && differs(section, area, old, replacement, before, after)) {
                         changed.add(section);
@@ -217,14 +240,15 @@ public final class LightEngine {
         }
     }
 
+    // A face is lit by the block in front of it, so a section also shows the blocks one outside it
     private static boolean differs(Section section, Field area, Field old, Field replacement,
                                    Field[] before, Field[] after) {
-        int minX = Math.max(area.minX, section.x << 4);
-        int minY = Math.max(area.minY, section.y << 4);
-        int minZ = Math.max(area.minZ, section.z << 4);
-        int maxX = Math.min(area.minX + area.side, (section.x << 4) + 16);
-        int maxY = Math.min(area.minY + area.side, (section.y << 4) + 16);
-        int maxZ = Math.min(area.minZ + area.side, (section.z << 4) + 16);
+        int minX = Math.max(area.minX, (section.x << 4) - 1);
+        int minY = Math.max(area.minY, (section.y << 4) - 1);
+        int minZ = Math.max(area.minZ, (section.z << 4) - 1);
+        int maxX = Math.min(area.minX + area.side, (section.x << 4) + 17);
+        int maxY = Math.min(area.minY + area.side, (section.y << 4) + 17);
+        int maxZ = Math.min(area.minZ + area.side, (section.z << 4) + 17);
         for (int y = minY; y < maxY; y++) {
             for (int z = minZ; z < maxZ; z++) {
                 for (int x = minX; x < maxX; x++) {

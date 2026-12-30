@@ -31,8 +31,13 @@ How the core behaves:
 - It cuts diagonally only through fully open blocks, so it never slips between two walls that touch at an edge. Slabs, stairs and other shaped blocks are reached through their faces.
 - A wand tip inside a wall lights the near side only.
 - A light updates at most every 50 ms. It searches the blocks again only when it enters a new block or a block near it changes.
-- `update` runs on one thread and returns the chunk sections to redraw. `level` can be read from any thread.
-- The drawing code must call `blockChanged` for block changes, and for chunks that load near a light. The core can't see either.
+- `update` runs on one thread and returns the chunk sections to redraw, including a section next to a changed block, because a face is lit by the block in front of it. `level` and `blockLevel` can be read from any thread. Everything else belongs to the `update` thread.
+- For block light, use `blockLevel`. Sections are only reported when that whole number changes.
+- The drawing code must call `blockChanged` for block changes and `chunkChanged` for chunks that load or unload. The core can't see either.
+- `clear` returns the sections to redraw, for turning the light off in the settings.
+- Starting a light again while it fades out carries on from its current strength.
+- The clock given to `update` must never go back. Use `Util.getMillis()`.
+- Known limit: in tight clutter a block can jump by a few levels when the light enters a new block, because the way around is measured between block centres.
 
 **Drawing, step 1: block light.** When Minecraft draws a block it asks `LevelRenderer.getLightColor` how bright it is. We answer with our light when it is brighter, do the same for entities and the held item, and redraw the chunk sections the light touches.
 

@@ -955,6 +955,70 @@ public final class GameTestChecks {
         helper.assertValueEqual(engine.level(4, 0, 0), 0f, "level behind the new wall");
     }
 
+    public static void loadedChunkUpdatesNearbyLights(GameTestHelper helper) {
+        MadeUpSpace space = new MadeUpSpace(pos -> pos.getX() >= 16);
+        LightEngine engine = new LightEngine(space);
+        lamp(engine, 14.5, 100.5, 8.5, 8, 15);
+        engine.update(0);
+        space.closed = pos -> false;
+
+        engine.chunkChanged(3, 0);
+        engine.chunkChanged(1, 2);
+        helper.assertTrue(engine.update(100).isEmpty(), "A chunk out of reach updated the light");
+        engine.chunkChanged(1, 0);
+        helper.assertFalse(engine.update(120).isEmpty(), "The loaded chunk stayed dark");
+        helper.assertTrue(engine.level(18, 100, 8) > 0, "No light in the loaded chunk");
+        helper.assertValueEqual(engine.floods(), 2, "floods after a loaded chunk");
+
+        space.closed = pos -> pos.getX() == 16;
+        engine.blockChanged(16, 100, 8);
+        helper.assertTrue(engine.update(140).isEmpty(), "The light updated twice within 50 ms");
+        helper.assertFalse(engine.update(170).isEmpty(), "A change within 50 ms was lost");
+        helper.assertTrue(engine.level(18, 100, 8) == 0, "The light goes through the new wall");
+
+        MadeUpSpace corridor = new MadeUpSpace(pos -> false);
+        LightEngine far = new LightEngine(corridor);
+        LightSource wand = new LightSource(3, 15, 0xFFFFFF, 0, 0);
+        wand.move(8.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+        far.start(wand);
+        far.update(0);
+        corridor.closed = pos -> pos.getX() == 3;
+        far.blockChanged(3, 0, 0);
+        far.update(100);
+        helper.assertTrue(far.level(8, 0, 0) == 0 && far.level(2, 0, 0) > 12, "A new wall didn't pull the light back");
+    }
+
+    public static void lightCanBeStartedAgain(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        LightSource source = new LightSource(8, 14, 0xFFFFFF, 200, 200);
+        source.move(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+        engine.start(source);
+        engine.update(0);
+        assertLevelAt(helper, engine, 200, 14);
+
+        source.stop();
+        engine.update(300);
+        assertLevelAt(helper, engine, 400, 7);
+        engine.start(source);
+        engine.update(500);
+        helper.assertValueEqual(engine.level(0, 0, 0), 7f, "level when started again half way through the fade");
+        helper.assertValueEqual(engine.sources(), 1, "lights after starting one again");
+        assertLevelAt(helper, engine, 600, 14);
+
+        source.stop();
+        engine.update(700);
+        engine.update(900);
+        helper.assertValueEqual(engine.sources(), 0, "lights after fading out");
+        engine.start(source);
+        assertLevelAt(helper, engine, 1000, 0);
+        assertLevelAt(helper, engine, 1200, 14);
+
+        engine.clear();
+        engine.start(source);
+        engine.update(1300);
+        assertLevelAt(helper, engine, 1500, 14);
+    }
+
     public static void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
         LightEngine engine = new LightEngine(new MadeUpSpace(pos -> pos.getX() == 3));
         LightSource source = new LightSource(8, 15, 0xFFFFFF, 0, 0);
@@ -1003,6 +1067,18 @@ public final class GameTestChecks {
         big.move(40.5, 1.5, 0.5, 40.5, 1.5, 0.5);
         other.stop();
         assertChangedSections(helper, engine, 600, "a far move and a removed light");
+
+        LightEngine border = new LightEngine(new MadeUpSpace(pos -> pos.getX() == 16));
+        LightSource fading = new LightSource(6, 15, 0xFFFFFF, 200, 0);
+        fading.move(14.5, 8.5, 8.5, 14.5, 8.5, 8.5);
+        border.start(fading);
+        border.update(0);
+        for (int time = 50; time <= 200; time += 50) {
+            helper.assertTrue(assertChangedSections(helper, border, time, "a fade step")
+                    .contains(new LightEngine.Section(1, 0, 0)), "A wall across a section border was not reported");
+        }
+        helper.assertValueEqual(border.clear(),
+                Set.of(new LightEngine.Section(0, 0, 0), new LightEngine.Section(1, 0, 0)), "sections to redraw after clearing");
     }
 
     public static void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
@@ -1087,15 +1163,15 @@ public final class GameTestChecks {
                                                                   long time, String step) {
         List<BlockPos> positions = new ArrayList<>();
         BlockPos.betweenClosed(-32, -16, -16, 63, 15, 15).forEach(pos -> positions.add(pos.immutable()));
-        float[] before = levels(engine, positions);
+        int[] before = positions.stream().mapToInt(pos -> engine.blockLevel(pos.getX(), pos.getY(), pos.getZ())).toArray();
         Set<LightEngine.Section> changed = engine.update(time);
-        float[] after = levels(engine, positions);
 
         Set<LightEngine.Section> expected = new HashSet<>();
         for (int i = 0; i < positions.size(); i++) {
-            if (Math.round(before[i]) != Math.round(after[i])) {
-                BlockPos pos = positions.get(i);
-                expected.add(new LightEngine.Section(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4));
+            BlockPos pos = positions.get(i);
+            if (before[i] != engine.blockLevel(pos.getX(), pos.getY(), pos.getZ())) {
+                BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1)).forEach(near ->
+                        expected.add(new LightEngine.Section(near.getX() >> 4, near.getY() >> 4, near.getZ() >> 4)));
             }
         }
         helper.assertValueEqual(changed, expected, "changed sections after " + step);
