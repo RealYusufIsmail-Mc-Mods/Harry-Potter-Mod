@@ -99,12 +99,6 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 - An independent review is closed. Left as it is: with more than 16 lights the furthest can pop on and off, and lights that aren't drawn still use about 200 KB each.
 - Checked: 76 GameTests on each loader, `build`, `runData`, the wiki links, and pictures from a real client on each loader. 233 frames a second with 8 players casting, against 253 without light.
 
-### 30 December 2026: other light and performance mods (#36, #37)
-
-- Lumos works with Sodium, and with Iris and a shader pack, on Fabric and NeoForge. No code had to change. What was tried and the frame rates are in `docs/design/lighting.md`.
-- LambDynamicLights support is gone, so a wand is dark until Lumos.
-- Checked in real clients on Fabric and NeoForge with each mod.
-
 ### 30 December 2026: Lumos and Nox make real light (#35)
 
 - The server keeps the list of lit players and sends all of it in `LumosPacket`, on every change and to anyone who joins. The client draws the light through mixins in `LevelRenderer` and `EntityRenderer`.
