@@ -49,6 +49,7 @@ p { margin: 0.5rem 0; }
 a { color: var(--link); text-underline-offset: 0.15em; }
 code { font-size: 0.95em; font-family: ui-monospace, Menlo, monospace; }
 img { image-rendering: pixelated; vertical-align: middle; }
+img.render { image-rendering: auto; }
 :focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
 main:focus { outline: none; }
 

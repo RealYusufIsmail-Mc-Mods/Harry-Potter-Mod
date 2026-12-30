@@ -36,6 +36,7 @@ fabric/    entry points, event forwarding, packets, GameTest class
 forge/     entry point, event forwarding, packets, GameTest class
 buildSrc/  shared Gradle setup
 wiki/      player wiki sources, built by tools/wiki (see docs/wiki.md)
+tools/wands/ writes the 3D wand models, textures and wiki/icons (see docs/wands.md)
 ```
 
 Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
