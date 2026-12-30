@@ -28,6 +28,7 @@ import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerTickHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
+import io.github.realyusufismail.harrypotter.items.WandItem;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.light.Bolt;
 import io.github.realyusufismail.harrypotter.light.LightTint;
@@ -108,6 +109,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -259,11 +263,50 @@ public final class GameTestChecks {
         helper.assertTrue(WizardData.get(player).getSpellKnowledge().knowsSpell("lumos"), "Lumos was not learned");
     }
 
+    public static void wandmakerDoesNotSellTheElderWand(GameTestHelper helper, ServerPlayer player) {
+        VillagerTrades.TRADES.get(HarryPotterVillagers.WANDMAKER.get()).forEach((level, listings) -> {
+            for (VillagerTrades.ItemListing listing : listings) {
+                helper.assertFalse(listing.getOffer(player, player.getRandom()).getResult()
+                        .is(HarryPotterItemsInit.ELDER_WAND.get()), "The Elder Wand is sold at level " + level);
+            }
+        });
+    }
+
+    public static void oldWandmakerStopsSellingTheElderWand(GameTestHelper helper, ServerPlayer player) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        villager.setVillagerData(villager.getVillagerData().setProfession(HarryPotterVillagers.WANDMAKER.get()).setLevel(5));
+        MerchantOffers offers = new MerchantOffers();
+        offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 64),
+                new ItemStack(HarryPotterItemsInit.ELDER_WAND.get()), 1, 30, 0.05f));
+        offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 10),
+                new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()), 3, 5, 0.05f));
+        villager.setOffers(offers);
+        ItemStack owned = new ItemStack(HarryPotterItemsInit.ELDER_WAND.get());
+        player.getInventory().setItem(5, owned);
+
+        VillagerInteractionHandler.onEntityInteract(player, helper.getLevel(), villager);
+
+        helper.assertValueEqual(villager.getOffers().size(), 1, "offers left");
+        helper.assertTrue(villager.getOffers().get(0).getResult().is(HarryPotterItemsInit.BASIC_WAND.get()),
+                "The wrong offer is gone");
+        helper.assertTrue(player.getInventory().getItem(5).is(HarryPotterItemsInit.ELDER_WAND.get()),
+                "The player lost their Elder Wand");
+    }
+
+    public static void wandCoresAreRealCores(GameTestHelper helper) {
+        Set<String> cores = Set.of("Phoenix Feather", "Dragon Heartstring", "Unicorn Hair", "Thestral Tail Hair");
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof WandItem wand) {
+                helper.assertTrue(cores.contains(wand.getCoreType()), item + " has the core " + wand.getCoreType());
+            }
+        }
+    }
+
     public static void wandmakerTrades(GameTestHelper helper, ServerPlayer player) {
         Int2ObjectMap<VillagerTrades.ItemListing[]> trades =
                 VillagerTrades.TRADES.get(HarryPotterVillagers.WANDMAKER.get());
         helper.assertTrue(trades != null, "The wandmaker has no trades");
-        int[] expected = {4, 5, 6, 5, 4};
+        int[] expected = {4, 5, 6, 5, 3};
         for (int level = 1; level <= 5; level++) {
             VillagerTrades.ItemListing[] listings = trades.get(level);
             helper.assertTrue(listings != null, "No wandmaker trades at level " + level);

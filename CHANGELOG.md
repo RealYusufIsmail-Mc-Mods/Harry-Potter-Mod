@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Wands no longer glow all the time when LambDynamicLights is installed. The mod has its own light now
+- The Elder Wand is no longer for sale. If you own one, you keep it
+- The Basic, Apprentice and Master Wands have real wand cores instead of woods
+- The shops in Diagon Alley are named after shops from the books
 - Your selected spell and starter kit now survive death
 - Mana, karma and spells are saved in a new format. Worlds from 0.0.5.1 are converted when you join. Back up your world first: going back to 0.0.5.1 afterwards loses that progress
 - Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand

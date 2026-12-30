@@ -99,10 +99,8 @@ Ollivander uses only these three (S). Most wands are 9 to 14 inches (S). Flexibi
 
 ## Lore mistakes in the mod
 
-- **The Elder Wand is sold** for 64 emeralds and 32 diamonds. It should be won.
-- **Grindelwald is a wandmaker** in `GrindelwaldTrades`. He was a dark wizard. The wandmaker he robbed was Gregorovitch.
-- **Woods are used as cores:** the Basic, Apprentice and Master Wands have cores called Oak, Vine and Elder.
-- **Two shops are invented:** Magical Emporium and Wizard Supplies. Real ones to use are Magical Menagerie, Quality Quidditch Supplies, Gringotts and the Leaky Cauldron (S).
+Fixed in 0.0.6 (#40): the Elder Wand was sold, Grindelwald was a wandmaker instead of Gregorovitch, three wands had a wood as their core, and some shops were invented. Still open:
+
 - **Wand of choice:** players pick a wand from a trade list. The wand should choose them.
 
 ## Other mods

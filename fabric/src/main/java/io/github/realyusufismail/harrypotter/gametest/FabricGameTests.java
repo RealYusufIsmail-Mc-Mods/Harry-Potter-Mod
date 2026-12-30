@@ -78,6 +78,24 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void wandmakerDoesNotSellTheElderWand(GameTestHelper helper) {
+        GameTestChecks.wandmakerDoesNotSellTheElderWand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void oldWandmakerStopsSellingTheElderWand(GameTestHelper helper) {
+        GameTestChecks.oldWandmakerStopsSellingTheElderWand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandCoresAreRealCores(GameTestHelper helper) {
+        GameTestChecks.wandCoresAreRealCores(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void spellsHaveLangKeys(GameTestHelper helper) {
         GameTestChecks.spellsHaveLangKeys(helper);
         helper.succeed();

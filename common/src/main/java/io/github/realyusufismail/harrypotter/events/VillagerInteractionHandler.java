@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.events;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.dialogue.DialogueManager;
 
@@ -43,6 +44,10 @@ public class VillagerInteractionHandler {
 
         // Check if the villager is a Wandmaker
         if (villager.getVillagerData().getProfession() == HarryPotterVillagers.WANDMAKER.get()) {
+            // Wandmakers from 0.0.5.1 and older keep the offer they were saved with
+            if (!villager.isTrading()) {
+                villager.getOffers().removeIf(offer -> offer.getResult().is(HarryPotterItemsInit.ELDER_WAND.get()));
+            }
 
             // Check if dialogue was recently shown (prevent spam)
             long currentTime = System.currentTimeMillis();

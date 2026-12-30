@@ -880,24 +880,6 @@
         {
           "count": 64,
           "item": "minecraft:emerald"
-        },
-        {
-          "count": 32,
-          "item": "minecraft:diamond"
-        }
-      ],
-      "level": 5,
-      "maxUses": 1,
-      "result": {
-        "count": 1,
-        "item": "harrypottermod:elder_wand"
-      }
-    },
-    {
-      "costs": [
-        {
-          "count": 64,
-          "item": "minecraft:emerald"
         }
       ],
       "level": 5,
@@ -947,13 +929,13 @@
   },
   "wands": [
     {
-      "core": "Vine",
+      "core": "Dragon Heartstring",
       "durability": 250,
       "id": "harrypottermod:apprentice_wand",
       "power": 1.5
     },
     {
-      "core": "Oak",
+      "core": "Unicorn Hair",
       "durability": 100,
       "id": "harrypottermod:basic_wand",
       "power": 0.5
@@ -971,7 +953,7 @@
       "power": 3.0
     },
     {
-      "core": "Elder",
+      "core": "Dragon Heartstring",
       "durability": 500,
       "id": "harrypottermod:master_wand",
       "power": 2.0

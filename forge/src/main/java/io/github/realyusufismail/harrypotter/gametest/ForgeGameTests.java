@@ -87,6 +87,24 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void wandmakerDoesNotSellTheElderWand(GameTestHelper helper) {
+        GameTestChecks.wandmakerDoesNotSellTheElderWand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldWandmakerStopsSellingTheElderWand(GameTestHelper helper) {
+        GameTestChecks.oldWandmakerStopsSellingTheElderWand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandCoresAreRealCores(GameTestHelper helper) {
+        GameTestChecks.wandCoresAreRealCores(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void spellsHaveLangKeys(GameTestHelper helper) {
         GameTestChecks.spellsHaveLangKeys(helper);
         helper.succeed();

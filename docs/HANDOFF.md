@@ -15,7 +15,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0. Lore mistakes in wands and shops (#40), then new textures (#33). The other wands (#32) wait for the user's answer on #31.
+3. 0.1.0. New textures for books, potions and the screen (#33). The other wands (#32) wait for the user's answer on #31.
 
 Waiting for the user: licence and sound sources (#24), public or private repo (#27), whether they like the Phoenix Wand (#31), and Lumos in play (#35).
 
@@ -48,6 +48,11 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 30 December 2026: lore mistakes (#40)
+
+- Nobody sells the Elder Wand, and wandmakers from older worlds drop that offer when you click them. Every wand has a real core. The Diagon Alley shops have names from the books; the names are only in the code and the wiki, because the shops have no signs.
+- Checked: 86 GameTests on each loader, `build`, `runData` and the wiki links. Not seen in game.
 
 ### 30 December 2026: coloured light (#39)
 
@@ -89,7 +94,6 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - `tools/wands` writes the Phoenix Wand's model, texture and wiki icon, and a preview sheet. The generator owns those files, so the wand is no longer in `HarryPotterItemModelProvider`.
 - Model boxes turn 22.5 degrees, never 45. At 45 degrees Minecraft picks each section's light at random, which left dark patches that only the real client showed.
 - Checked: screenshots from a real client on each loader, taken by a temporary script: both hands, third person, item frame, dropped and hotbar. The generator gives the same files twice.
-- `:forge:runClient` couldn't open on a Mac, because `-XstartOnFirstThread` was missing. It's in `forge/build.gradle` now.
 - With the Mac's display asleep, the NeoForge client stops at "Failed to locate a primary monitor". Set `earlyWindowControl = false` in `neoforge/run/config/fml.toml`, or wake the display.
 
 ### 30 December 2026: player wiki, and the bugs it found (#28, #55)
@@ -106,9 +110,7 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 ### 30 December 2026: Diagon Alley (#22)
 
-- Every placement is limited to the area the call is given, and the paving depends on the position. The entrance arch moved two blocks in, because it stood outside the structure's box.
-- The test builds the street chunk by chunk and in one go, and compares them. Before, it placed 2.6 million blocks outside its area.
-- Checked: 31 GameTests on each loader and `build`. Not seen in a world.
+- Every placement is limited to the area the call is given, and a test compares the street built chunk by chunk with one built in one go. Checked with 31 GameTests on each loader.
 
 ### 30 December 2026: duels and stats (#18)
 
@@ -123,12 +125,11 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - `WizardSync` compares mana, the selected spell and known spells with what was last sent, every tick, and sends only what changed. A new player object or dimension sends everything again.
 - An independent review is closed: a click without enough mana no longer uses the item in the other hand, going to a dimension and back sends everything again, and each loader's tick event has a test.
 - `SpellCastPacket` plays the particles, so a failed cast shows none.
-- Checked: 25 GameTests on each loader and `build`. Not checked on a real client.
 
 ### 30 December 2026: three loaders, casting and quick fixes (#11 to #21)
 
 - One codebase for Fabric, NeoForge and Forge, with player data in a shared mixin. Mana is charged once and only when a cast works, each spell has its own cooldown, walls block spells, and wand power works.
-- Every fix has a GameTest that failed on Fabric before it. An independent review of the port is closed. A real 0.0.5.1 world is not checked.
+- Every fix has a GameTest that failed on Fabric before it. A real 0.0.5.1 world is not checked.
 - Lore research covers the books, films and first two HBO episodes. The mod **is** published: CurseForge project 1426384, about 5,500 downloads.
 
 ### 28 December 2026: Claude setup (#6)
