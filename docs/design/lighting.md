@@ -4,7 +4,7 @@ Status: agreed 30 December 2026. The core (`light` package) and step 1, block li
 
 ## Today
 
-Lumos lights up the dark from the wand tip on all three loaders, and every player sees it. With LambDynamicLights installed, a held wand also glows at level 14 whether or not Lumos is on, because the wands are still registered there as always lit. That support goes in #37. LambDynamicLights is in the Fabric and NeoForge development runtimes, so take it out there before judging this mod's own light.
+Lumos lights up the dark from the wand tip on all three loaders, and every player sees it. A wand without Lumos is dark, also with LambDynamicLights installed.
 
 ## Goal
 
@@ -51,7 +51,7 @@ How the core behaves:
 
 - The hooks raise the block light before it is packed, not the packed result. LambDynamicLights changes the result, and two mods that both replace it cannot both run.
 - A leash is not lit, because it asks for block light another way.
-- Sodium, a widely used performance mod, asks `getLightColor` too. This was checked in its 1.21.1 source, but not yet in game.
+- Sodium asks `getLightColor` too, so it needs no code of its own. See [With other mods](#with-other-mods).
 - The light is the normal torch colour, strength 14 and radius 14. It fades in over 300 ms and out over 400 ms. It does not flicker yet; that goes with coloured light (#39).
 - The light starts at the wand tip: in the camera's space in first person, at the hand in third person, and in front of the face when swimming or gliding.
 - Redrawing chunk sections is the main cost.
@@ -65,7 +65,7 @@ How the core behaves:
 - **Our own code.** LambDynamicLights describes its method publicly, and step 1 uses the same known idea. Don't copy its code: its licence is a custom one. What is new here is that walls stop the light, and the colour in step 2.
 - **Not Veil.** It already does coloured lights, but has no Forge version and needs extra mods to work with shader packs.
 - **Only visual at first.** Monsters can still spawn in the light, because the server doesn't know about it.
-- **LambDynamicLights support is removed** in #37, so wands stop glowing all the time.
+- **No LambDynamicLights support.** It made every held wand glow, with or without Lumos (#37).
 
 ## Limits to hold
 
@@ -103,11 +103,36 @@ The benchmark uses made-up blocks, so it leaves out Minecraft's own block lookup
 
 No frame took over 50 ms. `update` runs on the render thread, and lights switched on together update in the same frame. Fast redrew fewer sections than Smooth (362 against 556 a second with 8 lights) but was not faster in this run.
 
+## With other mods
+
+Checked in a real client on 30 December 2026 by a temporary script: first and third person, behind a wall, Nox, walking, a second player, smooth lighting off, and the Fast and Off settings.
+
+| Loader | Mods | Result |
+|---|---|---|
+| Fabric | Sodium 0.8.15 | Works |
+| Fabric, the finished jar | Sodium 0.8.15, Iris 1.8.14-beta.1, Complementary Reimagined 5.10.1 | Works |
+| NeoForge 21.1.269 | Sodium 0.8.15 | Works |
+| NeoForge 21.1.269 | Sodium 0.8.15, Iris 1.8.14-beta.1, Complementary Reimagined 5.10.1 | Works |
+
+Frame rates from the finished Fabric jar, in the forest scene above but with 10 seconds for each case after a 3 second warm up:
+
+| Mods | No light, first and last | 8 lights, Smooth | Median frame, none and 8 | 99th, 8 lights |
+|---|---|---|---|---|
+| None | 252 and 251 | 246 | 3.7 and 3.7 ms | 9.3 ms |
+| Sodium | 261 and 293 | 271 | 3.4 and 3.3 ms | 9.3 ms |
+| Sodium, Iris and the shader pack | 25 and 24 | 24 | 40.5 and 41.2 ms | 64.2 ms |
+
+The shader pack is slow on this Mac with or without our light. The table in the section above came from a development run, so don't compare the two.
+
+- LambDynamicLights 4.8.12 runs next to our light on Fabric and NeoForge. A torch in the hand glows, and a wand stays dark until Lumos.
+- Sodium 0.8.15 needs NeoForge 21.1.262 or newer, and the project builds with 21.1.217. For a check, set `ORG_GRADLE_PROJECT_neo_version=21.1.269`.
+- Iris crashes in `:fabric:runClient`, because Fabric's development name translator can't read one of its mixins. Use a Loom `ClientProductionRunTask`, which runs the finished jar.
+
 ## Order
 
 1. Core with tests
 2. Lumos and Nox on vanilla, with the state sent to other players (done)
-3. Check with Sodium on Fabric and NeoForge, and measure with it (#36)
+3. Check with Sodium on Fabric and NeoForge, and measure with it (#36, done)
 4. Light from spells, Lumos Maxima
 5. Coloured light
 

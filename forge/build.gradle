@@ -35,11 +35,6 @@ repositories {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
-    compileOnly("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:${lambdynamiclights_version}") {
-        attributes {
-            attribute(Attribute.of('net.minecraft.mappings', String), 'mojmap')
-        }
-    }
 }
 
 sourceSets.configureEach {

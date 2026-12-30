@@ -24,8 +24,6 @@ If `mod-gradle` isn't found, the plugin isn't installed. Follow the once per com
 
 Versions live in `gradle.properties`. A property used in `neoforge.mods.toml`, `mods.toml` or `fabric.mod.json` must also be listed in `buildSrc/src/main/groovy/multiloader-common.gradle`.
 
-LambDynamicLights 4.8.7 is optional: the mod compiles against its API and only `compat/` may use it. It has no Forge version, so wands don't light the world there.
-
 ## Layout
 
 ```
@@ -53,7 +51,7 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `client`, `gui` | HUD, renderers and the spell selector screen |
 | `worldgen` | Diagon Alley, built in code |
-| `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. Nothing draws it yet |
+| `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. `client/WandLight` draws it |
 | `gametest` | `GameTestChecks`, run by all three loaders |
 
 ## Build and verify
@@ -75,13 +73,12 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - Game logic goes in `common`. When only a loader can do something, add a method to `IPlatformHelper` and implement it three times. Keep that interface small.
 - Register through `RegistrationProvider`. Fabric registers straight away, in the order of `HarryPotterMod.init()`, so never call `.get()` while a class loads.
 - A new event needs a common method and a call from each loader. A new GameTest needs a line in each loader's test class.
-- Only `client`, `gui` and `compat` may use `net.minecraft.client`. Anything else crashes a dedicated server.
+- Only `client` and `gui` may use `net.minecraft.client`. Anything else crashes a dedicated server.
 - New player data goes in `WizardData`, in `save` and `load`. It is then kept on death unless `copyFrom` resets it.
 - `WizardSync` sends mana, the selected spell and known spells to the client when they change. Karma and stats are not sent.
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
 - Avada Kedavra deals magic damage and doesn't call `kill()`.
-- In `WandItemLightSource`, only report brightness changes. Making light sources each tick caused a memory leak, and touching `HarryPotterItemsInit` in a static block crashes on load.
 - Diagon Alley only appears in new chunks, so test it in a new world.
 - `CHANGELOG.md` describes some features that nothing calls yet. Check the code before relying on it.
 

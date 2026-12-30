@@ -27,10 +27,6 @@ repositories {
         )
         filter { includeGroup('org.parchmentmc.data') }
     }
-    maven {
-        name = 'Gegy'
-        url = 'https://maven.gegy.dev'
-    }
 }
 
 dependencies {

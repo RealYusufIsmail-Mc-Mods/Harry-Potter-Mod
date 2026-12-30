@@ -32,7 +32,7 @@ You start with a Basic Wand, a Wizard's Handbook, and the Lumos and Nox spells.
 
 Diagon Alley only appears in newly explored areas, so start a new world to find it.
 
-[LambDynamicLights](https://modrinth.com/mod/lambdynamiclights) is optional, on Fabric and NeoForge. With it, a held wand glows all the time, even with Lumos off.
+The light from Lumos works with [Sodium](https://modrinth.com/mod/sodium), [Iris](https://modrinth.com/mod/iris) and shader packs on Fabric and NeoForge. On NeoForge, Sodium 0.8.15 needs NeoForge 21.1.262 or newer.
 
 On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api).
 

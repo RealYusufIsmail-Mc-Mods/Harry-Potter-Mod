@@ -23,7 +23,6 @@ import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
-import org.jspecify.annotations.NonNull;
 
 import java.util.Optional;
 
@@ -115,7 +114,7 @@ public class DiagonAlleyStructure extends Structure {
         }
 
         @Override
-        protected void addAdditionalSaveData(@NonNull StructurePieceSerializationContext context, CompoundTag tag) {
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             // No additional data needed
         }
 
