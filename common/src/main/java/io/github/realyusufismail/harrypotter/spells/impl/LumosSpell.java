@@ -172,12 +172,11 @@ public class LumosSpell extends Spell {
             Vec3 tip = ClientAccess.firstPerson.getAsBoolean()
                     ? WandTip.firstPerson(player.getEyePosition(), player.getYRot(), player.getXRot(), leftArm)
                     : WandTip.thirdPerson(player.position(), player.yBodyRot, leftArm, player.isCrouching());
-            for (int i = 0; i < 5; i++) {
-                level.addParticle(ParticleTypes.END_ROD,
-                        tip.x + (player.getRandom().nextDouble() - 0.5) * 0.1,
-                        tip.y + (player.getRandom().nextDouble() - 0.5) * 0.1,
-                        tip.z + (player.getRandom().nextDouble() - 0.5) * 0.1,
-                        0, 0.02, 0);
+            for (int i = 0; i < 6; i++) {
+                level.addParticle(ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z,
+                        (player.getRandom().nextDouble() - 0.5) * 0.4,
+                        (player.getRandom().nextDouble() - 0.5) * 0.4,
+                        (player.getRandom().nextDouble() - 0.5) * 0.4);
             }
         }
 
