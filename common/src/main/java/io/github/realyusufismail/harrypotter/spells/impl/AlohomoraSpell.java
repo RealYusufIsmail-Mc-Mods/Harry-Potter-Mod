@@ -1,9 +1,9 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Alohomora - The Unlocking Charm
@@ -102,6 +101,7 @@ public class AlohomoraSpell extends Spell {
                 Component.literal("§6✦ Alohomora! ✦ §7Unlocked " + blockName),
                 true
             );
+            SpellBroadcast.cast(player, this, blockHit.getLocation());
             return true;
         }
 
@@ -110,24 +110,5 @@ public class AlohomoraSpell extends Spell {
             true
         );
         return false;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Golden key-like sparkles
-            for (int i = 0; i < 20; i++) {
-                double t = i / 20.0 * 4;
-                double spread = (player.getRandom().nextDouble() - 0.5) * 0.2;
-
-                level.addParticle(ParticleTypes.ENCHANTED_HIT,
-                    player.getX() + lookVec.x * t + spread,
-                    player.getEyeY() + lookVec.y * t + spread,
-                    player.getZ() + lookVec.z * t + spread,
-                    0, 0.05, 0);
-            }
-        }
     }
 }

@@ -101,7 +101,18 @@ def handbook(written):
     return out.resize((1280, 520), Image.Resampling.NEAREST)
 
 
+def particles(written):
+    names = sorted(path for path in written if path.startswith("particle/"))
+    out = Image.new("RGBA", (10 * 110, ((len(names) + 9) // 10) * 130), (46, 44, 60, 255))
+    for i, path in enumerate(names):
+        x, y = (i % 10) * 110 + 8, (i // 10) * 130 + 8
+        out.alpha_composite(scaled(picture(written, path), 96), (x, y))
+        ImageDraw.Draw(out).text((x, y + 102), path[len("particle/"):-4], fill=(230, 230, 230))
+    return out
+
+
 def sheets(written, folder):
+    particles(written).save(folder / "particles.png")
     handbook(written).save(folder / "handbook.png")
     items(written).save(folder / "items.png")
     marks(written).save(folder / "marks.png")
@@ -110,10 +121,11 @@ def sheets(written, folder):
     for i, name in enumerate(data.KARMA):
         karma.alpha_composite(scaled(picture(written, f"gui/karma_{name}.png"), 72), (i * 100 + 14, 14))
     karma.save(folder / "karma.png")
-    everything = Image.new("RGBA", (2100, 2200), (90, 90, 96, 255))
+    everything = Image.new("RGBA", (2100, 2800), (90, 90, 96, 255))
     y = 0
     for part, text in ((items(written), "items at 64, 32 and 16"), (marks(written), "marks"),
-                       (selector(written), "selector"), (karma, "karma"), (handbook(written), "handbook and window")):
+                       (selector(written), "selector"), (karma, "karma"), (handbook(written), "handbook and window"),
+                       (particles(written), "particles")):
         everything.alpha_composite(part, (0, y))
         label(everything, 1810, y, text)
         y += part.height

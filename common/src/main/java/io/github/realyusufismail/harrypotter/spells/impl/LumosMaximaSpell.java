@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds;
 import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -27,10 +28,7 @@ public class LumosMaximaSpell extends Spell {
         level.addFreshEntity(ball);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 HarryPotterSounds.LUMOS_MAXIMA_CAST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+        SpellBroadcast.cast(player, this);
         return true;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
     }
 }

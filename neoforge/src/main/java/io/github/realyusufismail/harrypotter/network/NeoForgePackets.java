@@ -28,11 +28,6 @@ public class NeoForgePackets {
                 (packet, context) -> context.enqueueWork(() -> SyncSelectedSpellPacket.handle(packet, context.player()))
         );
         registrar.playToClient(
-                SpellCastPacket.TYPE,
-                SpellCastPacket.CODEC,
-                (packet, context) -> context.enqueueWork(() -> SpellCastPacket.handle(packet, context.player()))
-        );
-        registrar.playToClient(
                 LumosPacket.TYPE,
                 LumosPacket.CODEC,
                 (packet, context) -> context.enqueueWork(() -> LumosPacket.handle(packet))
@@ -43,9 +38,9 @@ public class NeoForgePackets {
                 (packet, context) -> context.enqueueWork(() -> OpenHandbookPacket.handle(packet))
         );
         registrar.playToClient(
-                SpellLightPacket.TYPE,
-                SpellLightPacket.CODEC,
-                (packet, context) -> context.enqueueWork(() -> SpellLightPacket.handle(packet))
+                SpellEffectPacket.TYPE,
+                SpellEffectPacket.CODEC,
+                (packet, context) -> context.enqueueWork(() -> SpellEffectPacket.handle(packet))
         );
     }
 }

@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds;
 import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -48,15 +49,12 @@ public class LumosSolemSpell extends Spell {
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 HarryPotterSounds.LUMOS_SOLEM_CAST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+        SpellBroadcast.cast(player, this);
         return true;
     }
 
     private static boolean isReached(Player caster, LivingEntity target) {
         return target.isAlive() && !(target instanceof Player) && target.getType().is(EntityTypeTags.UNDEAD)
                 && !(target instanceof AbstractHorse horse && horse.isTamed()) && caster.distanceTo(target) <= RANGE && SpellTargets.canReach(caster, target);
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
     }
 }

@@ -1,13 +1,11 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.Spell;
-import io.github.realyusufismail.harrypotter.spells.SpellLights;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -101,44 +99,8 @@ public class ExpelliarmusSpell extends Spell {
             io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds.EXPELLIARMUS_CAST.get(),
             SoundSource.PLAYERS, 1.0f, 1.0f);
 
-        if (player instanceof ServerPlayer caster) {
-            SpellLights.bolt(caster, this, target.getBoundingBox().getCenter());
-        }
+        SpellBroadcast.cast(player, this, SpellTargets.aimPoint(player, target), target);
 
         return true;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Red sparks shooting forward
-            for (int i = 0; i < 20; i++) {
-                double progress = i * 0.5;
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 0.3;
-                double offsetY = (player.getRandom().nextDouble() - 0.5) * 0.3;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 0.3;
-
-                level.addParticle(ParticleTypes.CRIT,
-                    player.getX() + lookVec.x * progress + offsetX,
-                    player.getEyeY() + lookVec.y * progress + offsetY,
-                    player.getZ() + lookVec.z * progress + offsetZ,
-                    lookVec.x * 0.5, lookVec.y * 0.5, lookVec.z * 0.5);
-            }
-
-            // Spark burst at cast point
-            for (int i = 0; i < 10; i++) {
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 0.5;
-                double offsetY = (player.getRandom().nextDouble() - 0.5) * 0.5;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 0.5;
-
-                level.addParticle(ParticleTypes.ENCHANT,
-                    player.getX() + lookVec.x + offsetX,
-                    player.getEyeY() + lookVec.y + offsetY,
-                    player.getZ() + lookVec.z + offsetZ,
-                    0, 0.1, 0);
-            }
-        }
     }
 }

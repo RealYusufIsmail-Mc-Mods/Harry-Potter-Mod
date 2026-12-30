@@ -4,18 +4,14 @@ import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
-import io.github.realyusufismail.harrypotter.network.PacketHandler;
-import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
-import io.github.realyusufismail.harrypotter.spells.SpellLights;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.util.ClientAccess;
 import io.github.realyusufismail.harrypotter.util.PlayerDataHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -123,10 +119,6 @@ public class WandItem extends Item {
                 .append(Component.literal("§e! ✦")),
             true
         );
-        if (player instanceof ServerPlayer serverPlayer) {
-            PacketHandler.sendToPlayer(new SpellCastPacket(spell.getName()), serverPlayer);
-            SpellLights.cast(serverPlayer, spell);
-        }
         return InteractionResultHolder.success(stack);
     }
 

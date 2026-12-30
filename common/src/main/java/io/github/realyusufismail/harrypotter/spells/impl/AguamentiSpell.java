@@ -1,9 +1,9 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -69,6 +69,7 @@ public class AguamentiSpell extends Spell {
                 Component.literal("§b✦ Aguamenti! ✦ §7Fire extinguished"),
                 true
             );
+            SpellBroadcast.cast(player, this, Vec3.atCenterOf(targetPos));
             return true;
         }
 
@@ -84,6 +85,7 @@ public class AguamentiSpell extends Spell {
                 Component.literal("§b✦ Aguamenti! ✦ §7Water created"),
                 true
             );
+            SpellBroadcast.cast(player, this, Vec3.atCenterOf(targetPos));
             return true;
         }
 
@@ -92,30 +94,5 @@ public class AguamentiSpell extends Spell {
             true
         );
         return false;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Water drip particles
-            for (int i = 0; i < 20; i++) {
-                double t = i / 20.0 * 5;
-                double spread = (player.getRandom().nextDouble() - 0.5) * 0.4;
-
-                level.addParticle(ParticleTypes.DRIPPING_WATER,
-                    player.getX() + lookVec.x * t + spread,
-                    player.getEyeY() + lookVec.y * t + spread - 0.2,
-                    player.getZ() + lookVec.z * t + spread,
-                    0, -0.1, 0);
-
-                level.addParticle(ParticleTypes.SPLASH,
-                    player.getX() + lookVec.x * t + spread,
-                    player.getEyeY() + lookVec.y * t + spread,
-                    player.getZ() + lookVec.z * t + spread,
-                    spread * 0.2, 0.05, spread * 0.2);
-            }
-        }
     }
 }

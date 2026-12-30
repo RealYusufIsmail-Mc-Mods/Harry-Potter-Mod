@@ -1,6 +1,6 @@
-# The flat items and the spell selector
+# The flat items, the spell selector and the particles
 
-A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art, handbook art, wand window panel and karma icons. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
+A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art, handbook art, wand window panel, karma icons and spell particles. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
 
 ```bash
 python3 tools/items/generate.py
@@ -26,6 +26,8 @@ All under `common/src/main/resources/assets/harrypottermod/textures/`.
 | `gui/sprites/hint/panel.png` and `.mcmeta` | Nine-slice parchment for the wand window |
 | `gui/karma_<good/neutral/evil>.png` | 9x9, used by the font in `assets/harrypottermod/font/karma.json` |
 
+The generator also owns `textures/particle/<name>_<frame>.png` and `assets/harrypottermod/particles/<name>.json`, which lists the frames of one particle type.
+
 `build/items/preview.png` shows everything at several sizes. It isn't in Git.
 
 ## Rules
@@ -37,3 +39,11 @@ All under `common/src/main/resources/assets/harrypottermod/textures/`.
 - The selected row has a heavier frame, corner pieces and a bold name, so it doesn't rely on colour.
 
 A new spell needs a mark, an ink colour and, if it has a book, a book entry.
+
+## Particles
+
+- The shapes are text drawings in `PARTICLES` in `item_data.py`. `draw.py` draws `glow` and `burst` itself.
+- Most are 8x8. The sizes of the others are in `PARTICLE_SIZES` in `test_generate.py`.
+- They are white or grey so that the game can tint them. A few have their own colours.
+- A new type also needs a line in `core/init/HarryPotterParticles.java`. Each loader registers the whole list on the client.
+- `client/effect/SpellEffects.java` says what each spell looks like. `SpellBeam` draws the beams from the `streak` picture.

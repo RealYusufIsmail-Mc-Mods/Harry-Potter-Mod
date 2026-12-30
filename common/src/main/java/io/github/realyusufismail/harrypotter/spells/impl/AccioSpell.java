@@ -1,9 +1,11 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import java.util.Comparator;
+import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -54,6 +56,12 @@ public class AccioSpell extends Spell {
             return false;
         }
 
+        SpellBroadcast.cast(player, this, items.stream()
+                .sorted(Comparator.comparingDouble(player::distanceToSqr))
+                .limit(SpellEffectPacket.MAX_POINTS)
+                .map(item -> item.getBoundingBox().getCenter())
+                .toList(), null, 0);
+
         int itemCount = 0;
         for (ItemEntity item : items) {
             Vec3 itemPos = item.position();
@@ -81,38 +89,6 @@ public class AccioSpell extends Spell {
         );
 
         return true;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Enchant particles spiraling towards player
-            for (int i = 0; i < 30; i++) {
-                double angle = i * 0.5;
-                double radius = 2 - (i * 0.05); // Spiral inward
-                double x = Math.cos(angle) * radius;
-                double z = Math.sin(angle) * radius;
-
-                level.addParticle(ParticleTypes.ENCHANT,
-                    player.getX() + x,
-                    player.getY() + 0.5 + (i * 0.1),
-                    player.getZ() + z,
-                    -x * 0.1, 0.05, -z * 0.1);
-            }
-
-            // Burst from wand
-            for (int i = 0; i < 10; i++) {
-                level.addParticle(ParticleTypes.WITCH,
-                    player.getX() + lookVec.x,
-                    player.getEyeY() + lookVec.y,
-                    player.getZ() + lookVec.z,
-                    (player.getRandom().nextDouble() - 0.5) * 0.3,
-                    player.getRandom().nextDouble() * 0.2,
-                    (player.getRandom().nextDouble() - 0.5) * 0.3);
-            }
-        }
     }
 }
 

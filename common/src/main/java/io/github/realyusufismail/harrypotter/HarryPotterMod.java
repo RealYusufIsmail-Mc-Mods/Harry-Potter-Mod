@@ -4,6 +4,7 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterParticles;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
@@ -22,6 +23,7 @@ public class HarryPotterMod {
         HarryPotterCreativeTabsInit.init();
         HarryPotterEntities.init();
         HarryPotterSounds.init();
+        HarryPotterParticles.init();
         HarryPotterVillagers.init();
         HarryPotterStructures.init();
         HarryPotterStructurePieces.init();

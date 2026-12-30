@@ -1,8 +1,8 @@
 package io.github.realyusufismail.harrypotter.blocks;
 
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterParticles;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -107,7 +107,7 @@ public class ManaCrystalBlock extends Block {
 
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(
-                ParticleTypes.ENCHANT,
+                HarryPotterParticles.RUNE.get(),
                 pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
                 20, 0.3, 0.3, 0.3, 0.1
             );
@@ -128,7 +128,7 @@ public class ManaCrystalBlock extends Block {
 
             // Visual feedback when recharged
             level.sendParticles(
-                ParticleTypes.GLOW,
+                HarryPotterParticles.SPARK.get(),
                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 10, 0.2, 0.2, 0.2, 0.05
             );
@@ -150,7 +150,7 @@ public class ManaCrystalBlock extends Block {
                 double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.4;
                 double y = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 0.4;
                 double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.4;
-                level.addParticle(ParticleTypes.END_ROD, x, y, z, 0, 0.02, 0);
+                level.addParticle(HarryPotterParticles.SPARK.get(), x, y, z, 0, 0.02, 0);
             }
         }
     }

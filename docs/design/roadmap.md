@@ -41,7 +41,7 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 
 - [x] The generator and one finished wand (#31)
 - [ ] The other six wands (#32)
-- [ ] Our own effects for every spell (#71)
+- [x] Our own effects for every spell (#71)
 - [x] New art for books, potions, the handbook and the spell selector (#33).
 - [x] The light core (#34)
 - [x] Lumos and Nox make real light (#35).

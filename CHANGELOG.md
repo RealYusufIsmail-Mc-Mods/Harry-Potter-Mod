@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Each spell's light has its own colour, strong in the dark and faint by day. With Sodium, Iris or a similar mod the light has no colour
 - Two new spells: Lumos Maxima throws a ball of light, and Lumos Solem sets the undead near you on fire
 - Each spell has its own mark, shown on its book and in the spell selector
+- Every spell has its own effect, drawn for this mod. Bolts are beams of light, Protego is a dome around you, and everyone nearby sees them
+- Learning a spell and drinking a mana potion show a swirl
 - While you hold a wand, a small window shows your spell, its mana cost and the keys to use. Turn it off in the spell selector
 - `/karma get` shows an icon for good, neutral or evil
 
@@ -32,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mana, karma and spells are saved in a new format. Worlds from 0.0.5.1 are converted when you join. Back up your world first: going back to 0.0.5.1 afterwards loses that progress
 - Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand
 - Each spell has its own cooldown
+- Spell effects follow the Particles setting in Video Settings. Minimal shows only the main shape
 - Walls block spells, and Accio only pulls items you could reach
 - The Wizard's Handbook opens as a book with chapters, a contents page and a page for each of the 20 spells. It no longer prints to chat, and `/handbook <page>` opens it at that page
 - The handbook only describes what the mod does

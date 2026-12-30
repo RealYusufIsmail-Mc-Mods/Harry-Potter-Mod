@@ -524,3 +524,46 @@ def karma(name):
             if c != ".":
                 canvas.put(x, y, icon["colour"] if c == "#" else icon["shade"])
     return canvas.image()
+
+
+def particle(art):
+    lines = rows(art)
+    out = Canvas(len(lines), len(lines))
+    for y, line in enumerate(lines):
+        for x, c in enumerate(line):
+            if c != ".":
+                r, g, b, alpha = data.PARTICLE_INKS[c]
+                out.put(x, y, (r, g, b), alpha)
+    return out.image()
+
+
+def lit(size, strength):
+    """A picture of white light whose strength at each point the function gives, from 0 to 1."""
+    out = Canvas(size, size)
+    for y in range(size):
+        for x in range(size):
+            alpha = round(min(1.0, strength(x + 0.5 - size / 2, y + 0.5 - size / 2)) * 32) * 255 // 32
+            if alpha:
+                out.put(x, y, (255, 255, 255), min(255, alpha))
+    return out.image()
+
+
+def glow():
+    return lit(data.GLOW_SIZE, lambda dx, dy: max(0.0, 1 - np.hypot(dx, dy) / (data.GLOW_SIZE / 2)) ** 1.5)
+
+
+def burst(core, start, end):
+    def strength(dx, dy):
+        out = np.hypot(dx, dy)
+        value = max(0.0, 1 - out / core) ** 1.3
+        for ray in range(8):
+            angle = ray * np.pi / 4
+            along = dx * np.cos(angle) + dy * np.sin(angle)
+            across = abs(dy * np.cos(angle) - dx * np.sin(angle))
+            # the four straight rays are longer than the four between them
+            reach = end if ray % 2 == 0 else start + (end - start) * 0.6
+            if start <= along < reach and across < 1.2 + 2.4 * (1 - along / reach):
+                value = max(value, 1 - (along - start) / (reach - start))
+        return value
+
+    return lit(data.BURST_SIZE, strength)

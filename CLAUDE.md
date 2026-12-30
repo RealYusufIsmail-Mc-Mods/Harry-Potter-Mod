@@ -53,6 +53,7 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `network` | The packets, and `WizardSync`, which sends changed player data to the client |
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `client`, `gui` | HUD, renderers and the spell selector screen |
+| `client/effect` | What each spell looks like (`SpellEffects`), and the particles and beams it uses |
 | `worldgen` | Diagon Alley, built in code |
 | `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. `client/WandLight` draws it |
 | `gametest` | `GameTestChecks`, run by all three loaders |
@@ -79,6 +80,7 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - Only `client` and `gui` may use `net.minecraft.client`. Anything else crashes a dedicated server.
 - New player data goes in `WizardData`, in `save` and `load`. It is then kept on death unless `copyFrom` resets it.
 - `WizardSync` sends mana, the selected spell and known spells to the client when they change. Karma and stats are not sent.
+- A spell that works calls `SpellBroadcast`. It sends one `SpellEffectPacket` to the caster and everyone near, which drives both the light and the effect.
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
 - Avada Kedavra deals magic damage and doesn't call `kill()`.

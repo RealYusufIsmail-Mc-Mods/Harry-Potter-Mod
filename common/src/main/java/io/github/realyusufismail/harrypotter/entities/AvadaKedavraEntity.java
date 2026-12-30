@@ -1,13 +1,18 @@
 package io.github.realyusufismail.harrypotter.entities;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.gameevent.GameEvent;
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
+import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import io.github.realyusufismail.harrypotter.util.ClientAccess;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -43,26 +48,8 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
     public void tick() {
         super.tick();
 
-        // Spawn green particles trail
         if (this.level().isClientSide) {
-            for (int i = 0; i < 3; i++) {
-                double offsetX = (this.random.nextDouble() - 0.5) * 0.3;
-                double offsetY = (this.random.nextDouble() - 0.5) * 0.3;
-                double offsetZ = (this.random.nextDouble() - 0.5) * 0.3;
-
-                this.level().addParticle(ParticleTypes.SOUL,
-                        this.getX() + offsetX,
-                        this.getY() + offsetY,
-                        this.getZ() + offsetZ,
-                        0, 0, 0);
-
-                // Add some green glow
-                this.level().addParticle(ParticleTypes.GLOW,
-                        this.getX() + offsetX,
-                        this.getY() + offsetY,
-                        this.getZ() + offsetZ,
-                        0, 0, 0);
-            }
+            ClientAccess.showSpellTrail.accept(this);
         }
 
         // Despawn after 10 seconds
@@ -81,7 +68,7 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
                 // Can't kill the caster
                 if (target != this.getOwner() && !(target instanceof ArmorStand)) {
                     // Death effects first (before entity might be removed)
-                    playDeathEffects(target);
+                    playDeathSound(target);
 
                     // Deal massive damage to kill instantly (Float.MAX_VALUE ensures death)
                     // Using hurt() with magic damage bypasses armor and resistances
@@ -106,41 +93,30 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
 
     @Override
     protected void onHit(HitResult result) {
+        if (!this.level().isClientSide) {
+            Entity struck = result instanceof EntityHitResult hit ? hit.getEntity() : null;
+            SpellBroadcast.impact(this, SpellRegistry.AVADA_KEDAVRA,
+                    struck == null ? result.getLocation() : struck.getBoundingBox().getCenter(), struck);
+        }
         super.onHit(result);
 
         if (!this.level().isClientSide) {
-            // Impact particles
-            for (int i = 0; i < 20; i++) {
-                double offsetX = (this.random.nextDouble() - 0.5) * 1.5;
-                double offsetY = (this.random.nextDouble() - 0.5) * 1.5;
-                double offsetZ = (this.random.nextDouble() - 0.5) * 1.5;
-
-                this.level().addParticle(ParticleTypes.SOUL,
-                        this.getX() + offsetX,
-                        this.getY() + offsetY,
-                        this.getZ() + offsetZ,
-                        0, 0.1, 0);
-            }
-
             this.discard();
         }
     }
 
-    private void playDeathEffects(LivingEntity target) {
+    @Override
+    protected void doWaterSplashEffect() {
+        Vec3 motion = getDeltaMovement();
+        float volume = Math.min(1, (float) Math.sqrt(motion.x * motion.x * 0.2 + motion.y * motion.y
+                + motion.z * motion.z * 0.2) * 0.2f);
+        playSound(volume < 0.25f ? getSwimSplashSound() : getSwimHighSpeedSplashSound(), volume,
+                1 + (random.nextFloat() - random.nextFloat()) * 0.4f);
+        gameEvent(GameEvent.SPLASH);
+    }
+
+    private void playDeathSound(LivingEntity target) {
         Level level = target.level();
-
-        // Dark soul particles
-        for (int i = 0; i < 30; i++) {
-            double offsetX = (target.getRandom().nextDouble() - 0.5) * 2;
-            double offsetY = (target.getRandom().nextDouble() - 0.5) * 2;
-            double offsetZ = (target.getRandom().nextDouble() - 0.5) * 2;
-
-            level.addParticle(ParticleTypes.SOUL,
-                    target.getX() + offsetX,
-                    target.getEyeY() + offsetY,
-                    target.getZ() + offsetZ,
-                    0, 0.1, 0);
-        }
 
         // Ominous sound
         level.playSound(null,

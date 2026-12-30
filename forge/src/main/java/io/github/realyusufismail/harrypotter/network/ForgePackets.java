@@ -31,10 +31,6 @@ public class ForgePackets {
                 .codec(SyncSelectedSpellPacket.CODEC)
                 .consumerMainThread((packet, context) -> SyncSelectedSpellPacket.handle(packet, ClientAccess.localPlayer.get()))
                 .add();
-        CHANNEL.messageBuilder(SpellCastPacket.class, NetworkDirection.PLAY_TO_CLIENT)
-                .codec(SpellCastPacket.CODEC)
-                .consumerMainThread((packet, context) -> SpellCastPacket.handle(packet, ClientAccess.localPlayer.get()))
-                .add();
         CHANNEL.messageBuilder(LumosPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .codec(LumosPacket.CODEC)
                 .consumerMainThread((packet, context) -> LumosPacket.handle(packet))
@@ -43,9 +39,9 @@ public class ForgePackets {
                 .codec(OpenHandbookPacket.CODEC)
                 .consumerMainThread((packet, context) -> OpenHandbookPacket.handle(packet))
                 .add();
-        CHANNEL.messageBuilder(SpellLightPacket.class, NetworkDirection.PLAY_TO_CLIENT)
-                .codec(SpellLightPacket.CODEC)
-                .consumerMainThread((packet, context) -> SpellLightPacket.handle(packet))
+        CHANNEL.messageBuilder(SpellEffectPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .codec(SpellEffectPacket.CODEC)
+                .consumerMainThread((packet, context) -> SpellEffectPacket.handle(packet))
                 .add();
     }
 }

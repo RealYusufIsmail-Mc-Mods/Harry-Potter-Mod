@@ -1,7 +1,8 @@
 package io.github.realyusufismail.harrypotter.entities;
 
+import net.minecraft.world.level.gameevent.GameEvent;
+import io.github.realyusufismail.harrypotter.util.ClientAccess;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
@@ -14,7 +15,6 @@ import net.minecraft.world.phys.Vec3;
 public class LumosMaximaEntity extends Entity {
     public static final int LIFETIME_TICKS = 300;
     private static final double DRAG = 0.9;
-    private static final int TICKS_PER_SPARK = 4;
     private static final double VISIBLE_DISTANCE = 128;
 
     public LumosMaximaEntity(EntityType<? extends LumosMaximaEntity> type, Level level) {
@@ -53,14 +53,20 @@ public class LumosMaximaEntity extends Entity {
             setDeltaMovement(stops ? Vec3.ZERO : motion.scale(DRAG));
         }
         if (level().isClientSide) {
-            if (tickCount % TICKS_PER_SPARK == 0) {
-                level().addParticle(ParticleTypes.END_ROD, getX(), getY() + getBbHeight() / 2, getZ(),
-                        (random.nextDouble() - 0.5) * 0.05, (random.nextDouble() - 0.5) * 0.05,
-                        (random.nextDouble() - 0.5) * 0.05);
-            }
+            ClientAccess.showSpellTrail.accept(this);
         } else if (tickCount >= LIFETIME_TICKS) {
             discard();
         }
+    }
+
+    @Override
+    protected void doWaterSplashEffect() {
+        Vec3 motion = getDeltaMovement();
+        float volume = Math.min(1, (float) Math.sqrt(motion.x * motion.x * 0.2 + motion.y * motion.y
+                + motion.z * motion.z * 0.2) * 0.2f);
+        playSound(volume < 0.25f ? getSwimSplashSound() : getSwimHighSpeedSplashSound(), volume,
+                1 + (random.nextFloat() - random.nextFloat()) * 0.4f);
+        gameEvent(GameEvent.SPLASH);
     }
 
     @Override

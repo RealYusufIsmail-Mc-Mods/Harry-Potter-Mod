@@ -433,8 +433,56 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
-    public void spellLightPacketTurnsAwayNonsense(GameTestHelper helper) {
-        GameTestChecks.spellLightPacketTurnsAwayNonsense(helper);
+    public void spellEffectsIgnoreWhatTheyCannotDraw(GameTestHelper helper) {
+        GameTestChecks.spellEffectsIgnoreWhatTheyCannotDraw(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void everyWorkingCastSendsOnePacket(GameTestHelper helper) {
+        GameTestChecks.everyWorkingCastSendsOnePacket(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void booksAndPotionsSendASwirl(GameTestHelper helper) {
+        GameTestChecks.booksAndPotionsSendASwirl(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void boltsStopWhereTheSpellDid(GameTestHelper helper) {
+        GameTestChecks.boltsStopWhereTheSpellDid(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void killingCurseImpactIsSent(GameTestHelper helper) {
+        GameTestChecks.killingCurseImpactIsSent(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void everySpellHasALook(GameTestHelper helper) {
+        GameTestChecks.everySpellHasALook(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void everyParticleHasItsSprites(GameTestHelper helper) {
+        GameTestChecks.everyParticleHasItsSprites(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellsHideTheirSwirls(GameTestHelper helper) {
+        GameTestChecks.spellsHideTheirSwirls(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellEffectPacketTurnsAwayNonsense(GameTestHelper helper) {
+        GameTestChecks.spellEffectPacketTurnsAwayNonsense(helper);
         helper.succeed();
     }
 

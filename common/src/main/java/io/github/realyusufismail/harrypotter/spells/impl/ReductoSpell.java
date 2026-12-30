@@ -1,10 +1,10 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -47,10 +47,12 @@ public class ReductoSpell extends Spell {
 
         boolean success = false;
         Vec3 impactPoint = null;
+        Vec3 aim = null;
 
         // FIRST: Check for entities in cone (priority over blocks)
         LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.85);
         if (target != null) {
+            aim = SpellTargets.aimPoint(player, target);
             hurt(player, target, level.damageSources().explosion(player, player), DAMAGE * power);
 
             // Strong knockback
@@ -73,6 +75,7 @@ public class ReductoSpell extends Spell {
             BlockState blockState = level.getBlockState(targetPos);
 
             impactPoint = Vec3.atCenterOf(targetPos);
+            aim = blockHit.getLocation();
 
             // Can't break certain blocks
             if (!blockState.is(Blocks.BEDROCK) &&
@@ -104,6 +107,7 @@ public class ReductoSpell extends Spell {
             level.playSound(null, impactPoint.x, impactPoint.y, impactPoint.z,
                 SoundEvents.GENERIC_EXPLODE.value(),
                 SoundSource.PLAYERS, 0.8f, 1.2f);
+            SpellBroadcast.cast(player, this, aim, target);
         }
 
         if (!success) {
@@ -114,34 +118,5 @@ public class ReductoSpell extends Spell {
         }
 
         return success;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Explosive red particles
-            for (int i = 0; i < 40; i++) {
-                double t = i / 40.0 * 10;
-                double spread = (player.getRandom().nextDouble() - 0.5) * 0.5;
-
-                level.addParticle(ParticleTypes.CRIT,
-                    player.getX() + lookVec.x * t + spread,
-                    player.getEyeY() + lookVec.y * t + spread,
-                    player.getZ() + lookVec.z * t + spread,
-                    lookVec.x * 0.3 + spread * 0.2,
-                    lookVec.y * 0.3,
-                    lookVec.z * 0.3 + spread * 0.2);
-
-                if (i % 4 == 0) {
-                    level.addParticle(ParticleTypes.EXPLOSION,
-                        player.getX() + lookVec.x * t,
-                        player.getEyeY() + lookVec.y * t,
-                        player.getZ() + lookVec.z * t,
-                        0, 0, 0);
-                }
-            }
-        }
     }
 }

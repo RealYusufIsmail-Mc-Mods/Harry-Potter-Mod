@@ -1,5 +1,10 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import java.util.Collections;
+import net.minecraft.core.particles.ParticleType;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonArray;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterParticles;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -47,8 +52,7 @@ import io.github.realyusufismail.harrypotter.light.LightStyle;
 import io.github.realyusufismail.harrypotter.light.MovingLights;
 import io.github.realyusufismail.harrypotter.light.WandTip;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
-import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
-import io.github.realyusufismail.harrypotter.network.SpellLightPacket;
+import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
 import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSelectedSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
@@ -58,7 +62,8 @@ import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellAfterEffects;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
-import io.github.realyusufismail.harrypotter.spells.SpellLights;
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
+import io.github.realyusufismail.harrypotter.spells.SpellLook;
 import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
@@ -501,7 +506,7 @@ public final class GameTestChecks {
         data.getSelectedSpell().setSelectedSpell("accio");
         assertSynced(helper, player, screen, 3, "joining");
         assertSynced(helper, player, screen, 0, "nothing changed");
-        resend(helper, SpellCastPacket.CODEC, new SpellCastPacket("accio"));
+        resend(helper, SpellEffectPacket.CODEC, effect(1, "accio", List.of(), 0, 0));
 
         data.getMana().addMana(5);
         assertSynced(helper, player, screen, 1, "mana went up");
@@ -1611,8 +1616,8 @@ public final class GameTestChecks {
 
     public static void packetsAreRegistered(GameTestHelper helper, Predicate<CustomPacketPayload> registered) {
         for (CustomPacketPayload packet : List.of(new SyncManaPacket(1, 1), new SyncSelectedSpellPacket("lumos"),
-                new SyncSpellKnowledgePacket(Set.of()), new SpellCastPacket("lumos"), new LumosPacket(List.of()),
-                new SpellLightPacket(1, "stupefy", Optional.empty()), new OpenHandbookPacket(0))) {
+                new SyncSpellKnowledgePacket(Set.of()), new LumosPacket(List.of()),
+                effect(1, "stupefy", List.of(), 0, 0), new OpenHandbookPacket(0))) {
             helper.assertTrue(registered.test(packet), packet.type().id() + " is not registered");
         }
     }
@@ -1894,7 +1899,7 @@ public final class GameTestChecks {
     }
 
     public static void spellBoltIsSentToWatchers(GameTestHelper helper) {
-        try (SpellLightPackets packets = new SpellLightPackets(helper)) {
+        try (SpellEffectPackets packets = new SpellEffectPackets(helper)) {
             ServerPlayer caster = helper.makeMockServerPlayerInLevel();
             ServerPlayer near = helper.makeMockServerPlayerInLevel();
             ServerPlayer far = helper.makeMockServerPlayerInLevel();
@@ -1910,8 +1915,8 @@ public final class GameTestChecks {
                 helper.assertValueEqual(packets.take(near), List.of(), spell + " light nearby with no target");
 
                 Husk target = spawnTarget(helper);
-                List<SpellLightPacket> bolt = List.of(new SpellLightPacket(caster.getId(), spell,
-                        Optional.of(target.getBoundingBox().getCenter())));
+                List<SpellEffectPacket> bolt = List.of(effect(caster.getId(), spell,
+                        List.of(target.getBoundingBox().getCenter()), target.getId(), 0));
                 useWand(helper, caster);
                 helper.assertValueEqual(packets.take(caster), bolt, spell + " light to the caster");
                 helper.assertValueEqual(packets.take(near), bolt, spell + " light to a player nearby");
@@ -1926,7 +1931,8 @@ public final class GameTestChecks {
             SpellCooldowns.clear(caster.getUUID());
             useWand(helper, caster);
             helper.assertValueEqual(packets.take(caster), List.of(
-                    new SpellLightPacket(caster.getId(), "stupefy", Optional.of(hit))), "bolt to an Enderman that teleports");
+                    effect(caster.getId(), "stupefy", List.of(hit), enderman.getId(), 0)),
+                    "bolt to an Enderman that teleports");
             clearArea(helper, enderman);
 
             disconnect(caster);
@@ -1936,42 +1942,283 @@ public final class GameTestChecks {
     }
 
     public static void castsFlashAtTheWand(GameTestHelper helper) {
-        try (SpellLightPackets packets = new SpellLightPackets(helper)) {
+        try (SpellEffectPackets packets = new SpellEffectPackets(helper)) {
             ServerPlayer caster = helper.makeMockServerPlayerInLevel();
             WizardData data = aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "protego");
             for (String spell : List.of("stupefy", "lumos_solem", "nox", "lumos")) {
                 data.getSpellKnowledge().learnSpell(spell);
             }
-            assertLights(helper, packets, caster, "protego", "protego");
-            assertLights(helper, packets, caster, "lumos", null);
+            assertCast(helper, packets, caster, "protego", 50);
+            assertCast(helper, packets, caster, "lumos", 0);
             SpellCooldowns.clear(caster.getUUID());
-            assertLights(helper, packets, caster, "protego", null);
-            assertLights(helper, packets, caster, "lumos_solem", "lumos_solem");
+            assertCast(helper, packets, caster, "protego", 50);
+            assertCast(helper, packets, caster, "lumos_solem", 0);
             Husk target = spawnTarget(helper);
             useSelected(helper, caster, "stupefy");
             helper.assertValueEqual(packets.take(caster).size(), 1, "bolts sent with Lumos lit");
-            assertLights(helper, packets, caster, "nox", null);
+            assertCast(helper, packets, caster, "nox", 0);
             helper.assertFalse(LumosSpell.hasActiveLumos(caster), "Nox did not turn Lumos off");
 
             clearArea(helper, target);
             disconnect(caster);
         }
+        for (CastLight light : CastLight.values()) {
+            boolean flashes = light == CastLight.FLASH || light == CastLight.BOLT;
+            helper.assertValueEqual(light.flashes(false), flashes, "flash of " + light);
+            helper.assertFalse(light.flashes(true), light + " flashed over Lumos");
+        }
     }
 
-    public static void spellLightPacketTurnsAwayNonsense(GameTestHelper helper) {
+    public static void spellEffectPacketTurnsAwayNonsense(GameTestHelper helper) {
         Vec3 caster = new Vec3(10, 64, 10);
-        resend(helper, SpellLightPacket.CODEC, new SpellLightPacket(7, "stupefy", Optional.of(new Vec3(1.5, 2, -3))));
-        resend(helper, SpellLightPacket.CODEC, new SpellLightPacket(7, "protego", Optional.empty()));
+        Vec3 near = caster.add(12, 0, 0);
+        resend(helper, SpellEffectPacket.CODEC, effect(7, "stupefy", List.of(new Vec3(1.5, 2, -3)), 9, 0));
+        resend(helper, SpellEffectPacket.CODEC, effect(7, "protego", List.of(), 0, 150));
+        for (SpellEffectPacket.Kind kind : SpellEffectPacket.Kind.values()) {
+            resend(helper, SpellEffectPacket.CODEC, new SpellEffectPacket(kind, 7, "accio",
+                    List.of(near, caster), 0, 0));
+        }
 
-        helper.assertTrue(new SpellLightPacket(1, "stupefy", Optional.of(caster.add(12, 0, 0))).isSensible(caster),
-                "A bolt in range was refused");
-        helper.assertFalse(new SpellLightPacket(1, "sparkle", Optional.empty()).isSensible(caster),
-                "An unknown spell was accepted");
+        helper.assertTrue(effect(1, "stupefy", List.of(near), 0, 0).isSensible(caster), "A bolt in range was refused");
+        helper.assertTrue(new SpellEffectPacket(SpellEffectPacket.Kind.MANA, 1, "", List.of(), 0, 0)
+                .isSensible(caster), "A mana swirl was refused");
+        helper.assertFalse(effect(1, "sparkle", List.of(), 0, 0).isSensible(caster), "An unknown spell was accepted");
+        helper.assertFalse(new SpellEffectPacket(SpellEffectPacket.Kind.LEARN, 1, "sparkle", List.of(), 0, 0)
+                .isSensible(caster), "An unknown spell was learned");
+        helper.assertFalse(effect(1, "protego", List.of(), 0, -1).isSensible(caster), "A negative time was accepted");
+        helper.assertFalse(effect(1, "protego", List.of(), 0, SpellEffectPacket.MAX_TICKS + 1).isSensible(caster),
+                "A shield that lasts too long was accepted");
+        helper.assertFalse(effect(1, "accio", Collections.nCopies(SpellEffectPacket.MAX_POINTS + 1, near), 0, 0)
+                .isSensible(caster), "Too many points were accepted");
         for (Vec3 point : List.of(caster.add(40, 0, 0), new Vec3(Double.NaN, 64, 10),
                 new Vec3(10, Double.POSITIVE_INFINITY, 10))) {
-            helper.assertFalse(new SpellLightPacket(1, "stupefy", Optional.of(point)).isSensible(caster),
+            helper.assertFalse(effect(1, "stupefy", List.of(point), 0, 0).isSensible(caster),
                     "A bolt to " + point + " was accepted");
+            helper.assertFalse(effect(1, "accio", List.of(near, point), 0, 0).isSensible(caster),
+                    "A second point of " + point + " was accepted");
         }
+    }
+
+    public static void spellEffectsIgnoreWhatTheyCannotDraw(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "stupefy");
+        Husk husk = spawnTarget(helper);
+        AvadaKedavraEntity curse = new AvadaKedavraEntity(helper.getLevel(), player);
+        List<Vec3> here = List.of(player.position());
+
+        for (SpellEffectPacket.Kind kind : SpellEffectPacket.Kind.values()) {
+            String spell = kind == SpellEffectPacket.Kind.MANA ? "" : "stupefy";
+            Entity right = kind == SpellEffectPacket.Kind.IMPACT ? curse : player;
+            SpellEffectPacket packet = new SpellEffectPacket(kind, right.getId(), spell, here, 0, 0);
+            helper.assertTrue(packet.canBeDrawnFrom(right), "A good " + kind + " was refused");
+            helper.assertFalse(packet.canBeDrawnFrom(null), "A " + kind + " from nobody was accepted");
+            helper.assertFalse(packet.canBeDrawnFrom(husk), "A " + kind + " from a husk was accepted");
+        }
+        helper.assertFalse(effect(player.getId(), "sparkle", here, 0, 0).canBeDrawnFrom(player),
+                "An unknown spell was accepted");
+        helper.assertFalse(effect(player.getId(), "stupefy", List.of(player.position().add(40, 0, 0)), 0, 0)
+                .canBeDrawnFrom(player), "A point far away was accepted");
+        helper.assertFalse(new SpellEffectPacket(SpellEffectPacket.Kind.IMPACT, curse.getId(), "avada_kedavra",
+                List.of(), 0, 0).canBeDrawnFrom(curse), "An impact with no point was accepted");
+        helper.assertTrue(effect(player.getId(), "stupefy", here, Integer.MAX_VALUE, 0).canBeDrawnFrom(player),
+                "A target the client doesn't know stopped the bolt");
+
+        clearArea(helper, husk);
+        disconnect(player);
+    }
+
+    public static void everyWorkingCastSendsOnePacket(GameTestHelper helper) {
+        try (SpellEffectPackets packets = new SpellEffectPackets(helper)) {
+            ServerPlayer caster = helper.makeMockServerPlayerInLevel();
+            ServerPlayer near = helper.makeMockServerPlayerInLevel();
+            moveAndTrack(helper, near, helper.absoluteVec(new Vec3(4.5, 2, 0.5)));
+
+            for (String spell : SpellRegistry.getAllSpells().keySet()) {
+                aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), spell);
+                stage(helper, caster, spell);
+                packets.take(near);
+                helper.assertTrue(useWand(helper, caster) != InteractionResult.FAIL, spell + " did not cast");
+                List<SpellEffectPacket> sent = packets.take(near);
+                helper.assertValueEqual(sent.size(), 1, "packets for " + spell);
+                helper.assertValueEqual(sent.get(0).kind(), SpellEffectPacket.Kind.CAST, "kind for " + spell);
+                helper.assertValueEqual(sent.get(0).id(), spell, "spell in the packet");
+                helper.assertValueEqual(sent.get(0).source(), caster.getId(), "caster of " + spell);
+                caster.setHealth(caster.getMaxHealth());
+                caster.removeAllEffects();
+                clearArea(helper);
+            }
+
+            for (String spell : List.of("accio", "alohomora", "episkey", "expelliarmus", "incendio", "obliviate",
+                    "petrificus_totalus", "reducto", "reparo", "sectumsempra", "stupefy", "wingardium_leviosa")) {
+                aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), spell);
+                caster.setXRot(-90);
+                packets.take(near);
+                helper.assertTrue(useWand(helper, caster) == InteractionResult.FAIL, spell + " cast at nothing");
+                helper.assertValueEqual(packets.take(near), List.of(), "packets for a failed " + spell);
+            }
+
+            aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), "lumos");
+            useWand(helper, caster);
+            SpellCooldowns.clear(caster.getUUID());
+            packets.take(near);
+            useWand(helper, caster);
+            helper.assertValueEqual(packets.take(near), List.of(), "packets for turning Lumos off with the wand");
+
+            disconnect(caster);
+            disconnect(near);
+        }
+    }
+
+    public static void booksAndPotionsSendASwirl(GameTestHelper helper) {
+        try (SpellEffectPackets packets = new SpellEffectPackets(helper)) {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            ServerPlayer near = helper.makeMockServerPlayerInLevel();
+            aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos");
+            player.setGameMode(GameType.SURVIVAL);
+            moveAndTrack(helper, near, player.position());
+            WizardData data = WizardData.get(player);
+            SpellKnowledgeHelper.clearAllSpells(player);
+
+            SpellEffectPacket learned = new SpellEffectPacket(SpellEffectPacket.Kind.LEARN, player.getId(), "accio",
+                    List.of(), 0, 0);
+            player.setItemInHand(InteractionHand.MAIN_HAND,
+                    new ItemStack(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get(), 2));
+            useWand(helper, player);
+            helper.assertValueEqual(packets.take(near), List.of(learned), "packets for learning a spell");
+            useWand(helper, player);
+            helper.assertValueEqual(packets.take(near), List.of(), "packets for a spell already known");
+
+            SpellEffectPacket drunk = new SpellEffectPacket(SpellEffectPacket.Kind.MANA, player.getId(), "",
+                    List.of(), 0, 0);
+            data.getMana().setMana(10);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.MANA_POTION.get(), 3));
+            useWand(helper, player);
+            helper.assertValueEqual(packets.take(near), List.of(drunk), "packets for a mana potion");
+            data.getMana().setMana(data.getMana().getMaxMana());
+            useWand(helper, player);
+            helper.assertValueEqual(packets.take(near), List.of(), "packets for a potion with full mana");
+
+            helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                    player.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "mana restore");
+            helper.assertValueEqual(packets.take(near), List.of(drunk), "packets for /mana restore");
+
+            disconnect(player);
+            disconnect(near);
+        }
+    }
+
+    public static void boltsStopWhereTheSpellDid(GameTestHelper helper) {
+        try (SpellEffectPackets packets = new SpellEffectPackets(helper)) {
+            ServerPlayer caster = helper.makeMockServerPlayerInLevel();
+            aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), "reducto");
+            Husk behind = spawnTarget(helper);
+            buildWall(helper, 3, Blocks.STONE.defaultBlockState(), 1, 7);
+            useWand(helper, caster);
+            SpellEffectPacket atWall = packets.take(caster).get(0);
+            double face = helper.absoluteVec(new Vec3(0, 0, 3)).z;
+            helper.assertTrue(atWall.end().isPresent() && Math.abs(atWall.end().get().z - face) < 1.0E-6,
+                    "The bolt at a wall ended at " + atWall.end() + ", not at " + face);
+            helper.assertValueEqual(atWall.target(), SpellEffectPacket.NO_TARGET, "target of a bolt at a wall");
+            clearArea(helper, behind);
+
+            aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), "stupefy");
+            Husk halfHidden = spawnTarget(helper);
+            buildWall(helper, 3, Blocks.STONE.defaultBlockState(), 1, 2);
+            buildWall(helper, 3, Blocks.STONE_SLAB.defaultBlockState(), 3, 3);
+            Vec3 eyes = halfHidden.getEyePosition();
+            useWand(helper, caster);
+            SpellEffectPacket overWall = packets.take(caster).get(0);
+            helper.assertValueEqual(overWall.end(), Optional.of(eyes), "end of a bolt over a low wall");
+            clearArea(helper, halfHidden);
+
+            aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), "reducto");
+            Husk open = spawnTarget(helper);
+            Vec3 centre = open.getBoundingBox().getCenter();
+            useWand(helper, caster);
+            SpellEffectPacket atCreature = packets.take(caster).get(0);
+            helper.assertValueEqual(atCreature.end(), Optional.of(centre), "end of a bolt at a creature");
+            helper.assertValueEqual(atCreature.target(), open.getId(), "target of a bolt at a creature");
+            clearArea(helper, open);
+            disconnect(caster);
+        }
+    }
+
+    public static void killingCurseImpactIsSent(GameTestHelper helper) {
+        try (SpellEffectPackets packets = new SpellEffectPackets(helper)) {
+            ServerPlayer caster = helper.makeMockServerPlayerInLevel();
+            ServerPlayer near = helper.makeMockServerPlayerInLevel();
+            aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), "avada_kedavra");
+            moveAndTrack(helper, near, caster.position());
+
+            buildWall(helper, 5, Blocks.STONE.defaultBlockState(), 1, 7);
+            shootKillingCurse(helper, caster);
+            List<SpellEffectPacket> sent = packets.take(near);
+            helper.assertValueEqual(sent.size(), 1, "packets for a curse that hits a wall");
+            helper.assertValueEqual(sent.get(0).kind(), SpellEffectPacket.Kind.IMPACT, "kind at a wall");
+            double face = helper.absoluteVec(new Vec3(0, 0, 5)).z;
+            helper.assertTrue(Math.abs(sent.get(0).end().orElseThrow().z - face) < 1.0E-6,
+                    "The curse hit the wall at " + sent.get(0).end() + ", not at " + face);
+            clearArea(helper);
+
+            Husk target = spawnTarget(helper);
+            Vec3 centre = target.getBoundingBox().getCenter();
+            shootKillingCurse(helper, caster);
+            sent = packets.take(near);
+            helper.assertValueEqual(sent.size(), 1, "packets for a curse that hits a creature");
+            helper.assertValueEqual(sent.get(0).end(), Optional.of(centre), "where the curse hit the creature");
+            helper.assertValueEqual(sent.get(0).target(), target.getId(), "what the curse hit");
+            clearArea(helper, target);
+            disconnect(caster);
+            disconnect(near);
+        }
+    }
+
+    public static void spellsHideTheirSwirls(GameTestHelper helper, ServerPlayer player) {
+        for (String spell : List.of("obliviate", "petrificus_totalus", "sectumsempra", "stupefy",
+                "wingardium_leviosa", "protego", "episkey")) {
+            aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), spell);
+            player.removeAllEffects();
+            player.setHealth(spell.equals("episkey") ? 4 : player.getMaxHealth());
+            Husk target = spawnTarget(helper);
+            useWand(helper, player);
+            LivingEntity affected = spell.equals("protego") || spell.equals("episkey") ? player : target;
+            helper.assertFalse(affected.getActiveEffects().isEmpty(), spell + " gave no effect");
+            for (MobEffectInstance effect : affected.getActiveEffects()) {
+                helper.assertFalse(effect.isVisible(), spell + " shows swirls for " + effect);
+                helper.assertTrue(effect.showIcon(), spell + " hides the icon of " + effect);
+            }
+            clearArea(helper, target);
+        }
+        player.removeAllEffects();
+    }
+
+    public static void everySpellHasALook(GameTestHelper helper) {
+        for (String spell : SpellRegistry.getAllSpells().keySet()) {
+            helper.assertTrue(SpellLook.of(spell).isPresent(), spell + " has no look");
+        }
+        for (SpellLook look : SpellLook.values()) {
+            helper.assertTrue(SpellRegistry.getSpell(look.spellId()).isPresent(), look + " is not a spell");
+        }
+    }
+
+    public static void everyParticleHasItsSprites(GameTestHelper helper) {
+        int ours = 0;
+        for (ParticleType<?> type : BuiltInRegistries.PARTICLE_TYPE) {
+            ResourceLocation id = BuiltInRegistries.PARTICLE_TYPE.getKey(type);
+            if (!id.getNamespace().equals(HarryPotterMod.MODID)) {
+                continue;
+            }
+            ours++;
+            JsonArray textures = readAsset("particles/" + id.getPath() + ".json").getAsJsonArray("textures");
+            helper.assertTrue(!textures.isEmpty(), id + " lists no sprites");
+            for (JsonElement texture : textures) {
+                ResourceLocation sprite = ResourceLocation.parse(texture.getAsString());
+                helper.assertValueEqual(sprite.getNamespace(), HarryPotterMod.MODID, "namespace of " + sprite);
+                assertAsset(helper, "textures/particle/" + sprite.getPath() + ".png");
+            }
+        }
+        helper.assertTrue(ours > 0, "No particle types are registered");
+        helper.assertValueEqual(ours, HarryPotterParticles.ALL.size(), "particle types registered");
     }
 
     public static void movingLightsKeepToTheLimit(GameTestHelper helper) {
@@ -2313,12 +2560,34 @@ public final class GameTestChecks {
         useWand(helper, player);
     }
 
-    private static void assertLights(GameTestHelper helper, SpellLightPackets packets, ServerPlayer caster,
-                                     String spell, String flash) {
+    private static void assertCast(GameTestHelper helper, SpellEffectPackets packets, ServerPlayer caster,
+                                   String spell, int ticks) {
         useSelected(helper, caster, spell);
-        List<SpellLightPacket> expected = flash == null ? List.of()
-                : List.of(new SpellLightPacket(caster.getId(), flash, Optional.empty()));
-        helper.assertValueEqual(packets.take(caster), expected, "light packets after casting " + spell);
+        helper.assertValueEqual(packets.take(caster), List.of(effect(caster.getId(), spell, List.of(), 0, ticks)),
+                "packets after casting " + spell);
+    }
+
+    private static SpellEffectPacket effect(int source, String spell, List<Vec3> points, int target, int ticks) {
+        return new SpellEffectPacket(SpellEffectPacket.Kind.CAST, source, spell, points, target, ticks);
+    }
+
+    private static void stage(GameTestHelper helper, ServerPlayer caster, String spell) {
+        BlockPos ahead = new BlockPos(4, 3, 3);
+        switch (spell) {
+            case "alohomora" -> helper.setBlock(ahead, Blocks.OAK_FENCE_GATE);
+            case "reparo" -> helper.setBlock(ahead, Blocks.CRACKED_STONE_BRICKS);
+            case "aguamenti" -> helper.setBlock(ahead, Blocks.STONE);
+            case "accio" -> dropItem(helper);
+            case "episkey" -> caster.setHealth(4);
+            case "expelliarmus", "incendio", "obliviate", "petrificus_totalus", "reducto", "sectumsempra",
+                 "stupefy", "wingardium_leviosa" -> spawnTarget(helper);
+            default -> {
+            }
+        }
+    }
+
+    private static void buildWall(GameTestHelper helper, int z, BlockState state, int from, int to) {
+        BlockPos.betweenClosed(0, from, z, 7, to, z).forEach(pos -> helper.setBlock(pos.immutable(), state));
     }
 
     private static void moveAndTrack(GameTestHelper helper, ServerPlayer player, Vec3 position) {
@@ -2387,23 +2656,23 @@ public final class GameTestChecks {
         }
     }
 
-    private static final class SpellLightPackets implements AutoCloseable {
-        private final BiConsumer<ServerPlayer, SpellLightPacket> sender = SpellLights.sender;
-        private final Map<UUID, List<SpellLightPacket>> sent = new HashMap<>();
+    private static final class SpellEffectPackets implements AutoCloseable {
+        private final BiConsumer<ServerPlayer, SpellEffectPacket> sender = SpellBroadcast.sender;
+        private final Map<UUID, List<SpellEffectPacket>> sent = new HashMap<>();
 
-        private SpellLightPackets(GameTestHelper helper) {
-            SpellLights.sender = (player, packet) -> sent.computeIfAbsent(player.getUUID(), key -> new ArrayList<>())
-                    .add(resend(helper, SpellLightPacket.CODEC, packet));
+        private SpellEffectPackets(GameTestHelper helper) {
+            SpellBroadcast.sender = (player, packet) -> sent.computeIfAbsent(player.getUUID(), key -> new ArrayList<>())
+                    .add(resend(helper, SpellEffectPacket.CODEC, packet));
         }
 
-        private List<SpellLightPacket> take(ServerPlayer player) {
-            List<SpellLightPacket> packets = sent.remove(player.getUUID());
+        private List<SpellEffectPacket> take(ServerPlayer player) {
+            List<SpellEffectPacket> packets = sent.remove(player.getUUID());
             return packets == null ? List.of() : packets;
         }
 
         @Override
         public void close() {
-            SpellLights.sender = sender;
+            SpellBroadcast.sender = sender;
         }
     }
 

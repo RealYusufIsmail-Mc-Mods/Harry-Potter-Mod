@@ -1,8 +1,8 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -63,7 +63,7 @@ public class EpiskeySpell extends Spell {
             MobEffects.REGENERATION,
             scaleTicks(REGEN_DURATION_TICKS, power),
             REGEN_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Calculate how much was actually healed
@@ -80,32 +80,7 @@ public class EpiskeySpell extends Spell {
             true
         );
 
+        SpellBroadcast.cast(player, this);
         return true;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            // Green/pink healing particles around the player
-            for (int i = 0; i < 25; i++) {
-                double angle = i * (Math.PI * 2 / 25);
-                double radius = 0.7 + player.getRandom().nextDouble() * 0.3;
-                double x = Math.cos(angle) * radius;
-                double z = Math.sin(angle) * radius;
-                double y = player.getRandom().nextDouble() * 2;
-
-                level.addParticle(ParticleTypes.HEART,
-                    player.getX() + x,
-                    player.getY() + y,
-                    player.getZ() + z,
-                    0, 0.1, 0);
-
-                level.addParticle(ParticleTypes.HAPPY_VILLAGER,
-                    player.getX() + x * 0.5,
-                    player.getY() + y,
-                    player.getZ() + z * 0.5,
-                    0, 0.05, 0);
-            }
-        }
     }
 }

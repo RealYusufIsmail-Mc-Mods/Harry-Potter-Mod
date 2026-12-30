@@ -1,5 +1,10 @@
 package io.github.realyusufismail.harrypotter.client;
 
+import io.github.realyusufismail.harrypotter.client.effect.SpellParticles;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterParticles;
+import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.client.gui.HudOverlays;
 import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
@@ -19,6 +24,13 @@ public class NeoForgeClientEvents {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         HarryPotterClient.init();
+    }
+
+    @SubscribeEvent
+    public static void registerParticles(RegisterParticleProvidersEvent event) {
+        for (RegistryObject<SimpleParticleType> type : HarryPotterParticles.ALL) {
+            event.registerSpriteSet(type.get(), sprites -> SpellParticles.provider(type.get(), sprites));
+        }
     }
 
     @SubscribeEvent

@@ -1,13 +1,11 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.Spell;
-import io.github.realyusufismail.harrypotter.spells.SpellLights;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -65,9 +63,7 @@ public class StupefySpell extends Spell {
             return false;
         }
 
-        if (player instanceof ServerPlayer caster) {
-            SpellLights.bolt(caster, this, target.getBoundingBox().getCenter());
-        }
+        SpellBroadcast.cast(player, this, SpellTargets.aimPoint(player, target), target);
 
         // Apply damage
         hurt(player, target, level.damageSources().magic(), DAMAGE * power);
@@ -77,19 +73,19 @@ public class StupefySpell extends Spell {
             MobEffects.MOVEMENT_SLOWDOWN,
             scaleTicks(STUN_DURATION_TICKS, power),
             SLOWNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
         target.addEffect(new MobEffectInstance(
             MobEffects.WEAKNESS,
             scaleTicks(STUN_DURATION_TICKS, power),
             WEAKNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
         target.addEffect(new MobEffectInstance(
             MobEffects.BLINDNESS,
             scaleTicks(BLINDNESS_DURATION_TICKS, power),
             BLINDNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Knockback
@@ -108,35 +104,6 @@ public class StupefySpell extends Spell {
         );
 
         return true;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Red spark trail
-            for (int i = 0; i < 30; i++) {
-                double t = i / 30.0 * 8; // 8 block trail
-                double spread = (player.getRandom().nextDouble() - 0.5) * 0.2;
-
-                level.addParticle(ParticleTypes.CRIT,
-                    player.getX() + lookVec.x * t + spread,
-                    player.getEyeY() + lookVec.y * t + spread,
-                    player.getZ() + lookVec.z * t + spread,
-                    lookVec.x * 0.3, lookVec.y * 0.3, lookVec.z * 0.3);
-            }
-
-            // Electric sparks
-            for (int i = 0; i < 15; i++) {
-                double t = i / 15.0 * 6;
-                level.addParticle(ParticleTypes.ELECTRIC_SPARK,
-                    player.getX() + lookVec.x * t,
-                    player.getEyeY() + lookVec.y * t,
-                    player.getZ() + lookVec.z * t,
-                    0, 0, 0);
-            }
-        }
     }
 }
 

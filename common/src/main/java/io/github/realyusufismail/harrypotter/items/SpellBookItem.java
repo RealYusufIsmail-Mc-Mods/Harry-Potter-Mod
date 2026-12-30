@@ -1,12 +1,11 @@
 package io.github.realyusufismail.harrypotter.items;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -69,25 +68,7 @@ public class SpellBookItem extends Item {
             player.sendSystemMessage(spell.getDescription());
         }
 
-        // Spawn magical particles
-        if (level instanceof ServerLevel serverLevel) {
-            for (int i = 0; i < 40; i++) {
-                double angle = (2 * Math.PI * i) / 40;
-                double radius = 1.5;
-                double offsetX = Math.cos(angle) * radius;
-                double offsetZ = Math.sin(angle) * radius;
-
-                serverLevel.sendParticles(
-                        ParticleTypes.ENCHANT,
-                        player.getX() + offsetX,
-                        player.getY() + 1.0,
-                        player.getZ() + offsetZ,
-                        1,
-                        0, 0.5, 0,
-                        0.05
-                );
-            }
-        }
+        SpellBroadcast.learned(player, spellId);
 
         // Play sound effect
         level.playSound(null, player.blockPosition(),

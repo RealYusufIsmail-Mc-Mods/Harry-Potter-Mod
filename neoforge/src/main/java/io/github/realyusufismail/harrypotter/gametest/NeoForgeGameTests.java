@@ -435,8 +435,56 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void spellLightPacketTurnsAwayNonsense(GameTestHelper helper) {
-        GameTestChecks.spellLightPacketTurnsAwayNonsense(helper);
+    public static void spellEffectsIgnoreWhatTheyCannotDraw(GameTestHelper helper) {
+        GameTestChecks.spellEffectsIgnoreWhatTheyCannotDraw(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void everyWorkingCastSendsOnePacket(GameTestHelper helper) {
+        GameTestChecks.everyWorkingCastSendsOnePacket(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void booksAndPotionsSendASwirl(GameTestHelper helper) {
+        GameTestChecks.booksAndPotionsSendASwirl(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void boltsStopWhereTheSpellDid(GameTestHelper helper) {
+        GameTestChecks.boltsStopWhereTheSpellDid(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void killingCurseImpactIsSent(GameTestHelper helper) {
+        GameTestChecks.killingCurseImpactIsSent(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void everySpellHasALook(GameTestHelper helper) {
+        GameTestChecks.everySpellHasALook(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void everyParticleHasItsSprites(GameTestHelper helper) {
+        GameTestChecks.everyParticleHasItsSprites(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellsHideTheirSwirls(GameTestHelper helper) {
+        GameTestChecks.spellsHideTheirSwirls(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellEffectPacketTurnsAwayNonsense(GameTestHelper helper) {
+        GameTestChecks.spellEffectPacketTurnsAwayNonsense(helper);
         helper.succeed();
     }
 

@@ -19,6 +19,8 @@ HINT = JAVA / "client/gui/WandHintOverlay.java"
 MARK_DIFFERENCE = 0.3
 # share of pixels that are clearly another colour or brightness. The closest pair of books measured over 0.2
 BOOK_DIFFERENCE = 0.2
+PARTICLE_SIZES = {"burst": 64, "feather": 16, "glow": 64, "skull": 16, "tile": 16}
+SOURCES = ("common/src/main/java", "fabric/src/main/java", "neoforge/src/main/java", "forge/src/main/java")
 
 
 def pixels(content, size=None):
@@ -64,6 +66,21 @@ class ItemArtTest(unittest.TestCase):
             else:
                 self.assertEqual(content, written, path)
 
+    def test_particle_definitions_list_their_frames(self):
+        types = generate.particle_types()
+        self.assertEqual({f"{name}.json" for name in [*data.PARTICLES, "glow", "burst"]}, set(types))
+        for name, content in types.items():
+            self.assertEqual(content, (generate.ASSETS / "particles" / name).read_bytes(), name)
+            for texture in json.loads(content)["textures"]:
+                self.assertIn(f"particle/{texture.split(':')[1]}.png", self.files)
+
+    def test_no_minecraft_particle_is_used(self):
+        used = [f"{path.relative_to(generate.ROOT)}:{number}" for folder in SOURCES
+                for path in sorted((generate.ROOT / folder).rglob("*.java"))
+                for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+                if re.search(r"\bParticleTypes\b", line)]
+        self.assertEqual([], used)
+
     def test_sizes(self):
         for path, content in self.files.items():
             if not path.endswith(".png"):
@@ -73,6 +90,9 @@ class ItemArtTest(unittest.TestCase):
                 expected = (32, 32)
             elif "/spell/" in path:
                 expected = (16, 16)
+            elif path.startswith("particle/"):
+                side = PARTICLE_SIZES.get(path[len("particle/"):].rsplit("_", 1)[0], 8)
+                expected = (side, side)
             elif "/karma_" in path:
                 expected = (9, 9)
             elif path == "gui/sprites/handbook/book.png":
