@@ -53,6 +53,7 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `client`, `gui` | HUD, renderers and the spell selector screen |
 | `worldgen` | Diagon Alley, built in code |
+| `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. Nothing draws it yet |
 | `gametest` | `GameTestChecks`, run by all three loaders |
 
 ## Build and verify

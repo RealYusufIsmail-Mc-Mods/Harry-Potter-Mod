@@ -273,6 +273,71 @@ public class NeoForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void lightStopsAtAWall(GameTestHelper helper) {
+        GameTestChecks.lightStopsAtAWall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightDoesNotSqueezeBetweenEdges(GameTestHelper helper) {
+        GameTestChecks.lightDoesNotSqueezeBetweenEdges(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightFollowsVanillaBlocks(GameTestHelper helper) {
+        GameTestChecks.lightFollowsVanillaBlocks(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightWeakensWithDistance(GameTestHelper helper) {
+        GameTestChecks.lightWeakensWithDistance(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightFadesInAndOut(GameTestHelper helper) {
+        GameTestChecks.lightFadesInAndOut(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unmovedLightDoesNoWork(GameTestHelper helper) {
+        GameTestChecks.unmovedLightDoesNoWork(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void movedLightFloodsOnlyInANewBlock(GameTestHelper helper) {
+        GameTestChecks.movedLightFloodsOnlyInANewBlock(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void changedBlockUpdatesNearbyLights(GameTestHelper helper) {
+        GameTestChecks.changedBlockUpdatesNearbyLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
+        GameTestChecks.lightStaysOnTheNearSideOfAWall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightReportsTheSectionsThatChanged(GameTestHelper helper) {
+        GameTestChecks.lightReportsTheSectionsThatChanged(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
+        GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

@@ -27,6 +27,10 @@ import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerTickHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
+import io.github.realyusufismail.harrypotter.light.LevelLightSpace;
+import io.github.realyusufismail.harrypotter.light.LightEngine;
+import io.github.realyusufismail.harrypotter.light.LightSource;
+import io.github.realyusufismail.harrypotter.light.LightSpace;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
@@ -47,6 +51,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestAssertException;
@@ -89,6 +94,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
@@ -102,9 +111,15 @@ import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
 import java.util.Set;
 
 public final class GameTestChecks {
@@ -739,8 +754,352 @@ public final class GameTestChecks {
                 "The tooltip does not show the spell name");
     }
 
+    public static void lightStopsAtAWall(GameTestHelper helper) {
+        MadeUpSpace space = new MadeUpSpace(pos -> pos.getX() == 3);
+        LightEngine engine = new LightEngine(space);
+        lamp(engine, 0.5, 0.5, 0.5, 12, 15);
+        engine.update(0);
+
+        helper.assertTrue(engine.level(2, 0, 0) > 0, "The near side of the wall is dark");
+        helper.assertTrue(engine.level(4, 0, 0) == 0 && engine.level(6, 2, 1) == 0, "Light went through the wall");
+
+        space.closed = pos -> pos.getX() == 3 && !pos.equals(new BlockPos(3, 0, 3));
+        engine.blockChanged(3, 0, 3);
+        engine.update(100);
+
+        helper.assertTrue(engine.level(5, 0, 0) > 0, "Light did not come through the gap");
+        helper.assertTrue(engine.level(5, 0, 0) < engine.level(-5, 0, 0),
+                "Light through the gap is not weaker than in the open");
+    }
+
+    public static void lightDoesNotSqueezeBetweenEdges(GameTestHelper helper) {
+        for (BlockPos across : List.of(new BlockPos(1, 0, 1), new BlockPos(1, 1, 0), new BlockPos(0, 1, 1),
+                new BlockPos(-1, 0, -1), new BlockPos(1, 1, 1), new BlockPos(-1, -1, -1))) {
+            helper.assertTrue(levelAcross(Set.of(BlockPos.ZERO, across), across) == 0,
+                    "Light leaked diagonally to " + across.toShortString());
+        }
+        BlockPos across = new BlockPos(1, 0, 1);
+        float roundTheCorner = levelAcross(Set.of(BlockPos.ZERO, new BlockPos(1, 0, 0), across), across);
+        float inTheOpen = levelAcross(Set.of(BlockPos.ZERO, new BlockPos(1, 0, 0), new BlockPos(0, 0, 1), across), across);
+        helper.assertTrue(roundTheCorner > 0 && roundTheCorner < inTheOpen,
+                "Light cut the corner of a closed block: " + roundTheCorner + " and " + inTheOpen);
+    }
+
+    public static void lightFollowsVanillaBlocks(GameTestHelper helper) {
+        List<BlockState> blocks = List.of(Blocks.AIR.defaultBlockState(), Blocks.GLASS.defaultBlockState(),
+                Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true),
+                Blocks.STONE_SLAB.defaultBlockState(),
+                Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP),
+                Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE),
+                Blocks.STONE_STAIRS.defaultBlockState(), Blocks.TINTED_GLASS.defaultBlockState(),
+                Blocks.STONE.defaultBlockState());
+        BlockPos.betweenClosed(0, 1, 0, 6, 6, 6).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
+        List<BlockPos> shafts = new ArrayList<>();
+        LightEngine engine = new LightEngine(new LevelLightSpace(helper.getLevel()));
+        for (int i = 0; i < blocks.size(); i++) {
+            BlockPos shaft = new BlockPos(1 + i % 3 * 2, 0, 1 + i / 3 * 2);
+            helper.setBlock(shaft.atY(5), Blocks.LIGHT);
+            helper.setBlock(shaft.atY(4), Blocks.AIR);
+            helper.setBlock(shaft.atY(3), blocks.get(i));
+            helper.setBlock(shaft.atY(2), Blocks.AIR);
+            BlockPos source = helper.absolutePos(shaft.atY(5));
+            lamp(engine, source.getX() + 0.5, source.getY() + 0.5, source.getZ() + 0.5, 14, 15);
+            shafts.add(helper.absolutePos(shaft));
+        }
+        engine.update(0);
+
+        LevelLightSpace space = new LevelLightSpace(helper.getLevel());
+        BlockPos far = helper.absolutePos(BlockPos.ZERO).offset(100000, 0, 0);
+        helper.assertValueEqual(space.block(far.getX(), far.getY(), far.getZ()), LightSpace.CLOSED,
+                "a block in an unloaded chunk");
+        helper.assertTrue(space.facesBlock(far.getX(), far.getY(), far.getZ(), 1, 0, 0),
+                "Light passes between unloaded blocks");
+        helper.assertTrue(helper.getLevel().getChunkSource().getChunkNow(far.getX() >> 4, far.getZ() >> 4) == null,
+                "Asking about a block loaded its chunk");
+
+        int bottom = helper.absolutePos(new BlockPos(0, 2, 0)).getY();
+        helper.assertValueEqual(engine.level(shafts.get(2).getX(), bottom, shafts.get(2).getZ()),
+                engine.level(shafts.get(0).getX(), bottom, shafts.get(0).getZ()), "level under leaves and under air");
+        helper.succeedWhen(() -> {
+            for (int i = 0; i < blocks.size(); i++) {
+                for (int y = bottom; y <= bottom + 1; y++) {
+                    BlockPos pos = shafts.get(i).atY(y);
+                    boolean vanilla = helper.getLevel().getBrightness(LightLayer.BLOCK, pos) > 0;
+                    helper.assertTrue(engine.level(pos.getX(), y, pos.getZ()) > 0 == vanilla,
+                            blocks.get(i) + " at " + (y - bottom) + " should be " + (vanilla ? "lit" : "dark"));
+                }
+            }
+        });
+    }
+
+    public static void lightWeakensWithDistance(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        BlockPos middle = new BlockPos(-16, -1, -16);
+        lamp(engine, -15.5, -0.5, -15.5, 10, 12);
+        engine.update(0);
+
+        helper.assertValueEqual(engine.level(middle.getX(), middle.getY(), middle.getZ()), 12f, "level at the light");
+        float last = 12;
+        for (int distance = 1; distance <= 12; distance++) {
+            Set<Float> levels = new HashSet<>();
+            for (Direction direction : Direction.values()) {
+                BlockPos pos = middle.relative(direction, distance);
+                levels.add(engine.level(pos.getX(), pos.getY(), pos.getZ()));
+            }
+            helper.assertValueEqual(levels.size(), 1, "different levels at distance " + distance);
+            float level = levels.iterator().next();
+            helper.assertTrue(distance < 10 ? level < last && level > 0 : level == 0,
+                    "Level " + level + " at distance " + distance);
+            last = level;
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-12, -12, -12), middle.offset(12, 12, 12))) {
+            float level = engine.level(pos.getX(), pos.getY(), pos.getZ());
+            helper.assertTrue(level <= 12 && (level == 0 || pos.distSqr(middle) < 100),
+                    "Level " + level + " at " + pos.toShortString());
+        }
+    }
+
+    public static void lightFadesInAndOut(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        LightSource source = new LightSource(8, 14, 0xFFFFFF, 200, 400);
+        source.move(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+        engine.start(source);
+
+        assertLevelAt(helper, engine, 1000, 0);
+        assertLevelAt(helper, engine, 1100, 7);
+        assertLevelAt(helper, engine, 1200, 14);
+        assertLevelAt(helper, engine, 1300, 14);
+        source.stop();
+        assertLevelAt(helper, engine, 1400, 14);
+        assertLevelAt(helper, engine, 1600, 7);
+        helper.assertValueEqual(engine.sources(), 1, "lights while fading out");
+
+        Set<LightEngine.Section> changed = engine.update(1800);
+
+        helper.assertValueEqual(engine.sources(), 0, "lights after fading out");
+        helper.assertTrue(engine.level(0, 0, 0) == 0, "The faded light still shines");
+        helper.assertTrue(changed.contains(new LightEngine.Section(0, 0, 0)), "The darkened section was not reported");
+
+        lamp(engine, 0.5, 0.5, 0.5, 8, 14);
+        engine.update(2000);
+        engine.clear();
+        helper.assertTrue(engine.sources() == 0 && engine.level(0, 0, 0) == 0, "clear() left a light behind");
+    }
+
+    public static void unmovedLightDoesNoWork(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        LightSource source = lamp(engine, 0.5, 0.5, 0.5, 14, 15);
+        helper.assertFalse(engine.update(0).isEmpty(), "A new light changed nothing");
+        int floods = engine.floods();
+        int distancePasses = engine.distancePasses();
+
+        for (int time = 100; time <= 1000; time += 100) {
+            source.move(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+            source.strength(15);
+            helper.assertTrue(engine.update(time).isEmpty(), "An unmoved light reported changes");
+        }
+
+        helper.assertValueEqual(engine.floods(), floods, "floods");
+        helper.assertValueEqual(engine.distancePasses(), distancePasses, "distance passes");
+    }
+
+    public static void movedLightFloodsOnlyInANewBlock(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        LightSource source = lamp(engine, 0.5, 0.5, 0.5, 10, 15);
+        engine.update(0);
+        float start = engine.level(5, 0, 0);
+
+        source.move(0.6, 0.5, 0.5, 0.6, 0.5, 0.5);
+        engine.update(100);
+
+        float moved = engine.level(5, 0, 0);
+        helper.assertValueEqual(engine.floods(), 1, "floods after moving within a block");
+        helper.assertValueEqual(engine.distancePasses(), 2, "distance passes after moving within a block");
+        helper.assertTrue(moved > start && moved - start < 0.5f, "The level went from " + start + " to " + moved);
+
+        source.move(1.5, 0.5, 0.5, 1.5, 0.5, 0.5);
+        engine.update(200);
+        helper.assertValueEqual(engine.floods(), 2, "floods after moving to a new block");
+
+        for (int i = 1; i <= 50; i++) {
+            double x = 1.5 + i * 0.05;
+            source.move(x, 0.5, 0.5, x, 0.5, 0.5);
+            engine.update(200 + Math.min(i, 49));
+        }
+        helper.assertValueEqual(engine.distancePasses(), 3, "distance passes inside 50 ms");
+        engine.update(250);
+        helper.assertValueEqual(engine.distancePasses(), 4, "distance passes after 50 ms");
+
+        LightEngine fresh = new LightEngine(new MadeUpSpace(pos -> false));
+        lamp(fresh, 4.0, 0.5, 0.5, 10, 15);
+        fresh.update(0);
+        helper.assertValueEqual(engine.level(8, 0, 0), fresh.level(8, 0, 0), "level at the final position");
+    }
+
+    public static void changedBlockUpdatesNearbyLights(GameTestHelper helper) {
+        MadeUpSpace space = new MadeUpSpace(pos -> false);
+        LightEngine engine = new LightEngine(space);
+        lamp(engine, 0.5, 0.5, 0.5, 8, 15);
+        engine.update(0);
+        float open = engine.level(4, 0, 0);
+        space.closed = pos -> pos.getX() == 2;
+
+        engine.blockChanged(100, 0, 0);
+        helper.assertTrue(engine.update(100).isEmpty(), "A change far away updated the light");
+        helper.assertValueEqual(engine.floods(), 1, "floods after a change far away");
+        helper.assertValueEqual(engine.level(4, 0, 0), open, "level after a change far away");
+
+        engine.blockChanged(2, 0, 0);
+        helper.assertFalse(engine.update(200).isEmpty(), "A new wall changed nothing");
+        helper.assertValueEqual(engine.floods(), 2, "floods after a change nearby");
+        helper.assertValueEqual(engine.level(4, 0, 0), 0f, "level behind the new wall");
+    }
+
+    public static void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> pos.getX() == 3));
+        LightSource source = new LightSource(8, 15, 0xFFFFFF, 0, 0);
+        engine.start(source);
+        int time = 0;
+        for (double tip : new double[]{3.5, 5.5}) {
+            source.move(tip, 0.5, 0.5, 1.5, 0.5, 0.5);
+            engine.update(time += 100);
+            helper.assertTrue(engine.level(2, 0, 0) >= 14, "The near side is dim with the tip at " + tip);
+            helper.assertTrue(engine.level(4, 0, 0) == 0 && engine.level(5, 0, 0) == 0,
+                    "The far side is lit with the tip at " + tip);
+        }
+
+        MadeUpSpace space = new MadeUpSpace(pos -> false);
+        space.sealedBelow = 0;
+        LightEngine above = new LightEngine(space);
+        LightSource wand = new LightSource(8, 15, 0xFFFFFF, 0, 0);
+        wand.move(0.5, -1.5, 0.5, 0.5, 1.5, 0.5);
+        above.start(wand);
+        above.update(0);
+        helper.assertTrue(above.level(0, 0, 0) > 0 && above.level(0, -1, 0) == 0,
+                "The light went through a closed face");
+    }
+
+    public static void lightReportsTheSectionsThatChanged(GameTestHelper helper) {
+        MadeUpSpace space = new MadeUpSpace(pos -> pos.getX() == 3 && pos.getY() < 3);
+        LightEngine engine = new LightEngine(space);
+        LightSource big = lamp(engine, 0.5, 0.5, 0.5, 10, 15);
+        LightSource other = lamp(engine, -14.5, -2.5, 1.5, 9, 12);
+        LightSource small = new LightSource(2, 3, 0xFFFFFF, 0, 0);
+        small.move(1.5, 0.5, 0.5, 1.5, 0.5, 0.5);
+
+        assertChangedSections(helper, engine, 0, "new lights");
+        big.move(0.55, 0.5, 0.5, 0.55, 0.5, 0.5);
+        assertChangedSections(helper, engine, 100, "a small move");
+        big.move(1.5, 1.5, 0.5, 1.5, 1.5, 0.5);
+        assertChangedSections(helper, engine, 200, "a move to a new block");
+        engine.start(small);
+        helper.assertTrue(assertChangedSections(helper, engine, 300, "a hidden light").isEmpty(),
+                "A light hidden by a brighter one reported changes");
+        other.strength(5);
+        assertChangedSections(helper, engine, 400, "a dimmer light");
+        space.closed = pos -> pos.getY() == 2;
+        engine.blockChanged(0, 2, 0);
+        assertChangedSections(helper, engine, 500, "a new floor");
+        big.move(40.5, 1.5, 0.5, 40.5, 1.5, 0.5);
+        other.stop();
+        assertChangedSections(helper, engine, 600, "a far move and a removed light");
+    }
+
+    public static void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        LightSource source = lamp(engine, 0.2, 0.5, 0.5, 8, 15);
+        engine.update(0);
+        List<BlockPos> probes = new ArrayList<>();
+        BlockPos.betweenClosed(-4, -1, -4, 4, 1, 4).forEach(pos -> probes.add(pos.immutable()));
+        float[] first = levels(engine, probes);
+        source.move(0.8, 0.5, 0.5, 0.8, 0.5, 0.5);
+        engine.update(50);
+        float[] second = levels(engine, probes);
+        helper.assertFalse(Arrays.equals(first, second), "Both positions look the same");
+
+        AtomicInteger passes = new AtomicInteger();
+        AtomicBoolean finished = new AtomicBoolean();
+        AtomicReference<String> torn = new AtomicReference<>();
+        Thread reader = new Thread(() -> {
+            while (!finished.get() && torn.get() == null) {
+                for (int i = 0; i < probes.size(); i++) {
+                    BlockPos pos = probes.get(i);
+                    float level = engine.level(pos.getX(), pos.getY(), pos.getZ());
+                    if (level != first[i] && level != second[i]) {
+                        torn.set(level + " at " + pos.toShortString() + ", not " + first[i] + " or " + second[i]);
+                    }
+                }
+                passes.incrementAndGet();
+            }
+        });
+        reader.start();
+        long deadline = System.nanoTime() + 2_000_000_000L;
+        int updates = 0;
+        while ((updates < 500 || passes.get() < 500) && torn.get() == null && System.nanoTime() < deadline) {
+            double x = updates++ % 2 == 0 ? 0.2 : 0.8;
+            source.move(x, 0.5, 0.5, x, 0.5, 0.5);
+            engine.update(50L * updates + 50);
+        }
+        finished.set(true);
+        try {
+            reader.join(1000);
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
+
+        helper.assertTrue(torn.get() == null, "Read a half finished level: " + torn.get());
+        helper.assertTrue(passes.get() > 0 && !reader.isAlive(), "The reader did not run");
+    }
+
     private static void layFloor(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 1, 0, 7, 1, 7).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
+    }
+
+    private static LightSource lamp(LightEngine engine, double x, double y, double z, float radius, int strength) {
+        LightSource source = new LightSource(radius, strength, 0xFFFFFF, 0, 0);
+        source.move(x, y, z, x, y, z);
+        engine.start(source);
+        return source;
+    }
+
+    private static float levelAcross(Set<BlockPos> open, BlockPos target) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> !open.contains(pos)));
+        lamp(engine, 0.5, 0.5, 0.5, 8, 15);
+        engine.update(0);
+        return engine.level(target.getX(), target.getY(), target.getZ());
+    }
+
+    private static void assertLevelAt(GameTestHelper helper, LightEngine engine, long time, float expected) {
+        engine.update(time);
+        helper.assertValueEqual(engine.level(0, 0, 0), expected, "level at " + time + " ms");
+    }
+
+    private static float[] levels(LightEngine engine, List<BlockPos> positions) {
+        float[] levels = new float[positions.size()];
+        for (int i = 0; i < levels.length; i++) {
+            BlockPos pos = positions.get(i);
+            levels[i] = engine.level(pos.getX(), pos.getY(), pos.getZ());
+        }
+        return levels;
+    }
+
+    private static Set<LightEngine.Section> assertChangedSections(GameTestHelper helper, LightEngine engine,
+                                                                  long time, String step) {
+        List<BlockPos> positions = new ArrayList<>();
+        BlockPos.betweenClosed(-32, -16, -16, 63, 15, 15).forEach(pos -> positions.add(pos.immutable()));
+        float[] before = levels(engine, positions);
+        Set<LightEngine.Section> changed = engine.update(time);
+        float[] after = levels(engine, positions);
+
+        Set<LightEngine.Section> expected = new HashSet<>();
+        for (int i = 0; i < positions.size(); i++) {
+            if (Math.round(before[i]) != Math.round(after[i])) {
+                BlockPos pos = positions.get(i);
+                expected.add(new LightEngine.Section(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4));
+            }
+        }
+        helper.assertValueEqual(changed, expected, "changed sections after " + step);
+        return changed;
     }
 
     private static void collectText(Component component, List<String> keys, StringBuilder literal) {
@@ -988,6 +1347,28 @@ public final class GameTestChecks {
             return GsonHelper.parse(new InputStreamReader(stream, StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    private static final class MadeUpSpace implements LightSpace {
+        private Predicate<BlockPos> closed;
+        private int sealedBelow = Integer.MIN_VALUE;
+
+        private MadeUpSpace(Predicate<BlockPos> closed) {
+            this.closed = closed;
+        }
+
+        @Override
+        public int block(int x, int y, int z) {
+            if (closed.test(new BlockPos(x, y, z))) {
+                return CLOSED;
+            }
+            return y == sealedBelow ? SHAPED : 0;
+        }
+
+        @Override
+        public boolean facesBlock(int x, int y, int z, int dx, int dy, int dz) {
+            return dy != 0 && Math.min(y, y + dy) == sealedBelow - 1;
         }
     }
 
