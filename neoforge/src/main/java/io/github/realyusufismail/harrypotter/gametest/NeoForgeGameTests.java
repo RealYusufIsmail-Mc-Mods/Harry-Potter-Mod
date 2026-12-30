@@ -1,0 +1,88 @@
+package io.github.realyusufismail.harrypotter.gametest;
+
+import com.mojang.authlib.GameProfile;
+import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
+
+@GameTestHolder(HarryPotterMod.MODID)
+@PrefixGameTestTemplate(false)
+public class NeoForgeGameTests {
+    private static final String EMPTY = "empty";
+
+    @GameTest(template = EMPTY)
+    public static void registeredContent(GameTestHelper helper) {
+        GameTestChecks.registeredContent(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void knownSpellCostsMana(GameTestHelper helper) {
+        GameTestChecks.knownSpellCostsMana(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unknownSpellDoesNotCast(GameTestHelper helper) {
+        GameTestChecks.unknownSpellDoesNotCast(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerDataSurvivesSaveAndLoad(GameTestHelper helper) {
+        GameTestChecks.playerDataSurvivesSaveAndLoad(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void legacyNeoForgeDataLoads(GameTestHelper helper) {
+        GameTestChecks.legacyNeoForgeDataLoads(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerDataAfterDeath(GameTestHelper helper) {
+        GameTestChecks.playerDataAfterDeath(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerDataKeptWithoutDeath(GameTestHelper helper) {
+        GameTestChecks.playerDataKeptWithoutDeath(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void selectSpellPacketChecksTheId(GameTestHelper helper) {
+        GameTestChecks.selectSpellPacketChecksTheId(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void loginGivesStarterKitOnce(GameTestHelper helper) {
+        GameTestChecks.loginGivesStarterKitOnce(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandmakerTrades(GameTestHelper helper) {
+        GameTestChecks.wandmakerTrades(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellsHaveLangKeys(GameTestHelper helper) {
+        GameTestChecks.spellsHaveLangKeys(helper);
+        helper.succeed();
+    }
+
+    private static ServerPlayer player(GameTestHelper helper) {
+        return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
+    }
+}

@@ -5,7 +5,7 @@ description: Add or change a spell in the Harry Potter mod, with its spell book,
 
 # Spells
 
-Use it together with the shared `mod-kit:mod-content` skill. Paths are under `src/main/java/io/github/realyusufismail/harrypotter/`.
+Use it together with the shared `mod-kit:mod-content` skill. Paths are under `common/src/main/java/io/github/realyusufismail/harrypotter/`, except the data providers, which are in `neoforge`.
 
 ## Add a spell
 
@@ -19,8 +19,8 @@ Use it together with the shared `mod-kit:mod-content` skill. Paths are under `sr
 3. **Book.** Add `SPELL_BOOK_<NAME>` in `core/init/HarryPotterItemsInit.java` with its glow colour, then add it to `core/init/HarryPotterCreativeTabsInit.java`.
 4. **Data.** Add the book to `HarryPotterItemModelProvider`. In `HarryPotterLanguageProvider`, add the book's name, `spell.harrypottermod.<id>`, `.desc` and `.cast`.
 5. **Make it obtainable** with a recipe, a trade or loot. 13 books were once creative only because this step was missed. `mod-audit` lists any that still are.
-6. Run `mod-gradle runData` and read the diff.
-7. **Test** what it does to a target, what happens with no target, and the mana it costs.
+6. Run `mod-gradle :neoforge:runData` and read the diff.
+7. **Test** what it does to a target, what happens with no target, and the mana it costs. Put the check in `gametest/GameTestChecks` and call it from the test class of all three loaders.
 
 ## Change a spell
 

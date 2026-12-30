@@ -1,0 +1,274 @@
+package io.github.realyusufismail.harrypotter.gametest;
+
+import com.google.gson.JsonObject;
+import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
+import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
+import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
+import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
+import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+
+public final class GameTestChecks {
+    private GameTestChecks() {
+    }
+
+    public static void registeredContent(GameTestHelper helper) {
+        assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 27);
+        assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 1);
+        assertRegistered(helper, BuiltInRegistries.SOUND_EVENT, HarryPotterSounds.SOUND_EVENTS, 11);
+        assertRegistered(helper, BuiltInRegistries.CREATIVE_MODE_TAB, HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS, 1);
+        assertRegistered(helper, BuiltInRegistries.VILLAGER_PROFESSION, HarryPotterVillagers.VILLAGER_PROFESSIONS, 1);
+        assertRegistered(helper, BuiltInRegistries.POINT_OF_INTEREST_TYPE, HarryPotterVillagers.POI_TYPES, 1);
+        assertRegistered(helper, BuiltInRegistries.STRUCTURE_TYPE, HarryPotterStructures.STRUCTURE_TYPES, 1);
+        assertRegistered(helper, BuiltInRegistries.STRUCTURE_PIECE, HarryPotterStructurePieces.STRUCTURE_PIECE_TYPES, 1);
+        helper.assertTrue(PoiTypes.forState(Blocks.ENCHANTING_TABLE.defaultBlockState())
+                        .filter(holder -> holder.value() == HarryPotterVillagers.WANDMAKER_POI.get())
+                        .isPresent(),
+                "Enchanting table is not the wandmaker job site");
+    }
+
+    public static void knownSpellCostsMana(GameTestHelper helper, ServerPlayer player) {
+        WizardData data = holdWand(helper, player);
+        data.getSpellKnowledge().learnSpell("protego");
+        data.getSelectedSpell().setSelectedSpell("protego");
+        int before = data.getMana().getMana();
+
+        useWand(helper, player);
+
+        helper.assertTrue(data.getMana().getMana() < before, "Casting a known spell did not cost mana");
+    }
+
+    public static void unknownSpellDoesNotCast(GameTestHelper helper, ServerPlayer player) {
+        WizardData data = holdWand(helper, player);
+        data.getSelectedSpell().setSelectedSpell("protego");
+        int before = data.getMana().getMana();
+
+        InteractionResult result = useWand(helper, player);
+
+        helper.assertTrue(result == InteractionResult.FAIL, "An unknown spell was cast");
+        helper.assertValueEqual(data.getMana().getMana(), before, "mana after an unknown spell");
+    }
+
+    public static void playerDataSurvivesSaveAndLoad(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+        fill(saved);
+
+        loaded.load(saved.saveWithoutId(new CompoundTag()));
+
+        assertCommonData(helper, loaded);
+        assertManaKept(helper, loaded);
+    }
+
+    public static void legacyNeoForgeDataLoads(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+        CompoundTag tag = saved.saveWithoutId(new CompoundTag());
+        tag.remove("harrypottermod");
+        tag.put("neoforge:attachments", legacyAttachments());
+        CompoundTag persistent = new CompoundTag();
+        persistent.putBoolean("harrypottermod:first_join", true);
+        persistent.putBoolean("harrypottermod:received_handbook", true);
+        tag.put("NeoForgeData", persistent);
+
+        loaded.load(tag);
+
+        assertCommonData(helper, loaded);
+        assertManaKept(helper, loaded);
+    }
+
+    public static void playerDataAfterDeath(GameTestHelper helper, ServerPlayer original, ServerPlayer respawned) {
+        fill(original);
+
+        respawned.restoreFrom(original, false);
+
+        assertCommonData(helper, respawned);
+        WizardData data = WizardData.get(respawned);
+        helper.assertValueEqual(data.getMana().getMaxMana(), 150, "max mana after death");
+        helper.assertValueEqual(data.getMana().getMana(), 150, "mana after death");
+        helper.assertFalse(data.getMana().hasLumosActive(), "Lumos stayed on after death");
+    }
+
+    public static void playerDataKeptWithoutDeath(GameTestHelper helper, ServerPlayer original, ServerPlayer returned) {
+        fill(original);
+
+        returned.restoreFrom(original, true);
+
+        assertCommonData(helper, returned);
+        assertManaKept(helper, returned);
+    }
+
+    public static void selectSpellPacketChecksTheId(GameTestHelper helper, ServerPlayer player) {
+        WizardData data = WizardData.get(player);
+        data.getSpellKnowledge().learnSpell("nox");
+
+        SelectSpellPacket.handle(new SelectSpellPacket("nox"), player);
+        helper.assertValueEqual(data.getSelectedSpell().getSelectedSpell(), "nox", "selected known spell");
+
+        SelectSpellPacket.handle(new SelectSpellPacket("not_a_spell"), player);
+        helper.assertValueEqual(data.getSelectedSpell().getSelectedSpell(), "nox", "selection after an unknown id");
+
+        SelectSpellPacket.handle(new SelectSpellPacket("accio"), player);
+        helper.assertValueEqual(data.getSelectedSpell().getSelectedSpell(), "nox", "selection after an unlearned spell");
+    }
+
+    public static void loginGivesStarterKitOnce(GameTestHelper helper, ServerPlayer player) {
+        PlayerJoinHandler.onPlayerLogin(player);
+        PlayerJoinHandler.onPlayerLogin(player);
+
+        helper.assertValueEqual(count(player, HarryPotterItemsInit.BASIC_WAND.get()), 1, "starter wands");
+        helper.assertValueEqual(count(player, HarryPotterItemsInit.WIZARDS_HANDBOOK.get()), 1, "handbooks");
+        helper.assertTrue(WizardData.get(player).getSpellKnowledge().knowsSpell("lumos"), "Lumos was not learned");
+    }
+
+    public static void wandmakerTrades(GameTestHelper helper, ServerPlayer player) {
+        Int2ObjectMap<VillagerTrades.ItemListing[]> trades =
+                VillagerTrades.TRADES.get(HarryPotterVillagers.WANDMAKER.get());
+        helper.assertTrue(trades != null, "The wandmaker has no trades");
+        int[] expected = {4, 5, 6, 5, 4};
+        for (int level = 1; level <= 5; level++) {
+            VillagerTrades.ItemListing[] listings = trades.get(level);
+            helper.assertTrue(listings != null, "No wandmaker trades at level " + level);
+            helper.assertValueEqual(listings.length, expected[level - 1], "trades at level " + level);
+            for (VillagerTrades.ItemListing listing : listings) {
+                helper.assertFalse(listing.getOffer(player, player.getRandom()).getResult().isEmpty(),
+                        "Empty trade at level " + level);
+            }
+        }
+    }
+
+    public static void spellsHaveLangKeys(GameTestHelper helper) {
+        JsonObject lang = readLang();
+        helper.assertFalse(SpellRegistry.getAllSpells().isEmpty(), "No spells are registered");
+        for (String spell : SpellRegistry.getAllSpells().keySet()) {
+            String key = "spell." + HarryPotterMod.MODID + "." + spell;
+            helper.assertTrue(lang.has(key), "Missing lang key " + key);
+            helper.assertTrue(lang.has(key + ".desc"), "Missing lang key " + key + ".desc");
+        }
+    }
+
+    private static <T> void assertRegistered(GameTestHelper helper, Registry<T> registry,
+                                             RegistrationProvider<T> provider, int expected) {
+        helper.assertValueEqual(provider.getEntries().size(), expected,
+                "entries in " + registry.key().location());
+        for (RegistryObject<T> entry : provider.getEntries()) {
+            helper.assertTrue(registry.containsKey(entry.getId()) && registry.get(entry.getId()) == entry.get(),
+                    entry.getId() + " is not registered");
+        }
+    }
+
+    private static WizardData holdWand(GameTestHelper helper, ServerPlayer player) {
+        player.setGameMode(GameType.SURVIVAL);
+        Vec3 position = helper.absoluteVec(new Vec3(2.5, 2.0, 2.5));
+        player.setPos(position);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        return WizardData.get(player);
+    }
+
+    private static InteractionResult useWand(GameTestHelper helper, ServerPlayer player) {
+        ItemStack wand = player.getItemInHand(InteractionHand.MAIN_HAND);
+        return wand.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult();
+    }
+
+    private static int count(ServerPlayer player, Item item) {
+        return player.getInventory().countItem(item);
+    }
+
+    private static void fill(ServerPlayer player) {
+        WizardData data = WizardData.get(player);
+        data.getMana().setMaxMana(150);
+        data.getMana().setMana(40);
+        data.getMana().setLumosActive(true);
+        data.getKarma().setKarma(-20);
+        data.getKarma().incrementUnforgivableCount();
+        data.getSpellKnowledge().learnSpell("accio");
+        data.getSelectedSpell().setSelectedSpell("accio");
+        data.getStats().incrementSpellUse("accio");
+        data.setFirstJoinDone(true);
+        data.setHandbookReceived(true);
+    }
+
+    private static CompoundTag legacyAttachments() {
+        CompoundTag mana = new CompoundTag();
+        mana.putInt("mana", 40);
+        mana.putInt("maxMana", 150);
+        mana.putFloat("regenRate", 0.5f);
+        mana.putBoolean("hasLumosActive", true);
+        CompoundTag karma = new CompoundTag();
+        karma.putInt("karma", -20);
+        karma.putInt("unforgivableCount", 1);
+        CompoundTag spells = new CompoundTag();
+        spells.putInt("count", 1);
+        spells.putString("spell_0", "accio");
+        CompoundTag selected = new CompoundTag();
+        selected.putString("selected_spell", "accio");
+        CompoundTag stats = new CompoundTag();
+        stats.putInt("spellsCast", 1);
+        stats.putInt("accioUses", 1);
+
+        CompoundTag attachments = new CompoundTag();
+        attachments.put("harrypottermod:mana", mana);
+        attachments.put("harrypottermod:karma", karma);
+        attachments.put("harrypottermod:spell_knowledge", spells);
+        attachments.put("harrypottermod:selected_spell", selected);
+        attachments.put("harrypottermod:wizard_stats", stats);
+        return attachments;
+    }
+
+    private static void assertCommonData(GameTestHelper helper, ServerPlayer player) {
+        WizardData data = WizardData.get(player);
+        helper.assertValueEqual(data.getKarma().getKarma(), -20, "karma");
+        helper.assertValueEqual(data.getKarma().getUnforgivableCount(), 1, "unforgivable count");
+        helper.assertTrue(data.getSpellKnowledge().knowsSpell("accio"), "Known spell was lost");
+        helper.assertValueEqual(data.getSelectedSpell().getSelectedSpell(), "accio", "selected spell");
+        helper.assertValueEqual(data.getStats().getSpellsCast(), 1, "spells cast");
+        helper.assertValueEqual(data.getStats().getSpellMastery("accio"), 1, "accio mastery");
+        helper.assertTrue(data.isFirstJoinDone(), "First join flag was lost");
+        helper.assertTrue(data.isHandbookReceived(), "Handbook flag was lost");
+    }
+
+    private static void assertManaKept(GameTestHelper helper, ServerPlayer player) {
+        WizardData data = WizardData.get(player);
+        helper.assertValueEqual(data.getMana().getMaxMana(), 150, "max mana");
+        helper.assertValueEqual(data.getMana().getMana(), 40, "mana");
+        helper.assertTrue(data.getMana().hasLumosActive(), "Lumos state was lost");
+    }
+
+    private static JsonObject readLang() {
+        String path = "/assets/" + HarryPotterMod.MODID + "/lang/en_us.json";
+        try (InputStream stream = GameTestChecks.class.getResourceAsStream(path)) {
+            if (stream == null) {
+                throw new IllegalStateException("Missing " + path);
+            }
+            return GsonHelper.parse(new InputStreamReader(stream, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

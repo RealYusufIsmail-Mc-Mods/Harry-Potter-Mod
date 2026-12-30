@@ -10,7 +10,7 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
 ================================================================================
 
 1. MANA POTIONS (16x16 pixels)
-   Location: src/main/resources/assets/harrypottermod/textures/item/
+   Location: common/src/main/resources/assets/harrypottermod/textures/item/
 
    - minor_mana_potion.png
      Description: Small glass potion bottle with light blue liquid
@@ -22,13 +22,13 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
      Description: Large ornate potion bottle with bright blue magical liquid
 
 2. WIZARD'S HANDBOOK (16x16 pixels)
-   Location: src/main/resources/assets/harrypottermod/textures/item/
+   Location: common/src/main/resources/assets/harrypottermod/textures/item/
 
    - wizards_handbook.png
      Description: Brown leather-bound book with golden star/wand emblem
 
 3. SPELL BOOK (16x16 pixels) - If not already created
-   Location: src/main/resources/assets/harrypottermod/textures/item/
+   Location: common/src/main/resources/assets/harrypottermod/textures/item/
 
    - spell_book.png
      Description: Purple/blue enchanted book with magical runes, glowing
@@ -38,14 +38,14 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
 ================================================================================
 
 4. MANA GUI ICONS (9x9 pixels) - COMPLETED ✓
-   Location: src/main/resources/assets/harrypottermod/textures/gui/
+   Location: common/src/main/resources/assets/harrypottermod/textures/gui/
 
    - mana_full.png ✓
    - mana_half.png ✓
    - mana_empty.png ✓
 
 5. KARMA INDICATOR ICONS (9x9 pixels)
-   Location: src/main/resources/assets/harrypottermod/textures/gui/
+   Location: common/src/main/resources/assets/harrypottermod/textures/gui/
 
    - karma_good.png
      Description: Golden glowing heart or light orb (for positive karma)
@@ -57,7 +57,7 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
      Description: Grey balanced scale or neutral orb
 
 6. SPELL SELECTOR GUI (Various sizes)
-   Location: src/main/resources/assets/harrypottermod/textures/gui/
+   Location: common/src/main/resources/assets/harrypottermod/textures/gui/
 
    - spell_selector_background.png (128x128 or 256x256)
      Description: Parchment/scroll background with magical border
@@ -73,7 +73,7 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
 ================================================================================
 
 7. MR. OLLIVANDER VILLAGER TEXTURE
-   Location: src/main/resources/assets/harrypottermod/textures/entity/villager/profession/
+   Location: common/src/main/resources/assets/harrypottermod/textures/entity/villager/profession/
 
    - wandmaker.png
      Description: Elderly wizard in dark robes, silver hair, wise appearance
@@ -84,7 +84,7 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
 ================================================================================
 
 8. ADDITIONAL WAND TEXTURES (16x16 pixels)
-   Location: src/main/resources/assets/harrypottermod/textures/item/
+   Location: common/src/main/resources/assets/harrypottermod/textures/item/
 
    Current wands that may need unique textures:
    - basic_wand.png - Simple wooden wand
@@ -96,7 +96,7 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
    - master_wand.png - Advanced ornate wand
 
 9. MAGICAL ARTIFACTS (Future items - 16x16 pixels)
-   Location: src/main/resources/assets/harrypottermod/textures/item/
+   Location: common/src/main/resources/assets/harrypottermod/textures/item/
 
    - philosophers_stone.png - Red glowing stone
    - resurrection_stone.png - Black stone with triangle symbol
@@ -110,7 +110,7 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
    - firebolt.png - Racing broomstick
 
 10. POTION INGREDIENTS (Future items - 16x16 pixels)
-    Location: src/main/resources/assets/harrypottermod/textures/item/
+    Location: common/src/main/resources/assets/harrypottermod/textures/item/
 
     - phoenix_feather.png - Red/orange glowing feather
     - dragon_heartstring.png - Red pulsing cord/string
@@ -122,14 +122,14 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
     - wolfsbane.png - Purple/blue flower
 
 11. CREATURE EGGS/SPAWN ITEMS (Future - 16x16 pixels)
-    Location: src/main/resources/assets/harrypottermod/textures/item/
+    Location: common/src/main/resources/assets/harrypottermod/textures/item/
 
     - phoenix_egg.png - Red/golden glowing egg
     - hippogriff_feather.png - Large grey/brown feather
     - owl_treat.png - Small treat for owls
 
 12. FOOD ITEMS (Future - 16x16 pixels)
-    Location: src/main/resources/assets/harrypottermod/textures/item/
+    Location: common/src/main/resources/assets/harrypottermod/textures/item/
 
     - butterbeer.png - Frothy golden drink in mug
     - chocolate_frog.png - Chocolate frog shape
@@ -139,7 +139,7 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
     - licorice_wand.png - Black twisted candy
 
 13. BLOCKS (Future - 16x16 pixels)
-    Location: src/main/resources/assets/harrypottermod/textures/block/
+    Location: common/src/main/resources/assets/harrypottermod/textures/block/
 
     - cauldron_magical.png - Purple/glowing cauldron
     - wand_display.png - Display case for wands
@@ -147,7 +147,7 @@ Use deep-pixels.com with model "ULTIMATE MC ITEM 9" for 9x9 pixel icons.
     - floo_powder_pot.png - Container for floo powder
 
 14. PARTICLE TEXTURES (8x8 pixels)
-    Location: src/main/resources/assets/harrypottermod/textures/particle/
+    Location: common/src/main/resources/assets/harrypottermod/textures/particle/
 
     - spell_spark.png - Generic magical spark
     - lumos_glow.png - Yellow/white light particle

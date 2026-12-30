@@ -1,12 +1,12 @@
 # Releasing a version
 
-The mod has not been published yet. The first public release also needs the last item under 0.1.0 in the roadmap.
+The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest file is 0.0.5.1, for NeoForge.
 
 ## Before
 
 1. Merge every PR for the version into `main`.
-2. Run `mod-gradle runData`, `mod-gradle build` and `mod-gametest`. The data run must leave no diff.
-3. The user plays it (`mod-gradle runClient`) in a new world and works through "Needs a client check" in the handoff log.
+2. Run `mod-gradle :neoforge:runData`, `mod-gradle build` and `mod-gametest`. The data run must leave no diff.
+3. The user plays it on each loader (`mod-gradle :fabric:runClient`, `:neoforge:runClient`, `:forge:runClient`) in a new world and works through "Needs a client check" in the handoff log.
 4. Set `mod_version` in `gradle.properties` and the date in `CHANGELOG.md`.
 5. Update `docs/design/roadmap.md`.
 6. Open a release PR with steps 4 and 5, and merge it.
@@ -14,7 +14,7 @@ The mod has not been published yet. The first public release also needs the last
 ## Release
 
 7. Get a clear yes from the user for this version.
-8. Uploading is not set up. Ben 10's `publishCurseForge` task in `forge/build.gradle` is the one to copy, with the token in `CURSEFORGE_TOKEN`. It needs a CurseForge project for this mod first.
+8. Uploading is not set up. Ben 10's `publishCurseForge` task in `forge/build.gradle` is the one to copy, with the token in `CURSEFORGE_TOKEN` and project id 1426384. There are three files to upload: Fabric, NeoForge and Forge.
 9. Tag `v1.21.1-<version>` and push the tag.
 
 ## After

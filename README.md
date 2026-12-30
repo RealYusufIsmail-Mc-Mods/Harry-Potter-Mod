@@ -1,8 +1,8 @@
 # Harry Potter Mod
 
-A Minecraft mod that adds wands, spells and a piece of the wizarding world. For Minecraft 1.21.1 on NeoForge.
+A Minecraft mod that adds wands, spells and a piece of the wizarding world. For Minecraft 1.21.1 on Fabric, NeoForge and Forge.
 
-**In development.** The latest version is 0.0.5.1. It isn't published yet, it doesn't run on multiplayer servers, and most spell books are only available in Creative mode. The [roadmap](docs/design/roadmap.md) shows what is being fixed next.
+**In development.** The latest release is 0.0.5.1, on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod) for NeoForge only. Most spell books are only available in Creative mode. The [roadmap](docs/design/roadmap.md) shows what is being fixed next.
 
 ## What's in it
 
@@ -32,15 +32,17 @@ You start with a Basic Wand, a Wizard's Handbook, and the Lumos and Nox spells.
 
 Diagon Alley only appears in newly explored areas, so start a new world to find it.
 
-[LambDynamicLights](https://modrinth.com/mod/lambdynamiclights) is optional. With it, wands light up the world around you.
+[LambDynamicLights](https://modrinth.com/mod/lambdynamiclights) is optional, on Fabric and NeoForge. With it, wands light up the world around you.
+
+On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api).
 
 ## Build it
 
 You need JDK 21.
 
 ```bash
-./gradlew build        # the mod file is written to build/libs
-./gradlew runClient    # starts the game with the mod
+./gradlew build                 # one mod file for each loader, in <loader>/build/libs
+./gradlew :fabric:runClient     # starts the game with the mod, or use :neoforge or :forge
 ```
 
 ## Work on it with Claude

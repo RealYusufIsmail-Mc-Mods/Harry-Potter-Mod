@@ -1,0 +1,13 @@
+package io.github.realyusufismail.harrypotter.platform.services;
+
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.CreativeModeTab;
+
+public interface IPlatformHelper {
+    CreativeModeTab.Builder creativeTabBuilder();
+
+    void sendToServer(CustomPacketPayload payload);
+
+    void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
+}

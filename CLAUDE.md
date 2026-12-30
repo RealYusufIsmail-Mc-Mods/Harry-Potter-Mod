@@ -1,6 +1,8 @@
 # Harry Potter Mod
 
-A magic mod for Minecraft: wands, 18 spells learned from spell books, mana, karma, duels and a Diagon Alley structure. Not published yet.
+A magic mod for Minecraft: wands, 18 spells learned from spell books, mana, karma, duels and a Diagon Alley structure. Published on CurseForge as project 1426384 (`harrypotter-mod`), so item ids and saved player data must keep working.
+
+It runs on Fabric, NeoForge and Forge from one codebase, laid out like Ben 10.
 
 Shared skills, agents and commands come from the `mod-kit` plugin (`RealYusufIsmail-Mc-Mods/Mod-Claude-Setup`). This file holds what is specific to this mod. The moving state is in `docs/HANDOFF.md`.
 
@@ -12,47 +14,66 @@ If `mod-gradle` isn't found, the plugin isn't installed. Follow the once per com
 |---|---|
 | Mod id | `harrypottermod` |
 | Minecraft | 1.21.1 |
-| Loader | NeoForge 21.1.217, one module, no Fabric |
+| NeoForge | 21.1.217 |
+| Fabric | Fabric API 0.116.19+1.21.1 |
+| Forge | 52.1.24 |
 | Java | 21 |
-| Mappings | Mojang + Parchment 2024.11.17 |
-| Build | Gradle 9.2.1, ModDevGradle 2.0.137 |
+| Mappings | Mojang + Parchment 2024.11.17 (Forge: Mojang only) |
+| Build | Gradle 9.8.1, ModDevGradle 2.0.137, Loom 1.17, ForgeGradle 7 |
 | Default branch | `main` |
 
-Minecraft, NeoForge, Parchment and mod versions live in `gradle.properties`. LambDynamicLights 4.8.7 is optional: the mod compiles against its API and only `compat/` may use it.
+Versions live in `gradle.properties`. A property used in `neoforge.mods.toml`, `mods.toml` or `fabric.mod.json` must also be listed in `buildSrc/src/main/groovy/multiloader-common.gradle`.
+
+LambDynamicLights 4.8.7 is optional: the mod compiles against its API and only `compat/` may use it. It has no Forge version, so wands don't light the world there.
 
 ## Layout
 
-Packages under `src/main/java/io/github/realyusufismail/harrypotter/`:
+```
+common/    all game code, assets and data. Compiles against vanilla Minecraft only
+  src/generated/resources/   output of the NeoForge data run, shipped in every jar
+neoforge/  entry point, event forwarding, packets, data generators, GameTest class
+fabric/    entry points, event forwarding, packets, GameTest class
+forge/     entry point, event forwarding, packets, GameTest class
+buildSrc/  shared Gradle setup
+```
+
+Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 
 | Package | Holds |
 |---|---|
-| `core/init` | Registration, one class for each registry |
+| `core/init` | Registration, one class for each registry, called from `HarryPotterMod.init()` |
+| `platform` | `RegistrationProvider` and `IPlatformHelper`, which each loader implements |
 | `spells`, `spells/impl` | `Spell`, `SpellRegistry`, and one class for each spell |
-| `capabilities` | Player data (NeoForge attachments) and a helper for each: mana, karma, known spells, selected spell, stats |
+| `capabilities` | Player data: `WizardData` holds mana, karma, known spells, selected spell, stats and the starter kit flags. A helper for each |
+| `mixin` | Stores `WizardData` on the player, saves it and copies it on respawn |
 | `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, and `ManaCrystalBlock`, which is not registered |
 | `network` | The two packets: select a spell, sync known spells |
-| `events` | Joining, death, mana regeneration, villagers |
+| `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `client`, `gui` | HUD, renderers and the spell selector screen |
 | `worldgen` | Diagon Alley, built in code |
-| `datagen` | Language, item models and recipes, written to `src/generated/resources` |
+| `gametest` | `GameTestChecks`, run by all three loaders |
 
 ## Build and verify
 
 ```bash
-mod-gradle build
-mod-gradle runData      # after changing a data provider
-mod-gametest            # dedicated server and GameTests
-mod-audit               # places that are likely broken
+mod-gradle build                  # the three jars, in <loader>/build/libs
+mod-gradle :neoforge:runData      # after changing a data provider
+mod-gametest                      # dedicated server and GameTests on all three loaders
+mod-audit                         # places that are likely broken
 ```
 
-Visual changes also need `mod-gradle runClient`. See the `mod-verify` skill.
+While working, run one module: `mod-gradle :fabric:compileJava`, `mod-gametest :fabric:runGameTestServer`. A new worktree starts with an empty Gradle cache, so its first build takes well over ten minutes.
 
-`mod-gametest` fails until #7 is fixed, because the dedicated server crashes while loading. There are no GameTests yet.
+Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:runClient`. See the `mod-verify` skill.
 
 ## Rules for this mod
 
 - No Javadoc or explanatory comments unless asked. The existing code has many; don't add more.
-- Player data is copied by hand in `PlayerCleanupHandler`. A new field is lost on death unless it is added there, until the attachments use `.copyOnDeath()`.
+- Game logic goes in `common`. When only a loader can do something, add a method to `IPlatformHelper` and implement it three times. Keep that interface small.
+- Register through `RegistrationProvider`. Fabric registers straight away, in the order of `HarryPotterMod.init()`, so never call `.get()` while a class loads.
+- A new event needs a common method and a call from each loader. A new GameTest needs a line in each loader's test class.
+- Only `client`, `gui` and `compat` may use `net.minecraft.client`. Anything else crashes a dedicated server.
+- New player data goes in `WizardData`, in `save` and `load`. It is then kept on death unless `copyFrom` resets it.
 - Only known spells are synced to the client. Mana, karma and the selected spell are not.
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.

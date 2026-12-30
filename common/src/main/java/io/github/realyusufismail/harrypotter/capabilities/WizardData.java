@@ -1,0 +1,125 @@
+package io.github.realyusufismail.harrypotter.capabilities;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+
+public class WizardData {
+    private static final String TAG = "harrypottermod";
+    private static final String FIRST_JOIN_TAG = "harrypottermod:first_join";
+    private static final String HANDBOOK_RECEIVED_TAG = "harrypottermod:received_handbook";
+    private static final String LEGACY_ATTACHMENTS_TAG = "neoforge:attachments";
+    private static final String LEGACY_PERSISTENT_TAG = "NeoForgeData";
+
+    private final ManaCapability mana = new ManaCapability();
+    private final KarmaCapability karma = new KarmaCapability();
+    private final SpellKnowledgeCapability spellKnowledge = new SpellKnowledgeCapability();
+    private final SelectedSpellCapability selectedSpell = new SelectedSpellCapability();
+    private final WizardStatsCapability stats = new WizardStatsCapability();
+    private boolean firstJoinDone;
+    private boolean handbookReceived;
+
+    public static WizardData get(Player player) {
+        return ((WizardDataHolder) player).harrypottermod$getWizardData();
+    }
+
+    public ManaCapability getMana() {
+        return mana;
+    }
+
+    public KarmaCapability getKarma() {
+        return karma;
+    }
+
+    public SpellKnowledgeCapability getSpellKnowledge() {
+        return spellKnowledge;
+    }
+
+    public SelectedSpellCapability getSelectedSpell() {
+        return selectedSpell;
+    }
+
+    public WizardStatsCapability getStats() {
+        return stats;
+    }
+
+    public boolean isFirstJoinDone() {
+        return firstJoinDone;
+    }
+
+    public void setFirstJoinDone(boolean firstJoinDone) {
+        this.firstJoinDone = firstJoinDone;
+    }
+
+    public boolean isHandbookReceived() {
+        return handbookReceived;
+    }
+
+    public void setHandbookReceived(boolean handbookReceived) {
+        this.handbookReceived = handbookReceived;
+    }
+
+    public void saveToPlayerTag(CompoundTag playerTag, HolderLookup.Provider provider) {
+        playerTag.put(TAG, save(provider));
+    }
+
+    public void loadFromPlayerTag(CompoundTag playerTag, HolderLookup.Provider provider) {
+        if (playerTag.contains(TAG)) {
+            load(playerTag.getCompound(TAG), provider);
+        } else {
+            loadLegacyNeoForge(playerTag, provider);
+        }
+    }
+
+    public void copyFrom(WizardData other, boolean keepEverything, HolderLookup.Provider provider) {
+        load(other.save(provider), provider);
+        stats.endDuel();
+        if (!keepEverything) {
+            mana.setMana(mana.getMaxMana());
+            mana.setLumosActive(false);
+        }
+    }
+
+    private CompoundTag save(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.put("mana", mana.serializeNBT(provider));
+        tag.put("karma", karma.serializeNBT(provider));
+        tag.put("spell_knowledge", spellKnowledge.serializeNBT(provider));
+        tag.put("selected_spell", selectedSpell.serializeNBT(provider));
+        tag.put("wizard_stats", stats.serializeNBT(provider));
+        tag.putBoolean("first_join", firstJoinDone);
+        tag.putBoolean("received_handbook", handbookReceived);
+        return tag;
+    }
+
+    private void load(CompoundTag tag, HolderLookup.Provider provider) {
+        loadCapabilities(tag, "", provider);
+        firstJoinDone = tag.getBoolean("first_join");
+        handbookReceived = tag.getBoolean("received_handbook");
+    }
+
+    private void loadLegacyNeoForge(CompoundTag playerTag, HolderLookup.Provider provider) {
+        loadCapabilities(playerTag.getCompound(LEGACY_ATTACHMENTS_TAG), "harrypottermod:", provider);
+        CompoundTag persistent = playerTag.getCompound(LEGACY_PERSISTENT_TAG);
+        firstJoinDone = persistent.getBoolean(FIRST_JOIN_TAG);
+        handbookReceived = persistent.getBoolean(HANDBOOK_RECEIVED_TAG);
+    }
+
+    private void loadCapabilities(CompoundTag tag, String prefix, HolderLookup.Provider provider) {
+        if (tag.contains(prefix + "mana")) {
+            mana.deserializeNBT(provider, tag.getCompound(prefix + "mana"));
+        }
+        if (tag.contains(prefix + "karma")) {
+            karma.deserializeNBT(provider, tag.getCompound(prefix + "karma"));
+        }
+        if (tag.contains(prefix + "spell_knowledge")) {
+            spellKnowledge.deserializeNBT(provider, tag.getCompound(prefix + "spell_knowledge"));
+        }
+        if (tag.contains(prefix + "selected_spell")) {
+            selectedSpell.deserializeNBT(provider, tag.getCompound(prefix + "selected_spell"));
+        }
+        if (tag.contains(prefix + "wizard_stats")) {
+            stats.deserializeNBT(provider, tag.getCompound(prefix + "wizard_stats"));
+        }
+    }
+}
