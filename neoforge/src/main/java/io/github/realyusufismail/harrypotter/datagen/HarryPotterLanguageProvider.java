@@ -119,7 +119,6 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker");
 
         // Structures
-        add("structure.harrypottermod.wand_shop", "Ollivanders Wand Shop");
         add("structure.harrypottermod.diagon_alley", "Diagon Alley");
 
         // Sound Subtitles

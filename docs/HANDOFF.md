@@ -6,11 +6,11 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 - #11 is merged: the mod runs on Fabric, NeoForge and Forge from one codebase, and 12 GameTests pass on each. #7 and #9 stay open until the client check (#23).
 - Everything left to do is a GitHub issue, #12 to #50, in the milestones 0.0.6, Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order.
-- Nothing is being built right now.
+- The quick fixes (#20, #15, #14, #21) are done, with a GameTest for each. Casting is next.
 
 ## Next
 
-1. The 0.0.6 quick fixes (#20, #15, #14, #21), then casting (#13, #16, #19, #17), then #12, #18 and #22.
+1. Casting (#13, #16, #19, #17), then #12, #18 and #22.
 2. The player wiki (#28). It can be built at any time, but going online (#29) waits for #27.
 3. 0.1.0. Start with one finished wand (#31) and the light core (#34), so the user can try them before the rest.
 
@@ -37,6 +37,11 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
 
 ## Done (newest first)
+
+### 30 December 2026: quick fixes (#20, #15, #14, #21)
+
+- Village data, `/spell` permissions, `/spell clear` and the wandmaker dialogue. Each test failed on Fabric before its fix.
+- Checked: 16 GameTests on each loader, `build` and `runData`. Not checked in game.
 
 ### 30 December 2026: three loaders (#11)
 

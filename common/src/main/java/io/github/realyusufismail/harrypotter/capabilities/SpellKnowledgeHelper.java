@@ -1,7 +1,12 @@
 package io.github.realyusufismail.harrypotter.capabilities;
 
+import io.github.realyusufismail.harrypotter.network.PacketHandler;
+import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+
+import java.util.Set;
 
 /**
  * Helper class for managing player spell knowledge.
@@ -65,7 +70,10 @@ public class SpellKnowledgeHelper {
      * Clear all spells (admin command)
      */
     public static void clearAllSpells(Player player) {
-        getSpellKnowledge(player).getKnownSpells().clear();
+        getSpellKnowledge(player).clearSpells();
+        if (player instanceof ServerPlayer serverPlayer) {
+            PacketHandler.sendToPlayer(new SyncSpellKnowledgePacket(Set.of()), serverPlayer);
+        }
         player.sendSystemMessage(Component.literal("§cAll spells forgotten!"));
     }
 }

@@ -21,6 +21,10 @@ public class SpellKnowledgeCapability {
         knownSpells.remove(spellName);
     }
 
+    public void clearSpells() {
+        knownSpells.clear();
+    }
+
     public Set<String> getKnownSpells() {
         return new HashSet<>(knownSpells);
     }

@@ -84,6 +84,30 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void villageTagLoads(GameTestHelper helper) {
+        GameTestChecks.villageTagLoads(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellCommandNeedsOperator(GameTestHelper helper) {
+        GameTestChecks.spellCommandNeedsOperator(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void clearedSpellsStayCleared(GameTestHelper helper) {
+        GameTestChecks.clearedSpellsStayCleared(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandmakerTalksToEachPlayer(GameTestHelper helper) {
+        GameTestChecks.wandmakerTalksToEachPlayer(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }
