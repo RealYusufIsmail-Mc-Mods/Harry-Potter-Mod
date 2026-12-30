@@ -62,7 +62,7 @@ public class PlayerJoinHandler {
         player.sendSystemMessage(Component.literal("  §7• Select §eNox§7 to turn off Lumos"));
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§7Spell books teach you more spells."));
-        player.sendSystemMessage(Component.literal("§7Use §e/handbook§7 to view the guide."));
+        player.sendSystemMessage(Component.literal("§7Use §e/handbook§7 to open the guide."));
         player.sendSystemMessage(Component.literal(""));
     }
 
@@ -86,7 +86,7 @@ public class PlayerJoinHandler {
         player.sendSystemMessage(Component.literal("§7You've received a §eWizard's Handbook§7!"));
         player.sendSystemMessage(Component.literal("§7Right-click it to learn about magic."));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§7Or use §e/handbook§7 to view pages anytime!"));
+        player.sendSystemMessage(Component.literal("§7Or use §e/handbook§7 to open it anytime!"));
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§aGood luck on your magical journey! ✦"));
         player.sendSystemMessage(Component.literal(""));

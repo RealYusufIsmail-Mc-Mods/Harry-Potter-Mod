@@ -1,6 +1,6 @@
 # The flat items and the spell selector
 
-A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art and karma icons. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
+A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art, handbook art, wand window panel and karma icons. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
 
 ```bash
 python3 tools/items/generate.py
@@ -21,6 +21,9 @@ All under `common/src/main/resources/assets/harrypottermod/textures/`.
 | `item/<tier>_mana_potion.png`, `item/mana_potion.png`, `item/wizards_handbook.png` | 32x32 |
 | `gui/sprites/spell/<id>.png` | A 16x16 mark |
 | `gui/sprites/selector/<name>.png` and `.mcmeta` | Nine-slice parchment panel and slots |
+| `gui/sprites/handbook/book.png` | 300x200, the open book |
+| `gui/sprites/handbook/<next/back>.png` and `_hovered` | 18x12 page arrows |
+| `gui/sprites/hint/panel.png` and `.mcmeta` | Nine-slice parchment for the wand window |
 | `gui/karma_<good/neutral/evil>.png` | 9x9, used by the font in `assets/harrypottermod/font/karma.json` |
 
 `build/items/preview.png` shows everything at several sizes. It isn't in Git.
@@ -30,6 +33,7 @@ All under `common/src/main/resources/assets/harrypottermod/textures/`.
 - A mark is a plain shape, drawn two pixels wide, so it can be read at half size. No two may differ only in colour. The test measures this.
 - A book's leather is a muted form of its spell's colour. Its binding shows the kind of spell: charms have corner patches and ribbons, jinxes a strap, curses iron corners, the unforgivable curse iron bands, Protego an iron rim and Episkey cloth.
 - Selector text must keep 4.5 to 1 contrast. The test reads the colours from `SpellSelectorScreen`.
+- Handbook and wand window text must keep the same contrast. The test reads the inks from `HandbookScreen` and `WandHintOverlay`, and the text area from `HandbookScreen`.
 - The selected row has a heavier frame, corner pieces and a bold name, so it doesn't rely on colour.
 
 A new spell needs a mark, an ink colour and, if it has a book, a book entry.

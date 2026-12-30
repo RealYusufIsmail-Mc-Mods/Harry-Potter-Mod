@@ -43,8 +43,8 @@ COMMANDS = {
     "/duel accept": "Accepts the challenge sent to you.",
     "/duel decline": "Turns the challenge down.",
     "/duel forfeit": "Gives up. The other player wins.",
-    "/handbook": "Shows the first page of the Wizard's Handbook in chat.",
-    "/handbook <page>": "Shows one page of the handbook, from 0 to {LAST_PAGE}.",
+    "/handbook": "Opens the Wizard's Handbook where you left it.",
+    "/handbook <page>": "Opens the handbook at a chapter or spell, from 0 to {LAST_PAGE}. 0 is the contents.",
     "/karma add <player> <amount>": "Adds to a player's karma. A minus number takes karma away.",
     "/karma get": "Shows your karma, the Unforgivable Curses you have used and your top health.",
     "/karma get <player>": "Shows the same for another player.",
@@ -197,9 +197,9 @@ class Mod:
         self.shops = re.findall(r"^\s*generate(\w+)\(area, bounds\.(min|max)X\(\)", alley, re.MULTILINE)
         if {shop for shop, _ in self.shops} != set(SHOPS):
             sys.exit(f"build.py: the shops differ from the code: {self.shops}")
-        self.last_page = require(
-            re.search(r"LAST_PAGE\s*=\s*(\d+)", read(JAVA / "items/HandbookPages.java")), "LAST_PAGE"
-        ).group(1)
+        self.spell_index_page = int(require(
+            re.search(r"SPELL_INDEX_PAGE\s*=\s*(\d+)", read(JAVA / "items/HandbookPages.java")), "SPELL_INDEX_PAGE"
+        ).group(1))
 
     def name(self, item_id):
         if not item_id.startswith(MOD):
@@ -698,7 +698,7 @@ def recipes_page(mod):
 
 def commands_page(mod):
     words = {
-        "LAST_PAGE": mod.last_page,
+        "LAST_PAGE": str(mod.spell_index_page + len(mod.spells)),
         "KARMA_MIN": str(mod.data["karma"]["min"]),
         "KARMA_MAX": str(mod.data["karma"]["max"]),
     }
@@ -727,7 +727,7 @@ def getting_started_page(mod):
         ["Right-click with a wand", "Cast the selected spell"],
         ["Shift + right-click with a wand", "Open the spell selector"],
         ["Right-click with a spell book", "Learn its spell"],
-        ["Right-click with the handbook", "Read the guide in chat"],
+        ["Right-click with the handbook", "Open the guide book"],
     ]
     loaders = [
         ["NeoForge", esc(props["neo_version"]), "Nothing else"],

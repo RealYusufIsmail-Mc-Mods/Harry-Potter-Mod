@@ -1,7 +1,7 @@
 package io.github.realyusufismail.harrypotter.client;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
-import io.github.realyusufismail.harrypotter.client.gui.ManaHudOverlay;
+import io.github.realyusufismail.harrypotter.client.gui.HudOverlays;
 import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.light.LightStyle;
@@ -33,6 +33,6 @@ public class ForgeClientEvents {
     public static void addGuiLayers(AddGuiOverlayLayersEvent event) {
         event.getLayeredDraw().addAbove(ForgeLayeredDraw.PRE_SLEEP_STACK,
                 ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "mana"), ForgeLayeredDraw.HOTBAR,
-                (graphics, delta) -> ManaHudOverlay.render(graphics));
+                (graphics, delta) -> HudOverlays.render(graphics));
     }
 }

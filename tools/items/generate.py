@@ -26,12 +26,20 @@ PREVIEW = ROOT / "build/items"
 
 # border and size of each nine-slice sprite, as parchment() and slot() draw them
 NINE_SLICE = {"panel": (64, 64, 10), **{name: (48, 30, 6) for name in data.SLOTS}}
+HINT = (draw.HINT_SIZE, draw.HINT_SIZE, draw.HINT_BORDER)
 
 
 def png(image):
     out = io.BytesIO()
     image.save(out, "PNG")
     return out.getvalue()
+
+
+def nine_slice(out, path, image, size):
+    width, height, border = size
+    scaling = {"type": "nine_slice", "width": width, "height": height, "border": border}
+    out[f"gui/sprites/{path}.png"] = png(image)
+    out[f"gui/sprites/{path}.png.mcmeta"] = (json.dumps({"gui": {"scaling": scaling}}, indent=2) + "\n").encode()
 
 
 def files():
@@ -44,12 +52,12 @@ def files():
     for name in data.POTIONS:
         out[f"item/{name}.png"] = png(draw.potion(name))
     out["item/wizards_handbook.png"] = png(draw.handbook())
-    for name, (width, height, border) in NINE_SLICE.items():
-        image = draw.panel() if name == "panel" else draw.slot(name)
-        scaling = {"type": "nine_slice", "width": width, "height": height, "border": border}
-        out[f"gui/sprites/selector/{name}.png"] = png(image)
-        out[f"gui/sprites/selector/{name}.png.mcmeta"] = (
-            json.dumps({"gui": {"scaling": scaling}}, indent=2) + "\n").encode()
+    for name, size in NINE_SLICE.items():
+        nine_slice(out, f"selector/{name}", draw.panel() if name == "panel" else draw.slot(name), size)
+    nine_slice(out, "hint/panel", draw.hint_panel(), HINT)
+    out["gui/sprites/handbook/book.png"] = png(draw.open_book())
+    for name in data.ARROWS:
+        out[f"gui/sprites/handbook/{name}.png"] = png(draw.arrow(name))
     for name in data.KARMA:
         out[f"gui/karma_{name}.png"] = png(draw.karma(name))
     return out

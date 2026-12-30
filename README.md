@@ -25,7 +25,7 @@ You start with a Basic Wand, a Wizard's Handbook, and the Lumos and Nox spells.
 
 | Command | What it does |
 |---|---|
-| `/handbook` | Opens the guide in chat |
+| `/handbook` | Opens the guide book |
 | `/wizardstats` | Shows your stats |
 | `/duel <player>` | Challenges someone to a duel |
 | `/diagonalley` | Takes you to the nearest Diagon Alley |

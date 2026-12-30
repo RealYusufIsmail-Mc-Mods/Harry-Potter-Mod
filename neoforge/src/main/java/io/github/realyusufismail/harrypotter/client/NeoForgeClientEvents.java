@@ -1,7 +1,7 @@
 package io.github.realyusufismail.harrypotter.client;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
-import io.github.realyusufismail.harrypotter.client.gui.ManaHudOverlay;
+import io.github.realyusufismail.harrypotter.client.gui.HudOverlays;
 import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.light.LightStyle;
@@ -32,7 +32,7 @@ public class NeoForgeClientEvents {
     @SubscribeEvent
     public static void onRenderGui(RenderGuiLayerEvent.Post event) {
         if (event.getName().equals(VanillaGuiLayers.HOTBAR)) {
-            ManaHudOverlay.render(event.getGuiGraphics());
+            HudOverlays.render(event.getGuiGraphics());
         }
     }
 }

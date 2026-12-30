@@ -9,21 +9,22 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 - Everything left to do is a GitHub issue, in the milestones Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
 - All the bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. The user hasn't played any of it.
 - The player wiki is built from the mod's files (#28, `docs/wiki.md`). It isn't online.
-- The Phoenix Wand is the first 3D wand (#31, `docs/wands.md`). The user has to see it before the other six (#32) start.
-- Lumos, Nox and spells make real, coloured light with our own engine (#35, #39, `docs/design/lighting.md`). #35 stays open until the user has tried it.
+- The user has seen the Phoenix Wand (#31), the new art and Lumos (#35) in game and likes them.
+- Lumos, Nox and spells make real, coloured light with our own engine (`docs/design/lighting.md`).
 
 ## Next
 
 1. Before the 0.1.0 release (#41), the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. The other wands (#32) wait for the user's answer on #31. Nothing else in 0.1.0 can be built without the user.
+3. 0.1.0: our own effects for every spell (#71), then the other six wands (#32).
 
-Waiting for the user: licence and sound sources (#24), public or private repo (#27), whether they like the Phoenix Wand (#31), and Lumos in play (#35).
+Waiting for the user: whether `html/` can be deleted and a new logo made (#24), then a clear yes to make the repo public (#27).
 
 ## Decisions
 
 | Date | Decision | Why |
 |---|---|---|
+| 30 Dec 2026 | Apache License 2.0 for everything in the repo, and the repo goes public only after that (#24, #27) | The user asked for it |
 | 30 Dec 2026 | Leaky Cauldron pubs in villages lead to one hidden Diagon Alley (#66, #67), in 0.2.0 | The user left the choice to us. It is how the books do it, and players on a server meet there |
 | 30 Dec 2026 | Skip 0.0.6 and make one full release at 0.1.0 | The user asked for it |
 | 30 Dec 2026 | Wand power multiplies damage, healing and duration. Other spells don't change | It is the number players already see. The Basic Wand is now weaker than before (50%) |
@@ -37,7 +38,7 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 ## Needs a client check
 
-- `/handbook 0` to `6`, spell book tooltips and the cast message read well. `/diagonalley` puts you on the street.
+- Spell book tooltips and the cast message read well. `/diagonalley` puts you on the street.
 - A villager next to an enchanting table becomes a wandmaker and sells wands.
 - Everything, on each loader. Nobody has played the mod since work restarted.
 - The mana bar follows casting, regeneration, potions and `/mana`, and is right after joining, dying and using a portal. Particles only show for a cast that works.
@@ -51,6 +52,12 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 30 December 2026: a real handbook and a wand window (#69, #70)
+
+- The handbook opens as a book. `HandbookPages` builds the pages from the running code (trades, recipes, mana, karma), and `HandbookScreen` lays them out. `/handbook <page>` opens it through `OpenHandbookPacket`.
+- A window in the top left shows the spell, its cost and the player's own keys. A button in the spell selector turns it off.
+- Checked: 95 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures and clicks in a real client on each loader.
 
 ### 30 December 2026: new textures (#33)
 
@@ -82,7 +89,6 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 - Lumos works with Sodium, and with Iris and a shader pack, on Fabric and NeoForge. No code had to change. What was tried and the frame rates are in `docs/design/lighting.md`.
 - LambDynamicLights support is gone, so a wand is dark until Lumos. `html/` still holds a saved page of that mod's documentation: ask the user before deleting it.
-- One `@NonNull` in `DiagonAlleyStructure` only compiled because that mod's API brought it along, so it went too.
 - Checked: real clients on Fabric and NeoForge with each mod, `build`, `runData`, 68 GameTests on each loader and the wiki links. Iris ran with our finished Fabric jar; NeoForge ran from the project.
 
 ### 30 December 2026: Lumos and Nox make real light (#35)
@@ -103,7 +109,7 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - `tools/wands` writes the Phoenix Wand's model, texture and wiki icon, and a preview sheet. The generator owns those files, so the wand is no longer in `HarryPotterItemModelProvider`.
 - Model boxes turn 22.5 degrees, never 45. At 45 degrees Minecraft picks each section's light at random, which left dark patches that only the real client showed.
 - Checked: screenshots from a real client on each loader, taken by a temporary script: both hands, third person, item frame, dropped and hotbar. The generator gives the same files twice.
-- With the Mac's display asleep, the NeoForge client stops at "Failed to locate a primary monitor". Set `earlyWindowControl = false` in `neoforge/run/config/fml.toml`, or wake the display.
+- If the NeoForge client can't find a monitor, set `earlyWindowControl = false` in `neoforge/run/config/fml.toml`.
 
 ### 30 December 2026: player wiki, and the bugs it found (#28, #55)
 
@@ -124,8 +130,6 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 - Dying in any way or leaving loses a duel. Two mixins do it (`ServerPlayer.die`, `PlayerList.remove`), so there is no event for each loader. A server that stops gives nobody a loss.
 - A kill by the spell's hit counts as a magic kill, and so does later burning or bleeding (`SpellAfterEffects`). The last caster gets it.
-- Left as it is: a server crash could count as one player leaving a duel, and a street half built by 0.0.5.1 could get a second arch or Mr. Ollivander.
-- Checked: 36 GameTests on each loader and `build`. Not checked with two real players.
 
 ### 30 December 2026: the screen matches the server (#12)
 
@@ -135,7 +139,7 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 - One codebase for Fabric, NeoForge and Forge, with player data in a shared mixin. Mana is charged once and only when a cast works, each spell has its own cooldown, walls block spells, and wand power works.
 - Every fix has a GameTest that failed on Fabric before it. A real 0.0.5.1 world is not checked.
-- Lore research covers the books, films and first two HBO episodes. The mod **is** published: CurseForge project 1426384, about 5,500 downloads.
+- The mod **is** published: CurseForge project 1426384, about 5,500 downloads.
 
 ### 28 December 2026: Claude setup (#6)
 

@@ -4,6 +4,7 @@ import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.light.LightStyle;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
+import io.github.realyusufismail.harrypotter.network.OpenHandbookPacket;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.network.SpellLightPacket;
 import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
@@ -33,6 +34,8 @@ public class HarryPotterFabricClient implements ClientModInitializer {
                 (packet, context) -> SpellCastPacket.handle(packet, context.player()));
         ClientPlayNetworking.registerGlobalReceiver(LumosPacket.TYPE,
                 (packet, context) -> LumosPacket.handle(packet));
+        ClientPlayNetworking.registerGlobalReceiver(OpenHandbookPacket.TYPE,
+                (packet, context) -> OpenHandbookPacket.handle(packet));
         ClientPlayNetworking.registerGlobalReceiver(SpellLightPacket.TYPE,
                 (packet, context) -> SpellLightPacket.handle(packet));
     }

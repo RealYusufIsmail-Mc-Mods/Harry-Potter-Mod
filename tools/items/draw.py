@@ -10,6 +10,9 @@ from bake import Noise
 
 SIZE = 32
 IRON = (132, 132, 138)
+BOOK_SIZE = (300, 200)
+PAGE_LEFT, PAGE_TOP, PAGE_BOTTOM = 10, 7, 13
+HINT_SIZE, HINT_BORDER = 32, 6
 
 
 def rng_for(name):
@@ -380,6 +383,26 @@ def parchment(name, width, height, border, paper, mottle):
     return canvas, rng
 
 
+def hint_panel():
+    """A small slip of parchment with a dark rim, for the window on the screen."""
+    size, border = HINT_SIZE, HINT_BORDER
+    canvas, rng = parchment("hint_panel", size, size, border, data.PAGE, 0.09)
+    for y in range(size):
+        for x in range(size):
+            depth = min(x, y, size - 1 - x, size - 1 - y)
+            paper = tuple(int(v) for v in canvas.pixels[y, x, :3])
+            if depth == 0:
+                canvas.put(x, y, (58, 32, 16))
+            elif depth == 1:
+                canvas.put(x, y, (150, 108, 62))
+            elif depth < border - 1:
+                canvas.put(x, y, mix(paper, (132, 90, 48), (0.34, 0.2, 0.1)[min(2, depth - 2)]))
+    for x0 in (0, size - 1):
+        for y0 in (0, size - 1):
+            canvas.clear(x0, y0)
+    return canvas.image()
+
+
 def panel():
     width = height = 64
     border = 10
@@ -427,6 +450,69 @@ def slot(name):
     for x0 in (0, width - 1):
         for y0 in (0, height - 1):
             canvas.clear(x0, y0)
+    return canvas.image()
+
+
+def open_book():
+    """An old leather book lying open: two parchment pages with their edges showing."""
+    width, height = BOOK_SIZE
+    rng = rng_for("open_book")
+    canvas = Canvas(width, height)
+    coarse, fine = grain(rng, width, height, 14), grain(rng, width, height, 2.4)
+    for y in range(height):
+        for x in range(width):
+            depth = min(x, y, width - 1 - x, height - 1 - y)
+            value = 0.22 * coarse[y, x] + 0.16 * fine[y, x] - (0.3 if depth < 1 else 0) + (0.14 if depth == 1 else 0)
+            canvas.put(x, y, shade(data.COVER, float(value)))
+
+    middle = width // 2
+    left, right, top, bottom = PAGE_LEFT, width - PAGE_LEFT - 1, PAGE_TOP, height - PAGE_BOTTOM - 1
+    for step, tone in ((5, -0.12), (4, 0.0), (3, -0.2), (2, 0.0), (1, -0.24)):
+        canvas.fill(left - step, top + step, right + step, bottom + step, shade(data.PAGE, tone - 0.1))
+
+    mottle = grain(rng, width, height, 22)
+    speck = grain(rng, width, height, 5)
+    for y in range(top, bottom + 1):
+        for x in range(left, right + 1):
+            gutter = abs(x - middle + 0.5) - 0.5
+            edge = min(x - left, right - x, y - top, bottom - y)
+            value = float(0.09 * mottle[y, x] + 0.05 * speck[y, x])
+            paper = shade(data.PAGE, value)
+            if edge < 7:
+                paper = mix(paper, (132, 90, 48), (0.55, 0.4, 0.28, 0.2, 0.13, 0.08, 0.04)[edge])
+            if gutter < 11:
+                paper = mix(paper, (60, 34, 18), 0.66 * (1 - gutter / 11) ** 1.8)
+            canvas.put(x, y, paper)
+
+    for x0, dx in ((0, 1), (width - 1, -1)):
+        for y0, dy in ((0, 1), (height - 1, -1)):
+            corner(canvas, x0, y0, dx, dy, 11, data.BRASS, (250, 232, 170))
+            for i in range(3):
+                for j in range(3 - i):
+                    canvas.clear(x0 + dx * i, y0 + dy * j)
+    for y in range(bottom - 2, height):
+        canvas.put(middle + 4, y, shade(data.RIBBON, 0.2))
+        canvas.put(middle + 5, y, data.RIBBON)
+        canvas.put(middle + 6, y, data.RIBBON)
+        canvas.put(middle + 7, y, shade(data.RIBBON, -0.4))
+    canvas.clear(middle + 5, height - 1)
+    canvas.clear(middle + 6, height - 1)
+    canvas.clear(middle + 5, height - 2)
+    canvas.clear(middle + 6, height - 2)
+    return canvas.image()
+
+
+def arrow(name):
+    colour = data.ARROWS[name]
+    lines = [line.strip() for line in data.ARROW.strip().splitlines()]
+    canvas = Canvas(len(lines[0]), len(lines))
+    for y, line in enumerate(lines):
+        if "#" not in line:
+            continue
+        for x in range(line.index("#"), line.rindex("#") + 1):
+            at = x if name.startswith("next") else len(line) - 1 - x
+            ink = line[x] == "#"
+            canvas.put(at, y, shade(colour, -0.45) if ink else shade(colour, 0.5 if y < 6 else 0.3))
     return canvas.image()
 
 
