@@ -6,7 +6,7 @@ One row for each version. A new idea goes into a later version, not the one in p
 |---|---|---|---|
 | 0.0.5.1 | Current (2 February 2026) | Spells | 18 spells, spell books, mana, karma, duels, wizard stats, Mr. Ollivander, Diagon Alley |
 | 0.0.6 | Skipped | Make it work | Finished, and released as part of 0.1.0. |
-| 0.1.0 | In progress | Wands and light | Fabric, NeoForge and Forge from one codebase, with many fixes. New 3D wands and textures, and our own light engine for Lumos. Listed below. |
+| 0.1.0 | In progress | Wands and light | Fabric, NeoForge and Forge from one codebase, with many fixes. New 3D wands and textures, our own light and spell effects, and a hidden Diagon Alley behind the Leaky Cauldron. Listed below. |
 | 0.2.0 | Planned | Learn the magic | A survival path to every spell, and a wand that chooses you, listed below. |
 | 0.3.0 | Planned | To be chosen | One of: houses, creatures, potion brewing, Floo Powder, Hogsmeade |
 
@@ -32,7 +32,8 @@ Never released on its own. It ships in 0.1.0.
 Not tied to a version of the mod.
 
 - [x] Build it (#28)
-- [ ] Put it online (#29), and show the wands in 3D (#30)
+- [x] Put it online (#29)
+- [ ] Show the wands in 3D (#30)
 
 ## 0.1.0: wands and light
 
@@ -50,7 +51,9 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 - [x] Lore mistakes in wands and shops (#40)
 - [x] The handbook opens as a real book (#69).
 - [x] A window shows the spell and controls while you hold a wand (#70).
-- [ ] Before release: client check (#23), licence, sounds and fan notice (#24), public or private repo (#27)
+- [ ] The Leaky Cauldron in villages (#66), and the brick wall that opens onto one hidden Diagon Alley (#67)
+- [x] The repo is public (#27)
+- [ ] Before release: client check (#23), and the CurseForge page text (#24)
 - [ ] Release (#41)
 
 ## 0.2.0: learn the magic
@@ -58,7 +61,6 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 - [ ] The wand chooses you (#42), wood and core matter (#43), loyalty and the Elder Wand (#44)
 - [ ] Every spell book and potion in survival (#45), and one trade list (#46)
 - [ ] Mana while walking (#56)
-- [ ] The Leaky Cauldron in villages (#66), and the brick wall that opens onto one hidden Diagon Alley (#67)
 - [ ] Diagon Alley rebuilt from templates (#47)
 - [ ] Spells act as they do in the books (#48)
 - [ ] Lore notes updated after the HBO season ends on 7 February 2027 (#49)

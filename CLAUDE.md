@@ -37,6 +37,7 @@ wiki/      player wiki sources, built by tools/wiki (see docs/wiki.md)
 tools/wands/ writes the 3D wand models, textures and wiki/icons (see docs/wands.md)
 tools/items/ writes the flat item textures, spell marks, selector and karma icons (see docs/items.md)
 tools/sounds/ makes our own spell sounds
+tools/logo/  draws the logo from the Phoenix Wand
 ```
 
 Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
@@ -88,7 +89,7 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 
 - Start from a GitHub issue. Link the PR with `Closes #N`.
 - Build what `docs/design/roadmap.md` lists for the version in progress. New ideas go to a later version.
-- PRs go into `1.21.1`. Merge them yourself once every check is green and the review is closed; the user doesn't approve merges. GitHub can't enforce this on a private repo, so look at the checks first.
+- PRs go into `1.21.1`. Merge them yourself once every check is green and the review is closed; the user doesn't approve merges. GitHub needs all five checks, but the owner can get past them, so look first.
 - Only merge into `main` at a release, as `docs/releasing.md` says.
 - Don't publish to CurseForge without a clear yes from the user for that version.
 - Say what was run and what was only read.

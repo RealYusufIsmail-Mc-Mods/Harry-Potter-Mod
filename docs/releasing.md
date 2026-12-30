@@ -22,5 +22,7 @@ The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest file
 ## After
 
 12. Check that the file is on the site. Approval can take a while.
-13. Set `mod_version` to the next version, so test builds don't look like the released one.
-14. Add an entry to `docs/HANDOFF.md`.
+13. Open the [wiki](https://realyusufismail-mc-mods.github.io/Harry-Potter-Mod/). The note about an unreleased version must be gone, and the links must work.
+14. Give the user the text in `docs/curseforge.md` for the CurseForge page. Only the user can change that page.
+15. Set `mod_version` to the next version, so test builds don't look like the released one.
+16. Add an entry to `docs/HANDOFF.md`.

@@ -12,6 +12,7 @@
     "issues": "${mod_issue_tracker_url}"
   },
   "license": "${mod_license}",
+  "icon": "logo.png",
   "environment": "*",
   "entrypoints": {
     "main": [

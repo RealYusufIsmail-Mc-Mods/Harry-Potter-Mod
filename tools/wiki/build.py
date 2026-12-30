@@ -297,13 +297,14 @@ def layout(mod, path, title, body):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(page_title)}</title>
+<link rel="icon" href="{up}icon.png">
 <link rel="stylesheet" href="{up}style.css">
 <script src="{up}site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 <header>
-<a class="home" href="{up}index.html"{home}>{SITE}</a>
+<a class="home" href="{up}index.html"{home}><img src="{up}icon.png" alt="" width="48" height="48"> {SITE}</a>
 <nav aria-label="Wiki pages"><ul>{''.join(links)}</ul></nav>
 </header>
 <main id="main" tabindex="-1">
@@ -799,7 +800,7 @@ def build():
     mod = Mod()
     shutil.rmtree(OUT, ignore_errors=True)
     (OUT / "spells").mkdir(parents=True)
-    for name in ("style.css", "site.js"):
+    for name in ("style.css", "site.js", "icon.png"):
         shutil.copy(ROOT / "wiki" / name, OUT / name)
     shutil.copytree(ROOT / "wiki/fonts", OUT / "fonts")
     shutil.copytree(ROOT / "wiki/icons", OUT / "icons")

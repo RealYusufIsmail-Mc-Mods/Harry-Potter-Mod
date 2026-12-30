@@ -8,24 +8,23 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 - 0.0.6 is skipped. The next release is 0.1.0 and it includes everything done for 0.0.6.
 - Everything left to do is a GitHub issue, in the milestones Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
 - All the bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. The user hasn't played any of it.
-- The player wiki is built from the mod's files (#28, `docs/wiki.md`). It isn't online.
+- The repo is public (#27), and the player wiki is online (#29, `docs/wiki.md`).
 - The user has seen the Phoenix Wand (#31), the new art and Lumos (#35) in game and likes them.
 - Lumos, Nox and spells make real, coloured light with our own engine (`docs/design/lighting.md`).
 
 ## Next
 
-1. Before the 0.1.0 release (#41), the user has to play it (#23) and answer #24 and #27.
-2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0: our own effects for every spell (#71), then the other six wands (#32).
+1. 0.1.0: our own effects for every spell (#71), the other six wands (#32), the Leaky Cauldron (#66) and the hidden Diagon Alley (#67).
+2. Before the release (#41), the user has to play it (#23).
 
-Waiting for the user: whether `html/` can be deleted and a new logo made (#24), then a clear yes to make the repo public (#27).
+Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/curseforge.md` into its page (#24).
 
 ## Decisions
 
 | Date | Decision | Why |
 |---|---|---|
 | 30 Dec 2026 | Apache License 2.0 for everything in the repo, and the repo goes public only after that (#24, #27) | The user asked for it |
-| 30 Dec 2026 | Leaky Cauldron pubs in villages lead to one hidden Diagon Alley (#66, #67), in 0.2.0 | The user left the choice to us. It is how the books do it, and players on a server meet there |
+| 30 Dec 2026 | Leaky Cauldron pubs in villages lead to one hidden Diagon Alley (#66, #67), in 0.1.0 | The user left the choice to us, and said yes to 0.1.0. It is how the books do it, and players on a server meet there |
 | 30 Dec 2026 | Skip 0.0.6 and make one full release at 0.1.0 | The user asked for it |
 | 30 Dec 2026 | Wand power multiplies damage, healing and duration. Other spells don't change | It is the number players already see. The Basic Wand is now weaker than before (50%) |
 | 30 Dec 2026 | PRs merge into `1.21.1` without the user's approval, and `main` only changes at a release | The user asked for it, like Ben 10 |
@@ -88,7 +87,7 @@ Waiting for the user: whether `html/` can be deleted and a new logo made (#24), 
 ### 30 December 2026: other light and performance mods (#36, #37)
 
 - Lumos works with Sodium, and with Iris and a shader pack, on Fabric and NeoForge. No code had to change. What was tried and the frame rates are in `docs/design/lighting.md`.
-- LambDynamicLights support is gone, so a wand is dark until Lumos. `html/` still holds a saved page of that mod's documentation: ask the user before deleting it.
+- LambDynamicLights support is gone, so a wand is dark until Lumos.
 - Checked: real clients on Fabric and NeoForge with each mod, `build`, `runData`, 68 GameTests on each loader and the wiki links. Iris ran with our finished Fabric jar; NeoForge ran from the project.
 
 ### 30 December 2026: Lumos and Nox make real light (#35)
