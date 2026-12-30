@@ -19,9 +19,11 @@ public class ForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
-        if (ForgePackets.CHANNEL.isRemotePresent(player.connection.getConnection())) {
-            ForgePackets.CHANNEL.send(payload, PacketDistributor.PLAYER.with(player));
+    public boolean sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        if (!ForgePackets.CHANNEL.isRemotePresent(player.connection.getConnection())) {
+            return false;
         }
+        ForgePackets.CHANNEL.send(payload, PacketDistributor.PLAYER.with(player));
+        return true;
     }
 }

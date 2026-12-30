@@ -2,9 +2,11 @@ package io.github.realyusufismail.harrypotter.gametest;
 
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
@@ -135,6 +137,34 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void wandPowerChangesSpells(GameTestHelper helper) {
         GameTestChecks.wandPowerChangesSpells(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void screenDataFollowsTheServer(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsTheServer(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void screenDataFollowsARespawn(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsARespawn(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void unsentScreenDataIsRetried(GameTestHelper helper) {
+        GameTestChecks.unsentScreenDataIsRetried(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void playerTickReachesTheMod(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        MinecraftServer server = helper.getLevel().getServer();
+        GameTestChecks.playerTickReachesTheMod(helper, player,
+                () -> ServerTickEvents.END_SERVER_TICK.invoker().onEndTick(server));
+        server.getPlayerList().remove(player);
         helper.succeed();
     }
 

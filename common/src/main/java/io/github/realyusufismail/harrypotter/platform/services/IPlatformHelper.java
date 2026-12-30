@@ -9,5 +9,5 @@ public interface IPlatformHelper {
 
     void sendToServer(CustomPacketPayload payload);
 
-    void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
+    boolean sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
 }

@@ -37,7 +37,7 @@ public class NeoForgeEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            ManaRegenHandler.onPlayerTick(player);
+            PlayerTickHandler.onPlayerTick(player);
         }
     }
 

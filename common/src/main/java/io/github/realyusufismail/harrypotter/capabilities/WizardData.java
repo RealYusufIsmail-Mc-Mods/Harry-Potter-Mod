@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.capabilities;
 
+import io.github.realyusufismail.harrypotter.network.WizardSync;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +17,7 @@ public class WizardData {
     private final SpellKnowledgeCapability spellKnowledge = new SpellKnowledgeCapability();
     private final SelectedSpellCapability selectedSpell = new SelectedSpellCapability();
     private final WizardStatsCapability stats = new WizardStatsCapability();
+    private final WizardSync sync = new WizardSync();
     private boolean firstJoinDone;
     private boolean handbookReceived;
 
@@ -41,6 +43,10 @@ public class WizardData {
 
     public WizardStatsCapability getStats() {
         return stats;
+    }
+
+    public WizardSync getSync() {
+        return sync;
     }
 
     public boolean isFirstJoinDone() {

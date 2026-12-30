@@ -2,6 +2,9 @@ package io.github.realyusufismail.harrypotter.client;
 
 import io.github.realyusufismail.harrypotter.client.renderer.AvadaKedavraRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
+import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
+import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
+import io.github.realyusufismail.harrypotter.network.SyncSelectedSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
 import io.github.realyusufismail.harrypotter.platform.FabricPlatformHelper;
 import net.fabricmc.api.ClientModInitializer;
@@ -16,5 +19,11 @@ public class HarryPotterFabricClient implements ClientModInitializer {
         FabricPlatformHelper.setServerSender(ClientPlayNetworking::send);
         ClientPlayNetworking.registerGlobalReceiver(SyncSpellKnowledgePacket.TYPE,
                 (packet, context) -> SyncSpellKnowledgePacket.handle(packet, context.player()));
+        ClientPlayNetworking.registerGlobalReceiver(SyncManaPacket.TYPE,
+                (packet, context) -> SyncManaPacket.handle(packet, context.player()));
+        ClientPlayNetworking.registerGlobalReceiver(SyncSelectedSpellPacket.TYPE,
+                (packet, context) -> SyncSelectedSpellPacket.handle(packet, context.player()));
+        ClientPlayNetworking.registerGlobalReceiver(SpellCastPacket.TYPE,
+                (packet, context) -> SpellCastPacket.handle(packet, context.player()));
     }
 }

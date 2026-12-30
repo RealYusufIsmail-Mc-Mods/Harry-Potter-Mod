@@ -6,8 +6,6 @@ import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
-import io.github.realyusufismail.harrypotter.network.PacketHandler;
-import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,11 +21,6 @@ public class PlayerJoinHandler {
     }
 
     private static void giveStarterKit(ServerPlayer player, WizardData data) {
-        PacketHandler.sendToPlayer(
-                new SyncSpellKnowledgePacket(SpellKnowledgeHelper.getSpellKnowledge(player).getKnownSpells()),
-                player
-        );
-
         KarmaHelper.applyHealthPenalty(player);
 
         if (data.isFirstJoinDone()) {

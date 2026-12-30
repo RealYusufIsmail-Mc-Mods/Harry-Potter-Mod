@@ -3,6 +3,8 @@ package io.github.realyusufismail.harrypotter.items;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
+import io.github.realyusufismail.harrypotter.network.PacketHandler;
+import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
@@ -11,6 +13,7 @@ import io.github.realyusufismail.harrypotter.util.ClientAccess;
 import io.github.realyusufismail.harrypotter.util.PlayerDataHelper;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -61,44 +64,35 @@ public class WandItem extends Item {
             return InteractionResultHolder.success(stack);
         }
 
+        if (level.isClientSide) {
+            return InteractionResultHolder.consume(stack);
+        }
+
         // Normal Right-Click: Cast selected spell
         String selectedSpellId = SelectedSpellHelper.getSelectedSpell(player);
 
         // Special handling for Lumos toggle
         if ("lumos".equals(selectedSpellId) && LumosSpell.hasActiveLumos(player)) {
             // Turn off Lumos if it's already active
-            if (!level.isClientSide) {
-                LumosSpell.removeLumos(player, level);
-            }
+            LumosSpell.removeLumos(player, level);
             return InteractionResultHolder.success(stack);
         }
 
         Spell spell = SpellRegistry.getSpell(selectedSpellId).orElse(null);
         if (spell == null) {
-            if (!level.isClientSide) {
-                player.sendSystemMessage(Component.literal("§cNo spell selected! Shift+Right-Click to select a spell."));
-            }
+            player.sendSystemMessage(Component.literal("§cNo spell selected! Shift+Right-Click to select a spell."));
             return InteractionResultHolder.fail(stack);
         }
 
         SpellKnowledgeCapability spellKnowledge = PlayerDataHelper.getSpellKnowledge(player);
         if (!spellKnowledge.knowsSpell(selectedSpellId)) {
-            if (!level.isClientSide) {
-                player.sendSystemMessage(Component.literal("§cYou haven't learned this spell yet!"));
-            }
+            player.sendSystemMessage(Component.literal("§cYou haven't learned this spell yet!"));
             return InteractionResultHolder.fail(stack);
         }
 
         if (!ManaHelper.hasMana(player, spell.getManaCost())) {
-            if (!level.isClientSide) {
-                player.sendSystemMessage(Component.literal("§cNot enough mana!"));
-            }
+            player.sendSystemMessage(Component.literal("§cNot enough mana!"));
             return InteractionResultHolder.fail(stack);
-        }
-
-        if (level.isClientSide) {
-            spell.playEffects(player, level);
-            return InteractionResultHolder.success(stack);
         }
 
         long gameTime = level.getGameTime();
@@ -121,7 +115,10 @@ public class WandItem extends Item {
             Component.literal("§e✦ §6" + spell.getName().toUpperCase() + "! §e✦"),
             true
         );
-        return InteractionResultHolder.consume(stack);
+        if (player instanceof ServerPlayer serverPlayer) {
+            PacketHandler.sendToPlayer(new SpellCastPacket(spell.getName()), serverPlayer);
+        }
+        return InteractionResultHolder.success(stack);
     }
 
     @Override

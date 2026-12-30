@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.gametest;
 
 import com.google.gson.JsonObject;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
@@ -16,12 +17,18 @@ import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
+import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
+import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
+import io.github.realyusufismail.harrypotter.network.SyncSelectedSpellPacket;
+import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
+import io.github.realyusufismail.harrypotter.network.WizardSync;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
+import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -31,6 +38,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.util.GsonHelper;
@@ -52,6 +62,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.phys.Vec3;
@@ -61,7 +72,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public final class GameTestChecks {
     private GameTestChecks() {
@@ -355,6 +368,71 @@ public final class GameTestChecks {
         assertProtego(helper, player, strong, 150);
     }
 
+    public static void screenDataFollowsTheServer(GameTestHelper helper, ServerPlayer player, ServerPlayer screen) {
+        WizardData data = WizardData.get(player);
+        data.getMana().setMaxMana(150);
+        data.getMana().setMana(40);
+        data.getSpellKnowledge().learnSpell("accio");
+        data.getSelectedSpell().setSelectedSpell("accio");
+        assertSynced(helper, player, screen, 3, "joining");
+        assertSynced(helper, player, screen, 0, "nothing changed");
+        resend(helper, SpellCastPacket.CODEC, new SpellCastPacket("accio"));
+
+        data.getMana().addMana(5);
+        assertSynced(helper, player, screen, 1, "mana went up");
+        helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                player.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "mana set 70");
+        helper.assertValueEqual(data.getMana().getMana(), 70, "mana after /mana set");
+        assertSynced(helper, player, screen, 1, "/mana set");
+        SpellKnowledgeHelper.learnSpell(player, "nox", "Nox");
+        assertSynced(helper, player, screen, 1, "learning a spell");
+        SelectSpellPacket.handle(new SelectSpellPacket("nox"), player);
+        assertSynced(helper, player, screen, 1, "selecting a spell");
+        SelectSpellPacket.handle(new SelectSpellPacket("not_a_spell"), player);
+        assertSynced(helper, player, screen, 1, "a refused selection");
+        SpellKnowledgeHelper.clearAllSpells(player);
+        assertSynced(helper, player, screen, 1, "clearing spells");
+
+        player.setServerLevel(helper.getLevel().getServer().getLevel(Level.NETHER));
+        assertSynced(helper, player, screen, 3, "changing dimension");
+        player.setServerLevel(helper.getLevel().getServer().getLevel(Level.END));
+        player.setServerLevel(helper.getLevel().getServer().getLevel(Level.NETHER));
+        assertSynced(helper, player, screen, 3, "going to a dimension and back");
+        player.setServerLevel(helper.getLevel());
+    }
+
+    public static void screenDataFollowsARespawn(GameTestHelper helper, ServerPlayer original, ServerPlayer respawned) {
+        fill(original);
+        assertSynced(helper, original, original, 3, "joining");
+
+        respawned.restoreFrom(original, false);
+
+        List<CustomPacketPayload> sent = new ArrayList<>();
+        WizardData.get(respawned).getSync().sendChanges(respawned, sent::add);
+        helper.assertTrue(sent.contains(new SyncManaPacket(150, 150)), "Mana was not sent after respawning");
+        helper.assertTrue(sent.contains(new SyncSelectedSpellPacket("accio")),
+                "The selected spell was not sent after respawning");
+        helper.assertTrue(sent.contains(new SyncSpellKnowledgePacket(Set.of("accio"))),
+                "Known spells were not sent after respawning");
+    }
+
+    public static void playerTickReachesTheMod(GameTestHelper helper, ServerPlayer player, Runnable tick) {
+        ManaCapability mana = WizardData.get(player).getMana();
+        mana.setMana(50);
+        for (int i = 0; i < 20; i++) {
+            tick.run();
+        }
+        helper.assertTrue(mana.getMana() > 50, "Mana did not come back while ticking");
+    }
+
+    public static void unsentScreenDataIsRetried(GameTestHelper helper, ServerPlayer player) {
+        WizardSync sync = WizardData.get(player).getSync();
+        sync.sendChanges(player, payload -> false);
+        List<CustomPacketPayload> sent = new ArrayList<>();
+        sync.sendChanges(player, sent::add);
+        helper.assertValueEqual(sent.size(), 3, "packets after the first try could not be sent");
+    }
+
     private static <T> void assertRegistered(GameTestHelper helper, Registry<T> registry,
                                              RegistrationProvider<T> provider, int expected) {
         helper.assertValueEqual(provider.getEntries().size(), expected,
@@ -437,6 +515,42 @@ public final class GameTestChecks {
         helper.getLevel().getEntitiesOfClass(Entity.class, helper.getBounds(), entity -> !(entity instanceof Player))
                 .forEach(Entity::discard);
         BlockPos.betweenClosed(0, 1, 0, 7, 7, 7).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.AIR));
+    }
+
+    private static void assertSynced(GameTestHelper helper, ServerPlayer player, ServerPlayer screen, int packets,
+                                     String when) {
+        List<CustomPacketPayload> sent = new ArrayList<>();
+        WizardData.get(player).getSync().sendChanges(player, sent::add);
+        helper.assertValueEqual(sent.size(), packets, "packets after " + when);
+
+        for (CustomPacketPayload payload : sent) {
+            if (payload instanceof SyncManaPacket packet) {
+                SyncManaPacket.handle(resend(helper, SyncManaPacket.CODEC, packet), screen);
+            } else if (payload instanceof SyncSelectedSpellPacket packet) {
+                SyncSelectedSpellPacket.handle(resend(helper, SyncSelectedSpellPacket.CODEC, packet), screen);
+            } else if (payload instanceof SyncSpellKnowledgePacket packet) {
+                SyncSpellKnowledgePacket.handle(resend(helper, SyncSpellKnowledgePacket.STREAM_CODEC, packet), screen);
+            }
+        }
+
+        WizardData server = WizardData.get(player);
+        WizardData client = WizardData.get(screen);
+        helper.assertValueEqual(client.getMana().getMana(), server.getMana().getMana(), "mana after " + when);
+        helper.assertValueEqual(client.getMana().getMaxMana(), server.getMana().getMaxMana(), "max mana after " + when);
+        helper.assertValueEqual(client.getSelectedSpell().getSelectedSpell(),
+                server.getSelectedSpell().getSelectedSpell(), "selected spell after " + when);
+        helper.assertValueEqual(client.getSpellKnowledge().getKnownSpells(),
+                server.getSpellKnowledge().getKnownSpells(), "known spells after " + when);
+    }
+
+    private static <T> T resend(GameTestHelper helper, StreamCodec<RegistryFriendlyByteBuf, T> codec, T packet) {
+        RegistryFriendlyByteBuf buffer =
+                new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        codec.encode(buffer, packet);
+        T decoded = codec.decode(buffer);
+        helper.assertValueEqual(decoded, packet, "packet after encoding");
+        helper.assertValueEqual(buffer.readableBytes(), 0, "bytes left after decoding");
+        return decoded;
     }
 
     private static InteractionResult useWand(GameTestHelper helper, ServerPlayer player) {

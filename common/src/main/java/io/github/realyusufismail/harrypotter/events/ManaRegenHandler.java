@@ -36,7 +36,7 @@ public class ManaRegenHandler {
     private static final float REGEN_POTION_BONUS = 0.5f; // Bonus from regeneration effect
     private static final float WELL_FED_BONUS = 0.25f; // Bonus when hunger > 15
 
-    public static void onPlayerTick(ServerPlayer player) {
+    static void regenerate(ServerPlayer player) {
         UUID playerId = player.getUUID();
 
         // Throttle regeneration to every 5 ticks for performance
