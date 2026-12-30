@@ -41,7 +41,6 @@ Waiting for the user: after the release, pasting `docs/curseforge.md` into its p
 
 - Spell book tooltips and the cast message read well. `/diagonalley` puts you on the street.
 - A villager next to an enchanting table becomes a wandmaker and sells wands.
-- Everything, on each loader. Nobody has played the mod since work restarted.
 - The mana bar follows casting, regeneration, potions and `/mana`, and is right after joining, dying and using a portal. Particles only show for a cast that works.
 - The mana bar and F1, the spell selector, learning a book, the Avada Kedavra projectile, and changing dimension.
 - Diagon Alley in a new world: the street is complete, with one Mr. Ollivander, and flying towards it doesn't stutter.
@@ -140,5 +139,5 @@ Waiting for the user: after the release, pasting `docs/curseforge.md` into its p
 ### 30 December 2026: three loaders, casting and quick fixes (#11 to #21)
 
 - One codebase for Fabric, NeoForge and Forge, with player data in a shared mixin. Mana is charged once and only when a cast works, each spell has its own cooldown, walls block spells, and wand power works.
-- Every fix has a GameTest that failed on Fabric before it. A real 0.0.5.1 world is not checked.
-- The mod **is** published: CurseForge project 1426384, about 5,500 downloads.
+- Every fix has a GameTest that failed on Fabric before it.
+- The mod **is** published: CurseForge project 1426384.
