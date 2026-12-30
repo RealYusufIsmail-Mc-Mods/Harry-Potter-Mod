@@ -184,8 +184,41 @@ def side_view(faces, size, spin, tilt, centre, scale):
     return smooth_render(transformed(faces, view), size, scale * 16)
 
 
+def first_person_hand(model):
+    """Item space to camera space, as ItemInHandRenderer places the right hand."""
+    return move(0.56, -0.52, -0.72) @ display_matrix(model, "firstperson_righthand")
+
+
+def player_body():
+    """Player model space to the world, from the feet of a player facing +z."""
+    return turn("y", 180) @ grow(-1, -1, 1) @ grow(0.9375) @ move(0, -1.501, 0)
+
+
+def right_arm_of(body, crouching=False):
+    # HumanoidModel lowers the arm's pivot by 3.2 and tips it 0.4 radians forward to crouch
+    pivot, lean = (5.2, np.degrees(0.4)) if crouching else (2, 0)
+    return body @ move(-5 / 16, pivot / 16, 0) @ turn("x", lean - 18)
+
+
+def third_person_hand(model, right_arm):
+    held = right_arm @ turn("x", -90) @ turn("y", 180) @ move(1 / 16, 0.125, -0.625)
+    return held @ display_matrix(model, "thirdperson_righthand")
+
+
+def tips(model):
+    """The top of the wand in a right hand: from the camera in first person, from the feet in third and crouching."""
+    top = max(model["elements"], key=lambda element: element["to"][1])
+    x, _, z = top["rotation"]["origin"]
+    point = np.array([x / 16, top["to"][1] / 16, z / 16, 1])
+    # PlayerRenderer also draws a crouching player two pixels lower
+    crouched = right_arm_of(move(0, -0.125, 0) @ player_body(), crouching=True)
+    hands = (first_person_hand(model), third_person_hand(model, right_arm_of(player_body())),
+             third_person_hand(model, crouched))
+    return tuple((hand @ point)[:3] for hand in hands)
+
+
 def first_person(model, faces, size):
-    hand = move(0.56, -0.52, -0.72) @ display_matrix(model, "firstperson_righthand")
+    hand = first_person_hand(model)
     sky = np.zeros((size[1], size[0], 4))
     horizon = size[1] // 2
     sky[:horizon] = (128, 170, 222, 255)
@@ -204,7 +237,7 @@ def part(low, high, colour, matrix):
 
 def third_person(model, faces, size, yaw, pitch):
     skin, shirt, legs, hair = (196, 148, 116), (64, 86, 104), (52, 54, 78), (78, 55, 38)
-    body = turn("y", 180) @ grow(-1, -1, 1) @ grow(0.9375) @ move(0, -1.501, 0)
+    body = player_body()
     scene = []
     scene += part((-4, -8, -4), (4, -5, 4), hair, body)
     scene += part((-4, -5, -4), (4, 0, 4), skin, body)
@@ -212,11 +245,10 @@ def third_person(model, faces, size, yaw, pitch):
     scene += part((-3.9, 12, -2), (0.1, 24, 2), legs, body)
     scene += part((-0.1, 12, -2), (3.9, 24, 2), legs, body)
     scene += part((-1, -2, -2), (3, 10, 2), shirt, body @ move(5 / 16, 2 / 16, 0))
-    right_arm = body @ move(-5 / 16, 2 / 16, 0) @ turn("x", -18)
+    right_arm = right_arm_of(body)
     scene += part((-3, -2, -2), (1, 8, 2), shirt, right_arm)
     scene += part((-3, 8, -2), (1, 10, 2), skin, right_arm)
-    held = right_arm @ turn("x", -90) @ turn("y", 180) @ move(1 / 16, 0.125, -0.625)
-    scene += transformed(faces, held @ display_matrix(model, "thirdperson_righthand"))
+    scene += transformed(faces, third_person_hand(model, right_arm))
     camera = move(0, 0, -3.4) @ turn("x", pitch) @ turn("y", yaw) @ move(0, -0.95, 0)
     return render(transformed(scene, camera), size, perspective(size, 36))
 
@@ -270,6 +302,45 @@ def icon(model, image):
 
 
 
+def silhouette(model, image, height=32, width=14):
+    faces = quads(model, image)
+    points = np.concatenate([corners for corners, *_ in faces])
+    low, high = points.min(axis=0), points.max(axis=0)
+    scale = height / (high[1] - low[1])
+    centre = ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2)
+    drawn = smooth_render(faces, (width, height), scale, centre, background=None, samples=8)
+    return np.asarray(drawn)[..., 3] >= 100
+
+
+def lineup(made):
+    column, names = 360, [name for name, *_ in made]
+    out = Image.new("RGBA", (column * len(made), 2320), (*BACKGROUND, 255))
+    longest = max(wand["rings"][-1][0] for _, wand, _, _ in made)
+    for i, (name, wand, model, image) in enumerate(made):
+        faces = quads(model, image)
+        x = column * i
+        for y, spin, tilt in ((0, 112.5, 18), (800, 0, 0)):
+            view = turn("x", tilt) @ turn("y", spin) @ move(-0.5, -0.5, -0.5)
+            drawn = smooth_render(transformed(faces, view), (column, 800), 760 / longest * 16, background=None)
+            out.alpha_composite(drawn, (x, y))
+        grip = wand["grip_centre"] + base_of(wand)
+        view = turn("x", 12) @ turn("y", 30) @ move(-0.5, -grip / 16, -0.5)
+        drawn = smooth_render(transformed(faces, view), (column, 520), 80 * 16, background=None)
+        out.alpha_composite(drawn, (x, 1620))
+        mask = silhouette(model, image)
+        black = np.zeros((*mask.shape, 4), np.uint8)
+        black[..., 3] = mask * 255
+        white = Image.new("RGBA", (column - 8, 160), (255, 255, 255, 255))
+        white.alpha_composite(Image.fromarray(black).resize((14 * 5, 32 * 5), Image.Resampling.NEAREST), (80, 0))
+        white.alpha_composite(Image.fromarray(black), (230, 64))
+        out.alpha_composite(white, (x + 4, 2145))
+        label(out, x, 0, name)
+    label(out, 0, 800, "side")
+    label(out, 0, 1610, "grip")
+    label(out, 0, 2112, "32 pixels tall: x5 and real size")
+    return out
+
+
 def label(sheet, x, y, text):
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.load_default(size=22)
@@ -283,12 +354,14 @@ def sheet(wand, model, image):
     out = Image.new("RGBA", (1800, 2620), (70, 74, 82, 255))
     grip = wand["grip_centre"] + base_of(wand)
 
+    fit = min(1.0, 15.0 / wand["rings"][-1][0])
+
     def put(picture, x, y, text):
         out.alpha_composite(picture, (x, y))
         label(out, x, y, text)
 
-    put(side_view(faces, (1800, 250), 0, 0, 8, 112), 0, 0, "side")
-    put(side_view(faces, (1800, 290), 112.5, 24, 8, 112), 0, 256, "turned and tilted")
+    put(side_view(faces, (1800, 250), 0, 0, 8, 112 * fit), 0, 0, "side")
+    put(side_view(faces, (1800, 290), 112.5, 24, 8, 112 * fit), 0, 256, "turned and tilted")
     put(side_view(faces, (897, 360), 0, 12, grip, 150), 0, 552, "grip")
     put(side_view(faces, (897, 360), 45, 12, 13.2, 205), 903, 552, "shaft and tip")
     put(first_person(model, faces, (1194, 672)), 0, 918, "first person, FOV 70")

@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Fabric and Forge versions, next to NeoForge
-- The Phoenix Wand is a carved 3D wand. The other six are still flat
+- All seven wands are carved 3D wands, each with its own wood and shape. Light and spells start at the tip of the wand you hold
+- The Basic Oak Wand is now the Basic Wand, and The Sensi Wand is now the Master Wand
 - Lumos makes real light that follows your wand and that other players see, with a setting for smooth, fast or off
 - Stupefy, Expelliarmus, Avada Kedavra and your other casts light up the world around them
 - Each spell's light has its own colour, strong in the dark and faint by day. With Sodium, Iris or a similar mod the light has no colour

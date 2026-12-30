@@ -1800,22 +1800,33 @@ public final class GameTestChecks {
 
     public static void wandTipSitsAtTheHand(GameTestHelper helper) {
         Vec3 feet = new Vec3(10, 64, 20);
-        assertNear(helper, WandTip.thirdPerson(feet, 0, false, false), new Vec3(9.65, 64.97, 20.8), "facing south");
-        assertNear(helper, WandTip.thirdPerson(feet, 0, true, false), new Vec3(10.35, 64.97, 20.8), "left arm");
-        assertNear(helper, WandTip.thirdPerson(feet, 90, false, false), new Vec3(9.2, 64.97, 19.65), "facing west");
-        helper.assertTrue(WandTip.thirdPerson(feet, 0, false, true).y < 64.97, "The tip did not drop when crouching");
+        assertNear(helper, WandTip.thirdPerson("phoenix_wand", feet, 0, false, false), new Vec3(9.65, 64.97, 20.8), "facing south");
+        assertNear(helper, WandTip.thirdPerson("phoenix_wand", feet, 0, true, false), new Vec3(10.35, 64.97, 20.8), "left arm");
+        assertNear(helper, WandTip.thirdPerson("phoenix_wand", feet, 90, false, false), new Vec3(9.2, 64.97, 19.65), "facing west");
+        helper.assertTrue(WandTip.thirdPerson("phoenix_wand", feet, 0, false, true).y < 64.97, "The tip did not drop when crouching");
 
         Vec3 camera = new Vec3(1, 2, 3);
         Quaternionf south = new Quaternionf().rotationYXZ((float) Math.PI, 0, 0);
-        assertNear(helper, WandTip.firstPerson(camera, new Quaternionf(), false), new Vec3(1.36, 1.94, 1.82),
+        assertNear(helper, WandTip.firstPerson("phoenix_wand", camera, new Quaternionf(), false), new Vec3(1.36, 1.94, 1.82),
                 "first person facing north");
-        assertNear(helper, WandTip.firstPerson(camera, south, false), new Vec3(0.64, 1.94, 4.18),
+        assertNear(helper, WandTip.firstPerson("phoenix_wand", camera, south, false), new Vec3(0.64, 1.94, 4.18),
                 "first person facing south");
-        assertNear(helper, WandTip.firstPerson(camera, south, true), new Vec3(1.36, 1.94, 4.18),
+        assertNear(helper, WandTip.firstPerson("phoenix_wand", camera, south, true), new Vec3(1.36, 1.94, 4.18),
                 "first person left arm");
-        assertNear(helper, WandTip.firstPerson(camera, 0, 0, false), new Vec3(0.64, 1.94, 4.18), "looking south");
-        assertNear(helper, WandTip.firstPerson(camera, 90, 0, false), new Vec3(-0.18, 1.94, 2.64), "looking west");
-        assertNear(helper, WandTip.firstPerson(camera, 0, 90, false), new Vec3(0.64, 0.82, 2.94), "looking down");
+        assertNear(helper, WandTip.firstPerson("phoenix_wand", camera, 0, 0, false), new Vec3(0.64, 1.94, 4.18), "looking south");
+        assertNear(helper, WandTip.firstPerson("phoenix_wand", camera, 90, 0, false), new Vec3(-0.18, 1.94, 2.64), "looking west");
+        assertNear(helper, WandTip.firstPerson("phoenix_wand", camera, 0, 90, false), new Vec3(0.64, 0.82, 2.94), "looking down");
+
+        assertNear(helper, WandTip.thirdPerson("elder_wand", feet, 0, false, false), new Vec3(9.648, 65.013, 21.033),
+                "Elder Wand, third person");
+        assertNear(helper, WandTip.thirdPerson("elder_wand", feet, 0, true, true), new Vec3(10.352, 64.32, 20.843),
+                "Elder Wand, left arm, crouching");
+        assertNear(helper, WandTip.firstPerson("elder_wand", camera, south, false), new Vec3(0.731, 2.094, 4.33),
+                "Elder Wand, first person");
+        assertNear(helper, WandTip.firstPerson("elder_wand", camera, south, true), new Vec3(1.269, 2.094, 4.33),
+                "Elder Wand, first person left arm");
+        assertNear(helper, WandTip.thirdPerson("stick", feet, 0, false, false), new Vec3(9.65, 64.97, 20.8),
+                "no wand in the hand");
     }
 
     public static void wandLightSettingIsKept(GameTestHelper helper) {

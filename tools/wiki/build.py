@@ -749,7 +749,7 @@ def getting_started_page(mod):
 <h2 id="learn">Learning more spells</h2>
 <p>Right-click with a spell book to learn its spell. The book is used up, except in Creative mode. Only <a href="recipes.html">some books can be crafted</a> or <a href="diagon-alley.html#trades">bought</a>. The <a href="spells/index.html">spell list</a> shows how to get each one.</p>
 <h2 id="wand">Looking after your wand</h2>
-<p>Each cast wears your wand a little. When it breaks, you can <a href="recipes.html#basic_wand">craft a new Basic Oak Wand</a>, or buy a better one.</p>"""
+<p>Each cast wears your wand a little. When it breaks, you can <a href="recipes.html#basic_wand">craft a new Basic Wand</a>, or buy a better one.</p>"""
 
 
 def inline(text):
