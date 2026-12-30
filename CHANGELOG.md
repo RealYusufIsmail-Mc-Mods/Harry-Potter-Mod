@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [0.0.6] - Unreleased
+
+### Added
+- Fabric and Forge versions, next to NeoForge
+
+### Changed
+- Your selected spell and starter kit now survive death
+- Mana, karma and spells are saved in a new format. Worlds from 0.0.5.1 are converted when you join. Back up your world first: going back to 0.0.5.1 afterwards loses that progress
+
+### Fixed
+- Dedicated servers no longer crash while loading the mod
+
 ## [0.0.5.1] - 02/02/2026
 
 ### Fixed
