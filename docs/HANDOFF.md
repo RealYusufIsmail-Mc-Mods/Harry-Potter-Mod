@@ -10,7 +10,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. The upload command (#25). Before a release, the user has to play it (#23) and answer #24 and #27.
+1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The player wiki (#28). It can be built at any time, but going online (#29) waits for #27.
 3. 0.1.0. Start with one finished wand (#31) and the light core (#34), so the user can try them before the rest.
 
@@ -42,6 +42,11 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
 
 ## Done (newest first)
+
+### 30 December 2026: upload command (#25)
+
+- `publishCurseForge` uploads the three jars, `curseForgeDryRun` only shows them, and `release.yml` makes a GitHub release from a tag. CurseForgeGradle stays on 1.1.28, because newer versions need Java 25.
+- Checked: the dry run, and the errors for no token and an unreleased changelog. Not checked: a real upload, and the workflow on GitHub.
 
 ### 30 December 2026: Diagon Alley (#22)
 

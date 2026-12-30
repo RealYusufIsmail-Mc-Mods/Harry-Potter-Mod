@@ -22,7 +22,8 @@ Every item is a GitHub issue, grouped by milestone. The issue holds the details,
 - [x] Mana, known spells and selected spell on screen match the server (#12)
 - [x] Duels can be won, and stats are recorded (#18)
 - [x] Diagon Alley generates once (#22)
-- [ ] Before release: client check (#23), licence, sounds and fan notice (#24), upload command (#25), public or private repo (#27)
+- [x] One command uploads all three jars, and a tag makes a GitHub release (#25)
+- [ ] Before release: client check (#23), licence, sounds and fan notice (#24), public or private repo (#27)
 - [ ] Release (#26)
 
 ## Wiki
