@@ -1,6 +1,8 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.items.WandItem;
+import io.github.realyusufismail.harrypotter.light.WandTip;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -10,9 +12,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 import java.util.UUID;
@@ -162,17 +166,14 @@ public class LumosSpell extends Spell {
     @Override
     public void playEffects(Player player, Level level) {
         if (level.isClientSide) {
-            // Simple light indicator - just a few gentle sparkles around the wand tip
+            boolean leftArm = (player.getMainHandItem().getItem() instanceof WandItem)
+                    == (player.getMainArm() == HumanoidArm.LEFT);
+            Vec3 tip = WandTip.firstPerson(player.getEyePosition(), player.getYRot(), player.getXRot(), leftArm);
             for (int i = 0; i < 5; i++) {
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 0.3;
-                double offsetY = (player.getRandom().nextDouble() - 0.5) * 0.3;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 0.3;
-
-                // Subtle golden sparkles
                 level.addParticle(ParticleTypes.END_ROD,
-                        player.getX() + offsetX,
-                        player.getEyeY() + offsetY,
-                        player.getZ() + offsetZ,
+                        tip.x + (player.getRandom().nextDouble() - 0.5) * 0.1,
+                        tip.y + (player.getRandom().nextDouble() - 0.5) * 0.1,
+                        tip.z + (player.getRandom().nextDouble() - 0.5) * 0.1,
                         0, 0.02, 0);
             }
         }

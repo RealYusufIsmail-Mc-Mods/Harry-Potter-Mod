@@ -1525,6 +1525,9 @@ public final class GameTestChecks {
                 "first person facing south");
         assertNear(helper, WandTip.firstPerson(camera, south, true), new Vec3(1.36, 1.94, 4.18),
                 "first person left arm");
+        assertNear(helper, WandTip.firstPerson(camera, 0, 0, false), new Vec3(0.64, 1.94, 4.18), "looking south");
+        assertNear(helper, WandTip.firstPerson(camera, 90, 0, false), new Vec3(-0.18, 1.94, 2.64), "looking west");
+        assertNear(helper, WandTip.firstPerson(camera, 0, 90, false), new Vec3(0.64, 0.82, 2.94), "looking down");
     }
 
     public static void wandLightSettingIsKept(GameTestHelper helper) {
