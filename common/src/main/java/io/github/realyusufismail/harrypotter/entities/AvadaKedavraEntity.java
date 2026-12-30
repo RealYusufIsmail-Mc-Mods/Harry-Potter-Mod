@@ -22,6 +22,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
+import java.util.Optional;
+
 /**
  * Avada Kedavra projectile - green killing curse bolt.
  * Must be aimed at target. Kills on impact.
@@ -30,6 +32,8 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
 
     private static final float DAMAGE = Float.MAX_VALUE;
     private static final int LIFETIME_TICKS = 200;
+    private Vec3 struckAt;
+    private boolean trailEnded;
 
     public AvadaKedavraEntity(EntityType<? extends AvadaKedavraEntity> type, Level level) {
         super(type, level);
@@ -48,8 +52,9 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
     public void tick() {
         super.tick();
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide && !trailEnded) {
             ClientAccess.showSpellTrail.accept(this);
+            trailEnded = struckAt != null;
         }
 
         // Despawn after 10 seconds
@@ -93,16 +98,20 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
 
     @Override
     protected void onHit(HitResult result) {
+        Entity struck = result instanceof EntityHitResult hit ? hit.getEntity() : null;
+        struckAt = struck == null ? result.getLocation() : struck.getBoundingBox().getCenter();
         if (!this.level().isClientSide) {
-            Entity struck = result instanceof EntityHitResult hit ? hit.getEntity() : null;
-            SpellBroadcast.impact(this, SpellRegistry.AVADA_KEDAVRA,
-                    struck == null ? result.getLocation() : struck.getBoundingBox().getCenter(), struck);
+            SpellBroadcast.impact(this, SpellRegistry.AVADA_KEDAVRA, struckAt, struck);
         }
         super.onHit(result);
 
         if (!this.level().isClientSide) {
             this.discard();
         }
+    }
+
+    public Optional<Vec3> struckAt() {
+        return Optional.ofNullable(struckAt);
     }
 
     @Override

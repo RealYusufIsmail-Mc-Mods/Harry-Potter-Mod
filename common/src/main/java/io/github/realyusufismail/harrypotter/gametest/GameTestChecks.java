@@ -89,12 +89,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -168,7 +171,16 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class GameTestChecks {
+    private static final int SPAWN_RADIUS = 6;
+
     private GameTestChecks() {
+    }
+
+    // Minecraft can hang on shutdown if a joining player brings back chunks that are unloading, so keep them loaded
+    public static void keepSpawnLoaded(ServerLevel level) {
+        ChunkPos spawn = new ChunkPos(level.getSharedSpawnPos());
+        level.getChunkSource().addRegionTicket(TicketType.START, spawn, SPAWN_RADIUS, Unit.INSTANCE);
+        ChunkPos.rangeClosed(spawn, SPAWN_RADIUS).forEach(chunk -> level.getChunk(chunk.x, chunk.z));
     }
 
     public static void registeredContent(GameTestHelper helper) {
@@ -1905,8 +1917,8 @@ public final class GameTestChecks {
             ServerPlayer far = helper.makeMockServerPlayerInLevel();
             WizardData data = aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "stupefy");
             data.getSpellKnowledge().learnSpell("expelliarmus");
-            moveAndTrack(helper, near, caster.position());
-            moveAndTrack(helper, far, caster.position().add(2000, 0, 0));
+            moveAndTrack(near, caster.position());
+            moveAndTrack(far, caster.position().add(2000, 0, 0));
 
             for (String spell : List.of("stupefy", "expelliarmus")) {
                 data.getSelectedSpell().setSelectedSpell(spell);
@@ -2031,7 +2043,7 @@ public final class GameTestChecks {
         try (SpellEffectPackets packets = new SpellEffectPackets(helper)) {
             ServerPlayer caster = helper.makeMockServerPlayerInLevel();
             ServerPlayer near = helper.makeMockServerPlayerInLevel();
-            moveAndTrack(helper, near, helper.absoluteVec(new Vec3(4.5, 2, 0.5)));
+            moveAndTrack(near, helper.absoluteVec(new Vec3(4.5, 2, 0.5)));
 
             for (String spell : SpellRegistry.getAllSpells().keySet()) {
                 aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), spell);
@@ -2075,7 +2087,7 @@ public final class GameTestChecks {
             ServerPlayer near = helper.makeMockServerPlayerInLevel();
             aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos");
             player.setGameMode(GameType.SURVIVAL);
-            moveAndTrack(helper, near, player.position());
+            moveAndTrack(near, player.position());
             WizardData data = WizardData.get(player);
             SpellKnowledgeHelper.clearAllSpells(player);
 
@@ -2148,7 +2160,7 @@ public final class GameTestChecks {
             ServerPlayer caster = helper.makeMockServerPlayerInLevel();
             ServerPlayer near = helper.makeMockServerPlayerInLevel();
             aimWand(helper, caster, HarryPotterItemsInit.PHOENIX_WAND.get(), "avada_kedavra");
-            moveAndTrack(helper, near, caster.position());
+            moveAndTrack(near, caster.position());
 
             buildWall(helper, 5, Blocks.STONE.defaultBlockState(), 1, 7);
             shootKillingCurse(helper, caster);
@@ -2590,9 +2602,9 @@ public final class GameTestChecks {
         BlockPos.betweenClosed(0, from, z, 7, to, z).forEach(pos -> helper.setBlock(pos.immutable(), state));
     }
 
-    private static void moveAndTrack(GameTestHelper helper, ServerPlayer player, Vec3 position) {
+    private static void moveAndTrack(ServerPlayer player, Vec3 position) {
         player.moveTo(position.x, position.y, position.z);
-        helper.getLevel().getChunkSource().move(player);
+        player.setChunkTrackingView(ChunkTrackingView.of(player.chunkPosition(), 2));
     }
 
     private static void tick(Entity entity, int ticks) {

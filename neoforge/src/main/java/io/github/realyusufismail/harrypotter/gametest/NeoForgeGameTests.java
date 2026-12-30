@@ -7,8 +7,10 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import com.mojang.authlib.GameProfile;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -21,6 +23,11 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
 @PrefixGameTestTemplate(false)
 public class NeoForgeGameTests {
     private static final String EMPTY = "empty";
+
+    @BeforeBatch(batch = "defaultBatch")
+    public static void keepSpawnLoaded(ServerLevel level) {
+        GameTestChecks.keepSpawnLoaded(level);
+    }
 
     @GameTest(template = EMPTY)
     public static void registeredContent(GameTestHelper helper) {

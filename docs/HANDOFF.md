@@ -14,7 +14,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.1.0: our own effects for every spell (#71), the other six wands (#32), the Leaky Cauldron (#66) and the hidden Diagon Alley (#67).
+1. 0.1.0: the other six wands (#32), the Leaky Cauldron (#66) and the hidden Diagon Alley (#67).
 2. Before the release (#41), the user has to play it (#23).
 
 Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/curseforge.md` into its page (#24).
@@ -52,6 +52,13 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 
 ## Done (newest first)
 
+### 30 December 2026: our own spell effects (#71)
+
+- `SpellEffectPacket` replaces two packets. The server sends one for each cast that works, and `client/effect/SpellEffects` draws the look. `docs/items.md` lists the particles.
+- An independent review is closed. Left as it is: bubbles behind the killing curse under water, casting hides the swirls of a potion with the same effect, and others see a Protego dome until its normal end.
+- Checked: 103 GameTests on each loader, `build`, `runData`, and pictures on each loader and with Sodium. 85 frames a second with 8 players casting. The new tests made the NeoForge test server hang while stopping (a Minecraft bug); `keepSpawnLoaded` stops that, 10 clean runs.
+- Not checked: two real clients.
+
 ### 30 December 2026: a real handbook and a wand window (#69, #70)
 
 - The handbook opens as a book. `HandbookPages` builds the pages from the running code (trades, recipes, mana, karma), and `HandbookScreen` lays them out. `/handbook <page>` opens it through `OpenHandbookPacket`.
@@ -67,7 +74,7 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 ### 30 December 2026: lore mistakes (#40)
 
 - Nobody sells the Elder Wand, and wandmakers from older worlds drop that offer when you click them. Every wand has a real core. The Diagon Alley shops have names from the books; the names are only in the code and the wiki, because the shops have no signs.
-- Checked: 86 GameTests on each loader, `build`, `runData` and the wiki links. Not seen in game.
+- Not seen in game.
 
 ### 30 December 2026: coloured light (#39)
 
@@ -88,20 +95,18 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 
 - Lumos works with Sodium, and with Iris and a shader pack, on Fabric and NeoForge. No code had to change. What was tried and the frame rates are in `docs/design/lighting.md`.
 - LambDynamicLights support is gone, so a wand is dark until Lumos.
-- Checked: real clients on Fabric and NeoForge with each mod, `build`, `runData`, 68 GameTests on each loader and the wiki links. Iris ran with our finished Fabric jar; NeoForge ran from the project.
+- Checked in real clients on Fabric and NeoForge with each mod.
 
 ### 30 December 2026: Lumos and Nox make real light (#35)
 
 - The server keeps the list of lit players and sends all of it in `LumosPacket`, on every change and to anyone who joins. The client draws the light through mixins in `LevelRenderer` and `EntityRenderer`.
 - Holding right click no longer switches Lumos on and off. The spell selector has a Wand light button: Smooth, Fast or Off.
 - An independent review is closed. Left as it is: the packet holds at most 1,024 lit players, and only the 16 nearest are drawn.
-- Checked: 68 GameTests on each loader, `build`, `runData`, the wiki links, and pictures from a real client on each loader. Fabric also went through the Nether, a death and rejoining. With 8 lights it ran at 160 frames a second or more on this Mac.
-- Not checked: two real players.
+- Checked in a real client on each loader. Fabric also went through the Nether, a death and rejoining. Not checked: two real players.
 
 ### 30 December 2026: the light core (#34)
 
-- The `light` package works out light that spreads through open space and stops at walls. How it behaves and the measured times are in `docs/design/lighting.md`.
-- Checked with 56 GameTests on each loader and 28,800 random updates against a second implementation.
+- Light spreads through open space and stops at walls. How it behaves and the measured times are in `docs/design/lighting.md`.
 
 ### 30 December 2026: the first 3D wand (#31)
 
@@ -118,12 +123,12 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 
 ### 30 December 2026: upload command (#25)
 
-- `publishCurseForge` uploads the three jars, `curseForgeDryRun` only shows them, and `release.yml` makes a GitHub release from a tag. CurseForgeGradle stays on 1.1.28, because newer versions need Java 25.
-- Not checked: a real upload, and the workflow on GitHub.
+- `publishCurseForge` uploads the three jars, `curseForgeDryRun` only shows them. CurseForgeGradle stays on 1.1.28, because newer versions need Java 25.
+- Not checked: a real upload.
 
 ### 30 December 2026: Diagon Alley (#22)
 
-- Every placement is limited to the area the call is given, and a test compares the street built chunk by chunk with one built in one go. Checked with 31 GameTests on each loader.
+- Every placement is limited to the area the call is given, and a test compares the street built chunk by chunk with one built in one go.
 
 ### 30 December 2026: duels and stats (#18)
 

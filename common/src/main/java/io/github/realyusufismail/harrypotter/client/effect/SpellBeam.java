@@ -8,6 +8,7 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -40,6 +41,7 @@ public final class SpellBeam extends TextureSheetParticle {
         lifetime = 8;
         hasPhysics = false;
         pickSprite(sprites);
+        setBoundingBox(new AABB(from, to));
     }
 
     public SpellBeam colour(int edge, int core) {
@@ -102,6 +104,7 @@ public final class SpellBeam extends TextureSheetParticle {
             from = first;
             to = second;
             setPos((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2);
+            setBoundingBox(new AABB(from, to));
         }
     }
 
@@ -185,6 +188,11 @@ public final class SpellBeam extends TextureSheetParticle {
     private double scale(float lived, double x, double y, double z) {
         double near = Mth.clamp(Math.sqrt(x * x + y * y + z * z) / 3, 0.12, 1);
         return near * (1 - TAPER * Mth.clamp(lived / lifetime, 0, 1));
+    }
+
+    @Override
+    public float getQuadSize(float partialTick) {
+        return (float) from.distanceTo(to) / 2 + Math.max(fromWidth, toWidth);
     }
 
     @Override

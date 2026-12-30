@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Quaternionf;
 
 import java.util.ArrayList;
@@ -69,8 +70,8 @@ public final class SpellEffects {
         if (!(projectile.level() instanceof ClientLevel level) || isFar(projectile.position())) {
             return;
         }
-        if (projectile instanceof AvadaKedavraEntity) {
-            killingTrail(level, projectile);
+        if (projectile instanceof AvadaKedavraEntity ball) {
+            killingTrail(level, ball);
         } else if (projectile instanceof LumosMaximaEntity) {
             maximaTrail(level, projectile);
         }
@@ -227,7 +228,8 @@ public final class SpellEffects {
     private static void sectumsempra(Brush brush, Vec3 from, Vec3 to, Entity target) {
         double width = target == null ? 0.6 : target.getBbWidth();
         double height = target == null ? 1.8 : target.getBbHeight();
-        Vec3 body = target == null ? to : target.position().add(0, height * 0.62, 0);
+        Vec3 torso = target == null ? to : target.position().add(0, height * 0.62, 0);
+        Vec3 body = isClear(brush.level, from, torso) ? torso : to;
         Vec3 chest = front(from, body, width * 0.6 + 0.2);
         Vec3 out = from.subtract(body).multiply(1, 0, 1).normalize();
         Vec3 right = new Vec3(out.z, 0, -out.x);
@@ -265,16 +267,16 @@ public final class SpellEffects {
     private static void killingCast(Brush brush, Player caster, Vec3 tip) {
         flash(brush, tip, isOwnView(caster) ? 0.55f : 1.0f);
         Vec3 look = caster.getViewVector(1);
-        Vec3 to = blocked(brush.level, caster, tip, tip.add(look.scale(2.5)));
+        Vec3 to = blocked(brush.level, tip, tip.add(look.scale(2.5)));
         jagged(brush, tip, to, 0.28, 6, 0.11f, 7);
         Vec3 fork = tip.lerp(to, 0.4);
-        jagged(brush, fork, blocked(brush.level, caster, fork, fork.add(look.scale(0.7)).add(brush.scatter(0.6))),
+        jagged(brush, fork, blocked(brush.level, fork, fork.add(look.scale(0.7)).add(brush.scatter(0.6))),
                 0.15, 3, 0.05f, 6);
     }
 
-    private static void killingTrail(ClientLevel level, Entity ball) {
+    private static void killingTrail(ClientLevel level, AvadaKedavraEntity ball) {
         Brush brush = new Brush(level, LightStyle.colourOf(SpellLook.AVADA_KEDAVRA.spellId()), MOST_TRAIL_PARTICLES);
-        Vec3 now = ball.position().add(0, ball.getBbHeight() / 2, 0);
+        Vec3 now = ball.struckAt().orElseGet(() -> ball.position().add(0, ball.getBbHeight() / 2, 0));
         Vec3 was = new Vec3(ball.xo, ball.yo + ball.getBbHeight() / 2, ball.zo);
         Vec3 seen = clearOfEyes(was, now);
         if (seen != null) {
@@ -292,11 +294,17 @@ public final class SpellEffects {
         Brush brush = new Brush(level, LightStyle.colourOf(SpellLook.AVADA_KEDAVRA.spellId()), MOST_PARTICLES);
         Vec3 motion = ball.getDeltaMovement();
         Vec3 front = motion.lengthSqr() == 0 ? point : point.subtract(motion.normalize().scale(0.6));
+        if (ball.struckAt().isEmpty()) {
+            Vec3 seen = clearOfEyes(ball.position().add(0, ball.getBbHeight() / 2, 0), front);
+            if (seen != null) {
+                jagged(brush, seen, front, 0.24, 3, 0.14f, 8);
+            }
+        }
         flash(brush, front, 1.5f);
         for (int i = 0; i < 5; i++) {
             jagged(brush, front, front.add(brush.scatter(1).normalize().scale(1.1)), 0.18, 3, 0.06f, 8);
         }
-        brush.main(HarryPotterParticles.SKULL, front.add(0, 0.3, 0)).colour(mix(brush.colour, WHITE, 0.55f))
+        brush.shape(HarryPotterParticles.SKULL, front.add(0, 0.3, 0)).colour(mix(brush.colour, WHITE, 0.55f))
                 .velocity(0, 0.035, 0).friction(1).size(0.55f, 0.75f).animate().life(30);
         for (int i = 0; i < 12; i++) {
             brush.more(HarryPotterParticles.SMOKE, front).velocity(brush.scatter(0.12)).friction(0.85f)
@@ -337,8 +345,9 @@ public final class SpellEffects {
 
     private static void obliviate(Brush brush, Vec3 from, Vec3 to, Entity target) {
         Vec3 head = target == null ? to : target.getEyePosition();
+        Vec3 seen = isClear(brush.level, from, head) ? head : to;
         double around = target == null ? 0.65 : Math.max(0.65, target.getBbWidth() * 1.05);
-        bolt(brush, from, front(from, head, target),
+        bolt(brush, from, front(from, seen, target),
                 (line, was, now) -> ray(brush, d -> line.around(d, d * 2, 0.07), was, now, 0.33, 0.045f, 9),
                 () -> swirlOfMemory(brush, head, around));
     }
@@ -400,7 +409,9 @@ public final class SpellEffects {
 
     private static void aguamenti(Brush brush, Vec3 from, Vec3 to) {
         int flight = 8;
-        double high = 0.5 + from.distanceTo(to) * 0.08;
+        double rise = 0.5 + from.distanceTo(to) * 0.08;
+        Vec3 top = from.lerp(to, 0.5).add(0, rise, 0);
+        double high = isClear(brush.level, from, top) && isClear(brush.level, top, to) ? rise : 0;
         int light = mix(brush.colour, WHITE, 0.45f);
         SpellEmitter.start(brush.level, from, 12 + flight, age -> {
             if (age < 12) {
@@ -587,7 +598,7 @@ public final class SpellEffects {
             double pitch = Math.toRadians(rows[row][0]);
             int count = (int) rows[row][1];
             for (int i = 0; i < count; i++) {
-                if (brush.setting == ParticleStatus.DECREASED && (row + i) % 2 != 0) {
+                if (!brush.isFull() && (row + i) % 2 != 0) {
                     continue;
                 }
                 double yaw = (i + row * 0.5) * Math.PI * 2 / count;
@@ -718,19 +729,19 @@ public final class SpellEffects {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vec3 tip = WandLight.tip(caster, camera, WandLight.wandArmIsLeft(caster), 1);
         Vec3 eyes = caster.getEyePosition();
-        if (isClear(level, caster, eyes, tip) && (end == null || isClear(level, caster, tip, end))) {
+        if (isClear(level, eyes, tip) && (end == null || isClear(level, tip, end))) {
             return tip;
         }
         return eyes.add(caster.getViewVector(1).scale(0.3)).add(0, -0.15, 0);
     }
 
-    private static boolean isClear(ClientLevel level, Player caster, Vec3 from, Vec3 to) {
-        return blocked(level, caster, from, to).distanceToSqr(to) < 0.1;
+    private static boolean isClear(ClientLevel level, Vec3 from, Vec3 to) {
+        return blocked(level, from, to).distanceToSqr(to) < 0.1;
     }
 
-    private static Vec3 blocked(ClientLevel level, Player caster, Vec3 from, Vec3 to) {
+    private static Vec3 blocked(ClientLevel level, Vec3 from, Vec3 to) {
         HitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
-                caster));
+                CollisionContext.empty()));
         return hit.getType() == HitResult.Type.MISS ? to : hit.getLocation();
     }
 
@@ -809,6 +820,7 @@ public final class SpellEffects {
         private final ParticleStatus setting = Minecraft.getInstance().options.particles().get();
         private final RandomSource random = RandomSource.create();
         private int left;
+        private int mains;
 
         private Brush(ClientLevel level, int colour, int cap) {
             this.level = level;
@@ -817,7 +829,7 @@ public final class SpellEffects {
         }
 
         private SpellParticle main(RegistryObject<SimpleParticleType> type, Vec3 at) {
-            return spawn(type, at, setting != ParticleStatus.DECREASED || random.nextBoolean());
+            return spawn(type, at, mains++ % 2 == 0 || isFull());
         }
 
         private SpellParticle more(RegistryObject<SimpleParticleType> type, Vec3 at) {

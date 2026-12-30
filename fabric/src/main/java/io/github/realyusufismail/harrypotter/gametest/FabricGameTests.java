@@ -7,15 +7,22 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.impl.networking.PayloadTypeRegistryImpl;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
 public class FabricGameTests implements FabricGameTest {
     private static final String EMPTY = "harrypottermod:empty";
+
+    @BeforeBatch(batch = "defaultBatch")
+    public static void keepSpawnLoaded(ServerLevel level) {
+        GameTestChecks.keepSpawnLoaded(level);
+    }
 
     @GameTest(template = EMPTY)
     public void registeredContent(GameTestHelper helper) {

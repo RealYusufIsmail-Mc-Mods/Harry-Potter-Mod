@@ -46,6 +46,11 @@ public final class SpellParticle extends TextureSheetParticle {
     public SpellParticle size(float from, float to) {
         startSize = from;
         endSize = to;
+        if (!hasPhysics) {
+            float widest = 2 * Math.max(from, to);
+            setSize(widest, widest);
+            setPos(x, y, z);
+        }
         return this;
     }
 

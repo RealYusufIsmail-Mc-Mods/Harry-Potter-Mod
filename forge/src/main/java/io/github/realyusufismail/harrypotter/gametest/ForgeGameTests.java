@@ -9,12 +9,14 @@ import net.minecraftforge.common.MinecraftForge;
 import com.mojang.authlib.GameProfile;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -25,6 +27,11 @@ import java.util.UUID;
 @GameTestHolder(HarryPotterMod.MODID)
 public class ForgeGameTests {
     private static final String EMPTY = "harrypottermod:empty";
+
+    @BeforeBatch(batch = HarryPotterMod.MODID)
+    public static void keepSpawnLoaded(ServerLevel level) {
+        GameTestChecks.keepSpawnLoaded(level);
+    }
 
     @GameTest(template = EMPTY)
     public static void registeredContent(GameTestHelper helper) {
