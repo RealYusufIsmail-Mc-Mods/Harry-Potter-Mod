@@ -37,11 +37,6 @@ public abstract class Spell {
      */
     public abstract boolean cast(Player player, Level level, HitResult hitResult, float power);
 
-    /**
-     * Client-side visual and sound effects.
-     */
-    public abstract void playEffects(Player player, Level level);
-
     public boolean usesWandPower() {
         return false;
     }

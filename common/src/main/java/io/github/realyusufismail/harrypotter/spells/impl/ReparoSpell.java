@@ -1,9 +1,10 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import java.util.List;
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -59,6 +60,8 @@ public class ReparoSpell extends Spell {
             );
             success = true;
         }
+
+        BlockState aimedAt = hitResult instanceof BlockHitResult aimed ? level.getBlockState(aimed.getBlockPos()) : null;
 
         // Also try to repair targeted block
         if (hitResult.getType() == HitResult.Type.BLOCK) {
@@ -150,6 +153,9 @@ public class ReparoSpell extends Spell {
             return false;
         }
 
+        boolean mended = hitResult instanceof BlockHitResult aimed
+                && level.getBlockState(aimed.getBlockPos()) != aimedAt;
+        SpellBroadcast.cast(player, this, mended ? List.of(hitResult.getLocation()) : List.of(), null, 0);
         return true;
     }
 
@@ -157,23 +163,5 @@ public class ReparoSpell extends Spell {
         level.playSound(null, pos,
             SoundEvents.ANVIL_USE,
             SoundSource.BLOCKS, 0.5f, 1.5f);
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            // Green sparkle repair particles around the player's hands
-            for (int i = 0; i < 15; i++) {
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 0.5;
-                double offsetY = player.getRandom().nextDouble() * 0.5;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 0.5;
-
-                level.addParticle(ParticleTypes.HAPPY_VILLAGER,
-                    player.getX() + offsetX,
-                    player.getY() + 1 + offsetY,
-                    player.getZ() + offsetZ,
-                    0, 0.05, 0);
-            }
-        }
     }
 }

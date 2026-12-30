@@ -14,7 +14,7 @@ import io.github.realyusufismail.harrypotter.light.LightTint;
 import io.github.realyusufismail.harrypotter.light.LitPlayers;
 import io.github.realyusufismail.harrypotter.light.MovingLights;
 import io.github.realyusufismail.harrypotter.light.WandTip;
-import io.github.realyusufismail.harrypotter.network.SpellLightPacket;
+import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
 import io.github.realyusufismail.harrypotter.platform.Services;
 import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
@@ -161,14 +161,15 @@ public final class WandLight {
         TINT.clear();
     }
 
-    public static void cast(SpellLightPacket packet) {
+    public static void cast(SpellEffectPacket packet) {
         ClientLevel current = Minecraft.getInstance().level;
-        if (current == null || current != level || mode() == LightMode.OFF
-                || !(current.getEntity(packet.caster()) instanceof Player caster)
+        if (packet.kind() != SpellEffectPacket.Kind.CAST || current == null || current != level
+                || mode() == LightMode.OFF
+                || !(current.getEntity(packet.source()) instanceof Player caster)
                 || !packet.isSensible(caster.position())) {
             return;
         }
-        String spell = packet.spellId();
+        String spell = packet.id();
         CastLight light = SpellRegistry.getSpell(spell).orElseThrow().castLight();
         long now = Util.getMillis();
         if (light == CastLight.BURST) {
@@ -178,10 +179,10 @@ public final class WandLight {
         }
         if (light == CastLight.BOLT) {
             packet.end().ifPresent(end -> LIGHTS.put(new CastKey(caster.getId(), light), LightStyle.bolt(spell),
-                    new Bolt(() -> tip(caster, wandArmIsLeft(caster), partialTick(caster)), caster.getEyePosition(),
+                    new Bolt(() -> tip(caster, camera, wandArmIsLeft(caster), partialTick(caster)), caster.getEyePosition(),
                             end, now)));
         }
-        if (light != CastLight.NONE && !LitPlayers.get().contains(caster.getUUID())) {
+        if (light.flashes(LitPlayers.get().contains(caster.getUUID()))) {
             LIGHTS.put(new CastKey(caster.getId(), CastLight.FLASH), LightStyle.flash(spell),
                     new TipGlow(caster.getId(), now + FLASH_MILLIS));
         }
@@ -220,7 +221,7 @@ public final class WandLight {
         return null;
     }
 
-    private static boolean wandArmIsLeft(Player player) {
+    public static boolean wandArmIsLeft(Player player) {
         HumanoidArm arm = wandHand(player) == InteractionHand.OFF_HAND
                 ? player.getMainArm().getOpposite() : player.getMainArm();
         return arm == HumanoidArm.LEFT;
@@ -232,12 +233,12 @@ public final class WandLight {
 
     private static MovingLights.Spot atTip(Player player, boolean leftArm) {
         float partialTick = partialTick(player);
-        return new MovingLights.Spot(tip(player, leftArm, partialTick), player.getEyePosition(partialTick));
+        return new MovingLights.Spot(tip(player, camera, leftArm, partialTick), player.getEyePosition(partialTick));
     }
 
-    private static Vec3 tip(Player player, boolean leftArm, float partialTick) {
-        if (camera.getEntity() == player && !camera.isDetached()) {
-            return WandTip.firstPerson(camera.getPosition(), camera.rotation(), leftArm);
+    public static Vec3 tip(Player player, Camera view, boolean leftArm, float partialTick) {
+        if (view.getEntity() == player && !view.isDetached()) {
+            return WandTip.firstPerson(view.getPosition(), view.rotation(), leftArm);
         }
         if (player.getPose() == Pose.STANDING || player.getPose() == Pose.CROUCHING) {
             float bodyYaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);

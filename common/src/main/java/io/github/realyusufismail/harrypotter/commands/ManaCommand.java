@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.commands;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -91,25 +92,7 @@ public class ManaCommand {
                     "§a✦ Mana fully restored! §7(§e" + before + " §7→ §e" + maxMana + "§7)"
             ));
 
-            // Visual feedback particles
-            if (player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                for (int i = 0; i < 30; i++) {
-                    double angle = (2 * Math.PI * i) / 30;
-                    double radius = 1.0;
-                    double offsetX = Math.cos(angle) * radius;
-                    double offsetZ = Math.sin(angle) * radius;
-
-                    serverLevel.sendParticles(
-                            net.minecraft.core.particles.ParticleTypes.ENCHANT,
-                            player.getX() + offsetX,
-                            player.getY() + 1.0,
-                            player.getZ() + offsetZ,
-                            1,
-                            0, 0.5, 0,
-                            0.1
-                    );
-                }
-            }
+            SpellBroadcast.mana(player);
 
             return maxMana;
         }

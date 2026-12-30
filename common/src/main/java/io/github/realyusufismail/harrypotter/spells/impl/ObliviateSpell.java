@@ -1,9 +1,9 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,7 +13,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Obliviate - The Memory Charm
@@ -65,7 +64,7 @@ public class ObliviateSpell extends Spell {
             MobEffects.CONFUSION,
             scaleTicks(EFFECT_DURATION_TICKS, power),
             NAUSEA_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Blindness - can't see
@@ -73,7 +72,7 @@ public class ObliviateSpell extends Spell {
             MobEffects.BLINDNESS,
             scaleTicks(BLINDNESS_DURATION_TICKS, power),
             BLINDNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Slowness - stumbling
@@ -81,7 +80,7 @@ public class ObliviateSpell extends Spell {
             MobEffects.MOVEMENT_SLOWDOWN,
             scaleTicks(EFFECT_DURATION_TICKS, power),
             SLOWNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Weakness - forget how to fight
@@ -89,7 +88,7 @@ public class ObliviateSpell extends Spell {
             MobEffects.WEAKNESS,
             scaleTicks(EFFECT_DURATION_TICKS, power),
             WEAKNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // For mobs, try to make them forget their target
@@ -109,36 +108,7 @@ public class ObliviateSpell extends Spell {
             true
         );
 
+        SpellBroadcast.cast(player, this, SpellTargets.aimPoint(player, target), target);
         return true;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Purple/magical wisps
-            for (int i = 0; i < 25; i++) {
-                double t = i / 25.0 * 6;
-                double spread = (player.getRandom().nextDouble() - 0.5) * 0.5;
-
-                // Enchanting particles for magical forgetfulness
-                level.addParticle(ParticleTypes.ENCHANT,
-                    player.getX() + lookVec.x * t + spread,
-                    player.getEyeY() + lookVec.y * t + spread,
-                    player.getZ() + lookVec.z * t + spread,
-                    (player.getRandom().nextDouble() - 0.5) * 0.2,
-                    0.1,
-                    (player.getRandom().nextDouble() - 0.5) * 0.2);
-
-                if (i % 5 == 0) {
-                    level.addParticle(ParticleTypes.WITCH,
-                        player.getX() + lookVec.x * t,
-                        player.getEyeY() + lookVec.y * t,
-                        player.getZ() + lookVec.z * t,
-                        0, 0.05, 0);
-                }
-            }
-        }
     }
 }

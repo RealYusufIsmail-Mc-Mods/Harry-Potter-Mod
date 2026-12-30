@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.client;
 
+import io.github.realyusufismail.harrypotter.client.effect.SpellEffects;
 import io.github.realyusufismail.harrypotter.gui.HandbookScreen;
 import io.github.realyusufismail.harrypotter.gui.SpellSelectorScreen;
 import io.github.realyusufismail.harrypotter.util.ClientAccess;
@@ -10,7 +11,11 @@ public final class HarryPotterClient {
     }
 
     public static void init() {
-        ClientAccess.showSpellLight = WandLight::cast;
+        ClientAccess.showSpellEffect = packet -> {
+            WandLight.cast(packet);
+            SpellEffects.show(packet);
+        };
+        ClientAccess.showSpellTrail = SpellEffects::trail;
         ClientAccess.openSpellSelector = player -> Minecraft.getInstance().setScreen(new SpellSelectorScreen(player));
         ClientAccess.openHandbook = HandbookScreen::open;
         ClientAccess.localPlayer = () -> Minecraft.getInstance().player;

@@ -1,9 +1,9 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -14,7 +14,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Wingardium Leviosa - The Levitation Charm
@@ -69,6 +68,8 @@ public class WingardiumLeviosaSpell extends Spell {
             return false;
         }
 
+        SpellBroadcast.cast(player, this, SpellTargets.aimPoint(player, target), target);
+
         // Apply levitation effect to living entities
         if (target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(
@@ -76,7 +77,7 @@ public class WingardiumLeviosaSpell extends Spell {
                 scaleTicks(LEVITATION_DURATION_TICKS, power),
                 LEVITATION_AMPLIFIER,
                 false,
-                true,
+                false,
                 true
             ));
 
@@ -86,7 +87,7 @@ public class WingardiumLeviosaSpell extends Spell {
                 scaleTicks(LEVITATION_DURATION_TICKS, power) + SLOW_FALLING_EXTRA_TICKS,
                 SLOW_FALLING_AMPLIFIER,
                 false,
-                true,
+                false,
                 true
             ));
         } else if (target instanceof ItemEntity item) {
@@ -122,51 +123,5 @@ public class WingardiumLeviosaSpell extends Spell {
             return living == null ? item : living;
         }
         return player.distanceToSqr(living) <= player.distanceToSqr(item) ? living : item;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Swirling upward particles
-            for (int i = 0; i < 25; i++) {
-                double progress = i * 0.3;
-                double angle = i * 0.5;
-                double spiralRadius = 0.3 + progress * 0.1;
-
-                double offsetX = Math.cos(angle) * spiralRadius;
-                double offsetZ = Math.sin(angle) * spiralRadius;
-
-                level.addParticle(ParticleTypes.ENCHANT,
-                    player.getX() + lookVec.x * 2 + offsetX,
-                    player.getEyeY() + lookVec.y * 2 + progress * 0.2,
-                    player.getZ() + lookVec.z * 2 + offsetZ,
-                    0, 0.15, 0);
-            }
-
-            // Sparkle burst
-            for (int i = 0; i < 15; i++) {
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 1.5;
-                double offsetY = player.getRandom().nextDouble() * 0.5;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 1.5;
-
-                level.addParticle(ParticleTypes.END_ROD,
-                    player.getX() + lookVec.x * 3 + offsetX,
-                    player.getEyeY() + lookVec.y * 3 + offsetY,
-                    player.getZ() + lookVec.z * 3 + offsetZ,
-                    0, 0.08, 0);
-            }
-
-            // "Swish" trail from wand
-            for (int i = 0; i < 8; i++) {
-                double progress = i / 8.0;
-                level.addParticle(ParticleTypes.WITCH,
-                    player.getX() + lookVec.x * progress,
-                    player.getEyeY() - 0.2 + lookVec.y * progress,
-                    player.getZ() + lookVec.z * progress,
-                    lookVec.x * 0.1, 0.05, lookVec.z * 0.1);
-            }
-        }
     }
 }

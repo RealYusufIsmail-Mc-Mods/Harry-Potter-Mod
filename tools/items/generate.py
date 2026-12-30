@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write the flat item textures, spell marks, selector slots and karma icons, and a preview sheet.
+"""Write the flat item textures, spell marks, selector slots, karma icons and particles, and a preview sheet.
 
 purpose: the art is data in item_data.py. Edit that or draw.py, not the files this writes.
 inputs:  none. Needs numpy and Pillow.
-output:  textures in common, and build/items/preview.png
+output:  textures and particle definitions in common, and build/items/preview.png
 example: python3 tools/items/generate.py
 """
 
@@ -21,7 +21,8 @@ import item_data as data
 import preview_items
 
 MOD = "harrypottermod"
-TEXTURES = ROOT / "common/src/main/resources/assets" / MOD / "textures"
+ASSETS = ROOT / "common/src/main/resources/assets" / MOD
+TEXTURES = ASSETS / "textures"
 PREVIEW = ROOT / "build/items"
 
 # border and size of each nine-slice sprite, as parchment() and slot() draw them
@@ -42,6 +43,21 @@ def nine_slice(out, path, image, size):
     out[f"gui/sprites/{path}.png.mcmeta"] = (json.dumps({"gui": {"scaling": scaling}}, indent=2) + "\n").encode()
 
 
+def particle_frames():
+    """The pictures of each particle type, by its name."""
+    frames = {name: [draw.particle(art) for art in arts] for name, arts in data.PARTICLES.items()}
+    return {**frames, "glow": [draw.glow()], "burst": [draw.burst(*frame) for frame in data.BURST_FRAMES]}
+
+
+def particle_types():
+    """The particle definitions, as bytes by their path under particles/."""
+    out = {}
+    for name, frames in particle_frames().items():
+        textures = [f"{MOD}:{name}_{i}" for i in range(len(frames))]
+        out[f"{name}.json"] = (json.dumps({"textures": textures}, indent=2) + "\n").encode()
+    return out
+
+
 def files():
     """Every file the generator owns, as bytes by its path under textures/."""
     out = {}
@@ -60,6 +76,9 @@ def files():
         out[f"gui/sprites/handbook/{name}.png"] = png(draw.arrow(name))
     for name in data.KARMA:
         out[f"gui/karma_{name}.png"] = png(draw.karma(name))
+    for name, frames in particle_frames().items():
+        for i, image in enumerate(frames):
+            out[f"particle/{name}_{i}.png"] = png(image)
     return out
 
 
@@ -69,9 +88,13 @@ def main():
         target = TEXTURES / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
+    types = particle_types()
+    (ASSETS / "particles").mkdir(parents=True, exist_ok=True)
+    for path, content in types.items():
+        (ASSETS / "particles" / path).write_bytes(content)
     PREVIEW.mkdir(parents=True, exist_ok=True)
     preview_items.sheets(written, PREVIEW)
-    print(f"{len(written)} files, preview in {PREVIEW}")
+    print(f"{len(written) + len(types)} files, preview in {PREVIEW}")
 
 
 if __name__ == "__main__":

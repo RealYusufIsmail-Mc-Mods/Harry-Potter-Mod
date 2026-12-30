@@ -1,8 +1,8 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -68,39 +68,7 @@ public class ApareciumSpell extends Spell {
             true
         );
 
+        SpellBroadcast.cast(player, this);
         return true;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            // Magical revealing particles spiral outward
-            for (int i = 0; i < 40; i++) {
-                double angle = i * 0.5;
-                double radius = 0.5 + (i * 0.05);
-                double x = Math.cos(angle) * radius;
-                double z = Math.sin(angle) * radius;
-                double y = i * 0.05;
-
-                level.addParticle(ParticleTypes.ENCHANT,
-                    player.getX() + x,
-                    player.getY() + y,
-                    player.getZ() + z,
-                    x * 0.1, 0.2, z * 0.1);
-            }
-
-            // Additional sparkle effect
-            for (int i = 0; i < 15; i++) {
-                double offsetX = (player.getRandom().nextDouble() - 0.5) * 2;
-                double offsetY = player.getRandom().nextDouble() * 2;
-                double offsetZ = (player.getRandom().nextDouble() - 0.5) * 2;
-
-                level.addParticle(ParticleTypes.END_ROD,
-                    player.getX() + offsetX,
-                    player.getY() + offsetY,
-                    player.getZ() + offsetZ,
-                    0, 0.1, 0);
-            }
-        }
     }
 }

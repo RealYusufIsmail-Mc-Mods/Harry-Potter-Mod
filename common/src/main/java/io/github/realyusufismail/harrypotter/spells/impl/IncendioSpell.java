@@ -1,11 +1,11 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellAfterEffects;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Incendio - The Fire-Making Spell
@@ -50,6 +49,7 @@ public class IncendioSpell extends Spell {
         // This takes priority over block placement
         LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.8);
         if (target != null) {
+            SpellBroadcast.cast(player, this, SpellTargets.aimPoint(player, target), target);
             target.setRemainingFireTicks(scaleTicks(FIRE_DURATION_SECONDS * 20, power));
             hurt(player, target, level.damageSources().magic(), FIRE_DAMAGE * power);
             SpellAfterEffects.start(player, target, target.getRemainingFireTicks());
@@ -73,6 +73,7 @@ public class IncendioSpell extends Spell {
             BlockState currentState = level.getBlockState(targetPos);
             if (currentState.isAir() && BaseFireBlock.canBePlacedAt(level, targetPos, blockHit.getDirection())) {
                 level.setBlock(targetPos, BaseFireBlock.getState(level, targetPos), 3);
+                SpellBroadcast.cast(player, this, blockHit.getLocation());
 
                 level.playSound(null, targetPos,
                     SoundEvents.FIRECHARGE_USE,
@@ -91,32 +92,5 @@ public class IncendioSpell extends Spell {
             true
         );
         return false;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Fire particles
-            for (int i = 0; i < 30; i++) {
-                double t = i / 30.0 * 6;
-                double spread = (player.getRandom().nextDouble() - 0.5) * 0.4;
-
-                level.addParticle(ParticleTypes.FLAME,
-                    player.getX() + lookVec.x * t + spread,
-                    player.getEyeY() + lookVec.y * t + spread,
-                    player.getZ() + lookVec.z * t + spread,
-                    lookVec.x * 0.1, lookVec.y * 0.1, lookVec.z * 0.1);
-
-                if (i % 3 == 0) {
-                    level.addParticle(ParticleTypes.LAVA,
-                        player.getX() + lookVec.x * t,
-                        player.getEyeY() + lookVec.y * t,
-                        player.getZ() + lookVec.z * t,
-                        0, 0, 0);
-                }
-            }
-        }
     }
 }

@@ -410,7 +410,6 @@
         "DRAG": 0.9,
         "LIFETIME_TICKS": 300,
         "PROJECTILE_SPEED": 1.5,
-        "TICKS_PER_SPARK": 4,
         "VISIBLE_DISTANCE": 128.0
       }
     },

@@ -1,23 +1,18 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
-import io.github.realyusufismail.harrypotter.items.WandItem;
-import io.github.realyusufismail.harrypotter.light.WandTip;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 
-import io.github.realyusufismail.harrypotter.util.ClientAccess;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 import java.util.UUID;
@@ -70,7 +65,12 @@ public class LumosSpell extends Spell {
             true
         );
 
-        playEffects(player, level);
+        level.playSound(null,
+                player.getX(), player.getY(), player.getZ(),
+                io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds.LUMOS_CAST.get(),
+                SoundSource.PLAYERS,
+                1.5f, 1.0f);
+        SpellBroadcast.cast(player, this);
         return true;
     }
 
@@ -162,32 +162,6 @@ public class LumosSpell extends Spell {
      */
     public static int getActiveLightCount() {
         return ACTIVE_LUMOS.size();
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            boolean leftArm = (player.getMainHandItem().getItem() instanceof WandItem)
-                    == (player.getMainArm() == HumanoidArm.LEFT);
-            Vec3 tip = ClientAccess.firstPerson.getAsBoolean()
-                    ? WandTip.firstPerson(player.getEyePosition(), player.getYRot(), player.getXRot(), leftArm)
-                    : WandTip.thirdPerson(player.position(), player.yBodyRot, leftArm, player.isCrouching());
-            for (int i = 0; i < 6; i++) {
-                level.addParticle(ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z,
-                        (player.getRandom().nextDouble() - 0.5) * 0.4,
-                        (player.getRandom().nextDouble() - 0.5) * 0.4,
-                        (player.getRandom().nextDouble() - 0.5) * 0.4);
-            }
-        }
-
-        // Custom sound support
-        if (!level.isClientSide) {
-            level.playSound(null,
-                    player.getX(), player.getY(), player.getZ(),
-                    io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds.LUMOS_CAST.get(),
-                    SoundSource.PLAYERS,
-                    1.5f, 1.0f);
-        }
     }
 }
 

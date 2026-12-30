@@ -19,7 +19,7 @@ public record LightStyle(int radius, int strength, int colour, int fadeInMillis,
         return new LightStyle(6, 10, colourOf(spellId), 0, 150, false);
     }
 
-    private static int colourOf(String spellId) {
+    public static int colourOf(String spellId) {
         return switch (spellId) {
             case "stupefy" -> 0xFF1E2E;
             case "expelliarmus" -> 0xFF3A14;

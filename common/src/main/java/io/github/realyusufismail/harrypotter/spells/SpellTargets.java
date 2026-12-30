@@ -39,6 +39,11 @@ public final class SpellTargets {
         return isClear(caster, target.getBoundingBox().getCenter()) || isClear(caster, target.getEyePosition());
     }
 
+    public static Vec3 aimPoint(Player caster, Entity target) {
+        Vec3 centre = target.getBoundingBox().getCenter();
+        return isClear(caster, centre) ? centre : target.getEyePosition();
+    }
+
     private static boolean isClear(Player caster, Vec3 point) {
         return caster.level().clip(new ClipContext(caster.getEyePosition(), point,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getType() == HitResult.Type.MISS;

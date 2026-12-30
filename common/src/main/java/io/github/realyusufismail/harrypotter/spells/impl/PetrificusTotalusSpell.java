@@ -1,9 +1,9 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,7 +13,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Petrificus Totalus - The Full Body-Bind Curse
@@ -64,7 +63,7 @@ public class PetrificusTotalusSpell extends Spell {
             MobEffects.MOVEMENT_SLOWDOWN,
             scaleTicks(BIND_DURATION_TICKS, power),
             SLOWNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Mining fatigue - can't break blocks
@@ -72,7 +71,7 @@ public class PetrificusTotalusSpell extends Spell {
             MobEffects.DIG_SLOWDOWN,
             scaleTicks(BIND_DURATION_TICKS, power),
             MINING_FATIGUE_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Weakness - can't deal damage
@@ -80,7 +79,7 @@ public class PetrificusTotalusSpell extends Spell {
             MobEffects.WEAKNESS,
             scaleTicks(BIND_DURATION_TICKS, power),
             WEAKNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Blindness for extra effect
@@ -88,7 +87,7 @@ public class PetrificusTotalusSpell extends Spell {
             MobEffects.BLINDNESS,
             scaleTicks(BLINDNESS_DURATION_TICKS, power),
             BLINDNESS_AMPLIFIER,
-            false, true, true
+            false, false, true
         ));
 
         // Play sound
@@ -101,25 +100,7 @@ public class PetrificusTotalusSpell extends Spell {
             true
         );
 
+        SpellBroadcast.cast(player, this, SpellTargets.aimPoint(player, target), target);
         return true;
-    }
-
-    @Override
-    public void playEffects(Player player, Level level) {
-        if (level.isClientSide) {
-            Vec3 lookVec = player.getLookAngle();
-
-            // Stone/gray particles
-            for (int i = 0; i < 25; i++) {
-                double t = i / 25.0 * 8;
-                double spread = (player.getRandom().nextDouble() - 0.5) * 0.3;
-
-                level.addParticle(ParticleTypes.ASH,
-                    player.getX() + lookVec.x * t + spread,
-                    player.getEyeY() + lookVec.y * t + spread,
-                    player.getZ() + lookVec.z * t + spread,
-                    0, 0, 0);
-            }
-        }
     }
 }

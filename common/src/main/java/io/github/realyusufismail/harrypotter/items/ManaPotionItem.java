@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.items;
 
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -67,6 +68,8 @@ public class ManaPotionItem extends Item {
                     actualRestored, before, after)),
                 true
             );
+
+            SpellBroadcast.mana(player);
 
             // Sound effect
             level.playSound(null, player.getX(), player.getY(), player.getZ(),

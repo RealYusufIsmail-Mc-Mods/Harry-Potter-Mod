@@ -66,7 +66,7 @@ How the core behaves:
 | Lumos Maxima | 15 and 14 | While the ball is there, 15 s |
 | Lumos Solem | 15 and 14 | 1 s, then fades for 0.5 s |
 
-- Stupefy and Expelliarmus have no projectile, so the server sends `SpellLightPacket` with where the bolt went, to the caster and to players who have the caster's chunk. The same packet, without a point, makes the flash and the Lumos Solem burst.
+- Stupefy and Expelliarmus have no projectile, so the server sends `SpellEffectPacket` with where the bolt went, to the caster and to players who have the caster's chunk. Every cast that works sends one. The client draws the light, the flash at the wand tip and the spell's effect from it.
 - Avada Kedavra and Lumos Maxima need no packet, because the client already has the entity.
 - A caster with Lumos lit gets no flash, and Nox makes none.
 - Each light has its spell's colour, drawn by step 2.
