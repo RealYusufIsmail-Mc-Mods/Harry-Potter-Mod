@@ -25,13 +25,13 @@
   "deepslate_tile_slab": {"properties": {"type": ["top", "bottom", "double"], "waterlogged": ["true", "false"]}, "default": {"type": "bottom", "waterlogged": "false"}},
   "deepslate_tile_stairs": {"properties": {"facing": ["north", "south", "west", "east"], "half": ["top", "bottom"], "shape": ["straight", "inner_left", "inner_right", "outer_left", "outer_right"], "waterlogged": ["true", "false"]}, "default": {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}},
   "deepslate_tiles": {"properties": {}, "default": {}},
+  "diorite": {"properties": {}, "default": {}},
   "dirt": {"properties": {}, "default": {}},
   "flower_pot": {"properties": {}, "default": {}},
   "glass_pane": {"properties": {"east": ["true", "false"], "north": ["true", "false"], "south": ["true", "false"], "waterlogged": ["true", "false"], "west": ["true", "false"]}, "default": {"east": "false", "north": "false", "south": "false", "waterlogged": "false", "west": "false"}},
   "gravel": {"properties": {}, "default": {}},
   "jigsaw": {"properties": {"orientation": ["down_east", "down_north", "down_south", "down_west", "up_east", "up_north", "up_south", "up_west", "west_up", "east_up", "north_up", "south_up"]}, "default": {"orientation": "north_up"}},
   "lantern": {"properties": {"hanging": ["true", "false"], "waterlogged": ["true", "false"]}, "default": {"hanging": "false", "waterlogged": "false"}},
-  "light_gray_terracotta": {"properties": {}, "default": {}},
   "mossy_cobblestone": {"properties": {}, "default": {}},
   "mud_bricks": {"properties": {}, "default": {}},
   "mushroom_stem": {"properties": {"down": ["true", "false"], "east": ["true", "false"], "north": ["true", "false"], "south": ["true", "false"], "up": ["true", "false"], "west": ["true", "false"]}, "default": {"down": "true", "east": "true", "north": "true", "south": "true", "up": "true", "west": "true"}},
@@ -47,6 +47,5 @@
   "stone_brick_stairs": {"properties": {"facing": ["north", "south", "west", "east"], "half": ["top", "bottom"], "shape": ["straight", "inner_left", "inner_right", "outer_left", "outer_right"], "waterlogged": ["true", "false"]}, "default": {"facing": "north", "half": "bottom", "shape": "straight", "waterlogged": "false"}},
   "stone_bricks": {"properties": {}, "default": {}},
   "stripped_dark_oak_log": {"properties": {"axis": ["x", "y", "z"]}, "default": {"axis": "y"}},
-  "stripped_spruce_log": {"properties": {"axis": ["x", "y", "z"]}, "default": {"axis": "y"}},
-  "white_terracotta": {"properties": {}, "default": {}}
+  "stripped_spruce_log": {"properties": {"axis": ["x", "y", "z"]}, "default": {"axis": "y"}}
 }

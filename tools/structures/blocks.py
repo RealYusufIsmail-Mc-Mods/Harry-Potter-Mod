@@ -74,9 +74,9 @@ def is_door(block):
 
 
 FULL = {"andesite", "bricks", "coarse_dirt", "cobblestone", "cracked_stone_bricks", "dark_oak_log",
-        "dark_oak_planks", "deepslate_bricks", "deepslate_tiles", "dirt", "gravel", "light_gray_terracotta",
+        "dark_oak_planks", "deepslate_bricks", "deepslate_tiles", "diorite", "dirt", "gravel",
         "mossy_cobblestone", "mud_bricks", "mushroom_stem", "smooth_stone", "spruce_planks", "stone_bricks",
-        "stripped_dark_oak_log", "stripped_spruce_log", "white_terracotta"}
+        "stripped_dark_oak_log", "stripped_spruce_log"}
 
 
 def sturdy(block, side):

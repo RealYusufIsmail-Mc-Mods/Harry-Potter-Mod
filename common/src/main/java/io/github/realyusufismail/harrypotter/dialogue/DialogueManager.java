@@ -1,5 +1,9 @@
 package io.github.realyusufismail.harrypotter.dialogue;
 
+import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
+import io.github.realyusufismail.harrypotter.items.WandItem;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.Villager;
@@ -13,6 +17,36 @@ import java.util.*;
 public class DialogueManager {
 
     private static final Map<UUID, Integer> INTERACTION_COUNT = new HashMap<>();
+    private static final Map<UUID, Long> TOM_LAST_SPOKE = new HashMap<>();
+    private static final int TOM_PAUSE = 60;
+    private static final String TOM = "dialogue.harrypottermod.tom.";
+
+    public static void talkToTom(ServerPlayer player) {
+        long now = player.serverLevel().getGameTime();
+        Long last = TOM_LAST_SPOKE.put(player.getUUID(), now);
+        if (last != null && now - last < TOM_PAUSE) {
+            TOM_LAST_SPOKE.put(player.getUUID(), last);
+            return;
+        }
+        for (String line : List.of(last == null ? "welcome" : "welcome_back", "wall", tomHint(player))) {
+            player.sendSystemMessage(Component.translatable(TOM + "says",
+                    Component.translatable("entity.harrypottermod.tom").withStyle(ChatFormatting.DARK_PURPLE),
+                    Component.translatable(TOM + line)).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    private static String tomHint(ServerPlayer player) {
+        if (!player.getInventory().hasAnyMatching(stack -> stack.getItem() instanceof WandItem)) {
+            return "no_wand";
+        }
+        Set<String> known = WizardData.get(player).getSpellKnowledge().getKnownSpells();
+        return PlayerJoinHandler.STARTER_SPELLS.containsAll(known) ? "no_spells" : "spells";
+    }
+
+    public static void onPlayerLogout(UUID player) {
+        TOM_LAST_SPOKE.remove(player);
+        resetInteractionCount(player);
+    }
 
     /**
      * Get dialogue for Mr. Ollivander based on context

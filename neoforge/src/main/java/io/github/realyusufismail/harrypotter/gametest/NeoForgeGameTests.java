@@ -7,6 +7,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import com.mojang.authlib.GameProfile;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.entities.Tom;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -645,6 +646,70 @@ public class NeoForgeGameTests {
         GameTestChecks.stoppingTheServerTurnsLumosOff(helper, player(helper),
                 () -> NeoForge.EVENT_BUS.post(new ServerStoppedEvent(helper.getLevel().getServer())));
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void villagePubPools(GameTestHelper helper) {
+        GameTestChecks.villagePubPools(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "village", timeoutTicks = 400)
+    public static void pubEndsAStreet(GameTestHelper helper) {
+        GameTestChecks.pubEndsAStreet(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "village", timeoutTicks = 400)
+    public static void villagesGetAtMostOnePub(GameTestHelper helper) {
+        GameTestChecks.villagesGetAtMostOnePub(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void pubTemplate(GameTestHelper helper) {
+        GameTestChecks.pubTemplate(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void tomReturnsAfterDeath(GameTestHelper helper) {
+        GameTestChecks.tomComesBack(helper, tom -> tom.hurt(tom.damageSources().generic(), 1000));
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void tomReturnsAfterKillCommand(GameTestHelper helper) {
+        GameTestChecks.tomComesBack(helper, GameTestChecks::killTom);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void tomReturnsAfterBeingDiscarded(GameTestHelper helper) {
+        GameTestChecks.tomComesBack(helper, Tom::discard);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomReturnsAreSaved(GameTestHelper helper) {
+        GameTestChecks.tomReturnsAreSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void neverTwoToms(GameTestHelper helper) {
+        GameTestChecks.neverTwoToms(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomWaitsForHisChunk(GameTestHelper helper) {
+        GameTestChecks.tomWaitsForHisChunk(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomGivesHints(GameTestHelper helper) {
+        GameTestChecks.tomGivesHints(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomStaysPut(GameTestHelper helper) {
+        GameTestChecks.tomStaysPut(helper, player(helper));
     }
 
     private static ServerPlayer player(GameTestHelper helper) {

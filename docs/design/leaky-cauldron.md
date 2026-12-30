@@ -28,9 +28,17 @@ There are no chests.
 
 ## Tom
 
-Bald, lined and toothless, in a dirty white shirt, brown waistcoat and apron. His skin is `textures/entity/tom.png`, made for the villager model. The skin can't bend the model, so any stoop has to come from the renderer.
+Bald, lined and toothless, in a dirty white shirt, brown waistcoat and apron. His skin is `textures/entity/tom.png`, made for the villager model. `TomRenderer` lowers and tilts his head, which is all the stoop he has.
 
-The template saves him as `harrypottermod:tom` behind the bar, with no home. The game calls `finalizeSpawn` with `MobSpawnType.STRUCTURE` once it has put him in place, so that is where his home can be set.
+The template saves him as `harrypottermod:tom` behind the bar, with no home. The game calls `finalizeSpawn` once it has put him in place, and that block becomes his home.
+
+- He stays within a few blocks of home, looks at players and can't be traded with, led, put in a boat or taken through a portal.
+- More than 24 blocks from home, or in another dimension, he goes back.
+- When he is removed for good (death, `/kill`, discarded), `TomReturns` saves his home and a time. He is back a minute later, once that chunk is loaded and ticking. Unloading a chunk or saving doesn't count.
+- One pub has one Tom. A second one whose home is within 8 blocks leaves.
+- Zombies and raiders go for him as they do for any villager.
+
+Right click and he welcomes you, says the yard wall hides something, and gives a hint: how to get a wand, how to learn a spell past Lumos and Nox, or how to switch spells.
 
 ## Template coordinates
 
@@ -48,7 +56,7 @@ x runs across the front, y up, and z from the street to the back. The front face
 
 ## How it joins a village
 
-The front door jigsaw has `minecraft:building_entrance` as name and target, `minecraft:empty` as pool and an `aligned` joint, as village houses do. It turns into a stone brick step. With the jigsaw at y 1, the floor is one block above the street, the bottom layer of the template takes the place of the ground, and the village's terrain fill works up to it.
+The front door jigsaw has `minecraft:street` as name and target, `minecraft:empty` as pool and an `aligned` joint, at y 1, like the jigsaw of a vanilla street end. So it joins the end of a village street, with the door in the middle of the path. It turns into a stone brick step. With the jigsaw at y 1, the floor is one block above the street, the bottom layer of the template takes the place of the ground, and the village's terrain fill works up to it.
 
 Use it as a `single` pool element with `rigid` projection and no processors. The template lists air inside, over the yard and under the jetty, so those are cleared. Places it leaves out keep what was there.
 
@@ -66,3 +74,29 @@ The first command writes the template and draws pictures in `build/structures`: 
 A block the pub hasn't used before needs its properties in `block_states.json`. Make the data report of Minecraft 1.21.1 (`net.minecraft.data.Main --reports`) and run `generate.py --states <report>/reports/blocks.json`.
 
 The tests check the size, the jigsaw, Tom, the yard wall, the block states, that nothing floats, that the walls and roof have no holes, that no place inside is dark, that no fire is next to wood, the job sites and beds, and that a player can walk from the street to the yard and up to both beds.
+
+## In villages
+
+The pub stands at the end of a street. As each server starts, `VillagePubs` adds it once, with weight 1, to `minecraft:village/{plains,desert,savanna,snowy,taiga}/terminators`, the pieces a street ends with. No vanilla file is replaced. A pub that doesn't fit is passed over and the street gets a normal end.
+
+`JigsawPlacerMixin` takes the pub off the list once a village has one. Zombie plains, snowy and taiga villages end their streets from the same pools, so it also takes it off when the town centre is a zombie one.
+
+### Why a street end
+
+A house jigsaw faces into its own street template, so a house has to fit inside that template. There are at most 17 blocks in front of a house jigsaw in plains, savanna and taiga, and 13 in desert and snowy. The pub is 18 deep, so as a house it never appears. The jigsaw at the end of a street faces outward, and a piece there only has to fit in the free space of the village, up to 80 blocks from the centre.
+
+### How often
+
+Measured on 200 villages of each kind, laid out without placing blocks. Real terrain is the overworld's noise settings at places where that village can generate. Flat is the flat test world.
+
+| Kind | Pub, real | Pub, flat | Houses without the pub, real | Houses with it, real |
+|---|---|---|---|---|
+| Plains | 65% | 59% | 14.8 | 14.6 |
+| Desert | 63% | 63% | 14.3 | 14.6 |
+| Savanna | 56% | 51% | 12.1 | 12.1 |
+| Snowy | 46% | 46% | 16.1 | 15.7 |
+| Taiga | 53% | 44% | 12.4 | 12.6 |
+
+No village had two. Weight 2 gave 66% to 78% on real terrain, so it stays at 1, the lowest there is.
+
+The GameTest `villagesGetAtMostOnePub` lays out 100 flat villages of each kind and asks for 30% to 75% with a pub and never two. `pubEndsAStreet` checks that a street still ends when no pub fits, and that zombie villages get none.

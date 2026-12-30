@@ -66,7 +66,7 @@ def stone_floor(x, y, z):
 
 def plaster(x, y, z):
     roll = chance(x, y, z, "plaster")
-    return "light_gray_terracotta" if roll < 24 else "mushroom_stem" if roll < 32 else "white_terracotta"
+    return "diorite" if roll < 10 else "mushroom_stem"
 
 
 def slate(x, y, z):
@@ -140,8 +140,8 @@ def shop_front(plan):
     plan.put(*ENTRANCE, "jigsaw[orientation=north_up]")
     plan.block_nbt[ENTRANCE] = {
         "id": "minecraft:jigsaw",
-        "name": "minecraft:building_entrance",
-        "target": "minecraft:building_entrance",
+        "name": "minecraft:street",
+        "target": "minecraft:street",
         "pool": "minecraft:empty",
         "final_state": "minecraft:stone_brick_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]",
         "joint": "aligned",

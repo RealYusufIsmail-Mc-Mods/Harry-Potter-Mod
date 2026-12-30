@@ -1,4 +1,12 @@
 {
+  "dialogue.harrypottermod.tom.no_spells": "A wand wants more than a light on its tip. Find a spell book. A wandmaker sells a few.",
+  "dialogue.harrypottermod.tom.no_wand": "No wand? Two sticks under an ender pearl make a simple one. A wandmaker sells them too.",
+  "dialogue.harrypottermod.tom.says": "%s: \"%s\"",
+  "dialogue.harrypottermod.tom.spells": "You know a trick or two. Sneak and use your wand to pick the right one before you need it.",
+  "dialogue.harrypottermod.tom.wall": "That brick wall out in the yard hides something. When the time is right, I can show you.",
+  "dialogue.harrypottermod.tom.welcome": "Come in, come in. Mind the step, it has had more falls than I have.",
+  "dialogue.harrypottermod.tom.welcome_back": "Back again? Good. The soup is still hot, more or less.",
+  "entity.harrypottermod.tom": "Tom",
   "entity.minecraft.villager.harrypottermod.wandmaker": "Wandmaker",
   "gui.harrypottermod.wand_light": "Wand light: %s",
   "gui.harrypottermod.wand_light.fast": "Fast",

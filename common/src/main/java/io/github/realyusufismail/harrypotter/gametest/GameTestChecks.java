@@ -77,6 +77,13 @@ import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.items.SpellBookItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.commands.CommandSourceStack;
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.data.worldgen.Pools;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
+import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -169,9 +176,36 @@ import java.util.function.LongPredicate;
 import java.util.function.Predicate;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.IntStream;
+import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.JsonOps;
+import io.github.realyusufismail.harrypotter.entities.Tom;
+import io.github.realyusufismail.harrypotter.entities.TomReturns;
+import io.github.realyusufismail.harrypotter.mixin.StructureTemplatePoolAccessor;
+import io.github.realyusufismail.harrypotter.worldgen.VillagePubs;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.level.block.JigsawBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.phys.AABB;
 
 public final class GameTestChecks {
     private static final int SPAWN_RADIUS = 6;
+    private static final int VILLAGES = 100;
 
     private GameTestChecks() {
     }
@@ -185,7 +219,7 @@ public final class GameTestChecks {
 
     public static void registeredContent(GameTestHelper helper) {
         assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 29);
-        assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 2);
+        assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 3);
         assertRegistered(helper, BuiltInRegistries.SOUND_EVENT, HarryPotterSounds.SOUND_EVENTS, 13);
         assertRegistered(helper, BuiltInRegistries.CREATIVE_MODE_TAB, HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS, 1);
         assertRegistered(helper, BuiltInRegistries.VILLAGER_PROFESSION, HarryPotterVillagers.VILLAGER_PROFESSIONS, 1);
@@ -348,6 +382,279 @@ public final class GameTestChecks {
         for (String name : List.of("diagonalley", "duel", "handbook", "karma", "mana", "spell", "wizardstats")) {
             helper.assertTrue(root.getChild(name) != null, "command not registered: " + name);
         }
+    }
+
+    public static void villagePubPools(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Registry<StructureTemplatePool> pools = server.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
+        VillagePubs.add(server);
+
+        for (String village : VillagePubs.KINDS) {
+            ResourceLocation id = VillagePubs.terminators(village);
+            assertOnePub(helper, pools.get(id), readPool(helper, id));
+
+            StructureTemplatePool nextServer = readPool(helper, id);
+            VillagePubs.add(nextServer);
+            VillagePubs.add(nextServer);
+            assertOnePub(helper, nextServer, readPool(helper, id));
+
+            for (String other : List.of("houses", "streets", "zombie/houses", "zombie/streets")) {
+                StructureTemplatePool pool = pools.get(ResourceLocation.withDefaultNamespace(
+                        "village/" + village + "/" + other));
+                helper.assertFalse(((StructureTemplatePoolAccessor) pool).harrypottermod$getTemplates()
+                        .contains(VillagePubs.PUB), "The pub is in the " + village + " " + other);
+            }
+        }
+        helper.assertValueEqual(VillagePubs.KINDS.size(), 5, "kinds of village with a pub");
+    }
+
+    public static void villagesGetAtMostOnePub(GameTestHelper helper) {
+        helper.assertTrue(VillagePubs.isHooked(), "The one pub hook was not applied");
+        ServerLevel level = helper.getLevel();
+        warmVillageTemplates(level);
+
+        for (String kind : VillagePubs.KINDS) {
+            Structure village = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                    .get(ResourceLocation.withDefaultNamespace("village_" + kind));
+            long[] pubs = IntStream.range(0, VILLAGES).parallel().mapToLong(i -> pubsIn(level, village, i)).toArray();
+
+            helper.assertTrue(Arrays.stream(pubs).allMatch(count -> count >= 0), "A " + kind + " village failed");
+            helper.assertTrue(Arrays.stream(pubs).allMatch(count -> count <= 1), "A " + kind + " village has two pubs");
+            long percent = Arrays.stream(pubs).sum() * 100 / VILLAGES;
+            helper.assertTrue(percent >= 30 && percent <= 75, percent + "% of " + kind + " villages have a pub");
+        }
+    }
+
+    public static void pubEndsAStreet(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Registry<StructureTemplatePool> pools = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
+        Holder<StructureTemplatePool> centres = pools.getHolderOrThrow(ResourceKey.create(Registries.TEMPLATE_POOL,
+                ResourceLocation.withDefaultNamespace("village/plains/town_centers")));
+        var zombieCentre = ((StructureTemplatePoolAccessor) centres.value()).harrypottermod$getTemplates().stream()
+                .filter(element -> element.toString().contains("/zombie/")).findFirst().orElseThrow();
+        Holder<StructureTemplatePool> zombies = Holder.direct(new StructureTemplatePool(
+                pools.getHolderOrThrow(Pools.EMPTY), List.of(Pair.of(zombieCentre, 1))));
+
+        int ground = level.getChunkSource().getGenerator().getFirstFreeHeight(0, 0,
+                Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+        int lowSky = level.getMaxBuildHeight() - ground - 6;
+        int withPub = 0;
+        for (int seed = 0; seed < 16; seed++) {
+            var noRoom = shortVillage(level, centres, seed, lowSky);
+            assertStreetsEnded(helper, noRoom);
+            helper.assertValueEqual(pubsIn(noRoom), 0L, "pubs where none fits");
+
+            var open = shortVillage(level, centres, seed, 0);
+            assertStreetsEnded(helper, open);
+            helper.assertTrue(pubsIn(open) <= 1, "Two pubs at the ends of one village, seed " + seed);
+            withPub += (int) pubsIn(open);
+
+            helper.assertValueEqual(pubsIn(shortVillage(level, zombies, seed, 0)), 0L, "pubs in a zombie village");
+        }
+        helper.assertTrue(withPub >= 8, "Only " + withPub + " of 16 short villages got a pub");
+    }
+
+    public static void pubTemplate(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StructureTemplate template = level.getStructureManager().get(ResourceLocation.fromNamespaceAndPath(
+                HarryPotterMod.MODID, "village/leaky_cauldron")).orElse(null);
+        helper.assertTrue(template != null, "The pub template did not load");
+        helper.assertValueEqual(template.getSize(), new Vec3i(13, 12, 18), "pub size");
+
+        var jigsaws = template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW);
+        helper.assertValueEqual(jigsaws.size(), 1, "jigsaws");
+        helper.assertValueEqual(jigsaws.get(0).pos(), new BlockPos(8, 1, 0), "door jigsaw");
+        helper.assertValueEqual(JigsawBlock.getFrontFacing(jigsaws.get(0).state()), Direction.NORTH, "jigsaw facing");
+        var streetEnd = level.getStructureManager().get(ResourceLocation.withDefaultNamespace(
+                        "village/plains/terminators/terminator_01")).orElseThrow()
+                .filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.JIGSAW).get(0);
+        for (String key : List.of("name", "target", "pool", "joint")) {
+            helper.assertValueEqual(jigsaws.get(0).nbt().getString(key), streetEnd.nbt().getString(key),
+                    "jigsaw " + key);
+        }
+        helper.assertValueEqual(jigsaws.get(0).pos().getY(), streetEnd.pos().getY(), "jigsaw height");
+
+        Set<BlockPos> bricks = new HashSet<>();
+        template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.BRICKS)
+                .forEach(info -> bricks.add(info.pos()));
+        BlockPos.betweenClosed(1, 2, 16, 11, 5, 16).forEach(pos ->
+                helper.assertTrue(bricks.contains(pos), "The yard wall has no brick at " + pos.toShortString()));
+
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 30, 0));
+        Rotation rotation = Rotation.CLOCKWISE_90;
+        VillagePubs.PUB.place(level.getStructureManager(), level, level.structureManager(),
+                level.getChunkSource().getGenerator(), corner, corner, rotation, BoundingBox.infinite(),
+                level.getRandom(), LiquidSettings.APPLY_WATERLOGGING, false);
+        BoundingBox placed = template.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), corner);
+        List<Tom> toms = level.getEntitiesOfClass(Tom.class, AABB.of(placed));
+        try {
+            helper.assertValueEqual(toms.size(), 1, "Toms in a placed pub");
+            Tom tom = toms.get(0);
+            Vec3 expected = Vec3.atLowerCornerOf(corner).add(StructureTemplate.transform(new Vec3(3.5, 2, 6.5),
+                    Mirror.NONE, rotation, BlockPos.ZERO));
+            helper.assertTrue(tom.position().distanceTo(expected) < 0.01, "Tom is at " + tom.position());
+            helper.assertTrue(GlobalPos.of(level.dimension(), tom.blockPosition()).equals(tom.getHome()),
+                    "Tom's home is " + tom.getHome());
+
+            CompoundTag saved = new CompoundTag();
+            tom.save(saved);
+            Entity loaded = EntityType.create(saved, level).orElse(null);
+            helper.assertTrue(loaded instanceof Tom, "A saved Tom did not load");
+            helper.assertValueEqual(((Tom) loaded).getHome(), tom.getHome(), "home after loading");
+        } finally {
+            toms.forEach(tom -> removeToms(helper, tom.blockPosition()));
+            BlockPos.betweenClosedStream(placed).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(),
+                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+        }
+    }
+
+    public static void tomComesBack(GameTestHelper helper, Consumer<Tom> remove) {
+        ServerLevel level = helper.getLevel();
+        layFloor(helper);
+        Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
+        BlockPos home = tom.getHome().pos();
+        TomReturns returns = TomReturns.of(level);
+        returns.cancel(home);
+        remove.accept(tom);
+
+        helper.startSequence()
+                .thenExecuteAfter(30, () -> {
+                    helper.assertTrue(tom.isRemoved(), "Tom is still there");
+                    Long due = returns.dueTime(home);
+                    helper.assertTrue(due != null, "Tom is not coming back");
+                    long left = due - level.getGameTime();
+                    helper.assertTrue(left > TomReturns.DELAY - 60 && left <= TomReturns.DELAY,
+                            "Tom comes back in " + left + " ticks");
+                    returns.cancel(home);
+                    returns.schedule(home, level.getGameTime() + 40);
+                })
+                .thenExecuteAfter(25, () -> helper.assertValueEqual(tomsAt(level, home).size(), 0, "early Toms"))
+                .thenExecuteAfter(40, () -> {
+                    helper.assertValueEqual(tomsAt(level, home).size(), 1, "Toms after the wait");
+                    helper.assertValueEqual(tomsAt(level, home).get(0).getHome().pos(), home, "his home");
+                    helper.assertTrue(returns.dueTime(home) == null, "Tom is still due");
+                    removeToms(helper, home);
+                })
+                .thenSucceed();
+    }
+
+    public static void killTom(Tom tom) {
+        MinecraftServer server = tom.getServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
+                "kill " + tom.getStringUUID());
+    }
+
+    public static void tomReturnsAreSaved(GameTestHelper helper) {
+        BlockPos home = new BlockPos(12, 70, -30);
+        Path folder;
+        try {
+            folder = Files.createTempDirectory("harrypottermod");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        DimensionDataStorage first = savedData(helper, folder);
+        TomReturns.of(first).schedule(home, 4321);
+        first.save();
+
+        helper.succeedWhen(() -> helper.assertTrue(
+                Long.valueOf(4321).equals(TomReturns.of(savedData(helper, folder)).dueTime(home)),
+                "The return was not read back"));
+    }
+
+    public static void neverTwoToms(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        layFloor(helper);
+        Tom first = spawnTom(helper, new BlockPos(2, 2, 2));
+        BlockPos home = first.getHome().pos();
+        spawnTom(helper, new BlockPos(4, 2, 2)).setHome(GlobalPos.of(level.dimension(), home.east(2)));
+        TomReturns returns = TomReturns.of(level);
+
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    helper.assertValueEqual(tomsAt(level, home).size(), 1, "Toms in one pub");
+                    helper.assertTrue(returns.dueTime(home) == null && returns.dueTime(home.east(2)) == null,
+                            "The extra Tom is coming back");
+                    tomsAt(level, home).get(0).setHome(GlobalPos.of(level.dimension(), home));
+                    tomsAt(level, home).get(0).discard();
+                    Long due = returns.dueTime(home);
+                    helper.assertTrue(due != null, "Tom is not coming back");
+                    returns.cancel(home);
+                    returns.schedule(home, due - 500);
+                    spawnTom(helper, new BlockPos(2, 2, 2)).discard();
+                    helper.assertValueEqual(returns.dueTime(home), due - 500, "due time after a second death");
+                    spawnTom(helper, new BlockPos(3, 2, 2));
+                    returns.cancel(home);
+                    returns.schedule(home, level.getGameTime());
+                })
+                .thenExecuteAfter(30, () -> {
+                    helper.assertValueEqual(tomsAt(level, home).size(), 1, "Toms after the wait");
+                    helper.assertTrue(returns.dueTime(home) == null, "Tom is still due");
+                    removeToms(helper, home);
+                })
+                .thenSucceed();
+    }
+
+    public static void tomWaitsForHisChunk(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(0, 2, 0)).offset(16000, 0, 16000);
+        TomReturns returns = TomReturns.of(level);
+        returns.schedule(home, level.getGameTime());
+
+        helper.runAfterDelay(45, () -> {
+            Long due = returns.dueTime(home);
+            boolean loaded = level.hasChunk(home.getX() >> 4, home.getZ() >> 4);
+            returns.cancel(home);
+            helper.assertTrue(due != null, "Tom came back to an unloaded chunk");
+            helper.assertFalse(loaded, "Waiting for Tom loaded his chunk");
+            helper.succeed();
+        });
+    }
+
+    public static void tomGivesHints(GameTestHelper helper) {
+        layFloor(helper);
+        Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
+        BlockPos home = tom.getHome().pos();
+        Listener player = new Listener(helper.getLevel());
+        JsonObject lang = readLang();
+
+        assertTomSays(helper, lang, player, tom, "welcome", "wall", "no_wand");
+        assertTomSays(helper, lang, player, tom);
+
+        player.getInventory().add(new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        PlayerJoinHandler.STARTER_SPELLS.forEach(WizardData.get(player).getSpellKnowledge()::learnSpell);
+        PlayerLogoutHandler.onPlayerLogout(player);
+        assertTomSays(helper, lang, player, tom, "welcome", "wall", "no_spells");
+
+        WizardData.get(player).getSpellKnowledge().learnSpell("protego");
+        helper.runAfterDelay(65, () -> {
+            assertTomSays(helper, lang, player, tom, "welcome_back", "wall", "spells");
+            PlayerLogoutHandler.onPlayerLogout(player);
+            removeToms(helper, home);
+            helper.succeed();
+        });
+    }
+
+    public static void tomStaysPut(GameTestHelper helper, ServerPlayer player) {
+        ServerLevel level = helper.getLevel();
+        layFloor(helper);
+        Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
+        BlockPos home = tom.getHome().pos();
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LEAD));
+        player.interactOn(tom, InteractionHand.MAIN_HAND);
+        helper.assertFalse(tom.canBeLeashed() || tom.isLeashed(), "Tom can be put on a lead");
+        Boat boat = helper.spawn(EntityType.BOAT, new BlockPos(5, 2, 5));
+        helper.assertFalse(tom.startRiding(boat), "Tom can be carried off in a boat");
+        boat.discard();
+        helper.assertTrue(tom.isPersistenceRequired() && !tom.removeWhenFarAway(10000), "Tom can despawn");
+        helper.assertFalse(tom.canUsePortal(false), "Tom can use a portal");
+
+        tom.teleportTo(tom.getX(), tom.getY() + 30, tom.getZ());
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(tom.isAlive() && tom.blockPosition().closerThan(home, 2), "Tom did not go home");
+            removeToms(helper, home);
+            helper.succeed();
+        });
     }
 
     public static void spellsHaveLangKeys(GameTestHelper helper) {
@@ -1410,6 +1717,151 @@ public final class GameTestChecks {
 
         helper.assertTrue(torn.get() == null, "Read a half finished level: " + torn.get());
         helper.assertTrue(passes.get() > 0 && !reader.isAlive(), "The reader did not run");
+    }
+
+    private static void assertOnePub(GameTestHelper helper, StructureTemplatePool pool,
+                                     StructureTemplatePool vanilla) {
+        StructureTemplatePoolAccessor access = (StructureTemplatePoolAccessor) pool;
+        var entries = access.harrypottermod$getRawTemplates();
+        var pubs = entries.stream().filter(entry -> entry.getFirst() == VillagePubs.PUB).toList();
+        helper.assertValueEqual(pubs.size(), 1, "pub entries in a pool");
+        helper.assertValueEqual(pubs.get(0).getSecond(), VillagePubs.WEIGHT, "pub weight");
+        helper.assertValueEqual(Collections.frequency(access.harrypottermod$getTemplates(), VillagePubs.PUB),
+                VillagePubs.WEIGHT, "pubs to pick from");
+
+        List<String> kept = entries.stream().filter(entry -> entry.getFirst() != VillagePubs.PUB)
+                .map(entry -> entry.getFirst() + " x" + entry.getSecond()).toList();
+        List<String> original = ((StructureTemplatePoolAccessor) vanilla).harrypottermod$getRawTemplates().stream()
+                .map(entry -> entry.getFirst() + " x" + entry.getSecond()).toList();
+        helper.assertValueEqual(kept, original, "vanilla entries");
+        helper.assertValueEqual(access.harrypottermod$getTemplates().size(), vanilla.size() + VillagePubs.WEIGHT,
+                "pool size");
+    }
+
+    private static StructureTemplatePool readPool(GameTestHelper helper, ResourceLocation id) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ResourceLocation file = ResourceLocation.withDefaultNamespace("worldgen/template_pool/" + id.getPath() + ".json");
+        try (var reader = server.getResourceManager().openAsReader(file)) {
+            return StructureTemplatePool.DIRECT_CODEC.parse(RegistryOps.create(JsonOps.INSTANCE,
+                    server.registryAccess()), JsonParser.parseReader(reader)).getOrThrow();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void warmVillageTemplates(ServerLevel level) {
+        RandomSource random = RandomSource.create(1);
+        for (Rotation rotation : Rotation.values()) {
+            for (Direction direction : Direction.values()) {
+                rotation.rotate(direction);
+                rotation.rotation().rotate(direction);
+            }
+        }
+        level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL).holders()
+                .filter(pool -> pool.key().location().getPath().startsWith("village/"))
+                .forEach(pool -> pool.value().getShuffledTemplates(random).forEach(element -> {
+                    for (Rotation rotation : Rotation.values()) {
+                        element.getShuffledJigsawBlocks(level.getStructureManager(), BlockPos.ZERO, rotation, random);
+                    }
+                }));
+    }
+
+    private static List<PoolElementStructurePiece> shortVillage(ServerLevel level,
+                                                                Holder<StructureTemplatePool> centre, int seed,
+                                                                int cutFromSky) {
+        var generator = level.getChunkSource().getGenerator();
+        var context = new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(),
+                level.getChunkSource().randomState(), level.getStructureManager(), 1000L + seed,
+                new ChunkPos(seed * 37, seed * -53), level, biome -> true);
+        return JigsawPlacement.addPieces(context, centre, Optional.empty(), 1, context.chunkPos().getWorldPosition(),
+                        false, Optional.of(Heightmap.Types.WORLD_SURFACE_WG), 80, PoolAliasLookup.EMPTY,
+                        new DimensionPadding(0, cutFromSky), LiquidSettings.APPLY_WATERLOGGING)
+                .orElseThrow().getPiecesBuilder().build().pieces().stream()
+                .map(PoolElementStructurePiece.class::cast).toList();
+    }
+
+    private static long pubsIn(List<PoolElementStructurePiece> pieces) {
+        return pieces.stream().filter(piece -> piece.getElement() == VillagePubs.PUB).count();
+    }
+
+    private static void assertStreetsEnded(GameTestHelper helper, List<PoolElementStructurePiece> pieces) {
+        var templates = helper.getLevel().getStructureManager();
+        for (PoolElementStructurePiece piece : pieces) {
+            for (var jigsaw : piece.getElement().getShuffledJigsawBlocks(templates, piece.getPosition(),
+                    piece.getRotation(), RandomSource.create(1))) {
+                if (jigsaw.nbt().getString("pool").endsWith("/streets")) {
+                    BlockPos next = jigsaw.pos().relative(JigsawBlock.getFrontFacing(jigsaw.state()));
+                    helper.assertTrue(pieces.stream().anyMatch(other -> other.getBoundingBox()
+                                    .intersects(next.getX(), next.getZ(), next.getX(), next.getZ())),
+                            "A street of " + piece.getElement() + " has no end");
+                }
+            }
+        }
+    }
+
+    private static long pubsIn(ServerLevel level, Structure village, int seed) {
+        var generator = level.getChunkSource().getGenerator();
+        var start = village.generate(level.registryAccess(), generator, generator.getBiomeSource(),
+                level.getChunkSource().randomState(), level.getStructureManager(), 1000L + seed,
+                new ChunkPos(seed * 37, seed * -53), 0, level, biome -> true);
+        if (!start.isValid()) {
+            return -1;
+        }
+        return start.getPieces().stream().filter(piece -> piece instanceof PoolElementStructurePiece house
+                && house.getElement() == VillagePubs.PUB).count();
+    }
+
+    private static Tom spawnTom(GameTestHelper helper, BlockPos pos) {
+        Tom tom = helper.spawn(HarryPotterEntities.TOM.get(), pos);
+        tom.setHome(GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(pos)));
+        return tom;
+    }
+
+    private static List<? extends Tom> tomsAt(ServerLevel level, BlockPos home) {
+        return level.getEntities(HarryPotterEntities.TOM.get(), tom -> tom.isAlive() && tom.getHome() != null
+                && tom.getHome().pos().closerThan(home, 8));
+    }
+
+    private static void removeToms(GameTestHelper helper, BlockPos home) {
+        tomsAt(helper.getLevel(), home).forEach(tom -> {
+            BlockPos his = tom.getHome().pos();
+            tom.discard();
+            TomReturns.of(helper.getLevel()).cancel(his);
+        });
+        TomReturns.of(helper.getLevel()).cancel(home);
+    }
+
+    private static DimensionDataStorage savedData(GameTestHelper helper, Path folder) {
+        return new DimensionDataStorage(folder.toFile(), helper.getLevel().getServer().getFixerUpper(),
+                helper.getLevel().registryAccess());
+    }
+
+    private static void assertTomSays(GameTestHelper helper, JsonObject lang, Listener player, Tom tom,
+                                      String... lines) {
+        player.heard.clear();
+        player.interactOn(tom, InteractionHand.MAIN_HAND);
+        List<String> keys = new ArrayList<>();
+        for (Component message : player.heard) {
+            assertTranslated(helper, lang, message);
+            List<String> found = new ArrayList<>();
+            collectKeys(message, found);
+            keys.add(found.get(found.size() - 1).replace("dialogue.harrypottermod.tom.", ""));
+        }
+        helper.assertValueEqual(keys, List.of(lines), "what Tom said");
+    }
+
+    private static final class Listener extends ServerPlayer {
+        private final List<Component> heard = new ArrayList<>();
+
+        private Listener(ServerLevel level) {
+            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), "listener"),
+                    ClientInformation.createDefault());
+        }
+
+        @Override
+        public void sendSystemMessage(Component message) {
+            heard.add(message);
+        }
     }
 
     private static void layFloor(GameTestHelper helper) {

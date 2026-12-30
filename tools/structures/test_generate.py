@@ -125,7 +125,7 @@ class PubTest(unittest.TestCase):
             for key, value in properties.items():
                 self.assertIn(value, allowed[key], f"{name} {key}")
 
-    def test_one_door_jigsaw_like_a_village_house(self):
+    def test_one_door_jigsaw_that_ends_a_village_street(self):
         jigsaws = [pos for pos, block in self.grid.items() if block.name == "jigsaw"]
         self.assertEqual(len(jigsaws), 1)
         x, y, z = jigsaws[0]
@@ -133,8 +133,8 @@ class PubTest(unittest.TestCase):
         self.assertEqual(self.grid[jigsaws[0]].get("orientation"), "north_up")
         data = self.extra[jigsaws[0]]
         self.assertEqual(data["id"], "minecraft:jigsaw")
-        self.assertEqual(data["name"], "minecraft:building_entrance")
-        self.assertEqual(data["target"], "minecraft:building_entrance")
+        self.assertEqual(data["name"], "minecraft:street")
+        self.assertEqual(data["target"], "minecraft:street")
         self.assertEqual(data["pool"], "minecraft:empty")
         self.assertEqual(data["joint"], "aligned")
         self.assertIn("stone_brick_stairs[facing=south,half=bottom", data["final_state"])

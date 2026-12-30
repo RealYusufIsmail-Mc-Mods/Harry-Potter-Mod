@@ -8,6 +8,7 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.client.gui.HudOverlays;
 import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
+import io.github.realyusufismail.harrypotter.client.renderer.TomRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.light.LightStyle;
 
@@ -35,6 +36,7 @@ public class NeoForgeClientEvents {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(HarryPotterEntities.TOM.get(), TomRenderer::new);
         event.registerEntityRenderer(HarryPotterEntities.AVADA_KEDAVRA.get(),
                 context -> new LightOrbRenderer<>(context, LightStyle.KILLING_CURSE, 0.8f));
         event.registerEntityRenderer(HarryPotterEntities.LUMOS_MAXIMA.get(),
