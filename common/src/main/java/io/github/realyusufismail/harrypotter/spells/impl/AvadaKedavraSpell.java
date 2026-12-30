@@ -1,13 +1,11 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
-import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -33,22 +31,10 @@ public class AvadaKedavraSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
-
-        // Check mana
-        if (!ManaHelper.hasMana(player, getManaCost())) {
-            player.displayClientMessage(
-                Component.literal("§cNot enough mana! (" + ManaHelper.getMana(player) + "/" + getManaCost() + ")"),
-                true
-            );
-            return false;
-        }
-
-        // Consume mana
-        ManaHelper.consumeMana(player, getManaCost());
 
         // PERMANENT CONSEQUENCE: Remove half a heart from caster
         KarmaHelper.useUnforgivableCurse(player);

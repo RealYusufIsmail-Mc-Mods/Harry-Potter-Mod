@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -10,11 +11,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Stupefy - The Stunning Spell
@@ -34,13 +32,17 @@ public class StupefySpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
 
-        // Find target using cone search (HitResult doesn't contain entity info from WandItem)
-        LivingEntity target = findTarget(player, level);
+        LivingEntity target = SpellTargets.findLiving(player, 12, 0.75);
 
         if (target == null) {
             player.displayClientMessage(
@@ -51,24 +53,24 @@ public class StupefySpell extends Spell {
         }
 
         // Apply damage
-        target.hurt(level.damageSources().magic(), DAMAGE);
+        target.hurt(level.damageSources().magic(), DAMAGE * power);
 
         // Apply stun effects (Slowness IV + Weakness II)
         target.addEffect(new MobEffectInstance(
             MobEffects.MOVEMENT_SLOWDOWN,
-            STUN_DURATION_TICKS,
+            scaleTicks(STUN_DURATION_TICKS, power),
             3, // Slowness IV
             false, true, true
         ));
         target.addEffect(new MobEffectInstance(
             MobEffects.WEAKNESS,
-            STUN_DURATION_TICKS,
+            scaleTicks(STUN_DURATION_TICKS, power),
             1, // Weakness II
             false, true, true
         ));
         target.addEffect(new MobEffectInstance(
             MobEffects.BLINDNESS,
-            STUN_DURATION_TICKS / 2, // Shorter blindness
+            scaleTicks(STUN_DURATION_TICKS / 2, power), // Shorter blindness
             0,
             false, true, true
         ));
@@ -89,37 +91,6 @@ public class StupefySpell extends Spell {
         );
 
         return true;
-    }
-
-    private LivingEntity findTarget(Player player, Level level) {
-        Vec3 lookVec = player.getLookAngle();
-        Vec3 eyePos = player.getEyePosition();
-
-        // Check in a 12-block range
-        AABB searchArea = player.getBoundingBox().inflate(12);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, searchArea,
-            e -> e != player && e.isAlive());
-
-        LivingEntity closest = null;
-        double closestDist = Double.MAX_VALUE;
-
-        for (LivingEntity entity : entities) {
-            Vec3 toEntity = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(eyePos);
-            double dist = toEntity.length();
-
-            if (dist > 12) continue; // Too far
-
-            // Check if entity is roughly in the direction player is looking
-            double dot = toEntity.normalize().dot(lookVec);
-            if (dot > 0.75) { // Within ~40 degree cone
-                if (dist < closestDist) {
-                    closest = entity;
-                    closestDist = dist;
-                }
-            }
-        }
-
-        return closest;
     }
 
     @Override

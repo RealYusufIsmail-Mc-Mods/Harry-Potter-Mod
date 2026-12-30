@@ -84,25 +84,25 @@ public class WizardsHandbookItem extends Item {
         player.sendSystemMessage(Component.literal("§e§l1. WANDS - YOUR MAGICAL TOOL"));
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§7Wands are essential for casting spells!"));
+        player.sendSystemMessage(Component.literal("§7Power changes damage, healing and how long effects last."));
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§6Basic Wand §7(50% power)"));
         player.sendSystemMessage(Component.literal("  §8• Your first wand"));
         player.sendSystemMessage(Component.literal("  §8• Can cast basic spells"));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§dPhoenix Wand §7(100% power)"));
+        player.sendSystemMessage(Component.literal("§dPhoenix Wand §7(150% power)"));
         player.sendSystemMessage(Component.literal("  §8• Balanced and reliable"));
         player.sendSystemMessage(Component.literal("  §8• Good for all spell types"));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§4Dragon Wand §7(150% power)"));
+        player.sendSystemMessage(Component.literal("§4Dragon Wand §7(200% power)"));
         player.sendSystemMessage(Component.literal("  §8• Powerful but unstable"));
         player.sendSystemMessage(Component.literal("  §8• Best for combat spells"));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§fUnicorn Wand §7(120% power)"));
+        player.sendSystemMessage(Component.literal("§fUnicorn Wand §7(130% power)"));
         player.sendSystemMessage(Component.literal("  §8• Healing and protective magic"));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§5Elder Wand §7(200% power)"));
+        player.sendSystemMessage(Component.literal("§5Elder Wand §7(300% power)"));
         player.sendSystemMessage(Component.literal("  §8• The most powerful wand"));
-        player.sendSystemMessage(Component.literal("  §8• Required for dark magic"));
     }
 
     private void showManaSystemPage(ServerPlayer player) {
@@ -134,15 +134,13 @@ public class WizardsHandbookItem extends Item {
         player.sendSystemMessage(Component.literal("  §8• Follows you as you move"));
         player.sendSystemMessage(Component.literal("  §8• Cast again to reposition"));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§cNox §7(0 mana) - Charm"));
+        player.sendSystemMessage(Component.literal("§cNox §7(2 mana) - Charm"));
         player.sendSystemMessage(Component.literal("  §8• Extinguishes Lumos light"));
-        player.sendSystemMessage(Component.literal("  §8• Free to cast"));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§4Avada Kedavra §7(100 mana) - Curse"));
+        player.sendSystemMessage(Component.literal("§4Avada Kedavra §7(50 mana) - Curse"));
         player.sendSystemMessage(Component.literal("  §8• §4⚠ UNFORGIVABLE CURSE ⚠"));
         player.sendSystemMessage(Component.literal("  §8• Instant death projectile"));
         player.sendSystemMessage(Component.literal("  §8• Severe side effects on caster"));
-        player.sendSystemMessage(Component.literal("  §8• Requires 200% power wand"));
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§7More spells coming soon!"));
     }

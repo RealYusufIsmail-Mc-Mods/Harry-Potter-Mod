@@ -1,22 +1,18 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Expelliarmus - The Disarming Charm
@@ -33,13 +29,13 @@ public class ExpelliarmusSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
 
         // Try to find target entity
-        LivingEntity target = findTarget(player, level, hitResult);
+        LivingEntity target = SpellTargets.findLiving(player, 10, 0.7);
 
         if (target == null) {
             player.displayClientMessage(
@@ -93,46 +89,6 @@ public class ExpelliarmusSpell extends Spell {
             SoundSource.PLAYERS, 1.0f, 1.0f);
 
         return true;
-    }
-
-    private LivingEntity findTarget(Player player, Level level, HitResult hitResult) {
-        // First check if we hit an entity directly
-        if (hitResult instanceof EntityHitResult entityHit) {
-            Entity entity = entityHit.getEntity();
-            if (entity instanceof LivingEntity living && living != player) {
-                return living;
-            }
-        }
-
-        // Otherwise, look for entities in a cone in front of the player
-        Vec3 lookVec = player.getLookAngle();
-        Vec3 eyePos = player.getEyePosition();
-
-        // Check in a 10-block range
-        AABB searchArea = player.getBoundingBox().inflate(10);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, searchArea,
-            e -> e != player && e.isAlive());
-
-        LivingEntity closest = null;
-        double closestDist = Double.MAX_VALUE;
-
-        for (LivingEntity entity : entities) {
-            Vec3 toEntity = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(eyePos);
-            double dist = toEntity.length();
-
-            if (dist > 10) continue; // Too far
-
-            // Check if entity is roughly in the direction player is looking
-            double dot = toEntity.normalize().dot(lookVec);
-            if (dot > 0.7) { // Within ~45 degree cone
-                if (dist < closestDist) {
-                    closest = entity;
-                    closestDist = dist;
-                }
-            }
-        }
-
-        return closest;
     }
 
     @Override

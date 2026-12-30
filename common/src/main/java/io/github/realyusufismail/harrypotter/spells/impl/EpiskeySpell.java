@@ -11,7 +11,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Episkey - The Minor Healing Spell
@@ -32,7 +31,12 @@ public class EpiskeySpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
@@ -50,13 +54,13 @@ public class EpiskeySpell extends Spell {
         }
 
         // Heal the player
-        float newHealth = Math.min(currentHealth + HEAL_AMOUNT, maxHealth);
+        float newHealth = Math.min(currentHealth + HEAL_AMOUNT * power, maxHealth);
         player.setHealth(newHealth);
 
         // Also apply a brief regeneration effect
         player.addEffect(new MobEffectInstance(
             MobEffects.REGENERATION,
-            REGEN_DURATION_TICKS,
+            scaleTicks(REGEN_DURATION_TICKS, power),
             0, // Regeneration I
             false, true, true
         ));

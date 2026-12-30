@@ -27,14 +27,23 @@ public abstract class Spell {
      * @param player The player casting the spell
      * @param level The world
      * @param hitResult The raycast result (what the player is looking at)
+     * @param power The wand power, where 1 is 100%
      * @return true if spell was successfully cast
      */
-    public abstract boolean cast(Player player, Level level, HitResult hitResult);
+    public abstract boolean cast(Player player, Level level, HitResult hitResult, float power);
 
     /**
      * Client-side visual and sound effects.
      */
     public abstract void playEffects(Player player, Level level);
+
+    public boolean usesWandPower() {
+        return false;
+    }
+
+    protected static int scaleTicks(int ticks, float power) {
+        return Math.max(1, Math.round(ticks * power));
+    }
 
     public String getName() {
         return name;

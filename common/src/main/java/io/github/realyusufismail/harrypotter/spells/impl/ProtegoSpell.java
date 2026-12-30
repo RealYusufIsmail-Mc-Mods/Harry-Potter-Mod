@@ -37,7 +37,12 @@ public class ProtegoSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
@@ -46,7 +51,7 @@ public class ProtegoSpell extends Spell {
         // Resistance II - reduces damage by 40%
         player.addEffect(new MobEffectInstance(
             MobEffects.DAMAGE_RESISTANCE,
-            SHIELD_DURATION_TICKS,
+            scaleTicks(SHIELD_DURATION_TICKS, power),
             1, // Resistance II
             false, // ambient
             true,  // visible particles
@@ -56,7 +61,7 @@ public class ProtegoSpell extends Spell {
         // Fire Resistance - immune to fire damage
         player.addEffect(new MobEffectInstance(
             MobEffects.FIRE_RESISTANCE,
-            SHIELD_DURATION_TICKS,
+            scaleTicks(SHIELD_DURATION_TICKS, power),
             0,
             false,
             true,
@@ -66,7 +71,7 @@ public class ProtegoSpell extends Spell {
         // Absorption - extra hearts that act as a buffer
         player.addEffect(new MobEffectInstance(
             MobEffects.ABSORPTION,
-            SHIELD_DURATION_TICKS,
+            scaleTicks(SHIELD_DURATION_TICKS, power),
             1, // Absorption II - 4 extra hearts
             false,
             true,
@@ -83,7 +88,7 @@ public class ProtegoSpell extends Spell {
 
         // Feedback
         player.displayClientMessage(
-            Component.literal("§b✦ §3PROTEGO! §b✦ §7Shield active for 5 seconds"),
+            Component.literal("§b✦ §3PROTEGO! §b✦ §7Shield active for " + scaleTicks(SHIELD_DURATION_TICKS, power) / 20.0f + " seconds"),
             true
         );
 

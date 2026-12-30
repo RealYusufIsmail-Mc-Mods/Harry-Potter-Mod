@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -10,12 +11,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Sectumsempra - The Slashing Curse
@@ -29,6 +26,7 @@ import java.util.List;
  */
 public class SectumsempraSpell extends Spell {
     private static final float INITIAL_DAMAGE = 10.0f;
+    private static final int BLEED_DURATION_TICKS = 100; // 5 seconds
     private static final int KARMA_PENALTY = -5; // Dark magic, but not Unforgivable
 
     public SectumsempraSpell() {
@@ -36,12 +34,17 @@ public class SectumsempraSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
 
-        LivingEntity target = findTarget(player, level, hitResult);
+        LivingEntity target = SpellTargets.findLiving(player, 12, 0.8);
 
         if (target == null) {
             player.displayClientMessage(
@@ -52,12 +55,12 @@ public class SectumsempraSpell extends Spell {
         }
 
         // Deal initial slashing damage
-        target.hurt(level.damageSources().magic(), INITIAL_DAMAGE);
+        target.hurt(level.damageSources().magic(), INITIAL_DAMAGE * power);
 
         // Apply bleeding effect (using Wither as damage-over-time)
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
             net.minecraft.world.effect.MobEffects.WITHER,
-            100, // 5 seconds
+            scaleTicks(BLEED_DURATION_TICKS, power),
             1,   // Wither II
             false, true, true
         ));
@@ -88,41 +91,6 @@ public class SectumsempraSpell extends Spell {
         }
 
         return true;
-    }
-
-    private LivingEntity findTarget(Player player, Level level, HitResult hitResult) {
-        if (hitResult instanceof EntityHitResult entityHit) {
-            if (entityHit.getEntity() instanceof LivingEntity living && living != player) {
-                return living;
-            }
-        }
-
-        Vec3 lookVec = player.getLookAngle();
-        Vec3 eyePos = player.getEyePosition();
-
-        AABB searchArea = player.getBoundingBox().inflate(12);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, searchArea,
-            e -> e != player && e.isAlive());
-
-        LivingEntity closest = null;
-        double closestDist = Double.MAX_VALUE;
-
-        for (LivingEntity entity : entities) {
-            Vec3 toEntity = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(eyePos);
-            double dist = toEntity.length();
-
-            if (dist > 12) continue;
-
-            double dot = toEntity.normalize().dot(lookVec);
-            if (dot > 0.8) {
-                if (dist < closestDist) {
-                    closest = entity;
-                    closestDist = dist;
-                }
-            }
-        }
-
-        return closest;
     }
 
     @Override

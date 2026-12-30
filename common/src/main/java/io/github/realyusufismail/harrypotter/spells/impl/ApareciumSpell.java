@@ -30,7 +30,12 @@ public class ApareciumSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
@@ -39,7 +44,7 @@ public class ApareciumSpell extends Spell {
         // Night Vision - see in the dark
         player.addEffect(new MobEffectInstance(
             MobEffects.NIGHT_VISION,
-            EFFECT_DURATION_TICKS,
+            scaleTicks(EFFECT_DURATION_TICKS, power),
             0,
             false, false, true // No particles, show icon
         ));
@@ -48,7 +53,7 @@ public class ApareciumSpell extends Spell {
         // This is applied to the player, which causes them to see glowing entities
         player.addEffect(new MobEffectInstance(
             MobEffects.GLOWING,
-            EFFECT_DURATION_TICKS,
+            scaleTicks(EFFECT_DURATION_TICKS, power),
             0,
             false, false, true
         ));
@@ -59,7 +64,7 @@ public class ApareciumSpell extends Spell {
             SoundSource.PLAYERS, 1.0f, 1.2f);
 
         player.displayClientMessage(
-            Component.literal("§e✦ Aparecium! ✦ §7Hidden things are revealed for 30 seconds"),
+            Component.literal("§e✦ Aparecium! ✦ §7Hidden things are revealed for " + scaleTicks(EFFECT_DURATION_TICKS, power) / 20 + " seconds"),
             true
         );
 

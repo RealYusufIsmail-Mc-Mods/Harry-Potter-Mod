@@ -116,6 +116,36 @@ public class ForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void everySpellCostsItsMana(GameTestHelper helper) {
+        GameTestChecks.everySpellCostsItsMana(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void failedCastCostsNothing(GameTestHelper helper) {
+        GameTestChecks.failedCastCostsNothing(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellsHaveTheirOwnCooldown(GameTestHelper helper) {
+        GameTestChecks.spellsHaveTheirOwnCooldown(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wallsBlockSpells(GameTestHelper helper) {
+        GameTestChecks.wallsBlockSpells(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandPowerChangesSpells(GameTestHelper helper) {
+        GameTestChecks.wandPowerChangesSpells(helper, player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         GameProfile profile = new GameProfile(UUID.randomUUID(), "wizard");

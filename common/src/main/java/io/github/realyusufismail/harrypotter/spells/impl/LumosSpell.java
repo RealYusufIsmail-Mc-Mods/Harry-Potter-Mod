@@ -1,6 +1,5 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
-import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
@@ -51,7 +50,7 @@ public class LumosSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
@@ -64,18 +63,6 @@ public class LumosSpell extends Spell {
             );
             return false;
         }
-
-        // Check mana
-        if (!ManaHelper.hasMana(player, getManaCost())) {
-            player.displayClientMessage(
-                Component.literal("§cNot enough mana! (" + ManaHelper.getMana(player) + "/" + getManaCost() + ")"),
-                true
-            );
-            return false;
-        }
-
-        // Consume mana
-        ManaHelper.consumeMana(player, getManaCost());
 
         // Activate Lumos - wand will now emit light via LambDynamicLights
         ACTIVE_LUMOS.add(player.getUUID());
@@ -147,7 +134,6 @@ public class LumosSpell extends Spell {
         if (manaData.hasLumosActive()) {
             // Restore Lumos state - wand will emit light via LambDynamicLights
             ACTIVE_LUMOS.add(player.getUUID());
-
 
             player.displayClientMessage(
                 Component.literal("§e✦ Lumos Restored ✦ §7(from previous session)"),

@@ -1,24 +1,21 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Reducto - The Reductor Curse
@@ -37,7 +34,12 @@ public class ReductoSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
@@ -46,9 +48,9 @@ public class ReductoSpell extends Spell {
         Vec3 impactPoint = null;
 
         // FIRST: Check for entities in cone (priority over blocks)
-        LivingEntity target = findTarget(player, level);
+        LivingEntity target = SpellTargets.findLiving(player, 15, 0.85);
         if (target != null) {
-            target.hurt(level.damageSources().explosion(player, player), DAMAGE);
+            target.hurt(level.damageSources().explosion(player, player), DAMAGE * power);
 
             // Strong knockback
             Vec3 knockbackDir = target.position().subtract(player.position()).normalize();
@@ -111,35 +113,6 @@ public class ReductoSpell extends Spell {
         }
 
         return success;
-    }
-
-    private LivingEntity findTarget(Player player, Level level) {
-        Vec3 lookVec = player.getLookAngle();
-        Vec3 eyePos = player.getEyePosition();
-
-        AABB searchArea = player.getBoundingBox().inflate(15);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, searchArea,
-            e -> e != player && e.isAlive());
-
-        LivingEntity closest = null;
-        double closestDist = Double.MAX_VALUE;
-
-        for (LivingEntity entity : entities) {
-            Vec3 toEntity = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(eyePos);
-            double dist = toEntity.length();
-
-            if (dist > 15) continue;
-
-            double dot = toEntity.normalize().dot(lookVec);
-            if (dot > 0.85) {
-                if (dist < closestDist) {
-                    closest = entity;
-                    closestDist = dist;
-                }
-            }
-        }
-
-        return closest;
     }
 
     @Override
