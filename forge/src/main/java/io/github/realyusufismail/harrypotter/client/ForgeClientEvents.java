@@ -2,8 +2,9 @@ package io.github.realyusufismail.harrypotter.client;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.client.gui.ManaHudOverlay;
-import io.github.realyusufismail.harrypotter.client.renderer.AvadaKedavraRenderer;
+import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
+import io.github.realyusufismail.harrypotter.light.LightStyle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
@@ -22,7 +23,10 @@ public class ForgeClientEvents {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(HarryPotterEntities.AVADA_KEDAVRA.get(), AvadaKedavraRenderer::new);
+        event.registerEntityRenderer(HarryPotterEntities.AVADA_KEDAVRA.get(),
+                context -> new LightOrbRenderer<>(context, LightStyle.KILLING_CURSE, 0.8f));
+        event.registerEntityRenderer(HarryPotterEntities.LUMOS_MAXIMA.get(),
+                context -> new LightOrbRenderer<>(context, LightStyle.MAXIMA, 1.6f));
     }
 
     @SubscribeEvent

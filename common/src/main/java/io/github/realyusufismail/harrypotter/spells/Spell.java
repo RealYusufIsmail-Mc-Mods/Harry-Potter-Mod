@@ -46,6 +46,10 @@ public abstract class Spell {
         return false;
     }
 
+    public CastLight castLight() {
+        return CastLight.FLASH;
+    }
+
     protected static void hurt(Player caster, LivingEntity target, DamageSource source, float amount) {
         boolean wasDefeated = isDefeated(target);
         target.hurt(source, amount);

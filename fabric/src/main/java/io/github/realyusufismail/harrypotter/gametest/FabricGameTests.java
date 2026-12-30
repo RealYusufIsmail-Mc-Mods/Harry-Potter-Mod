@@ -355,6 +355,54 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void lumosSolemBurnsUndeadInSight(GameTestHelper helper) {
+        GameTestChecks.lumosSolemBurnsUndeadInSight(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lumosMaximaHangsInTheAirAndGoesOut(GameTestHelper helper) {
+        GameTestChecks.lumosMaximaHangsInTheAirAndGoesOut(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellBoltIsSentToWatchers(GameTestHelper helper) {
+        GameTestChecks.spellBoltIsSentToWatchers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void castsFlashAtTheWand(GameTestHelper helper) {
+        GameTestChecks.castsFlashAtTheWand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellLightPacketTurnsAwayNonsense(GameTestHelper helper) {
+        GameTestChecks.spellLightPacketTurnsAwayNonsense(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void movingLightsKeepToTheLimit(GameTestHelper helper) {
+        GameTestChecks.movingLightsKeepToTheLimit(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void boltFliesToItsTarget(GameTestHelper helper) {
+        GameTestChecks.boltFliesToItsTarget(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void newSpellBooksCanBeCrafted(GameTestHelper helper) {
+        GameTestChecks.newSpellBooksCanBeCrafted(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void packetsAreRegistered(GameTestHelper helper) {
         GameTestChecks.packetsAreRegistered(helper, packet -> PayloadTypeRegistryImpl.PLAY_S2C.get(packet.type()) != null);
         helper.succeed();

@@ -188,6 +188,18 @@
       "spell": "incendio"
     },
     {
+      "id": "harrypottermod:spell_book_lumos_maxima",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "lumos_maxima"
+    },
+    {
+      "id": "harrypottermod:spell_book_lumos_solem",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "lumos_solem"
+    },
+    {
       "id": "harrypottermod:spell_book_obliviate",
       "maxStackSize": 1,
       "rarity": "common",
@@ -387,6 +399,31 @@
       "mana": 5,
       "usesWandPower": false,
       "values": {}
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 200,
+      "id": "lumos_maxima",
+      "mana": 20,
+      "usesWandPower": false,
+      "values": {
+        "DRAG": 0.9,
+        "LIFETIME_TICKS": 300,
+        "PROJECTILE_SPEED": 1.5,
+        "TICKS_PER_SPARK": 4,
+        "VISIBLE_DISTANCE": 128.0
+      }
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 200,
+      "id": "lumos_solem",
+      "mana": 25,
+      "usesWandPower": true,
+      "values": {
+        "FIRE_DURATION_SECONDS": 8,
+        "RANGE": 8.0
+      }
     },
     {
       "type": "charm",

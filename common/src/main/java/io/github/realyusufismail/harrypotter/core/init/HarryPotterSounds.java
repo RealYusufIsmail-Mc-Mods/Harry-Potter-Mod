@@ -56,6 +56,13 @@ public class HarryPotterSounds {
     public static final RegistryObject<SoundEvent> WINGARDIUM_LEVIOSA_CAST =
             registerSound("wingardium_leviosa_cast");
 
+    // Lumos Maxima and Lumos Solem Spell Sounds
+    public static final RegistryObject<SoundEvent> LUMOS_MAXIMA_CAST =
+            registerSound("lumos_maxima_cast");
+
+    public static final RegistryObject<SoundEvent> LUMOS_SOLEM_CAST =
+            registerSound("lumos_solem_cast");
+
     // General Spell Sounds
     public static final RegistryObject<SoundEvent> WAND_WHOOSH =
             registerSound("wand_whoosh");

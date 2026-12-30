@@ -1,12 +1,19 @@
 package io.github.realyusufismail.harrypotter.client;
 
+import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
+import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.items.WandItem;
+import io.github.realyusufismail.harrypotter.light.Bolt;
 import io.github.realyusufismail.harrypotter.light.LevelLightSpace;
 import io.github.realyusufismail.harrypotter.light.LightEngine;
 import io.github.realyusufismail.harrypotter.light.LightMode;
-import io.github.realyusufismail.harrypotter.light.LightSource;
+import io.github.realyusufismail.harrypotter.light.LightStyle;
 import io.github.realyusufismail.harrypotter.light.LitPlayers;
+import io.github.realyusufismail.harrypotter.light.MovingLights;
 import io.github.realyusufismail.harrypotter.light.WandTip;
+import io.github.realyusufismail.harrypotter.network.SpellLightPacket;
+import io.github.realyusufismail.harrypotter.spells.CastLight;
+import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -25,28 +32,19 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 public final class WandLight {
-    private static final int STRENGTH = 14;
-    private static final int RADIUS = 14;
-    private static final int COLOUR = 0xFFC888;
-    private static final int FADE_IN_MILLIS = 300;
-    private static final int FADE_OUT_MILLIS = 400;
-    private static final int MAX_LIGHTS = 16;
-    private static final int FORGET_MILLIS = 2 * FADE_OUT_MILLIS;
+    private static final int FLASH_MILLIS = 100;
+    private static final int BURST_MILLIS = 1000;
 
-    private static final Map<UUID, Light> LIGHTS = new HashMap<>();
+    private static final MovingLights LIGHTS = new MovingLights();
     private static ClientLevel level;
     private static volatile LightEngine engine;
     private static LightMode mode;
+    private static DeltaTracker deltaTracker;
+    private static Camera camera;
 
     private WandLight() {
     }
@@ -63,7 +61,7 @@ public final class WandLight {
         LightMode.save(settings(), mode);
     }
 
-    public static void frame(LevelRenderer renderer, DeltaTracker deltaTracker, Camera camera) {
+    public static void frame(LevelRenderer renderer, DeltaTracker tracker, Camera view) {
         ClientLevel current = Minecraft.getInstance().level;
         if (current == null) {
             return;
@@ -78,8 +76,13 @@ public final class WandLight {
             LIGHTS.clear();
             changed = engine.clear();
         } else {
-            aim(deltaTracker, camera);
-            changed = engine.update(Util.getMillis());
+            deltaTracker = tracker;
+            camera = view;
+            long now = Util.getMillis();
+            lightPlayers(now);
+            followSpells();
+            LIGHTS.frame(engine, now, camera.getPosition(), mode == LightMode.FAST);
+            changed = engine.update(now);
         }
         for (LightEngine.Section section : changed) {
             if (section.y() >= current.getMinSection() && section.y() < current.getMaxSection()) {
@@ -119,51 +122,49 @@ public final class WandLight {
         LIGHTS.clear();
     }
 
-    private static void aim(DeltaTracker deltaTracker, Camera camera) {
-        Set<UUID> lit = LitPlayers.get();
-        if (lit.isEmpty() && LIGHTS.isEmpty()) {
+    public static void cast(SpellLightPacket packet) {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null || current != level || mode() == LightMode.OFF
+                || !(current.getEntity(packet.caster()) instanceof Player caster)
+                || !packet.isSensible(caster.position())) {
             return;
         }
+        String spell = packet.spellId();
+        CastLight light = SpellRegistry.getSpell(spell).orElseThrow().castLight();
         long now = Util.getMillis();
-        List<Player> shining = new ArrayList<>();
-        for (UUID id : lit) {
-            Player player = level.getPlayerByUUID(id);
-            if (player != null && wandHand(player) != null) {
-                shining.add(player);
-            }
+        if (light == CastLight.BURST) {
+            LIGHTS.put(new CastKey(caster.getId(), light), LightStyle.SOLEM,
+                    new TipGlow(caster.getId(), now + BURST_MILLIS));
+            return;
         }
-        if (shining.size() > MAX_LIGHTS) {
-            shining.sort(Comparator.comparingDouble(player -> player.distanceToSqr(camera.getPosition())));
-            shining.subList(MAX_LIGHTS, shining.size()).clear();
+        if (light == CastLight.BOLT) {
+            packet.end().ifPresent(end -> LIGHTS.put(new CastKey(caster.getId(), light), LightStyle.bolt(spell),
+                    new Bolt(() -> tip(caster, wandArmIsLeft(caster), partialTick(caster)), caster.getEyePosition(),
+                            end, now)));
         }
-        for (Player player : shining) {
-            LIGHTS.computeIfAbsent(player.getUUID(), key -> new Light());
+        if (light != CastLight.NONE && !LitPlayers.get().contains(caster.getUUID())) {
+            LIGHTS.put(new CastKey(caster.getId(), CastLight.FLASH), LightStyle.flash(spell),
+                    new TipGlow(caster.getId(), now + FLASH_MILLIS));
         }
+    }
 
-        Iterator<Map.Entry<UUID, Light>> lights = LIGHTS.entrySet().iterator();
-        while (lights.hasNext()) {
-            Map.Entry<UUID, Light> entry = lights.next();
-            Light light = entry.getValue();
-            Player player = level.getPlayerByUUID(entry.getKey());
-            InteractionHand hand = shining.contains(player) ? wandHand(player) : null;
-            if (hand != null) {
-                HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
-                light.leftArm = arm == HumanoidArm.LEFT;
-            }
-            if (player != null && player.isAlive()) {
-                move(light, player, deltaTracker, camera);
-            }
-            if (hand != null) {
-                if (!light.on) {
-                    engine.start(light.source);
-                    light.on = true;
+    private static void lightPlayers(long now) {
+        for (UUID id : LitPlayers.get()) {
+            if (!LIGHTS.contains(id)) {
+                PlayerGlow glow = new PlayerGlow(id);
+                if (glow.shines(now)) {
+                    LIGHTS.put(id, LightStyle.LUMOS, glow);
                 }
-            } else if (light.on) {
-                light.source.stop();
-                light.on = false;
-                light.stoppedAt = now;
-            } else if (now - light.stoppedAt > FORGET_MILLIS) {
-                lights.remove();
+            }
+        }
+    }
+
+    private static void followSpells() {
+        for (Entity entity : level.entitiesForRendering()) {
+            LightStyle style = entity instanceof AvadaKedavraEntity ? LightStyle.KILLING_CURSE
+                    : entity instanceof LumosMaximaEntity ? LightStyle.MAXIMA : null;
+            if (style != null && !LIGHTS.contains(entity.getId())) {
+                LIGHTS.put(entity.getId(), style, new EntityGlow(entity.getId()));
             }
         }
     }
@@ -180,18 +181,22 @@ public final class WandLight {
         return null;
     }
 
-    private static void move(Light light, Player player, DeltaTracker deltaTracker, Camera camera) {
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(!level.tickRateManager().isEntityFrozen(player));
-        Vec3 eyes = player.getEyePosition(partialTick);
-        Vec3 tip = tip(player, light.leftArm, partialTick, camera);
-        if (mode == LightMode.FAST) {
-            eyes = Vec3.atCenterOf(BlockPos.containing(eyes));
-            tip = Vec3.atCenterOf(BlockPos.containing(tip));
-        }
-        light.source.move(tip.x, tip.y, tip.z, eyes.x, eyes.y, eyes.z);
+    private static boolean wandArmIsLeft(Player player) {
+        HumanoidArm arm = wandHand(player) == InteractionHand.OFF_HAND
+                ? player.getMainArm().getOpposite() : player.getMainArm();
+        return arm == HumanoidArm.LEFT;
     }
 
-    private static Vec3 tip(Player player, boolean leftArm, float partialTick, Camera camera) {
+    private static float partialTick(Entity entity) {
+        return deltaTracker.getGameTimeDeltaPartialTick(!level.tickRateManager().isEntityFrozen(entity));
+    }
+
+    private static MovingLights.Spot atTip(Player player, boolean leftArm) {
+        float partialTick = partialTick(player);
+        return new MovingLights.Spot(tip(player, leftArm, partialTick), player.getEyePosition(partialTick));
+    }
+
+    private static Vec3 tip(Player player, boolean leftArm, float partialTick) {
         if (camera.getEntity() == player && !camera.isDetached()) {
             return WandTip.firstPerson(camera.getPosition(), camera.rotation(), leftArm);
         }
@@ -206,11 +211,63 @@ public final class WandLight {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("harrypottermod-client.properties");
     }
 
-    private static final class Light {
-        private final LightSource source =
-                new LightSource(RADIUS, STRENGTH, COLOUR, FADE_IN_MILLIS, FADE_OUT_MILLIS);
-        private boolean on;
+    private record CastKey(int caster, CastLight light) {
+    }
+
+    private static final class PlayerGlow implements MovingLights.Glow {
+        private final UUID id;
         private boolean leftArm;
-        private long stoppedAt;
+
+        private PlayerGlow(UUID id) {
+            this.id = id;
+        }
+
+        @Override
+        public boolean shines(long now) {
+            Player player = level.getPlayerByUUID(id);
+            return player != null && LitPlayers.get().contains(id) && wandHand(player) != null;
+        }
+
+        @Override
+        public MovingLights.Spot spot(long now) {
+            Player player = level.getPlayerByUUID(id);
+            if (player == null || !player.isAlive()) {
+                return null;
+            }
+            if (wandHand(player) != null) {
+                leftArm = wandArmIsLeft(player);
+            }
+            return atTip(player, leftArm);
+        }
+    }
+
+    private record TipGlow(int caster, long until) implements MovingLights.Glow {
+        @Override
+        public boolean shines(long now) {
+            return now < until && level.getEntity(caster) instanceof Player player && player.isAlive();
+        }
+
+        @Override
+        public MovingLights.Spot spot(long now) {
+            return level.getEntity(caster) instanceof Player player && player.isAlive()
+                    ? atTip(player, wandArmIsLeft(player)) : null;
+        }
+    }
+
+    private record EntityGlow(int id) implements MovingLights.Glow {
+        @Override
+        public boolean shines(long now) {
+            return level.getEntity(id) != null;
+        }
+
+        @Override
+        public MovingLights.Spot spot(long now) {
+            Entity entity = level.getEntity(id);
+            if (entity == null) {
+                return null;
+            }
+            Vec3 centre = entity.getPosition(partialTick(entity)).add(0, entity.getBbHeight() / 2, 0);
+            return new MovingLights.Spot(centre, centre);
+        }
     }
 }

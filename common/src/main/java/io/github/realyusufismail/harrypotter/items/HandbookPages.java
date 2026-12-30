@@ -137,6 +137,8 @@ public final class HandbookPages {
         text(lines, "  §8• Accio: craft with a book, 4 lapis lazuli and a feather");
         text(lines, "  §8• Stupefy: craft with a book, 4 redstone and blaze powder");
         text(lines, "  §8• Wandmakers also sell both");
+        text(lines, "  §8• Lumos Maxima: craft with a book and 4 glowstone dust");
+        text(lines, "  §8• Lumos Solem: add a sunflower to that recipe");
         text(lines, "  §8• Avada Kedavra: a level 5 wandmaker");
         text(lines, "  §8• All other books: Creative mode only for now");
         text(lines, "");

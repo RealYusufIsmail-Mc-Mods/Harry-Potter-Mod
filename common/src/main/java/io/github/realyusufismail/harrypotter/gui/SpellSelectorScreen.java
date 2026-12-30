@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
@@ -26,11 +27,15 @@ public class SpellSelectorScreen extends Screen {
     private static final int SPELL_SLOT_WIDTH = 200;
     private static final int SPELL_SLOT_HEIGHT = 30;
     private static final int SPELL_SLOT_PADDING = 5;
+    private static final int LIST_TOP = 36;
+    private static final int LIST_BOTTOM_MARGIN = 36;
 
     private final Player player;
     private final List<SpellSlot> spellSlots = new ArrayList<>();
     private int selectedIndex = -1;
     private int hoveredIndex = -1;
+    private int scroll;
+    private int maxScroll;
 
     public SpellSelectorScreen(Player player) {
         super(Component.literal("Select Spell"));
@@ -59,7 +64,8 @@ public class SpellSelectorScreen extends Screen {
         // Calculate vertical list layout (centered)
         int totalHeight = spellList.size() * (SPELL_SLOT_HEIGHT + SPELL_SLOT_PADDING) - SPELL_SLOT_PADDING;
         int startX = (this.width - SPELL_SLOT_WIDTH) / 2;
-        int startY = (this.height - totalHeight) / 2;
+        int startY = LIST_TOP + Math.max(0, listHeight() - totalHeight) / 2;
+        maxScroll = Math.max(0, totalHeight - listHeight());
 
         // Create spell slots in vertical list
         for (int i = 0; i < spellList.size(); i++) {
@@ -77,6 +83,11 @@ public class SpellSelectorScreen extends Screen {
             }
         }
 
+        if (selectedIndex >= 0) {
+            scroll = selectedIndex * (SPELL_SLOT_HEIGHT + SPELL_SLOT_PADDING) - (listHeight() - SPELL_SLOT_HEIGHT) / 2;
+        }
+        scrollBy(0);
+
         int buttonWidth = Math.min((this.width - SPELL_SLOT_WIDTH) / 2 - 8, 110);
         Button wandLight = Button.builder(Component.empty(), button -> {
             WandLight.cycleMode();
@@ -84,6 +95,34 @@ public class SpellSelectorScreen extends Screen {
         }).bounds(this.width - buttonWidth - 4, this.height - 24, buttonWidth, 20).build();
         labelWandLight(wandLight);
         addRenderableWidget(wandLight);
+    }
+
+    private int listHeight() {
+        return this.height - LIST_TOP - LIST_BOTTOM_MARGIN;
+    }
+
+    private void scrollBy(int pixels) {
+        scroll = Mth.clamp(scroll + pixels, 0, maxScroll);
+    }
+
+    private int slotAt(double mouseX, double mouseY) {
+        if (mouseY < LIST_TOP || mouseY >= LIST_TOP + listHeight()) {
+            return -1;
+        }
+        for (int i = 0; i < spellSlots.size(); i++) {
+            if (spellSlots.get(i).isMouseOver((int) mouseX, (int) mouseY + scroll)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void renderScrollBar(GuiGraphics graphics) {
+        int x = (this.width + SPELL_SLOT_WIDTH) / 2 + 4;
+        int length = Math.max(10, listHeight() * listHeight() / (listHeight() + maxScroll));
+        int y = LIST_TOP + (listHeight() - length) * scroll / maxScroll;
+        graphics.fill(x, LIST_TOP, x + 3, LIST_TOP + listHeight(), 0xFF303030);
+        graphics.fill(x, y, x + 3, y + length, 0xFF9E9E9E);
     }
 
     private void labelWandLight(Button button) {
@@ -104,21 +143,22 @@ public class SpellSelectorScreen extends Screen {
                 this.width / 2, 20, 0xFFD700);
 
         // Check which slot is hovered
-        hoveredIndex = -1;
-        for (int i = 0; i < spellSlots.size(); i++) {
-            SpellSlot slot = spellSlots.get(i);
-            if (slot.isMouseOver(mouseX, mouseY)) {
-                hoveredIndex = i;
-                break;
-            }
-        }
+        hoveredIndex = slotAt(mouseX, mouseY);
 
         // Render spell slots
+        graphics.enableScissor(0, LIST_TOP, this.width, LIST_TOP + listHeight());
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, -scroll, 0);
         for (int i = 0; i < spellSlots.size(); i++) {
             SpellSlot slot = spellSlots.get(i);
             boolean isHovered = i == hoveredIndex;
             boolean isSelected = i == selectedIndex;
             slot.render(graphics, this.font, isHovered, isSelected);
+        }
+        graphics.pose().popPose();
+        graphics.disableScissor();
+        if (maxScroll > 0) {
+            renderScrollBar(graphics);
         }
 
         // Render tooltip if hovering over a spell
@@ -138,17 +178,21 @@ public class SpellSelectorScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) { // Left click
             // Check if clicked on a spell slot
-            for (int i = 0; i < spellSlots.size(); i++) {
-                SpellSlot slot = spellSlots.get(i);
-                if (slot.isMouseOver((int) mouseX, (int) mouseY)) {
-                    selectedIndex = i;
-                    onSpellSelected(slot.spellId);
-                    return true;
-                }
+            int clicked = slotAt(mouseX, mouseY);
+            if (clicked >= 0) {
+                selectedIndex = clicked;
+                onSpellSelected(spellSlots.get(clicked).spellId);
+                return true;
             }
         }
 
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        scrollBy((int) Math.round(-scrollY * (SPELL_SLOT_HEIGHT + SPELL_SLOT_PADDING)));
+        return true;
     }
 
     @Override

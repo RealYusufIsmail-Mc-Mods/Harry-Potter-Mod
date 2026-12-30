@@ -1,10 +1,13 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellLights;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -42,6 +45,11 @@ public class StupefySpell extends Spell {
     }
 
     @Override
+    public CastLight castLight() {
+        return CastLight.BOLT;
+    }
+
+    @Override
     public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
@@ -55,6 +63,10 @@ public class StupefySpell extends Spell {
                 true
             );
             return false;
+        }
+
+        if (player instanceof ServerPlayer caster) {
+            SpellLights.bolt(caster, this, target.getBoundingBox().getCenter());
         }
 
         // Apply damage

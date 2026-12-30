@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.core.init;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
+import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 
@@ -23,6 +24,16 @@ public class HarryPotterEntities {
                             .clientTrackingRange(4)
                             .updateInterval(10)
                             .build("avada_kedavra"));
+
+    public static final RegistryObject<EntityType<LumosMaximaEntity>> LUMOS_MAXIMA =
+            ENTITY_TYPES.register("lumos_maxima",
+                    () -> EntityType.Builder.<LumosMaximaEntity>of(LumosMaximaEntity::new, MobCategory.MISC)
+                            .sized(0.25f, 0.25f)
+                            .fireImmune()
+                            .noSave()
+                            .clientTrackingRange(8)
+                            .updateInterval(2)
+                            .build("lumos_maxima"));
 
     public static void init() {
     }

@@ -1,6 +1,6 @@
 # Light engine
 
-Status: agreed 30 December 2026. The core (`light` package) and step 1, block light for Lumos and Nox, are built.
+Status: agreed 30 December 2026. The core (`light` package), block light for Lumos and Nox, and light from spells are built.
 
 ## Today
 
@@ -55,6 +55,21 @@ How the core behaves:
 - The light is the normal torch colour, strength 14 and radius 14. It fades in over 300 ms and out over 400 ms. It does not flicker yet; that goes with coloured light (#39).
 - The light starts at the wand tip: in the camera's space in first person, at the hand in third person, and in front of the face when swimming or gliding.
 - Redrawing chunk sections is the main cost.
+
+**Light from spells.** `light/MovingLights` holds every light: Lumos, spell casts and spells in flight. At most 16 are drawn at once, the nearest to the camera first.
+
+| Light | Strength and radius | How long |
+|---|---|---|
+| Flash at the wand tip, for a cast that works | 10 and 6 | 0.1 s, then fades |
+| Stupefy and Expelliarmus bolt | 13 and 8 | Flies at 40 blocks a second, then fades |
+| Avada Kedavra | 13 and 8 | While the curse flies |
+| Lumos Maxima | 15 and 14 | While the ball is there, 15 s |
+| Lumos Solem | 15 and 14 | 1 s, then fades for 0.5 s |
+
+- Stupefy and Expelliarmus have no projectile, so the server sends `SpellLightPacket` with where the bolt went, to the caster and to players who have the caster's chunk. The same packet, without a point, makes the flash and the Lumos Solem burst.
+- Avada Kedavra and Lumos Maxima need no packet, because the client already has the entity.
+- A caster with Lumos lit gets no flash, and Nox makes none.
+- Each light has its spell's colour, which is not drawn until step 2.
 
 **Settings.** A button on the spell selector cycles Smooth, Fast and Off, saved in `config/harrypottermod-client.properties`. Smooth moves the light with the frame. Fast keeps it at block centres, so it redraws less. Off draws nothing.
 
@@ -122,6 +137,8 @@ Frame rates from the finished Fabric jar, in the forest scene above but with 10 
 | Sodium | 261 and 293 | 271 | 3.4 and 3.3 ms | 9.3 ms |
 | Sodium, Iris and the shader pack | 25 and 24 | 24 | 40.5 and 41.2 ms | 64.2 ms |
 
+With no other mods, 8 lit players who each cast Stupefy twice a second and two Maxima balls gave 233 frames a second, against 253 and 255 without light. The slowest frame took 14 ms.
+
 The shader pack is slow on this Mac with or without our light. The table in the section above came from a development run, so don't compare the two.
 
 - LambDynamicLights 4.8.12 runs next to our light on Fabric and NeoForge. A torch in the hand glows, and a wand stays dark until Lumos.
@@ -133,7 +150,7 @@ The shader pack is slow on this Mac with or without our light. The table in the 
 1. Core with tests
 2. Lumos and Nox on vanilla, with the state sent to other players (done)
 3. Check with Sodium on Fabric and NeoForge, and measure with it (#36, done)
-4. Light from spells, Lumos Maxima
+4. Light from spells, Lumos Maxima and Lumos Solem (#38, done)
 5. Coloured light
 
 ## Risks

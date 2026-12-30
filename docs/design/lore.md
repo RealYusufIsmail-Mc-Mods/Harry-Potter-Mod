@@ -72,7 +72,7 @@ Ollivander uses only these three (S). Most wands are 9 to 14 inches (S). Flexibi
 - Food can't be made from nothing (S).
 - Magic has no mana in any version (R). Mana is this mod's own idea. Tiredness and skill are the closest thing in the books.
 
-## The 18 spells
+## The spells
 
 | Spell | In the lore | In the mod today | Change |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Ollivander uses only these three (S). Most wands are 9 to 14 inches (S). Flexibi
 | Sectumsempra | Slashes like a sword, following the wand (S) | Damage and wither | Bleeding, slash marks |
 | Avada Kedavra | Green light, instant death (S) | Green projectile | Kept. Solid blocks stop it |
 
-**Film only:** Lumos Maxima, a ball of light sent away from the wand, and Lumos Solem, a burst of sunlight (S).
+**Film only, in the mod:** Lumos Maxima, a ball of light sent away from the wand, and Lumos Solem, a burst of sunlight that burns the undead (S).
 
 ## Lore mistakes in the mod
 

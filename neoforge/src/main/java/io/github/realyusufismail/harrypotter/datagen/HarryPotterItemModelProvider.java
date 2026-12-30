@@ -35,6 +35,8 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_AGUAMENTI.get());
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_APARECIUM.get());
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_WINGARDIUM_LEVIOSA.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_LUMOS_MAXIMA.get());
+        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_LUMOS_SOLEM.get());
 
         // Combat Spells
         spellBookItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
