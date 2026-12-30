@@ -49,7 +49,7 @@ public class IncendioSpell extends Spell {
         LivingEntity target = SpellTargets.findLiving(player, 10, 0.8);
         if (target != null) {
             target.setRemainingFireTicks(scaleTicks(FIRE_DURATION_SECONDS * 20, power));
-            target.hurt(level.damageSources().magic(), FIRE_DAMAGE * power);
+            hurt(player, target, level.damageSources().magic(), FIRE_DAMAGE * power);
 
             level.playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.FIRECHARGE_USE,

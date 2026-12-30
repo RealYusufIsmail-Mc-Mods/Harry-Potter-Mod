@@ -1,12 +1,15 @@
 package io.github.realyusufismail.harrypotter.entities;
 
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
@@ -77,11 +80,17 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
 
                     // Deal massive damage to kill instantly (Float.MAX_VALUE ensures death)
                     // Using hurt() with magic damage bypasses armor and resistances
-                    target.hurt(target.damageSources().magic(), Float.MAX_VALUE);
+                    boolean wasAlive = target.isAlive();
+                    DamageSource source = target.damageSources().magic();
+                    target.hurt(source, Float.MAX_VALUE);
 
                     // If still alive (somehow), force kill
                     if (target.isAlive()) {
                         target.setHealth(0);
+                        target.die(source);
+                    }
+                    if (wasAlive && target.isDeadOrDying() && this.getOwner() instanceof Player caster) {
+                        WizardStatsHelper.recordMagicKill(caster);
                     }
                 }
             }

@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Dedicated servers no longer crash while loading the mod
+- Duels end when someone dies or leaves, and count as a win and a loss
+- `/wizardstats` counts the spells you cast and your magic kills, and shows the kills
+- Avada Kedavra on someone holding a Totem of Undying no longer makes their items vanish
 - The mana bar, selected spell and known spells on screen match the server, also after dying or changing dimension
 - Spell particles only show when the spell works
 - Lumos and Avada Kedavra cost their listed mana, not double

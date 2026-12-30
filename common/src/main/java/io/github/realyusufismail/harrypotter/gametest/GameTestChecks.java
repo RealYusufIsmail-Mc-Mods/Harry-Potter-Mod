@@ -6,6 +6,8 @@ import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsCapability;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
@@ -13,6 +15,7 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
+import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
@@ -51,6 +54,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -433,6 +437,86 @@ public final class GameTestChecks {
         helper.assertValueEqual(sent.size(), 3, "packets after the first try could not be sent");
     }
 
+    public static void beatingTheOpponentEndsTheDuel(GameTestHelper helper) {
+        ServerPlayer winner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer loser = helper.makeMockServerPlayerInLevel();
+        WizardStatsHelper.startDuel(winner, loser);
+
+        loser.die(loser.damageSources().magic());
+
+        assertDuelOver(helper, winner, loser);
+        leave(winner);
+        leave(loser);
+    }
+
+    public static void leavingEndsTheDuel(GameTestHelper helper) {
+        ServerPlayer winner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer leaver = helper.makeMockServerPlayerInLevel();
+        WizardStatsHelper.startDuel(leaver, winner);
+
+        leave(leaver);
+
+        assertDuelOver(helper, winner, leaver);
+        CompoundTag saved = helper.getLevel().getServer().getPlayerList().load(leaver).orElseThrow();
+        helper.assertValueEqual(saved.getCompound(HarryPotterMod.MODID).getCompound("wizard_stats").getInt("duelsLost"),
+                1, "saved duels lost after leaving");
+        leave(winner);
+    }
+
+    public static void duelSurvivesLeavingTheEnd(GameTestHelper helper, ServerPlayer player, ServerPlayer returned) {
+        WizardStatsHelper.startDuel(player, helper.makeMockServerPlayerInLevel());
+        ServerPlayer opponent = helper.getLevel().getServer().getPlayerList()
+                .getPlayer(WizardStatsHelper.getStats(player).getDuelOpponent());
+
+        returned.restoreFrom(player, true);
+
+        helper.assertTrue(WizardStatsHelper.isInDuel(returned), "Leaving the End dropped one side of the duel");
+        leave(opponent);
+    }
+
+    public static void spellsAndMagicKillsCount(GameTestHelper helper, ServerPlayer player, ServerPlayer rejoined) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "stupefy");
+        player.setXRot(-90);
+        useWand(helper, player);
+        WizardStatsCapability stats = WizardStatsHelper.getStats(player);
+        helper.assertValueEqual(stats.getSpellsCast(), 0, "spells cast after a failed cast");
+
+        player.setXRot(0);
+        Husk target = spawnTarget(helper);
+        target.setHealth(1);
+        useWand(helper, player);
+        helper.assertValueEqual(stats.getSpellsCast(), 1, "spells cast");
+        helper.assertValueEqual(stats.getSpellMastery("stupefy"), 1, "Stupefy uses");
+        helper.assertValueEqual(stats.getKillsWithMagic(), 1, "magic kills");
+        clearArea(helper, target);
+
+        rejoined.load(player.saveWithoutId(new CompoundTag()));
+        WizardStatsCapability loaded = WizardStatsHelper.getStats(rejoined);
+        helper.assertValueEqual(loaded.getSpellsCast(), 1, "spells cast after rejoining");
+        helper.assertValueEqual(loaded.getKillsWithMagic(), 1, "magic kills after rejoining");
+        player.restoreFrom(rejoined, false);
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills after death");
+    }
+
+    public static void killingCurseIsARealDeath(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "avada_kedavra");
+        Husk target = spawnTarget(helper);
+        target.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+        target.setDropChance(EquipmentSlot.MAINHAND, 2);
+        AvadaKedavraEntity curse = new AvadaKedavraEntity(helper.getLevel(), player);
+        curse.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
+        curse.shoot(0, 0, 1, 1.5f, 0);
+        for (int tick = 0; tick < 10 && !curse.isRemoved(); tick++) {
+            curse.tick();
+        }
+
+        helper.assertTrue(target.isDeadOrDying(), "The killing curse did not kill");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills");
+        helper.assertFalse(helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(),
+                item -> item.getItem().is(Items.STICK)).isEmpty(), "The target died without dropping its items");
+        clearArea(helper, target);
+    }
+
     private static <T> void assertRegistered(GameTestHelper helper, Registry<T> registry,
                                              RegistrationProvider<T> provider, int expected) {
         helper.assertValueEqual(provider.getEntries().size(), expected,
@@ -515,6 +599,21 @@ public final class GameTestChecks {
         helper.getLevel().getEntitiesOfClass(Entity.class, helper.getBounds(), entity -> !(entity instanceof Player))
                 .forEach(Entity::discard);
         BlockPos.betweenClosed(0, 1, 0, 7, 7, 7).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.AIR));
+    }
+
+    private static void assertDuelOver(GameTestHelper helper, ServerPlayer winner, ServerPlayer loser) {
+        helper.assertFalse(WizardStatsHelper.isInDuel(winner), "The winner is still in a duel");
+        helper.assertFalse(WizardStatsHelper.isInDuel(loser), "The loser is still in a duel");
+        helper.assertValueEqual(WizardStatsHelper.getDuelsWon(winner), 1, "duels won by the winner");
+        helper.assertValueEqual(WizardStatsHelper.getDuelsLost(winner), 0, "duels lost by the winner");
+        helper.assertValueEqual(WizardStatsHelper.getDuelsWon(loser), 0, "duels won by the loser");
+        helper.assertValueEqual(WizardStatsHelper.getDuelsLost(loser), 1, "duels lost by the loser");
+    }
+
+    private static void leave(ServerPlayer player) {
+        if (player.server.getPlayerList().getPlayer(player.getUUID()) == player) {
+            player.server.getPlayerList().remove(player);
+        }
     }
 
     private static void assertSynced(GameTestHelper helper, ServerPlayer player, ServerPlayer screen, int packets,

@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 public class PlayerJoinHandler {
     public static void onPlayerLogin(ServerPlayer player) {
         WizardData data = WizardData.get(player);
+        data.getStats().endDuel();
         LumosSpell.syncLumosStateFromData(player);
         HarryPotterMod.LOGGER.debug("Synced Lumos state for joining player: {}", player.getName().getString());
         giveStarterKit(player, data);

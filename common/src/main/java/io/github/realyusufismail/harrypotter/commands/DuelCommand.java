@@ -98,6 +98,11 @@ public class DuelCommand {
             return 0;
         }
 
+        if (WizardStatsHelper.isInDuel(accepter) || WizardStatsHelper.isInDuel(challenger)) {
+            accepter.sendSystemMessage(Component.literal("§cOne of you is already in a duel!"));
+            return 0;
+        }
+
         // Start the duel!
         WizardStatsHelper.startDuel(challenger, accepter);
 
@@ -156,55 +161,44 @@ public class DuelCommand {
             return 0;
         }
 
-        UUID opponentUUID = WizardStatsHelper.getStats(forfeiter).getDuelOpponent();
-        ServerPlayer opponent = forfeiter.getServer().getPlayerList().getPlayer(opponentUUID);
-
-        // Record loss for forfeiter
-        WizardStatsHelper.recordDuelLoss(forfeiter);
-        WizardStatsHelper.endDuel(forfeiter);
-
-        forfeiter.sendSystemMessage(Component.literal("§c⚔ You forfeited the duel! ⚔"));
-
-        // Record win for opponent if online
-        if (opponent != null) {
-            WizardStatsHelper.recordDuelWin(opponent);
-            WizardStatsHelper.endDuel(opponent);
-            opponent.sendSystemMessage(Component.literal("§a⚔ " + forfeiter.getName().getString() + " forfeited! You win! ⚔"));
-        }
-
+        loseDuel(forfeiter, "§c⚔ You forfeited the duel! ⚔",
+                "§a⚔ " + forfeiter.getName().getString() + " forfeited! You win! ⚔");
         return 1;
     }
 
-    /**
-     * Called when a player defeats another player during a duel.
-     * Should be called from combat event handlers.
-     */
-    public static void onPlayerDefeated(ServerPlayer winner, ServerPlayer loser) {
-        if (!WizardStatsHelper.isInDuel(winner) || !WizardStatsHelper.isInDuel(loser)) {
-            return;
+    public static void onPlayerDeath(ServerPlayer player) {
+        if (WizardStatsHelper.isInDuel(player)) {
+            loseDuel(player, "§c⚔ §4DEFEAT! §cYou lost the duel! ⚔",
+                    "§a⚔ §2VICTORY! §aYou defeated " + player.getName().getString() + "! ⚔");
         }
-
-        // Verify they were dueling each other
-        if (!WizardStatsHelper.getStats(winner).getDuelOpponent().equals(loser.getUUID())) {
-            return;
-        }
-
-        // Record results
-        WizardStatsHelper.recordDuelWin(winner);
-        WizardStatsHelper.recordDuelLoss(loser);
-        WizardStatsHelper.endDuel(winner);
-        WizardStatsHelper.endDuel(loser);
-
-        // Announce
-        winner.sendSystemMessage(Component.literal("§a⚔ §2VICTORY! §aYou defeated " + loser.getName().getString() + "! ⚔"));
-        loser.sendSystemMessage(Component.literal("§c⚔ §4DEFEAT! §cYou were defeated by " + winner.getName().getString() + "! ⚔"));
     }
 
-    /**
-     * Clean up pending duels for disconnected players
-     */
-    public static void onPlayerDisconnect(UUID playerUUID) {
-        pendingDuels.remove(playerUUID);
-        pendingDuels.values().removeIf(uuid -> uuid.equals(playerUUID));
+    public static void onPlayerLeave(ServerPlayer player) {
+        pendingDuels.remove(player.getUUID());
+        pendingDuels.values().removeIf(player.getUUID()::equals);
+        if (!WizardStatsHelper.isInDuel(player)) {
+            return;
+        }
+        if (player.server.isRunning()) {
+            loseDuel(player, "§c⚔ You left the duel! ⚔",
+                    "§a⚔ " + player.getName().getString() + " left! You win! ⚔");
+        } else {
+            WizardStatsHelper.endDuel(player);
+        }
+    }
+
+    private static void loseDuel(ServerPlayer loser, String loserMessage, String winnerMessage) {
+        ServerPlayer winner = loser.server.getPlayerList()
+                .getPlayer(WizardStatsHelper.getStats(loser).getDuelOpponent());
+
+        WizardStatsHelper.recordDuelLoss(loser);
+        WizardStatsHelper.endDuel(loser);
+        loser.sendSystemMessage(Component.literal(loserMessage));
+
+        if (winner != null && loser.getUUID().equals(WizardStatsHelper.getStats(winner).getDuelOpponent())) {
+            WizardStatsHelper.recordDuelWin(winner);
+            WizardStatsHelper.endDuel(winner);
+            winner.sendSystemMessage(Component.literal(winnerMessage));
+        }
     }
 }

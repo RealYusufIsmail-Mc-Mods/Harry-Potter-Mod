@@ -168,6 +168,36 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void beatingTheOpponentEndsTheDuel(GameTestHelper helper) {
+        GameTestChecks.beatingTheOpponentEndsTheDuel(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void leavingEndsTheDuel(GameTestHelper helper) {
+        GameTestChecks.leavingEndsTheDuel(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void duelSurvivesLeavingTheEnd(GameTestHelper helper) {
+        GameTestChecks.duelSurvivesLeavingTheEnd(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellsAndMagicKillsCount(GameTestHelper helper) {
+        GameTestChecks.spellsAndMagicKillsCount(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void killingCurseIsARealDeath(GameTestHelper helper) {
+        GameTestChecks.killingCurseIsARealDeath(helper, player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

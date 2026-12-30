@@ -55,7 +55,7 @@ public class SectumsempraSpell extends Spell {
         }
 
         // Deal initial slashing damage
-        target.hurt(level.damageSources().magic(), INITIAL_DAMAGE * power);
+        hurt(player, target, level.damageSources().magic(), INITIAL_DAMAGE * power);
 
         // Apply bleeding effect (using Wither as damage-over-time)
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(

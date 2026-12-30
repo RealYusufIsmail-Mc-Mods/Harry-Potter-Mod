@@ -3,6 +3,7 @@ package io.github.realyusufismail.harrypotter.items;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -11,7 +12,6 @@ import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.util.ClientAccess;
 import io.github.realyusufismail.harrypotter.util.PlayerDataHelper;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -107,6 +107,7 @@ public class WandItem extends Item {
         }
 
         ManaHelper.consumeMana(player, spell.getManaCost());
+        WizardStatsHelper.recordSpellCast(player, spell.getName());
         SpellCooldowns.start(player.getUUID(), spell, gameTime);
         stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
 
