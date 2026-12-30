@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Dedicated servers no longer crash while loading the mod
+- `/spell learn`, `/spell forget` and `/spell clear` now need operator rights
+- `/spell clear` really clears your spells
+- The wandmaker talks to every player, not only the first one to arrive
+- The mod no longer breaks the village tag or replaces the plains village houses
 
 ## [0.0.5.1] - 02/02/2026
 

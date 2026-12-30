@@ -92,6 +92,30 @@ public class ForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void villageTagLoads(GameTestHelper helper) {
+        GameTestChecks.villageTagLoads(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellCommandNeedsOperator(GameTestHelper helper) {
+        GameTestChecks.spellCommandNeedsOperator(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void clearedSpellsStayCleared(GameTestHelper helper) {
+        GameTestChecks.clearedSpellsStayCleared(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandmakerTalksToEachPlayer(GameTestHelper helper) {
+        GameTestChecks.wandmakerTalksToEachPlayer(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         GameProfile profile = new GameProfile(UUID.randomUUID(), "wizard");

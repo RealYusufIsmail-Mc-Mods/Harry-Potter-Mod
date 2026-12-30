@@ -11,7 +11,10 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Handles interactions with custom villagers like Mr. Ollivander.
@@ -19,20 +22,23 @@ import java.util.List;
  */
 public class VillagerInteractionHandler {
 
-    // Track if dialogue was just shown to prevent immediate trading
-    private static long lastDialogueTime = 0;
+    private static final Map<UUID, Long> LAST_DIALOGUE = new HashMap<>();
 
-    public static void onEntityInteract(Player interactor, Level level, Entity target) {
+    public static void onPlayerLogout(UUID player) {
+        LAST_DIALOGUE.remove(player);
+    }
+
+    public static boolean onEntityInteract(Player interactor, Level level, Entity target) {
         if (level.isClientSide()) {
-            return;
+            return false;
         }
 
         if (!(target instanceof Villager villager)) {
-            return;
+            return false;
         }
 
         if (!(interactor instanceof ServerPlayer player)) {
-            return;
+            return false;
         }
 
         // Check if the villager is a Wandmaker
@@ -40,9 +46,10 @@ public class VillagerInteractionHandler {
 
             // Check if dialogue was recently shown (prevent spam)
             long currentTime = System.currentTimeMillis();
-            if (currentTime - lastDialogueTime < 3000) {
+            Long lastDialogueTime = LAST_DIALOGUE.get(player.getUUID());
+            if (lastDialogueTime != null && currentTime - lastDialogueTime < 3000) {
                 // Allow trading if dialogue was shown in last 3 seconds
-                return;
+                return false;
             }
 
             // Get and send dialogue
@@ -53,10 +60,12 @@ public class VillagerInteractionHandler {
                 player.sendSystemMessage(message);
             }
 
-            lastDialogueTime = currentTime;
+            LAST_DIALOGUE.put(player.getUUID(), currentTime);
 
             // Don't cancel event - let trading proceed after dialogue
+            return true;
         }
+        return false;
     }
 }
 

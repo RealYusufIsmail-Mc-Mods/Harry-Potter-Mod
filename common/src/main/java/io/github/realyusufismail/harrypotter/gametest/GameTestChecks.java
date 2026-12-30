@@ -2,6 +2,8 @@ package io.github.realyusufismail.harrypotter.gametest;
 
 import com.google.gson.JsonObject;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
+import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
@@ -11,25 +13,34 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePiece
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
+import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
+import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
@@ -181,6 +192,56 @@ public final class GameTestChecks {
         }
     }
 
+    public static void villageTagLoads(GameTestHelper helper) {
+        var villages = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE)
+                .getTag(StructureTags.VILLAGE);
+        helper.assertTrue(villages.isPresent(), "The village tag did not load");
+        for (var village : List.of(BuiltinStructures.VILLAGE_PLAINS, BuiltinStructures.VILLAGE_DESERT,
+                BuiltinStructures.VILLAGE_SAVANNA, BuiltinStructures.VILLAGE_SNOWY, BuiltinStructures.VILLAGE_TAIGA)) {
+            helper.assertTrue(villages.get().stream().anyMatch(holder -> holder.is(village)),
+                    village.location() + " is not in the village tag");
+        }
+    }
+
+    public static void spellCommandNeedsOperator(GameTestHelper helper, ServerPlayer player) {
+        var spell = helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("spell");
+        CommandSourceStack everyone = player.createCommandSourceStack().withPermission(0);
+        CommandSourceStack operator = player.createCommandSourceStack().withPermission(2);
+        for (String name : List.of("learn", "forget", "clear", "give")) {
+            helper.assertFalse(spell.getChild(name).canUse(everyone), "Anyone can use /spell " + name);
+            helper.assertTrue(spell.getChild(name).canUse(operator), "Operators can't use /spell " + name);
+        }
+        helper.assertTrue(spell.canUse(everyone) && spell.getChild("list").canUse(everyone),
+                "/spell list is not open to everyone");
+    }
+
+    public static void clearedSpellsStayCleared(GameTestHelper helper, ServerPlayer player, ServerPlayer rejoined) {
+        SpellKnowledgeCapability spells = WizardData.get(player).getSpellKnowledge();
+        spells.learnSpell("lumos");
+        spells.learnSpell("accio");
+
+        SpellKnowledgeHelper.clearAllSpells(player);
+        helper.assertTrue(spells.getKnownSpells().isEmpty(), "Spells are still known after clearing");
+
+        rejoined.load(player.saveWithoutId(new CompoundTag()));
+        helper.assertTrue(WizardData.get(rejoined).getSpellKnowledge().getKnownSpells().isEmpty(),
+                "Cleared spells came back after rejoining");
+    }
+
+    public static void wandmakerTalksToEachPlayer(GameTestHelper helper, ServerPlayer first, ServerPlayer second) {
+        Villager wandmaker = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        wandmaker.setVillagerData(wandmaker.getVillagerData().setProfession(HarryPotterVillagers.WANDMAKER.get()));
+
+        helper.assertTrue(talk(helper, first, wandmaker), "The wandmaker ignored the first player");
+        helper.assertTrue(talk(helper, second, wandmaker), "The wandmaker ignored the second player");
+        helper.assertFalse(talk(helper, first, wandmaker), "The wandmaker repeated themselves straight away");
+
+        PlayerLogoutHandler.onPlayerLogout(first);
+        helper.assertTrue(talk(helper, first, wandmaker), "The timer was kept after the player left");
+        PlayerLogoutHandler.onPlayerLogout(first);
+        PlayerLogoutHandler.onPlayerLogout(second);
+    }
+
     private static <T> void assertRegistered(GameTestHelper helper, Registry<T> registry,
                                              RegistrationProvider<T> provider, int expected) {
         helper.assertValueEqual(provider.getEntries().size(), expected,
@@ -202,6 +263,10 @@ public final class GameTestChecks {
     private static InteractionResult useWand(GameTestHelper helper, ServerPlayer player) {
         ItemStack wand = player.getItemInHand(InteractionHand.MAIN_HAND);
         return wand.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult();
+    }
+
+    private static boolean talk(GameTestHelper helper, ServerPlayer player, Villager villager) {
+        return VillagerInteractionHandler.onEntityInteract(player, helper.getLevel(), villager);
     }
 
     private static int count(ServerPlayer player, Item item) {

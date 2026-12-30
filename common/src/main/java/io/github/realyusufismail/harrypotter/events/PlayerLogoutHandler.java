@@ -8,6 +8,7 @@ public class PlayerLogoutHandler {
     public static void onPlayerLogout(ServerPlayer player) {
         LumosSpell.removeAllPlayerLights(player.getUUID(), player.level());
         ManaRegenHandler.cleanupPlayer(player.getUUID());
+        VillagerInteractionHandler.onPlayerLogout(player.getUUID());
         HarryPotterMod.LOGGER.debug("Cleaned up data for player: {}", player.getName().getString());
     }
 }
