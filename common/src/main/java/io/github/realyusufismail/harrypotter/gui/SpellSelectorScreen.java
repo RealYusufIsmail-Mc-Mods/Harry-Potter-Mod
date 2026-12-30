@@ -8,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -77,15 +78,19 @@ public class SpellSelectorScreen extends Screen {
         }
 
         int buttonWidth = Math.min((this.width - SPELL_SLOT_WIDTH) / 2 - 8, 110);
-        addRenderableWidget(Button.builder(wandLightLabel(), button -> {
+        Button wandLight = Button.builder(Component.empty(), button -> {
             WandLight.cycleMode();
-            button.setMessage(wandLightLabel());
-        }).bounds(this.width - buttonWidth - 4, this.height - 24, buttonWidth, 20).build());
+            labelWandLight(button);
+        }).bounds(this.width - buttonWidth - 4, this.height - 24, buttonWidth, 20).build();
+        labelWandLight(wandLight);
+        addRenderableWidget(wandLight);
     }
 
-    private static Component wandLightLabel() {
-        return Component.translatable("gui.harrypottermod.wand_light",
-                Component.translatable("gui.harrypottermod.wand_light." + WandLight.mode().id()));
+    private void labelWandLight(Button button) {
+        Component mode = Component.translatable("gui.harrypottermod.wand_light." + WandLight.mode().id());
+        Component label = Component.translatable("gui.harrypottermod.wand_light", mode);
+        button.setMessage(this.font.width(label) + 8 <= button.getWidth() ? label : mode);
+        button.setTooltip(Tooltip.create(label));
     }
 
     @Override

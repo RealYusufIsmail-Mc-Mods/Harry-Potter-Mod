@@ -8,6 +8,7 @@ import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 
+import io.github.realyusufismail.harrypotter.util.ClientAccess;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -168,7 +169,9 @@ public class LumosSpell extends Spell {
         if (level.isClientSide) {
             boolean leftArm = (player.getMainHandItem().getItem() instanceof WandItem)
                     == (player.getMainArm() == HumanoidArm.LEFT);
-            Vec3 tip = WandTip.firstPerson(player.getEyePosition(), player.getYRot(), player.getXRot(), leftArm);
+            Vec3 tip = ClientAccess.firstPerson.getAsBoolean()
+                    ? WandTip.firstPerson(player.getEyePosition(), player.getYRot(), player.getXRot(), leftArm)
+                    : WandTip.thirdPerson(player.position(), player.yBodyRot, leftArm, player.isCrouching());
             for (int i = 0; i < 5; i++) {
                 level.addParticle(ParticleTypes.END_ROD,
                         tip.x + (player.getRandom().nextDouble() - 0.5) * 0.1,

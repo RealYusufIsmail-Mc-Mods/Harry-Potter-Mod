@@ -114,5 +114,6 @@ No frame took over 50 ms. `update` runs on the render thread, and lights switche
 ## Risks
 
 - **Chunk redraws can stutter** when running. Fall back to updating less often.
+- **The video setting "Chunk Builder: Fully Blocking"** redraws near sections on the main thread, so a moving light will probably stutter with it. Not measured.
 - **Optimisation mods change often.** Each needs a check before a release.
 - Minecraft's own light code changed a lot after 1.21.1, so step 2 must be redone when the mod moves version.

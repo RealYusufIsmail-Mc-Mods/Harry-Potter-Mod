@@ -188,10 +188,6 @@ class Mod:
         self.released = require(
             next((v for v, date in entries if date[:1].isdigit()), None), "a dated changelog entry"
         )
-        roadmap = read(ROOT / "docs/design/roadmap.md")
-        self.light_version = require(
-            re.search(r"^\| ([\d.]+) \|[^\n]*Lumos", roadmap, re.MULTILINE), "the Lumos row in the roadmap"
-        ).group(1)
 
     def read_java(self):
         alley = read(JAVA / "worldgen/structures/DiagonAlleyStructure.java")
@@ -436,7 +432,6 @@ def prose_lookup(mod, spell):
     karma = mod.data["karma"]
     changes = {entry["spell"]: -entry["change"] for entry in karma["changes"]}
     extra = {
-        "LIGHT_VERSION": lambda: mod.light_version,
         "KARMA_LOSS": lambda: str(changes[spell["id"]]),
         "HEALTH_LOSS": lambda: hearts(karma["healthLostPerUnforgivableCurse"]),
         "LOWEST_HEALTH": lambda: hearts(karma["minMaxHealth"]),

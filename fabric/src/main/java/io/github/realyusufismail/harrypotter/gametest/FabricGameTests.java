@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.impl.networking.PayloadTypeRegistryImpl;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -350,6 +351,12 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
         GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void packetsAreRegistered(GameTestHelper helper) {
+        GameTestChecks.packetsAreRegistered(helper, packet -> PayloadTypeRegistryImpl.PLAY_S2C.get(packet.type()) != null);
         helper.succeed();
     }
 

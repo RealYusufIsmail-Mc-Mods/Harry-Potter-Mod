@@ -76,7 +76,7 @@ Ollivander uses only these three (S). Most wands are 9 to 14 inches (S). Flexibi
 
 | Spell | In the lore | In the mod today | Change |
 |---|---|---|---|
-| Lumos | Light at the wand tip (S) | Prints a message and sparkles. No light without another mod | Real light: see [lighting.md](lighting.md) |
+| Lumos | Light at the wand tip (S) | Lights the world around the wand tip | Done: see [lighting.md](lighting.md) |
 | Nox | Puts Lumos out at once (S) | Same | Short fade |
 | Accio | Summons an object, even from far away (S) | Works | Pull along a visible arc |
 | Alohomora | Opens locks (R) | Works | None |

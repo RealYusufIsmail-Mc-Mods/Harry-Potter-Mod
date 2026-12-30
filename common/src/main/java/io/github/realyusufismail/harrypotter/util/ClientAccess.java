@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.util;
 
 import net.minecraft.world.entity.player.Player;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -9,6 +10,7 @@ public final class ClientAccess {
     public static Consumer<Player> openSpellSelector = player -> {
     };
     public static Supplier<Player> localPlayer = () -> null;
+    public static BooleanSupplier firstPerson = () -> true;
 
     private ClientAccess() {
     }

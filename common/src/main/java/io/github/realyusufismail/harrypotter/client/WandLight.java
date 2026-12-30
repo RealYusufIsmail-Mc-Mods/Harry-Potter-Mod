@@ -25,8 +25,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -37,6 +40,7 @@ public final class WandLight {
     private static final int COLOUR = 0xFFC888;
     private static final int FADE_IN_MILLIS = 300;
     private static final int FADE_OUT_MILLIS = 400;
+    private static final int MAX_LIGHTS = 16;
     private static final int FORGET_MILLIS = 2 * FADE_OUT_MILLIS;
 
     private static final Map<UUID, Light> LIGHTS = new HashMap<>();
@@ -117,12 +121,23 @@ public final class WandLight {
 
     private static void aim(DeltaTracker deltaTracker, Camera camera) {
         Set<UUID> lit = LitPlayers.get();
+        if (lit.isEmpty() && LIGHTS.isEmpty()) {
+            return;
+        }
         long now = Util.getMillis();
+        List<Player> shining = new ArrayList<>();
         for (UUID id : lit) {
             Player player = level.getPlayerByUUID(id);
             if (player != null && wandHand(player) != null) {
-                LIGHTS.computeIfAbsent(id, key -> new Light());
+                shining.add(player);
             }
+        }
+        if (shining.size() > MAX_LIGHTS) {
+            shining.sort(Comparator.comparingDouble(player -> player.distanceToSqr(camera.getPosition())));
+            shining.subList(MAX_LIGHTS, shining.size()).clear();
+        }
+        for (Player player : shining) {
+            LIGHTS.computeIfAbsent(player.getUUID(), key -> new Light());
         }
 
         Iterator<Map.Entry<UUID, Light>> lights = LIGHTS.entrySet().iterator();
@@ -130,7 +145,7 @@ public final class WandLight {
             Map.Entry<UUID, Light> entry = lights.next();
             Light light = entry.getValue();
             Player player = level.getPlayerByUUID(entry.getKey());
-            InteractionHand hand = player != null && lit.contains(entry.getKey()) ? wandHand(player) : null;
+            InteractionHand hand = shining.contains(player) ? wandHand(player) : null;
             if (hand != null) {
                 HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
                 light.leftArm = arm == HumanoidArm.LEFT;

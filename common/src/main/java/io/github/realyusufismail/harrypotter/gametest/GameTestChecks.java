@@ -1352,6 +1352,13 @@ public final class GameTestChecks {
         return decoded;
     }
 
+    public static void packetsAreRegistered(GameTestHelper helper, Predicate<CustomPacketPayload> registered) {
+        for (CustomPacketPayload packet : List.of(new SyncManaPacket(1, 1), new SyncSelectedSpellPacket("lumos"),
+                new SyncSpellKnowledgePacket(Set.of()), new SpellCastPacket("lumos"), new LumosPacket(List.of()))) {
+            helper.assertTrue(registered.test(packet), packet.type().id() + " is not registered");
+        }
+    }
+
     public static void lumosIsSentToEveryone(GameTestHelper helper) {
         try (LumosPackets packets = new LumosPackets(helper)) {
             ServerPlayer caster = helper.makeMockServerPlayerInLevel();
@@ -1365,8 +1372,14 @@ public final class GameTestChecks {
             helper.assertTrue(data.getMana().hasLumosActive(), "Lumos was not saved");
 
             useWand(helper, caster);
+            helper.assertTrue(LumosSpell.hasActiveLumos(caster), "Holding right click turned Lumos off");
+
+            SpellCooldowns.clear(caster.getUUID());
+            useWand(helper, caster);
             packets.assertLit(helper, observer, caster, false, "casting Lumos again");
             helper.assertFalse(data.getMana().hasLumosActive(), "Lumos stayed saved after toggling off");
+            useWand(helper, caster);
+            helper.assertFalse(LumosSpell.hasActiveLumos(caster), "Holding right click turned Lumos on again");
 
             SpellCooldowns.clear(caster.getUUID());
             useWand(helper, caster);

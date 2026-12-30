@@ -1,5 +1,8 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import io.github.realyusufismail.harrypotter.network.ForgePackets;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -354,6 +357,17 @@ public class ForgeGameTests {
     @GameTest(template = EMPTY)
     public static void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
         GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void packetsAreRegistered(GameTestHelper helper) {
+        GameTestChecks.packetsAreRegistered(helper, packet -> {
+            RegistryFriendlyByteBuf buffer =
+                    new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+            ForgePackets.CHANNEL.encode(buffer, packet);
+            return buffer.readableBytes() > 0;
+        });
         helper.succeed();
     }
 

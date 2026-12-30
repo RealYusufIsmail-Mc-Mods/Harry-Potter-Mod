@@ -1,5 +1,7 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.PacketFlow;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -13,6 +15,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.UUID;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 @GameTestHolder(HarryPotterMod.MODID)
 @PrefixGameTestTemplate(false)
@@ -350,6 +353,13 @@ public class NeoForgeGameTests {
     @GameTest(template = EMPTY)
     public static void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
         GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void packetsAreRegistered(GameTestHelper helper) {
+        GameTestChecks.packetsAreRegistered(helper, packet -> NetworkRegistry.getCodec(
+                packet.type().id(), ConnectionProtocol.PLAY, PacketFlow.CLIENTBOUND) != null);
         helper.succeed();
     }
 
