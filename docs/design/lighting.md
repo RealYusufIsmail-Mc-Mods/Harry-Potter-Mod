@@ -145,7 +145,7 @@ No frame took over 50 ms. `update` runs on the render thread, and lights switche
 | 8 lights | 90 | 9.1 ms | 24.6 ms | 31.2 ms | 77 ms |
 | 8 lit players casting Stupefy twice a second, and 2 Maxima balls | 92 | 9.5 ms | 24.0 ms | 29.3 ms | 36 ms |
 
-The colour pass is most of that cost, because every pixel near the lights adds up all of them. Copying fields to the graphics card and restoring GL state cost nothing that could be measured. Slower graphics cards aren't measured.
+The colour pass is most of that cost, because every pixel near the lights adds up all of them. A pass over the whole screen without any lights costs about 1 ms. Copying fields to the graphics card and restoring GL state cost nothing that could be measured on their own. Slower graphics cards aren't measured.
 
 ## With other mods
 
