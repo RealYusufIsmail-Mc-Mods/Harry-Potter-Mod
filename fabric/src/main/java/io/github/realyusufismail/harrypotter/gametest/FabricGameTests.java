@@ -1,9 +1,12 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.impl.networking.PayloadTypeRegistryImpl;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -348,6 +351,79 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
         GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void packetsAreRegistered(GameTestHelper helper) {
+        GameTestChecks.packetsAreRegistered(helper, packet -> PayloadTypeRegistryImpl.PLAY_S2C.get(packet.type()) != null);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lumosIsSentToEveryone(GameTestHelper helper) {
+        GameTestChecks.lumosIsSentToEveryone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lumosIsSentToAJoiner(GameTestHelper helper) {
+        GameTestChecks.lumosIsSentToAJoiner(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void savedLumosComesBackOnJoin(GameTestHelper helper) {
+        GameTestChecks.savedLumosComesBackOnJoin(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lumosEndsAtDeath(GameTestHelper helper) {
+        GameTestChecks.lumosEndsAtDeath(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lumosEndsAtLogout(GameTestHelper helper) {
+        GameTestChecks.lumosEndsAtLogout(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void lumosSurvivesADimensionChange(GameTestHelper helper) {
+        GameTestChecks.lumosSurvivesADimensionChange(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lumosPacketKeepsItsList(GameTestHelper helper) {
+        GameTestChecks.lumosPacketKeepsItsList(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandTipSitsAtTheHand(GameTestHelper helper) {
+        GameTestChecks.wandTipSitsAtTheHand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandLightSettingIsKept(GameTestHelper helper) {
+        GameTestChecks.wandLightSettingIsKept(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void unloadingALevelKeepsLumos(GameTestHelper helper) {
+        GameTestChecks.unloadingALevelKeepsLumos(helper, player(helper),
+                () -> ServerWorldEvents.UNLOAD.invoker().onWorldUnload(helper.getLevel().getServer(), helper.getLevel()));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void stoppingTheServerTurnsLumosOff(GameTestHelper helper) {
+        GameTestChecks.stoppingTheServerTurnsLumosOff(helper, player(helper),
+                () -> ServerLifecycleEvents.SERVER_STOPPED.invoker().onServerStopped(helper.getLevel().getServer()));
         helper.succeed();
     }
 

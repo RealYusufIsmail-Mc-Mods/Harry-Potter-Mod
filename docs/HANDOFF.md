@@ -9,14 +9,15 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 - All the 0.0.6 bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. None of it has been seen in game.
 - The player wiki is built from the mod's files (#28, `docs/wiki.md`). It isn't online.
 - The Phoenix Wand is the first 3D wand (#31, `docs/wands.md`). The user has to see it before the other six (#32) start.
+- Lumos and Nox make real light with our own engine (#35, `docs/design/lighting.md`). The issue stays open until the user has tried it.
 
 ## Next
 
 1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0. Lumos and Nox (#35), on the light core. The other wands (#32) wait for the user's answer on #31.
+3. 0.1.0. Sodium and Iris (#36), then LambDynamicLights removed (#37). The other wands (#32) wait for the user's answer on #31.
 
-Waiting for the user: licence and sound sources (#24), public or private repo (#27), and whether they like the Phoenix Wand (#31).
+Waiting for the user: licence and sound sources (#24), public or private repo (#27), whether they like the Phoenix Wand (#31), and Lumos in play (#35).
 
 ## Decisions
 
@@ -43,9 +44,17 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - How wand power feels in play: the Basic Wand halves spells and the Elder Wand triples them.
 - A shipped jar on a real server, on each loader. The GameTests only run the development setup.
 - A world from 0.0.5.1 still has its mana, spells and karma.
-- Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
+- Lumos between two real players: each sees the other's light, also after joining late, and Nox fades it for both.
 
 ## Done (newest first)
+
+### 30 December 2026: Lumos and Nox make real light (#35)
+
+- The server keeps the list of lit players and sends all of it in `LumosPacket`, on every change and to anyone who joins. The client draws the light through mixins in `LevelRenderer` and `EntityRenderer`.
+- Holding right click no longer switches Lumos on and off. The spell selector has a Wand light button: Smooth, Fast or Off.
+- An independent review is closed. Left as it is: the packet holds at most 1,024 lit players, and only the 16 nearest are drawn.
+- Checked: 68 GameTests on each loader, `build`, `runData`, the wiki links, and pictures from a real client on each loader. Fabric also went through the Nether, a death and rejoining. With 8 lights it ran at 160 frames a second or more on this Mac.
+- Not checked: two real players, a shipped jar, and Sodium or Iris (#36).
 
 ### 30 December 2026: the light core (#34)
 

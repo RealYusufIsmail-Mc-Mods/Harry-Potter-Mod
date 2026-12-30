@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class PlayerLogoutHandler {
     public static void onPlayerLogout(ServerPlayer player) {
-        LumosSpell.removeAllPlayerLights(player.getUUID(), player.level());
+        LumosSpell.removeAllPlayerLights(player);
         ManaRegenHandler.cleanupPlayer(player.getUUID());
         SpellCooldowns.clear(player.getUUID());
         SpellAfterEffects.clear(player.getUUID());

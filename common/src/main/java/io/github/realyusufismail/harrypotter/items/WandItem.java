@@ -72,11 +72,14 @@ public class WandItem extends Item {
         // Normal Right-Click: Cast selected spell
         String selectedSpellId = SelectedSpellHelper.getSelectedSpell(player);
 
-        // Special handling for Lumos toggle
-        if ("lumos".equals(selectedSpellId) && LumosSpell.hasActiveLumos(player)) {
-            // Turn off Lumos if it's already active
-            LumosSpell.removeLumos(player, level);
-            return InteractionResultHolder.success(stack);
+        if ("lumos".equals(selectedSpellId)) {
+            if (SpellCooldowns.isHeld(player.getUUID(), level.getGameTime())) {
+                return InteractionResultHolder.fail(stack);
+            }
+            if (LumosSpell.hasActiveLumos(player)) {
+                LumosSpell.removeLumos(player, level);
+                return InteractionResultHolder.success(stack);
+            }
         }
 
         Spell spell = SpellRegistry.getSpell(selectedSpellId).orElse(null);

@@ -1,5 +1,11 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import io.github.realyusufismail.harrypotter.network.ForgePackets;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.common.MinecraftForge;
 import com.mojang.authlib.GameProfile;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -351,6 +357,84 @@ public class ForgeGameTests {
     @GameTest(template = EMPTY)
     public static void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
         GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void packetsAreRegistered(GameTestHelper helper) {
+        GameTestChecks.packetsAreRegistered(helper, packet -> {
+            RegistryFriendlyByteBuf buffer =
+                    new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+            ForgePackets.CHANNEL.encode(buffer, packet);
+            return buffer.readableBytes() > 0;
+        });
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosIsSentToEveryone(GameTestHelper helper) {
+        GameTestChecks.lumosIsSentToEveryone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosIsSentToAJoiner(GameTestHelper helper) {
+        GameTestChecks.lumosIsSentToAJoiner(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void savedLumosComesBackOnJoin(GameTestHelper helper) {
+        GameTestChecks.savedLumosComesBackOnJoin(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosEndsAtDeath(GameTestHelper helper) {
+        GameTestChecks.lumosEndsAtDeath(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosEndsAtLogout(GameTestHelper helper) {
+        GameTestChecks.lumosEndsAtLogout(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosSurvivesADimensionChange(GameTestHelper helper) {
+        GameTestChecks.lumosSurvivesADimensionChange(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosPacketKeepsItsList(GameTestHelper helper) {
+        GameTestChecks.lumosPacketKeepsItsList(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandTipSitsAtTheHand(GameTestHelper helper) {
+        GameTestChecks.wandTipSitsAtTheHand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandLightSettingIsKept(GameTestHelper helper) {
+        GameTestChecks.wandLightSettingIsKept(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unloadingALevelKeepsLumos(GameTestHelper helper) {
+        GameTestChecks.unloadingALevelKeepsLumos(helper, player(helper),
+                () -> MinecraftForge.EVENT_BUS.post(new LevelEvent.Unload(helper.getLevel())));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void stoppingTheServerTurnsLumosOff(GameTestHelper helper) {
+        GameTestChecks.stoppingTheServerTurnsLumosOff(helper, player(helper),
+                () -> MinecraftForge.EVENT_BUS.post(new ServerStoppedEvent(helper.getLevel().getServer())));
         helper.succeed();
     }
 

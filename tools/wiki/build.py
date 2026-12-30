@@ -188,10 +188,6 @@ class Mod:
         self.released = require(
             next((v for v, date in entries if date[:1].isdigit()), None), "a dated changelog entry"
         )
-        roadmap = read(ROOT / "docs/design/roadmap.md")
-        self.light_version = require(
-            re.search(r"^\| ([\d.]+) \|[^\n]*Lumos", roadmap, re.MULTILINE), "the Lumos row in the roadmap"
-        ).group(1)
 
     def read_java(self):
         alley = read(JAVA / "worldgen/structures/DiagonAlleyStructure.java")
@@ -436,7 +432,6 @@ def prose_lookup(mod, spell):
     karma = mod.data["karma"]
     changes = {entry["spell"]: -entry["change"] for entry in karma["changes"]}
     extra = {
-        "LIGHT_VERSION": lambda: mod.light_version,
         "KARMA_LOSS": lambda: str(changes[spell["id"]]),
         "HEALTH_LOSS": lambda: hearts(karma["healthLostPerUnforgivableCurse"]),
         "LOWEST_HEALTH": lambda: hearts(karma["minMaxHealth"]),
@@ -740,7 +735,7 @@ def getting_started_page(mod):
 <h2 id="install">Install</h2>
 <p>You need Minecraft {esc(props['minecraft_version'])} and one of these. The <a href="{CURSEFORGE}">download is on CurseForge</a>.</p>
 {table(["Loader", "Built with", "Also needs"], loaders, f"Version {esc(mod.version)}")}
-<p>LambDynamicLights is optional, on Fabric and NeoForge. The mod is built against version {esc(lights)}. With it, a held wand lights the world around you.</p>
+<p>LambDynamicLights is optional, on Fabric and NeoForge. The mod is built against version {esc(lights)}. With it, a held wand glows all the time, even with Lumos off.</p>
 <h2 id="start">What you start with</h2>
 <ul class="plain">{items}</ul>
 <p>You also know {spells}, and {mod.spell_name(starter['selectedSpell'])} is already selected.</p>

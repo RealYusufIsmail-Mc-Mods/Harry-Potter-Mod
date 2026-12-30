@@ -1,9 +1,10 @@
 {
   "lumos": [
-    "Lights the tip of your wand. That is all it does for now: it does not light up the world around you.",
-    "To turn it off, right-click again with Lumos selected, or cast Nox.",
-    "On Fabric and NeoForge with LambDynamicLights installed, a held wand glows whether Lumos is on or off.",
-    "Real light from Lumos is planned for version {LIGHT_VERSION}."
+    "Lights up the dark from the tip of your wand. The light follows your wand, stops at walls, and other players see it.",
+    "It shines while you hold a wand, in either hand. To turn it off, right-click again with Lumos selected, or cast Nox. Dying turns it off too.",
+    "The light is only for your eyes: monsters can still spawn in it.",
+    "In the spell selector, the Wand light button picks Smooth, Fast or Off. Fast redraws less often. The setting is yours alone.",
+    "On Fabric and NeoForge with LambDynamicLights installed, a held wand also glows whether Lumos is on or off."
   ],
   "nox": [
     "Turns Lumos off.",

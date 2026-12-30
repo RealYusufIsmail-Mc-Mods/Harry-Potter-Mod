@@ -27,10 +27,13 @@ import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerTickHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
+import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.light.LevelLightSpace;
 import io.github.realyusufismail.harrypotter.light.LightEngine;
+import io.github.realyusufismail.harrypotter.light.LightMode;
 import io.github.realyusufismail.harrypotter.light.LightSource;
 import io.github.realyusufismail.harrypotter.light.LightSpace;
+import io.github.realyusufismail.harrypotter.light.WandTip;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
@@ -45,6 +48,7 @@ import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure;
 import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import io.github.realyusufismail.harrypotter.commands.DiagonAlleyCommand;
 import net.minecraft.commands.CommandSourceStack;
@@ -62,6 +66,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
@@ -102,7 +107,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -110,6 +117,8 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -119,8 +128,10 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.Set;
+import java.util.UUID;
 
 public final class GameTestChecks {
     private GameTestChecks() {
@@ -1339,6 +1350,258 @@ public final class GameTestChecks {
         helper.assertValueEqual(decoded, packet, "packet after encoding");
         helper.assertValueEqual(buffer.readableBytes(), 0, "bytes left after decoding");
         return decoded;
+    }
+
+    public static void packetsAreRegistered(GameTestHelper helper, Predicate<CustomPacketPayload> registered) {
+        for (CustomPacketPayload packet : List.of(new SyncManaPacket(1, 1), new SyncSelectedSpellPacket("lumos"),
+                new SyncSpellKnowledgePacket(Set.of()), new SpellCastPacket("lumos"), new LumosPacket(List.of()))) {
+            helper.assertTrue(registered.test(packet), packet.type().id() + " is not registered");
+        }
+    }
+
+    public static void lumosIsSentToEveryone(GameTestHelper helper) {
+        try (LumosPackets packets = new LumosPackets(helper)) {
+            ServerPlayer caster = helper.makeMockServerPlayerInLevel();
+            ServerPlayer observer = helper.makeMockServerPlayerInLevel();
+            WizardData data = aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "lumos");
+            data.getSpellKnowledge().learnSpell("nox");
+
+            useWand(helper, caster);
+            packets.assertLit(helper, observer, caster, true, "casting Lumos");
+            packets.assertLit(helper, caster, caster, true, "casting Lumos");
+            helper.assertTrue(data.getMana().hasLumosActive(), "Lumos was not saved");
+
+            useWand(helper, caster);
+            helper.assertTrue(LumosSpell.hasActiveLumos(caster), "Holding right click turned Lumos off");
+
+            SpellCooldowns.clear(caster.getUUID());
+            useWand(helper, caster);
+            packets.assertLit(helper, observer, caster, false, "casting Lumos again");
+            helper.assertFalse(data.getMana().hasLumosActive(), "Lumos stayed saved after toggling off");
+            useWand(helper, caster);
+            helper.assertFalse(LumosSpell.hasActiveLumos(caster), "Holding right click turned Lumos on again");
+
+            SpellCooldowns.clear(caster.getUUID());
+            useWand(helper, caster);
+            packets.assertLit(helper, observer, caster, true, "casting Lumos a third time");
+
+            data.getSelectedSpell().setSelectedSpell("nox");
+            useWand(helper, caster);
+            packets.assertLit(helper, observer, caster, false, "casting Nox");
+            helper.assertFalse(data.getMana().hasLumosActive(), "Lumos stayed saved after Nox");
+
+            disconnect(caster);
+            disconnect(observer);
+        }
+    }
+
+    public static void lumosIsSentToAJoiner(GameTestHelper helper) {
+        try (LumosPackets packets = new LumosPackets(helper)) {
+            ServerPlayer caster = helper.makeMockServerPlayerInLevel();
+            ServerPlayer first = helper.makeMockServerPlayerInLevel();
+            packets.assertLit(helper, first, caster, false, "joining with nobody lit");
+
+            turnOnLumos(helper, caster);
+            ServerPlayer second = helper.makeMockServerPlayerInLevel();
+            packets.assertLit(helper, second, caster, true, "joining after Lumos was cast");
+
+            disconnect(caster);
+            disconnect(first);
+            disconnect(second);
+        }
+    }
+
+    public static void savedLumosComesBackOnJoin(GameTestHelper helper) {
+        try (LumosPackets packets = new LumosPackets(helper)) {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            ServerPlayer observer = helper.makeMockServerPlayerInLevel();
+            WizardData data = WizardData.get(player);
+
+            data.getMana().setLumosActive(true);
+            PlayerJoinHandler.onPlayerLogin(player);
+            helper.assertTrue(LumosSpell.hasActiveLumos(player), "The saved Lumos did not come back");
+            packets.assertLit(helper, observer, player, true, "joining with Lumos saved");
+            packets.assertLit(helper, player, player, true, "joining with Lumos saved");
+
+            data.getMana().setLumosActive(false);
+            PlayerJoinHandler.onPlayerLogin(player);
+            helper.assertFalse(LumosSpell.hasActiveLumos(player), "Lumos stayed on for a player saved without it");
+            packets.assertLit(helper, observer, player, false, "joining without Lumos saved");
+
+            disconnect(player);
+            disconnect(observer);
+        }
+    }
+
+    public static void lumosEndsAtDeath(GameTestHelper helper) {
+        try (LumosPackets packets = new LumosPackets(helper)) {
+            PlayerList players = helper.getLevel().getServer().getPlayerList();
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            ServerPlayer observer = helper.makeMockServerPlayerInLevel();
+
+            turnOnLumos(helper, player);
+            ServerPlayer returned = players.respawn(player, true, Entity.RemovalReason.CHANGED_DIMENSION);
+            returned.connection.player = returned;
+            helper.assertTrue(LumosSpell.hasActiveLumos(returned), "Lumos was lost on returning from the End");
+
+            ServerPlayer respawned = players.respawn(returned, false, Entity.RemovalReason.KILLED);
+            respawned.connection.player = respawned;
+            helper.assertFalse(LumosSpell.hasActiveLumos(respawned), "Lumos stayed on after death");
+            helper.assertFalse(WizardData.get(respawned).getMana().hasLumosActive(), "Lumos stayed saved after death");
+            packets.assertLit(helper, observer, respawned, false, "death");
+
+            disconnect(respawned);
+            disconnect(observer);
+        }
+    }
+
+    public static void lumosEndsAtLogout(GameTestHelper helper) {
+        LumosPackets packets = new LumosPackets(helper);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer observer = helper.makeMockServerPlayerInLevel();
+
+        turnOnLumos(helper, player);
+        disconnect(player);
+
+        helper.runAfterDelay(2, () -> {
+            try (packets) {
+                helper.assertFalse(LumosSpell.hasActiveLumos(player), "Lumos stayed on after logout");
+                helper.assertTrue(WizardData.get(player).getMana().hasLumosActive(), "Logging out forgot Lumos");
+                packets.assertLit(helper, observer, player, false, "logout");
+            }
+            disconnect(observer);
+            helper.succeed();
+        });
+    }
+
+    public static void lumosSurvivesADimensionChange(GameTestHelper helper) {
+        try (LumosPackets packets = new LumosPackets(helper)) {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+
+            turnOnLumos(helper, player);
+            player.changeDimension(new DimensionTransition(nether, player.position(), Vec3.ZERO, 0, 0,
+                    DimensionTransition.DO_NOTHING));
+            helper.assertTrue(LumosSpell.hasActiveLumos(player), "Lumos was lost in another dimension");
+            ServerPlayer joiner = helper.makeMockServerPlayerInLevel();
+            packets.assertLit(helper, joiner, player, true, "joining after a dimension change");
+
+            disconnect(player);
+            disconnect(joiner);
+        }
+    }
+
+    public static void unloadingALevelKeepsLumos(GameTestHelper helper, ServerPlayer player, Runnable unload) {
+        turnOnLumos(helper, player);
+        unload.run();
+        helper.assertTrue(LumosSpell.hasActiveLumos(player), "Unloading one level turned Lumos off");
+        LumosSpell.removeLumos(player, helper.getLevel());
+    }
+
+    public static void stoppingTheServerTurnsLumosOff(GameTestHelper helper, ServerPlayer player, Runnable stop) {
+        turnOnLumos(helper, player);
+        stop.run();
+        helper.assertFalse(LumosSpell.hasActiveLumos(player), "Lumos was still on after the server stopped");
+    }
+
+    public static void lumosPacketKeepsItsList(GameTestHelper helper) {
+        resend(helper, LumosPacket.CODEC, new LumosPacket(List.of()));
+        resend(helper, LumosPacket.CODEC, new LumosPacket(List.of(UUID.randomUUID(), UUID.randomUUID())));
+
+        RegistryFriendlyByteBuf buffer =
+                new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        buffer.writeVarInt(LumosPacket.MAX_LIT + 1);
+        for (int i = 0; i <= LumosPacket.MAX_LIT; i++) {
+            buffer.writeUUID(UUID.randomUUID());
+        }
+        boolean refused = false;
+        try {
+            LumosPacket.CODEC.decode(buffer);
+        } catch (DecoderException e) {
+            refused = true;
+        }
+        helper.assertTrue(refused, "A list longer than the limit was read");
+    }
+
+    public static void wandTipSitsAtTheHand(GameTestHelper helper) {
+        Vec3 feet = new Vec3(10, 64, 20);
+        assertNear(helper, WandTip.thirdPerson(feet, 0, false, false), new Vec3(9.65, 64.97, 20.8), "facing south");
+        assertNear(helper, WandTip.thirdPerson(feet, 0, true, false), new Vec3(10.35, 64.97, 20.8), "left arm");
+        assertNear(helper, WandTip.thirdPerson(feet, 90, false, false), new Vec3(9.2, 64.97, 19.65), "facing west");
+        helper.assertTrue(WandTip.thirdPerson(feet, 0, false, true).y < 64.97, "The tip did not drop when crouching");
+
+        Vec3 camera = new Vec3(1, 2, 3);
+        Quaternionf south = new Quaternionf().rotationYXZ((float) Math.PI, 0, 0);
+        assertNear(helper, WandTip.firstPerson(camera, new Quaternionf(), false), new Vec3(1.36, 1.94, 1.82),
+                "first person facing north");
+        assertNear(helper, WandTip.firstPerson(camera, south, false), new Vec3(0.64, 1.94, 4.18),
+                "first person facing south");
+        assertNear(helper, WandTip.firstPerson(camera, south, true), new Vec3(1.36, 1.94, 4.18),
+                "first person left arm");
+        assertNear(helper, WandTip.firstPerson(camera, 0, 0, false), new Vec3(0.64, 1.94, 4.18), "looking south");
+        assertNear(helper, WandTip.firstPerson(camera, 90, 0, false), new Vec3(-0.18, 1.94, 2.64), "looking west");
+        assertNear(helper, WandTip.firstPerson(camera, 0, 90, false), new Vec3(0.64, 0.82, 2.94), "looking down");
+    }
+
+    public static void wandLightSettingIsKept(GameTestHelper helper) {
+        try {
+            Path folder = Files.createTempDirectory("harrypottermod");
+            Path file = folder.resolve("config").resolve("harrypottermod-client.properties");
+            helper.assertValueEqual(LightMode.load(file), LightMode.SMOOTH, "mode without a file");
+
+            for (LightMode mode : LightMode.values()) {
+                LightMode.save(file, mode);
+                helper.assertValueEqual(LightMode.load(file), mode, "mode after saving " + mode);
+            }
+            Files.writeString(file, "wandLight=sparkly");
+            helper.assertValueEqual(LightMode.load(file), LightMode.SMOOTH, "mode from a file with a wrong word");
+            Files.writeString(file, "wandLight=\\uZZZZ");
+            helper.assertValueEqual(LightMode.load(file), LightMode.SMOOTH, "mode from a broken file");
+
+            helper.assertValueEqual(LightMode.SMOOTH.next(), LightMode.FAST, "after smooth");
+            helper.assertValueEqual(LightMode.FAST.next(), LightMode.OFF, "after fast");
+            helper.assertValueEqual(LightMode.OFF.next(), LightMode.SMOOTH, "after off");
+
+            Files.delete(file);
+            Files.delete(file.getParent());
+            Files.delete(folder);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void turnOnLumos(GameTestHelper helper, ServerPlayer player) {
+        SpellRegistry.LUMOS.cast(player, helper.getLevel(), null, 1);
+        helper.assertTrue(LumosSpell.hasActiveLumos(player), "Lumos did not turn on");
+    }
+
+    private static void disconnect(ServerPlayer player) {
+        player.connection.disconnect(Component.literal("leaving"));
+    }
+
+    private static void assertNear(GameTestHelper helper, Vec3 actual, Vec3 expected, String when) {
+        helper.assertTrue(actual.distanceTo(expected) < 0.001, "Wand tip " + when + " was " + actual);
+    }
+
+    private static final class LumosPackets implements AutoCloseable {
+        private final BiConsumer<ServerPlayer, LumosPacket> sender = LumosSpell.sender;
+        private final Map<UUID, List<UUID>> lastSent = new HashMap<>();
+
+        private LumosPackets(GameTestHelper helper) {
+            LumosSpell.sender = (player, packet) ->
+                    lastSent.put(player.getUUID(), resend(helper, LumosPacket.CODEC, packet).lit());
+        }
+
+        private void assertLit(GameTestHelper helper, ServerPlayer to, ServerPlayer who, boolean lit, String when) {
+            List<UUID> list = lastSent.remove(to.getUUID());
+            helper.assertTrue(list != null, "No Lumos list was sent after " + when);
+            helper.assertValueEqual(list.contains(who.getUUID()), lit, "the player in the Lumos list after " + when);
+        }
+
+        @Override
+        public void close() {
+            LumosSpell.sender = sender;
+        }
     }
 
     private static InteractionResult useWand(GameTestHelper helper, ServerPlayer player) {

@@ -11,5 +11,6 @@ public final class HarryPotterClient {
     public static void init() {
         ClientAccess.openSpellSelector = player -> Minecraft.getInstance().setScreen(new SpellSelectorScreen(player));
         ClientAccess.localPlayer = () -> Minecraft.getInstance().player;
+        ClientAccess.firstPerson = () -> Minecraft.getInstance().options.getCameraType().isFirstPerson();
     }
 }

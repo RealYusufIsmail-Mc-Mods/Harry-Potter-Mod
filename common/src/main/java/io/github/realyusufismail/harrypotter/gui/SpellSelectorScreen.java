@@ -1,11 +1,14 @@
 package io.github.realyusufismail.harrypotter.gui;
 
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
+import io.github.realyusufismail.harrypotter.client.WandLight;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -73,6 +76,21 @@ public class SpellSelectorScreen extends Screen {
                 selectedIndex = i;
             }
         }
+
+        int buttonWidth = Math.min((this.width - SPELL_SLOT_WIDTH) / 2 - 8, 110);
+        Button wandLight = Button.builder(Component.empty(), button -> {
+            WandLight.cycleMode();
+            labelWandLight(button);
+        }).bounds(this.width - buttonWidth - 4, this.height - 24, buttonWidth, 20).build();
+        labelWandLight(wandLight);
+        addRenderableWidget(wandLight);
+    }
+
+    private void labelWandLight(Button button) {
+        Component mode = Component.translatable("gui.harrypottermod.wand_light." + WandLight.mode().id());
+        Component label = Component.translatable("gui.harrypottermod.wand_light", mode);
+        button.setMessage(this.font.width(label) + 8 <= button.getWidth() ? label : mode);
+        button.setTooltip(Tooltip.create(label));
     }
 
     @Override
