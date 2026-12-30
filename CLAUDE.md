@@ -1,6 +1,6 @@
 # Harry Potter Mod
 
-A magic mod for Minecraft: wands, 18 spells learned from spell books, mana, karma, duels and a Diagon Alley structure. Published on CurseForge as project 1426384 (`harrypotter-mod`), so item ids and saved player data must keep working.
+A magic mod for Minecraft: wands, 20 spells learned from spell books, mana, karma, duels and a Diagon Alley structure. Published on CurseForge as project 1426384 (`harrypotter-mod`), so item ids and saved player data must keep working.
 
 It runs on Fabric, NeoForge and Forge from one codebase, laid out like Ben 10.
 

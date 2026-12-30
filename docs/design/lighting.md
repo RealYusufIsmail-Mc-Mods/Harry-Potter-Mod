@@ -137,6 +137,8 @@ Frame rates from the finished Fabric jar, in the forest scene above but with 10 
 | Sodium | 261 and 293 | 271 | 3.4 and 3.3 ms | 9.3 ms |
 | Sodium, Iris and the shader pack | 25 and 24 | 24 | 40.5 and 41.2 ms | 64.2 ms |
 
+With no other mods, 8 lit players who each cast Stupefy twice a second and two Maxima balls gave 233 frames a second, against 253 and 255 without light. The slowest frame took 14 ms.
+
 The shader pack is slow on this Mac with or without our light. The table in the section above came from a development run, so don't compare the two.
 
 - LambDynamicLights 4.8.12 runs next to our light on Fabric and NeoForge. A torch in the hand glows, and a wand stays dark until Lumos.

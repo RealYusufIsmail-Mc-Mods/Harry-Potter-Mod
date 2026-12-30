@@ -15,7 +15,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0. Light from spells, Lumos Maxima and Lumos Solem (#38), then coloured light (#39). The other wands (#32) wait for the user's answer on #31.
+3. 0.1.0. Coloured light (#39), then lore mistakes in wands and shops (#40). The other wands (#32) wait for the user's answer on #31.
 
 Waiting for the user: licence and sound sources (#24), public or private repo (#27), whether they like the Phoenix Wand (#31), and Lumos in play (#35).
 
@@ -44,9 +44,18 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - How wand power feels in play: the Basic Wand halves spells and the Elder Wand triples them.
 - A shipped jar on a real server, on each loader. The GameTests only run the development setup.
 - A world from 0.0.5.1 still has its mana, spells and karma.
-- Lumos between two real players: each sees the other's light, also after joining late, and Nox fades it for both.
+- Lumos and spell light between two real players: each sees the other's, also after joining late, and Nox fades Lumos for both.
+- The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 30 December 2026: light from spells, Lumos Maxima and Solem (#38, #62)
+
+- `light/MovingLights` holds every light and draws the 16 nearest. Stupefy and Expelliarmus send `SpellLightPacket`, because they have no projectile. Avada Kedavra and the Maxima ball are followed as entities.
+- Two film spells, each with a book you can craft. Solem leaves players and tamed horses alone.
+- Also fixed: seven silent sounds (Minecraft events were named as files), the missing killing curse texture, and a spell list that ran off the screen (#62).
+- An independent review is closed. Left as it is: with more than 16 lights the furthest can pop on and off, and lights that aren't drawn still use about 200 KB each.
+- Checked: 76 GameTests on each loader, `build`, `runData`, the wiki links, and pictures from a real client on each loader. 233 frames a second with 8 players casting, against 253 without light.
 
 ### 30 December 2026: other light and performance mods (#36, #37)
 
@@ -112,28 +121,12 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - `SpellCastPacket` plays the particles, so a failed cast shows none.
 - Checked: 25 GameTests on each loader and `build`. Not checked on a real client.
 
-### 30 December 2026: casting (#13, #16, #19, #17)
+### 30 December 2026: three loaders, casting and quick fixes (#11 to #21)
 
-- Mana is charged once and only when a cast works, each spell has its own cooldown, walls block spells, and wand power works. All five tests failed on Fabric before the fix.
-- Checked: 21 GameTests on each loader, `build` and `runData`. Not checked in game.
-
-### 30 December 2026: quick fixes (#20, #15, #14, #21)
-
-- Village data, `/spell` permissions, `/spell clear` and the wandmaker dialogue. Each test failed on Fabric before its fix.
-- Checked: 16 GameTests on each loader, `build` and `runData`. Not checked in game.
-
-### 30 December 2026: three loaders (#11)
-
-- Fabric and Forge added, player data moved to a shared mixin, and an independent review closed: Lumos on Fabric, a disconnect error, the GitHub test step, and the version set to 0.0.6.
-- Checked: 12 GameTests on each loader here and on GitHub, and `build`. Not checked: any client, a real server, a real 0.0.5.1 world.
-
-### 30 December 2026: research
-
-- Lore from the books, films and first two HBO episodes, with a comparison of all 18 spells.
-- The mod **is** published: CurseForge project 1426384, about 5,500 downloads. Earlier notes said it wasn't.
+- One codebase for Fabric, NeoForge and Forge, with player data in a shared mixin. Mana is charged once and only when a cast works, each spell has its own cooldown, walls block spells, and wand power works.
+- Every fix has a GameTest that failed on Fabric before it. An independent review of the port is closed. A real 0.0.5.1 world is not checked.
+- Lore research covers the books, films and first two HBO episodes. The mod **is** published: CurseForge project 1426384, about 5,500 downloads.
 
 ### 28 December 2026: Claude setup (#6)
 
-- Added `CLAUDE.md`, this log, the roadmap, the release steps, the `spell-content` skill and the `mod-kit` plugin. Rewrote the README and removed the old Copilot notes.
-- Ran on the code of 0.0.5.1: `build` passes, and `runData` passes with no diff. `mod-gametest` fails because `WandItem` loads client classes on the server.
-- Read, but not reproduced in game: the other 0.0.6 bugs in the roadmap.
+- Added `CLAUDE.md`, this log, the roadmap, the release steps, the `spell-content` skill and the `mod-kit` plugin.

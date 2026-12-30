@@ -65,6 +65,10 @@ public class StupefySpell extends Spell {
             return false;
         }
 
+        if (player instanceof ServerPlayer caster) {
+            SpellLights.bolt(caster, this, target.getBoundingBox().getCenter());
+        }
+
         // Apply damage
         hurt(player, target, level.damageSources().magic(), DAMAGE * power);
 
@@ -102,10 +106,6 @@ public class StupefySpell extends Spell {
             Component.literal("§c✦ §4STUPEFY! §c✦ §7Stunned " + target.getName().getString()),
             true
         );
-
-        if (player instanceof ServerPlayer caster) {
-            SpellLights.bolt(caster, this, target.getBoundingBox().getCenter());
-        }
 
         return true;
     }

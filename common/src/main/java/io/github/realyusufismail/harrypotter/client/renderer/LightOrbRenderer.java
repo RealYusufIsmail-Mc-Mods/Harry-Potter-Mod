@@ -2,7 +2,6 @@ package io.github.realyusufismail.harrypotter.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.light.LightStyle;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -11,24 +10,30 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
 
-public class LumosMaximaRenderer extends EntityRenderer<LumosMaximaEntity> {
+public class LightOrbRenderer<T extends Entity> extends EntityRenderer<T> {
     private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/particle/flash.png");
 
-    public LumosMaximaRenderer(EntityRendererProvider.Context context) {
+    private final int colour;
+    private final float size;
+
+    public LightOrbRenderer(EntityRendererProvider.Context context, LightStyle style, float size) {
         super(context);
+        this.colour = style.colour();
+        this.size = size;
     }
 
     @Override
-    public void render(LumosMaximaEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+    public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight) {
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucentEmissive(TEXTURE));
         poseStack.pushPose();
         poseStack.translate(0, entity.getBbHeight() / 2, 0);
         poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
-        orb(consumer, poseStack.last().pose(), 1.6f, LightStyle.MAXIMA.colour(), 160);
-        orb(consumer, poseStack.last().pose(), 0.7f, 0xFFFFFF, 255);
+        orb(consumer, poseStack.last().pose(), size, colour, 160);
+        orb(consumer, poseStack.last().pose(), size * 0.45f, 0xFFFFFF, 255);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
@@ -52,7 +57,7 @@ public class LumosMaximaRenderer extends EntityRenderer<LumosMaximaEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(LumosMaximaEntity entity) {
+    public ResourceLocation getTextureLocation(T entity) {
         return TEXTURE;
     }
 }

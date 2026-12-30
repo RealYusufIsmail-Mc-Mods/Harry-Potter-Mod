@@ -15,6 +15,7 @@ public class LumosMaximaEntity extends Entity {
     public static final int LIFETIME_TICKS = 300;
     private static final double DRAG = 0.9;
     private static final int TICKS_PER_SPARK = 4;
+    private static final double VISIBLE_DISTANCE = 128;
 
     public LumosMaximaEntity(EntityType<? extends LumosMaximaEntity> type, Level level) {
         super(type, level);
@@ -65,6 +66,16 @@ public class LumosMaximaEntity extends Entity {
     @Override
     protected MovementEmission getMovementEmission() {
         return MovementEmission.NONE;
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < VISIBLE_DISTANCE * VISIBLE_DISTANCE;
+    }
+
+    @Override
+    public boolean canChangeDimensions(Level from, Level to) {
+        return false;
     }
 
     @Override

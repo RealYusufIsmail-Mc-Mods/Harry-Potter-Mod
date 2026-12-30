@@ -16,7 +16,7 @@
   ],
   "lumos_solem": [
     "A burst of sunlight. It sets undead mobs within {RANGE} that you could reach on fire for {FIRE_DURATION_SECONDS}.",
-    "Walls block it, and it does not burn players or living creatures.",
+    "Walls block it. It does not burn players, living creatures or tamed horses, and undead that fire can't hurt, such as wither skeletons, only see the light.",
     "You can cast it with nothing near, just for the light."
   ],
   "accio": [

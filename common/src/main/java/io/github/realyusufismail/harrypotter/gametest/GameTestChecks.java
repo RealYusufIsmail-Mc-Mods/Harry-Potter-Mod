@@ -92,8 +92,10 @@ import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
@@ -1587,7 +1589,11 @@ public final class GameTestChecks {
         Zombie open = helper.spawn(EntityType.ZOMBIE, new Vec3(2.5, 2, 2.5));
         Cow cow = helper.spawn(EntityType.COW, new Vec3(6.5, 2, 2.5));
         Zombie hidden = helper.spawn(EntityType.ZOMBIE, new Vec3(4.5, 2, 5.5));
-        List.of(open, cow, hidden).forEach(mob -> mob.setNoAi(true));
+        Zombie burning = helper.spawn(EntityType.ZOMBIE, new Vec3(1.5, 2, 1.5));
+        SkeletonHorse tamed = helper.spawn(EntityType.SKELETON_HORSE, new Vec3(6.5, 2, 1.5));
+        tamed.setTamed(true);
+        burning.setRemainingFireTicks(500);
+        List.of(open, cow, hidden, burning, tamed).forEach(mob -> mob.setNoAi(true));
         BlockPos.betweenClosed(0, 1, 4, 7, 7, 4).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
         int kills = data.getStats().getKillsWithMagic();
 
@@ -1596,10 +1602,14 @@ public final class GameTestChecks {
         helper.assertValueEqual(open.getRemainingFireTicks(), 80, "fire ticks on a zombie in sight");
         helper.assertTrue(cow.getRemainingFireTicks() <= 0, "Lumos Solem burned a cow");
         helper.assertTrue(hidden.getRemainingFireTicks() <= 0, "Lumos Solem burned through a wall");
+        helper.assertTrue(tamed.getRemainingFireTicks() <= 0, "Lumos Solem burned a tamed horse");
+        burning.hurt(helper.getLevel().damageSources().onFire(), 1000);
+        SpellAfterEffects.countKills(player);
+        helper.assertValueEqual(data.getStats().getKillsWithMagic(), kills, "kills after a mob burned by something else");
         open.hurt(helper.getLevel().damageSources().onFire(), 1000);
         SpellAfterEffects.countKills(player);
         helper.assertValueEqual(data.getStats().getKillsWithMagic(), kills + 1, "kills after the zombie burned");
-        clearArea(helper, open, cow, hidden);
+        clearArea(helper, open, cow, hidden, burning, tamed);
     }
 
     public static void lumosMaximaHangsInTheAirAndGoesOut(GameTestHelper helper, ServerPlayer player) {
@@ -1620,6 +1630,8 @@ public final class GameTestChecks {
         helper.assertValueEqual(ball.getDeltaMovement(), Vec3.ZERO, "speed at the wall");
         helper.assertValueEqual(husk.getHealth(), husk.getMaxHealth(), "health of a mob the ball flew through");
         helper.assertFalse(ball.getType().canSerialize(), "The ball is saved with the world");
+        helper.assertFalse(ball.canChangeDimensions(helper.getLevel(), helper.getLevel()), "The ball can use a portal");
+        helper.assertTrue(ball.shouldRenderAtSqrDistance(60 * 60), "The ball is not drawn from 60 blocks away");
         ball.tickCount = LumosMaximaEntity.LIFETIME_TICKS - 1;
         ball.tick();
         helper.assertFalse(ball.isRemoved(), "The ball went out early");
@@ -1662,6 +1674,16 @@ public final class GameTestChecks {
                 helper.assertValueEqual(packets.take(far), List.of(), spell + " light to a player far away");
                 clearArea(helper, target);
             }
+
+            EnderMan enderman = helper.spawn(EntityType.ENDERMAN, new Vec3(4.5, 2, 5.5));
+            enderman.setNoAi(true);
+            Vec3 hit = enderman.getBoundingBox().getCenter();
+            data.getSelectedSpell().setSelectedSpell("stupefy");
+            SpellCooldowns.clear(caster.getUUID());
+            useWand(helper, caster);
+            helper.assertValueEqual(packets.take(caster), List.of(
+                    new SpellLightPacket(caster.getId(), "stupefy", Optional.of(hit))), "bolt to an Enderman that teleports");
+            clearArea(helper, enderman);
 
             disconnect(caster);
             disconnect(near);
@@ -1734,6 +1756,11 @@ public final class GameTestChecks {
         frames(lights, engine, farEnd, 1100, 1500, 1900);
         helper.assertValueEqual(lights.size(), 20, "lights kept after the flash faded");
         helper.assertValueEqual(engine.blockLevel(19 * 40, 0, 20), 0, "light left by the flash");
+
+        lights.put(19, LightStyle.LUMOS, still(new Vec3(19 * 40 + 0.5, 0.5, 40.5), now -> true));
+        frames(lights, engine, farEnd, 1910, 1950);
+        helper.assertValueEqual(engine.blockLevel(19 * 40, 0, 0), 0, "light left by the one that was replaced");
+        helper.assertValueEqual(engine.sources(), MovingLights.MAX_LIGHTS, "lights drawn after replacing one");
 
         frames(lights, engine, Vec3.ZERO, 2000, 2400);
         helper.assertTrue(engine.blockLevel(0, 0, 0) > 0, "A light did not come back");

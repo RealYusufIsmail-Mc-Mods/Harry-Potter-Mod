@@ -9,6 +9,7 @@ import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -39,8 +40,11 @@ public class LumosSolemSpell extends Spell {
 
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
                 target -> isReached(player, target))) {
+            int alreadyBurning = target.getRemainingFireTicks();
             target.igniteForTicks(scaleTicks(FIRE_DURATION_SECONDS * 20, power));
-            SpellAfterEffects.start(player, target, target.getRemainingFireTicks());
+            if (target.getRemainingFireTicks() > alreadyBurning) {
+                SpellAfterEffects.start(player, target, target.getRemainingFireTicks());
+            }
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 HarryPotterSounds.LUMOS_SOLEM_CAST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -49,7 +53,7 @@ public class LumosSolemSpell extends Spell {
 
     private static boolean isReached(Player caster, LivingEntity target) {
         return target.isAlive() && !(target instanceof Player) && target.getType().is(EntityTypeTags.UNDEAD)
-                && caster.distanceTo(target) <= RANGE && SpellTargets.canReach(caster, target);
+                && !(target instanceof AbstractHorse horse && horse.isTamed()) && caster.distanceTo(target) <= RANGE && SpellTargets.canReach(caster, target);
     }
 
     @Override

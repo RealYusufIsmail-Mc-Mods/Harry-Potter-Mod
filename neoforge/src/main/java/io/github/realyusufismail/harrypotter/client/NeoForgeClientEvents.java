@@ -2,9 +2,9 @@ package io.github.realyusufismail.harrypotter.client;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.client.gui.ManaHudOverlay;
-import io.github.realyusufismail.harrypotter.client.renderer.AvadaKedavraRenderer;
-import io.github.realyusufismail.harrypotter.client.renderer.LumosMaximaRenderer;
+import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
+import io.github.realyusufismail.harrypotter.light.LightStyle;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,8 +23,10 @@ public class NeoForgeClientEvents {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(HarryPotterEntities.AVADA_KEDAVRA.get(), AvadaKedavraRenderer::new);
-        event.registerEntityRenderer(HarryPotterEntities.LUMOS_MAXIMA.get(), LumosMaximaRenderer::new);
+        event.registerEntityRenderer(HarryPotterEntities.AVADA_KEDAVRA.get(),
+                context -> new LightOrbRenderer<>(context, LightStyle.KILLING_CURSE, 0.8f));
+        event.registerEntityRenderer(HarryPotterEntities.LUMOS_MAXIMA.get(),
+                context -> new LightOrbRenderer<>(context, LightStyle.MAXIMA, 1.6f));
     }
 
     @SubscribeEvent

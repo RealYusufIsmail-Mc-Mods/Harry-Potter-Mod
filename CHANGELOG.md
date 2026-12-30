@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Spell descriptions for Lumos, Reparo, Aparecium and Petrificus Totalus now match what the spells do
 
 ### Fixed
+- Accio, Stupefy, Expelliarmus, Protego and Wingardium Leviosa make their sound
+- The killing curse is a green bolt of light instead of a missing texture
+- The spell list scrolls, so you can reach every spell you know
 - Dedicated servers no longer crash while loading the mod
 - Diagon Alley is built once instead of once for every chunk it touches, so exploring near it no longer stutters
 - Every world can have a Mr. Ollivander. Before, making a second world in one session could leave the street without him
