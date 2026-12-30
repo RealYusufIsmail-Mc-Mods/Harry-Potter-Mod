@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Dedicated servers no longer crash while loading the mod
+- Diagon Alley is built once instead of once for every chunk it touches, so exploring near it no longer stutters
+- Every world can have a Mr. Ollivander. Before, making a second world in one session could leave the street without him
 - Duels end when someone dies or leaves, and count as a win and a loss
 - `/wizardstats` counts the spells you cast and your magic kills, and shows the kills
 - Avada Kedavra on someone holding a Totem of Undying no longer makes their items vanish

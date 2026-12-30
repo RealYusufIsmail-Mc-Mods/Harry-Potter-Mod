@@ -201,6 +201,12 @@ public class ForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStaysInItsChunk(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStaysInItsChunk(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         GameProfile profile = new GameProfile(UUID.randomUUID(), "wizard");

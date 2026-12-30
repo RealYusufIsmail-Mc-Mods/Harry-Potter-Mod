@@ -197,6 +197,12 @@ public class NeoForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStaysInItsChunk(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStaysInItsChunk(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

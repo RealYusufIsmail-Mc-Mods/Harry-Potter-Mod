@@ -198,6 +198,12 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void diagonAlleyStaysInItsChunk(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStaysInItsChunk(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

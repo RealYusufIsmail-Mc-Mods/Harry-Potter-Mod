@@ -6,6 +6,7 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.Villager;
@@ -100,9 +101,6 @@ public class DiagonAlleyStructure extends Structure {
         private static final int STREET_LENGTH = 80; // Long street - 80 blocks
         private static final int STREET_WIDTH = 50; // MUCH WIDER for proper city street with space between buildings
 
-        // Track spawned Ollivanders to prevent duplicates (static across all instances)
-        private static final java.util.Set<Long> SPAWNED_OLLIVANDER_POSITIONS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
-
         public DiagonAlleyPiece(BlockPos pos, RandomSource random) {
             super(io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces.DIAGON_ALLEY_PIECE.get(), 0, makeBoundingBox(pos));
             this.setOrientation(Direction.Plane.HORIZONTAL.getRandomDirection(random));
@@ -134,62 +132,63 @@ public class DiagonAlleyStructure extends Structure {
                                BoundingBox box, ChunkPos chunkPos, BlockPos pos) {
 
             BoundingBox bounds = this.boundingBox;
+            Area area = new Area(level, box);
             int groundY = bounds.minY() + 5; // Ground level is 5 blocks up from min
 
             // Step 1: Clear area and create foundations
-            clearAreaAndFoundations(level, bounds, groundY);
+            clearAreaAndFoundations(area, bounds, groundY);
 
             // Step 2: Generate main street
-            generateDiagonAlleyStreet(level, bounds, groundY, random);
+            generateDiagonAlleyStreet(area, bounds, groundY);
 
             // Step 3: Generate buildings along both sides of street
             // LEFT SIDE (west) - more spaced out with wider street
-            generateOllivandersShop(level, bounds.minX() + 3, groundY + 1, bounds.minZ() + 5);
-            generateFlourishAndBlotts(level, bounds.minX() + 3, groundY + 1, bounds.minZ() + 23);
-            generateApothecary(level, bounds.minX() + 3, groundY + 1, bounds.minZ() + 41);
-            generateMagicalEmporium(level, bounds.minX() + 3, groundY + 1, bounds.minZ() + 59);
+            generateOllivandersShop(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 5);
+            generateFlourishAndBlotts(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 23);
+            generateApothecary(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 41);
+            generateMagicalEmporium(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 59);
 
             // RIGHT SIDE (east) - more spaced out with wider street, further from left side
-            generateWizardSupplies(level, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 12);
-            generateCauldronShop(level, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 30);
-            generateRobeShop(level, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 48);
-            generateEelylopsOwlEmporium(level, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 66);
+            generateWizardSupplies(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 12);
+            generateCauldronShop(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 30);
+            generateRobeShop(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 48);
+            generateEelylopsOwlEmporium(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 66);
 
             // Step 4: Add street decorations
-            generateStreetDecorations(level, bounds, groundY, random);
+            generateStreetDecorations(area, bounds, groundY);
 
             // Step 5: Add entrance archway
-            generateEntranceArch(level, (bounds.minX() + bounds.maxX()) / 2, groundY + 1, bounds.minZ() - 2);
+            generateEntranceArch(area, (bounds.minX() + bounds.maxX()) / 2, groundY + 1, bounds.minZ());
 
-            HarryPotterMod.LOGGER.info("Generated Diagon Alley mini-city at {}, ground level Y={}", bounds.getCenter(), groundY);
+            HarryPotterMod.LOGGER.debug("Placed Diagon Alley at {} in chunk {}", bounds.getCenter(), chunkPos);
         }
 
-        private void clearAreaAndFoundations(WorldGenLevel level, BoundingBox bounds, int groundY) {
+        private void clearAreaAndFoundations(Area area, BoundingBox bounds, int groundY) {
             // Fill underground with stone (foundations)
-            for (int x = bounds.minX(); x <= bounds.maxX(); x++) {
-                for (int z = bounds.minZ(); z <= bounds.maxZ(); z++) {
+            for (int x = area.minX(bounds); x <= area.maxX(bounds); x++) {
+                for (int z = area.minZ(bounds); z <= area.maxZ(bounds); z++) {
                     // Fill underground with stone
                     for (int y = bounds.minY(); y < groundY; y++) {
-                        level.setBlock(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState(), 2);
+                        area.setBlock(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState());
                     }
 
                     // Clear air above ground
                     for (int y = groundY + 1; y <= bounds.maxY(); y++) {
-                        level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                        area.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
                     }
                 }
             }
         }
 
-        private void generateDiagonAlleyStreet(WorldGenLevel level, BoundingBox bounds, int groundY, RandomSource random) {
+        private void generateDiagonAlleyStreet(Area area, BoundingBox bounds, int groundY) {
             // Main street - cobblestone with stone brick pattern
-            for (int x = bounds.minX(); x <= bounds.maxX(); x++) {
-                for (int z = bounds.minZ(); z <= bounds.maxZ(); z++) {
+            for (int x = area.minX(bounds); x <= area.maxX(bounds); x++) {
+                for (int z = area.minZ(bounds); z <= area.maxZ(bounds); z++) {
                     BlockPos floorPos = new BlockPos(x, groundY, z);
 
                     // Random cobblestone and stone brick pattern
                     BlockState floorBlock;
-                    float rand = random.nextFloat();
+                    float rand = RandomSource.create(Mth.getSeed(floorPos)).nextFloat();
                     if (rand < 0.7f) {
                         floorBlock = Blocks.COBBLESTONE.defaultBlockState();
                     } else if (rand < 0.9f) {
@@ -198,37 +197,37 @@ public class DiagonAlleyStructure extends Structure {
                         floorBlock = Blocks.MOSSY_COBBLESTONE.defaultBlockState();
                     }
 
-                    level.setBlock(floorPos, floorBlock, 2);
+                    area.setBlock(floorPos, floorBlock);
                 }
             }
         }
 
-        private void generateEntranceArch(WorldGenLevel level, int x, int y, int z) {
+        private void generateEntranceArch(Area area, int x, int y, int z) {
             // Simple stone brick arch at entrance
             BlockState bricks = Blocks.STONE_BRICKS.defaultBlockState();
 
             // Left pillar
             for (int h = 0; h < 4; h++) {
-                level.setBlock(new BlockPos(x - 3, y + h, z), bricks, 2);
+                area.setBlock(new BlockPos(x - 3, y + h, z), bricks);
             }
 
             // Right pillar
             for (int h = 0; h < 4; h++) {
-                level.setBlock(new BlockPos(x + 3, y + h, z), bricks, 2);
+                area.setBlock(new BlockPos(x + 3, y + h, z), bricks);
             }
 
             // Top arch
-            level.setBlock(new BlockPos(x - 2, y + 4, z), bricks, 2);
-            level.setBlock(new BlockPos(x - 1, y + 4, z), bricks, 2);
-            level.setBlock(new BlockPos(x, y + 4, z), bricks, 2);
-            level.setBlock(new BlockPos(x + 1, y + 4, z), bricks, 2);
-            level.setBlock(new BlockPos(x + 2, y + 4, z), bricks, 2);
+            area.setBlock(new BlockPos(x - 2, y + 4, z), bricks);
+            area.setBlock(new BlockPos(x - 1, y + 4, z), bricks);
+            area.setBlock(new BlockPos(x, y + 4, z), bricks);
+            area.setBlock(new BlockPos(x + 1, y + 4, z), bricks);
+            area.setBlock(new BlockPos(x + 2, y + 4, z), bricks);
 
             // Lantern in center
-            level.setBlock(new BlockPos(x, y + 3, z), Blocks.LANTERN.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(x, y + 3, z), Blocks.LANTERN.defaultBlockState());
         }
 
-        private void generateOllivandersShop(WorldGenLevel level, int startX, int startY, int startZ) {
+        private void generateOllivandersShop(Area area, int startX, int startY, int startZ) {
             // 6x8x7 building (3 stories)
             BlockState wall = Blocks.DARK_PRISMARINE.defaultBlockState();
             BlockState floor = Blocks.DARK_OAK_PLANKS.defaultBlockState();
@@ -250,14 +249,14 @@ public class DiagonAlleyStructure extends Structure {
 
                             if (y == 0) {
                                 // Floor
-                                level.setBlock(pos, floor, 2);
+                                area.setBlock(pos, floor);
                             } else if (isWindow) {
                                 // Windows
-                                level.setBlock(pos, Blocks.GLASS_PANE.defaultBlockState(), 2);
+                                area.setBlock(pos, Blocks.GLASS_PANE.defaultBlockState());
                             } else if (isWall && !isDoor) {
-                                level.setBlock(pos, wall, 2);
+                                area.setBlock(pos, wall);
                             } else if (!isWall && y > 0) {
-                                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                                area.setBlock(pos, Blocks.AIR.defaultBlockState());
                             }
                         }
                     }
@@ -267,37 +266,37 @@ public class DiagonAlleyStructure extends Structure {
             // Roof
             for (int x = 0; x < 6; x++) {
                 for (int z = 0; z < 8; z++) {
-                    level.setBlock(new BlockPos(startX + x, startY + 9, startZ + z), roof, 2);
+                    area.setBlock(new BlockPos(startX + x, startY + 9, startZ + z), roof);
                 }
             }
 
             // Ground floor interior - Wand shop
-            level.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 3), Blocks.ENCHANTING_TABLE.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 1), Blocks.BOOKSHELF.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 1), Blocks.BOOKSHELF.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 6), Blocks.BOOKSHELF.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 6), Blocks.BOOKSHELF.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 3), Blocks.ENCHANTING_TABLE.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 1), Blocks.BOOKSHELF.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 1), Blocks.BOOKSHELF.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 6), Blocks.BOOKSHELF.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 6), Blocks.BOOKSHELF.defaultBlockState());
 
             // Add dark oak door at entrance
             BlockPos doorBottom = new BlockPos(startX + 2, startY + 1, startZ + 0);
             BlockPos doorTop = new BlockPos(startX + 2, startY + 2, startZ + 0);
-            level.setBlock(doorBottom, Blocks.DARK_OAK_DOOR.defaultBlockState()
+            area.setBlock(doorBottom, Blocks.DARK_OAK_DOOR.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
-                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH), 2);
-            level.setBlock(doorTop, Blocks.DARK_OAK_DOOR.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH));
+            area.setBlock(doorTop, Blocks.DARK_OAK_DOOR.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)
-                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH), 2);
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH));
 
             // Lighting per floor
-            level.setBlock(new BlockPos(startX + 3, startY + 2, startZ + 4), Blocks.LANTERN.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 3, startY + 5, startZ + 4), Blocks.LANTERN.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 3, startY + 8, startZ + 4), Blocks.LANTERN.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 3, startY + 2, startZ + 4), Blocks.LANTERN.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 3, startY + 5, startZ + 4), Blocks.LANTERN.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 3, startY + 8, startZ + 4), Blocks.LANTERN.defaultBlockState());
 
             // Spawn Mr. Ollivander on ground floor
-            spawnOllivander(level, new BlockPos(startX + 3, startY + 1, startZ + 5));
+            spawnOllivander(area, new BlockPos(startX + 3, startY + 1, startZ + 5));
         }
 
-        private void generateFlourishAndBlotts(WorldGenLevel level, int startX, int startY, int startZ) {
+        private void generateFlourishAndBlotts(Area area, int startX, int startY, int startZ) {
             // ...existing code...
             BlockState wall = Blocks.OAK_PLANKS.defaultBlockState();
             BlockState floor = Blocks.OAK_PLANKS.defaultBlockState();
@@ -313,34 +312,34 @@ public class DiagonAlleyStructure extends Structure {
                         boolean isDoor = (x == 2 || x == 3) && z == 0 && y <= 1;
 
                         if (y == 0) {
-                            level.setBlock(pos, floor, 2);
+                            area.setBlock(pos, floor);
                         } else if (y == 4) {
-                            level.setBlock(pos, roof, 2);
+                            area.setBlock(pos, roof);
                         } else if (isWall && !isDoor) {
-                            level.setBlock(pos, wall, 2);
+                            area.setBlock(pos, wall);
                         } else if (!isWall) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                            area.setBlock(pos, Blocks.AIR.defaultBlockState());
                         }
                     }
                 }
             }
 
             // Fill with bookshelves
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 1), Blocks.BOOKSHELF.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 3), Blocks.BOOKSHELF.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 5), Blocks.BOOKSHELF.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 1), Blocks.BOOKSHELF.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 3), Blocks.BOOKSHELF.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 5), Blocks.BOOKSHELF.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 1), Blocks.BOOKSHELF.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 3), Blocks.BOOKSHELF.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 5), Blocks.BOOKSHELF.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 1), Blocks.BOOKSHELF.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 3), Blocks.BOOKSHELF.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 5), Blocks.BOOKSHELF.defaultBlockState());
 
             // Lighting
-            level.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.LANTERN.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.LANTERN.defaultBlockState());
 
             // Add oak door
-            addDoorToShop(level, startX + 2, startY, startZ, Blocks.OAK_DOOR);
+            addDoorToShop(area, startX + 2, startY, startZ, Blocks.OAK_DOOR);
         }
 
-        private void generateApothecary(WorldGenLevel level, int startX, int startY, int startZ) {
+        private void generateApothecary(Area area, int startX, int startY, int startZ) {
             // ...existing code...
             BlockState wall = Blocks.SPRUCE_PLANKS.defaultBlockState();
             BlockState floor = Blocks.STONE_BRICKS.defaultBlockState();
@@ -355,34 +354,34 @@ public class DiagonAlleyStructure extends Structure {
                         boolean isDoor = (x == 2 || x == 3) && z == 0 && y <= 1;
 
                         if (y == 0) {
-                            level.setBlock(pos, floor, 2);
+                            area.setBlock(pos, floor);
                         } else if (y == 4) {
-                            level.setBlock(pos, roof, 2);
+                            area.setBlock(pos, roof);
                         } else if (isWall && !isDoor) {
-                            level.setBlock(pos, wall, 2);
+                            area.setBlock(pos, wall);
                         } else if (!isWall) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                            area.setBlock(pos, Blocks.AIR.defaultBlockState());
                         }
                     }
                 }
             }
 
             // Brewing stands
-            level.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 2), Blocks.BREWING_STAND.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 3, startY + 1, startZ + 2), Blocks.BREWING_STAND.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 2), Blocks.BREWING_STAND.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 3, startY + 1, startZ + 2), Blocks.BREWING_STAND.defaultBlockState());
 
             // Cauldrons
-            level.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 4), Blocks.CAULDRON.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 3, startY + 1, startZ + 4), Blocks.CAULDRON.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 4), Blocks.CAULDRON.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 3, startY + 1, startZ + 4), Blocks.CAULDRON.defaultBlockState());
 
             // Soul lanterns for atmosphere
-            level.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.SOUL_LANTERN.defaultBlockState());
 
             // Add spruce door
-            addDoorToShop(level, startX + 2, startY, startZ, Blocks.SPRUCE_DOOR);
+            addDoorToShop(area, startX + 2, startY, startZ, Blocks.SPRUCE_DOOR);
         }
 
-        private void generateMagicalEmporium(WorldGenLevel level, int startX, int startY, int startZ) {
+        private void generateMagicalEmporium(Area area, int startX, int startY, int startZ) {
             // ...existing code...
             BlockState wall = Blocks.PURPLE_CONCRETE.defaultBlockState();
             BlockState floor = Blocks.QUARTZ_BLOCK.defaultBlockState();
@@ -397,30 +396,30 @@ public class DiagonAlleyStructure extends Structure {
                         boolean isDoor = (x == 2 || x == 3) && z == 0 && y <= 1;
 
                         if (y == 0) {
-                            level.setBlock(pos, floor, 2);
+                            area.setBlock(pos, floor);
                         } else if (y == 4) {
-                            level.setBlock(pos, roof, 2);
+                            area.setBlock(pos, roof);
                         } else if (isWall && !isDoor) {
-                            level.setBlock(pos, wall, 2);
+                            area.setBlock(pos, wall);
                         } else if (!isWall) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                            area.setBlock(pos, Blocks.AIR.defaultBlockState());
                         }
                     }
                 }
             }
 
             // Amethyst decorations
-            level.setBlock(new BlockPos(startX + 2, startY + 2, startZ + 2), Blocks.AMETHYST_CLUSTER.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 3, startY + 2, startZ + 4), Blocks.AMETHYST_CLUSTER.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 2, startY + 2, startZ + 2), Blocks.AMETHYST_CLUSTER.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 3, startY + 2, startZ + 4), Blocks.AMETHYST_CLUSTER.defaultBlockState());
 
             // Glowstone lighting
-            level.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.GLOWSTONE.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.GLOWSTONE.defaultBlockState());
 
             // Add warped door (purple theme)
-            addDoorToShop(level, startX + 2, startY, startZ, Blocks.WARPED_DOOR);
+            addDoorToShop(area, startX + 2, startY, startZ, Blocks.WARPED_DOOR);
         }
 
-        private void generateWizardSupplies(WorldGenLevel level, int startX, int startY, int startZ) {
+        private void generateWizardSupplies(Area area, int startX, int startY, int startZ) {
             // 6x7x6 general wizard supplies shop
             BlockState wall = Blocks.BIRCH_PLANKS.defaultBlockState();
             BlockState floor = Blocks.BIRCH_PLANKS.defaultBlockState();
@@ -435,31 +434,31 @@ public class DiagonAlleyStructure extends Structure {
                         boolean isDoor = (x == 2 || x == 3) && z == 0 && y <= 1;
 
                         if (y == 0) {
-                            level.setBlock(pos, floor, 2);
+                            area.setBlock(pos, floor);
                         } else if (y == 5) {
-                            level.setBlock(pos, roof, 2);
+                            area.setBlock(pos, roof);
                         } else if (isWall && !isDoor) {
-                            level.setBlock(pos, wall, 2);
+                            area.setBlock(pos, wall);
                         } else if (!isWall) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                            area.setBlock(pos, Blocks.AIR.defaultBlockState());
                         }
                     }
                 }
             }
 
             // Barrels and chests
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 2), Blocks.BARREL.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 2), Blocks.BARREL.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 4), Blocks.CHEST.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 2), Blocks.BARREL.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 2), Blocks.BARREL.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 4), Blocks.CHEST.defaultBlockState());
 
             // Glowstone lighting
-            level.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.GLOWSTONE.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.GLOWSTONE.defaultBlockState());
 
             // Add birch door
-            addDoorToShop(level, startX + 2, startY, startZ, Blocks.BIRCH_DOOR);
+            addDoorToShop(area, startX + 2, startY, startZ, Blocks.BIRCH_DOOR);
         }
 
-        private void generateCauldronShop(WorldGenLevel level, int startX, int startY, int startZ) {
+        private void generateCauldronShop(Area area, int startX, int startY, int startZ) {
             // 6x7x6 cauldron and potions shop
             BlockState wall = Blocks.STONE_BRICKS.defaultBlockState();
             BlockState floor = Blocks.SMOOTH_STONE.defaultBlockState();
@@ -474,32 +473,32 @@ public class DiagonAlleyStructure extends Structure {
                         boolean isDoor = (x == 2 || x == 3) && z == 0 && y <= 1;
 
                         if (y == 0) {
-                            level.setBlock(pos, floor, 2);
+                            area.setBlock(pos, floor);
                         } else if (y == 5) {
-                            level.setBlock(pos, roof, 2);
+                            area.setBlock(pos, roof);
                         } else if (isWall && !isDoor) {
-                            level.setBlock(pos, wall, 2);
+                            area.setBlock(pos, wall);
                         } else if (!isWall) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                            area.setBlock(pos, Blocks.AIR.defaultBlockState());
                         }
                     }
                 }
             }
 
             // Cauldrons everywhere
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 2), Blocks.WATER_CAULDRON.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 2), Blocks.CAULDRON.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 4), Blocks.LAVA_CAULDRON.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 3, startY + 1, startZ + 4), Blocks.BREWING_STAND.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 2), Blocks.WATER_CAULDRON.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 2), Blocks.CAULDRON.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 4), Blocks.LAVA_CAULDRON.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 3, startY + 1, startZ + 4), Blocks.BREWING_STAND.defaultBlockState());
 
             // Lighting
-            level.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.SOUL_LANTERN.defaultBlockState());
 
             // Add stone brick stairs as door (for theme)
-            addDoorToShop(level, startX + 2, startY, startZ, Blocks.IRON_DOOR);
+            addDoorToShop(area, startX + 2, startY, startZ, Blocks.IRON_DOOR);
         }
 
-        private void generateRobeShop(WorldGenLevel level, int startX, int startY, int startZ) {
+        private void generateRobeShop(Area area, int startX, int startY, int startZ) {
             // 6x7x8 madam malkin's robes shop
             BlockState wall = Blocks.WHITE_CONCRETE.defaultBlockState();
             BlockState floor = Blocks.LIGHT_GRAY_WOOL.defaultBlockState();
@@ -514,31 +513,31 @@ public class DiagonAlleyStructure extends Structure {
                         boolean isDoor = (x == 2 || x == 3) && z == 0 && y <= 1;
 
                         if (y == 0) {
-                            level.setBlock(pos, floor, 2);
+                            area.setBlock(pos, floor);
                         } else if (y == 6) {
-                            level.setBlock(pos, roof, 2);
+                            area.setBlock(pos, roof);
                         } else if (isWall && !isDoor) {
-                            level.setBlock(pos, wall, 2);
+                            area.setBlock(pos, wall);
                         } else if (!isWall) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                            area.setBlock(pos, Blocks.AIR.defaultBlockState());
                         }
                     }
                 }
             }
 
             // Armor stands for robes display
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 3), Blocks.PURPLE_WOOL.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 3), Blocks.BLACK_WOOL.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 5), Blocks.RED_WOOL.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 3), Blocks.PURPLE_WOOL.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 3), Blocks.BLACK_WOOL.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 2, startY + 1, startZ + 5), Blocks.RED_WOOL.defaultBlockState());
 
             // Lighting
-            level.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.LANTERN.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 3, startY + 3, startZ + 3), Blocks.LANTERN.defaultBlockState());
 
             // Add birch door (light colored for robe shop)
-            addDoorToShop(level, startX + 2, startY, startZ, Blocks.BIRCH_DOOR);
+            addDoorToShop(area, startX + 2, startY, startZ, Blocks.BIRCH_DOOR);
         }
 
-        private void generateEelylopsOwlEmporium(WorldGenLevel level, int startX, int startY, int startZ) {
+        private void generateEelylopsOwlEmporium(Area area, int startX, int startY, int startZ) {
             // 6x7x7 owl and pet shop
             BlockState wall = Blocks.ACACIA_PLANKS.defaultBlockState();
             BlockState floor = Blocks.ACACIA_PLANKS.defaultBlockState();
@@ -553,98 +552,77 @@ public class DiagonAlleyStructure extends Structure {
                         boolean isDoor = (x == 2 || x == 3) && z == 0 && y <= 1;
 
                         if (y == 0) {
-                            level.setBlock(pos, floor, 2);
+                            area.setBlock(pos, floor);
                         } else if (y == 6) {
-                            level.setBlock(pos, roof, 2);
+                            area.setBlock(pos, roof);
                         } else if (isWall && !isDoor) {
-                            level.setBlock(pos, wall, 2);
+                            area.setBlock(pos, wall);
                         } else if (!isWall) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                            area.setBlock(pos, Blocks.AIR.defaultBlockState());
                         }
                     }
                 }
             }
 
             // Hay bales and cages
-            level.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 2), Blocks.HAY_BLOCK.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 2), Blocks.HAY_BLOCK.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 2, startY + 2, startZ + 4), Blocks.IRON_BARS.defaultBlockState(), 2);
-            level.setBlock(new BlockPos(startX + 3, startY + 2, startZ + 4), Blocks.IRON_BARS.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 1, startY + 1, startZ + 2), Blocks.HAY_BLOCK.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 4, startY + 1, startZ + 2), Blocks.HAY_BLOCK.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 2, startY + 2, startZ + 4), Blocks.IRON_BARS.defaultBlockState());
+            area.setBlock(new BlockPos(startX + 3, startY + 2, startZ + 4), Blocks.IRON_BARS.defaultBlockState());
 
             // Lighting
-            level.setBlock(new BlockPos(startX + 3, startY + 4, startZ + 4), Blocks.LANTERN.defaultBlockState(), 2);
+            area.setBlock(new BlockPos(startX + 3, startY + 4, startZ + 4), Blocks.LANTERN.defaultBlockState());
 
             // Add jungle door (matches acacia/jungle wood theme)
-            addDoorToShop(level, startX + 2, startY, startZ, Blocks.JUNGLE_DOOR);
+            addDoorToShop(area, startX + 2, startY, startZ, Blocks.JUNGLE_DOOR);
         }
 
-        private void generateStreetDecorations(WorldGenLevel level, BoundingBox bounds, int groundY, RandomSource random) {
+        private void generateStreetDecorations(Area area, BoundingBox bounds, int groundY) {
             // Add lampposts along the street CENTER
             int centerX = (bounds.minX() + bounds.maxX()) / 2;
 
             for (int z = bounds.minZ() + 3; z < bounds.maxZ(); z += 10) {
                 // Center left lamppost
-                addLamppost(level, centerX - 8, groundY + 1, z);
+                addLamppost(area, centerX - 8, groundY + 1, z);
                 // Center right lamppost
-                addLamppost(level, centerX + 8, groundY + 1, z);
+                addLamppost(area, centerX + 8, groundY + 1, z);
             }
         }
 
-        private void addLamppost(WorldGenLevel level, int x, int y, int z) {
+        private void addLamppost(Area area, int x, int y, int z) {
             BlockPos base = new BlockPos(x, y, z);
 
             // Oak fence post
-            level.setBlock(base, Blocks.OAK_FENCE.defaultBlockState(), 2);
-            level.setBlock(base.above(), Blocks.OAK_FENCE.defaultBlockState(), 2);
-            level.setBlock(base.above(2), Blocks.OAK_FENCE.defaultBlockState(), 2);
+            area.setBlock(base, Blocks.OAK_FENCE.defaultBlockState());
+            area.setBlock(base.above(), Blocks.OAK_FENCE.defaultBlockState());
+            area.setBlock(base.above(2), Blocks.OAK_FENCE.defaultBlockState());
 
             // Lantern on top
-            level.setBlock(base.above(3), Blocks.LANTERN.defaultBlockState(), 2);
+            area.setBlock(base.above(3), Blocks.LANTERN.defaultBlockState());
         }
 
         /**
          * Helper method to add a door to a shop entrance
          */
-        private void addDoorToShop(WorldGenLevel level, int x, int y, int z, net.minecraft.world.level.block.Block doorType) {
+        private void addDoorToShop(Area area, int x, int y, int z, net.minecraft.world.level.block.Block doorType) {
             BlockPos doorBottom = new BlockPos(x, y + 1, z);
             BlockPos doorTop = new BlockPos(x, y + 2, z);
 
-            level.setBlock(doorBottom, doorType.defaultBlockState()
+            area.setBlock(doorBottom, doorType.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
-                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH), 2);
-            level.setBlock(doorTop, doorType.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH));
+            area.setBlock(doorTop, doorType.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)
-                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH), 2);
+                .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH));
         }
 
-        private void spawnOllivander(WorldGenLevel level, BlockPos pos) {
-            // Create a unique key for this chunk position (rounded to chunk coords)
-            int chunkX = pos.getX() >> 4;
-            int chunkZ = pos.getZ() >> 4;
-            long chunkKey = ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
-
-            // Check if we already spawned Ollivander for this chunk
-            if (SPAWNED_OLLIVANDER_POSITIONS.contains(chunkKey)) {
-                HarryPotterMod.LOGGER.debug("Ollivander already spawned for chunk [{}, {}], skipping", chunkX, chunkZ);
-                return;
-            }
-
-            // Double-check: Look for any existing Ollivanders nearby
-            boolean ollivanderExists = level.getEntitiesOfClass(Villager.class,
-                new net.minecraft.world.phys.AABB(pos).inflate(100)) // Increased to 100 blocks
-                .stream()
-                .anyMatch(villager -> villager.hasCustomName() &&
-                    villager.getCustomName() != null &&
-                    villager.getCustomName().getString().contains("Ollivander"));
-
-            if (ollivanderExists) {
-                HarryPotterMod.LOGGER.warn("Found existing Ollivander within 100 blocks, skipping spawn at {}", pos);
-                SPAWNED_OLLIVANDER_POSITIONS.add(chunkKey); // Mark as spawned anyway
+        private void spawnOllivander(Area area, BlockPos pos) {
+            if (!area.box().isInside(pos)) {
                 return;
             }
 
             // Spawn Mr. Ollivander
-            Villager ollivander = EntityType.VILLAGER.create(level.getLevel());
+            Villager ollivander = EntityType.VILLAGER.create(area.level().getLevel());
             if (ollivander != null) {
                 ollivander.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                 ollivander.setVillagerData(new VillagerData(
@@ -656,14 +634,32 @@ public class DiagonAlleyStructure extends Structure {
                 ollivander.setCustomNameVisible(true);
                 ollivander.setPersistenceRequired();
 
-                level.addFreshEntityWithPassengers(ollivander);
+                area.level().addFreshEntityWithPassengers(ollivander);
+            }
+        }
 
-                // Mark this chunk as having spawned Ollivander
-                SPAWNED_OLLIVANDER_POSITIONS.add(chunkKey);
+        private record Area(WorldGenLevel level, BoundingBox box) {
+            private void setBlock(BlockPos pos, BlockState state) {
+                if (box.isInside(pos)) {
+                    level.setBlock(pos, state, 2);
+                }
+            }
 
-                HarryPotterMod.LOGGER.info("Successfully spawned Mr. Ollivander at {} (chunk [{}, {}])", pos, chunkX, chunkZ);
+            private int minX(BoundingBox bounds) {
+                return Math.max(box.minX(), bounds.minX());
+            }
+
+            private int maxX(BoundingBox bounds) {
+                return Math.min(box.maxX(), bounds.maxX());
+            }
+
+            private int minZ(BoundingBox bounds) {
+                return Math.max(box.minZ(), bounds.minZ());
+            }
+
+            private int maxZ(BoundingBox bounds) {
+                return Math.min(box.maxZ(), bounds.maxZ());
             }
         }
     }
 }
-
