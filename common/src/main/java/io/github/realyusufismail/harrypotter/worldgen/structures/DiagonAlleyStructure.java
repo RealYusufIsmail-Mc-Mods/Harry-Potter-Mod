@@ -149,13 +149,13 @@ public class DiagonAlleyStructure extends Structure {
             generateOllivandersShop(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 5);
             generateFlourishAndBlotts(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 23);
             generateApothecary(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 41);
-            generateMagicalEmporium(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 59);
+            generateMagicalMenagerie(area, bounds.minX() + 3, groundY + 1, bounds.minZ() + 59);
 
             // RIGHT SIDE (east) - more spaced out with wider street, further from left side
-            generateWizardSupplies(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 12);
-            generateCauldronShop(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 30);
-            generateRobeShop(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 48);
-            generateEelylopsOwlEmporium(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 66);
+            generateQualityQuidditchSupplies(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 12);
+            generatePotagesCauldronShop(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 30);
+            generateMadamMalkins(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 48);
+            generateEeylopsOwlEmporium(area, bounds.maxX() - 10, groundY + 1, bounds.minZ() + 66);
 
             // Step 4: Add street decorations
             generateStreetDecorations(area, bounds, groundY);
@@ -384,7 +384,7 @@ public class DiagonAlleyStructure extends Structure {
             addDoorToShop(area, startX + 2, startY, startZ, Blocks.SPRUCE_DOOR);
         }
 
-        private void generateMagicalEmporium(Area area, int startX, int startY, int startZ) {
+        private void generateMagicalMenagerie(Area area, int startX, int startY, int startZ) {
             // ...existing code...
             BlockState wall = Blocks.PURPLE_CONCRETE.defaultBlockState();
             BlockState floor = Blocks.QUARTZ_BLOCK.defaultBlockState();
@@ -422,8 +422,8 @@ public class DiagonAlleyStructure extends Structure {
             addDoorToShop(area, startX + 2, startY, startZ, Blocks.WARPED_DOOR);
         }
 
-        private void generateWizardSupplies(Area area, int startX, int startY, int startZ) {
-            // 6x7x6 general wizard supplies shop
+        private void generateQualityQuidditchSupplies(Area area, int startX, int startY, int startZ) {
+            // 6x7x6 broom shop
             BlockState wall = Blocks.BIRCH_PLANKS.defaultBlockState();
             BlockState floor = Blocks.BIRCH_PLANKS.defaultBlockState();
             BlockState roof = Blocks.DARK_OAK_PLANKS.defaultBlockState();
@@ -461,7 +461,7 @@ public class DiagonAlleyStructure extends Structure {
             addDoorToShop(area, startX + 2, startY, startZ, Blocks.BIRCH_DOOR);
         }
 
-        private void generateCauldronShop(Area area, int startX, int startY, int startZ) {
+        private void generatePotagesCauldronShop(Area area, int startX, int startY, int startZ) {
             // 6x7x6 cauldron and potions shop
             BlockState wall = Blocks.STONE_BRICKS.defaultBlockState();
             BlockState floor = Blocks.SMOOTH_STONE.defaultBlockState();
@@ -501,7 +501,7 @@ public class DiagonAlleyStructure extends Structure {
             addDoorToShop(area, startX + 2, startY, startZ, Blocks.IRON_DOOR);
         }
 
-        private void generateRobeShop(Area area, int startX, int startY, int startZ) {
+        private void generateMadamMalkins(Area area, int startX, int startY, int startZ) {
             // 6x7x8 madam malkin's robes shop
             BlockState wall = Blocks.WHITE_CONCRETE.defaultBlockState();
             BlockState floor = Blocks.LIGHT_GRAY_WOOL.defaultBlockState();
@@ -540,7 +540,7 @@ public class DiagonAlleyStructure extends Structure {
             addDoorToShop(area, startX + 2, startY, startZ, Blocks.BIRCH_DOOR);
         }
 
-        private void generateEelylopsOwlEmporium(Area area, int startX, int startY, int startZ) {
+        private void generateEeylopsOwlEmporium(Area area, int startX, int startY, int startZ) {
             // 6x7x7 owl and pet shop
             BlockState wall = Blocks.ACACIA_PLANKS.defaultBlockState();
             BlockState floor = Blocks.ACACIA_PLANKS.defaultBlockState();

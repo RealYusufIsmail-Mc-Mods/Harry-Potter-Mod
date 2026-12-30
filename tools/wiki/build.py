@@ -65,17 +65,20 @@ SHOPS = {
     "OllivandersShop": ("Ollivanders", "Three floors, bookshelves, an enchanting table and Mr. Ollivander."),
     "FlourishAndBlotts": ("Flourish and Blotts", "Bookshelves."),
     "Apothecary": ("Apothecary", "Brewing stands and cauldrons."),
-    "MagicalEmporium": ("Magical Emporium", "Amethyst clusters."),
-    "WizardSupplies": ("Wizard Supplies", "Barrels and a chest, with nothing in them."),
-    "CauldronShop": (
-        "Cauldron Shop",
+    "MagicalMenagerie": ("Magical Menagerie", "Amethyst clusters. There are no animals yet."),
+    "QualityQuidditchSupplies": (
+        "Quality Quidditch Supplies",
+        "Barrels and a chest, with nothing in them. There are no brooms yet.",
+    ),
+    "PotagesCauldronShop": (
+        "Potage's Cauldron Shop",
         (
             "Cauldrons, one of them full of lava, and a brewing stand. It has an iron door, "
             "so it does not open by hand: use Alohomora, a button or a lever."
         ),
     ),
-    "RobeShop": ("Robe Shop", "Blocks of coloured wool."),
-    "EelylopsOwlEmporium": ("Eeylops Owl Emporium", "Hay bales and iron bars. There are no owls yet."),
+    "MadamMalkins": ("Madam Malkin's Robes for All Occasions", "Blocks of coloured wool."),
+    "EeylopsOwlEmporium": ("Eeylops Owl Emporium", "Hay bales and iron bars. There are no owls yet."),
 }
 
 

@@ -12,10 +12,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Grindelwald the Wandmaker - Sells wands and spell books
+ * Gregorovitch the Wandmaker - Sells wands and spell books
  * Evil spells are very expensive!
  */
-public class GrindelwaldTrades {
+public class GregorovitchTrades {
 
     public static void addTrades(Int2ObjectMap<List<VillagerTrades.ItemListing>> trades) {
 
@@ -67,14 +67,7 @@ public class GrindelwaldTrades {
                         new ItemStack(HarryPotterItemsInit.UNICORN_WAND.get()), 1, 20, 0.05f)
         );
 
-        // Master Level (5) - Legendary items and EVIL SPELLS (VERY EXPENSIVE!)
-        trades.get(5).add(
-                // Elder Wand - 64 emeralds + 32 diamonds (legendary!)
-                new DualCostItemListing(
-                        new ItemCost(Items.EMERALD, 64),
-                        new ItemCost(Items.DIAMOND, 32),
-                        new ItemStack(HarryPotterItemsInit.ELDER_WAND.get()), 1, 30, 0.05f)
-        );
+        // Master Level (5) - EVIL SPELLS (VERY EXPENSIVE!)
         trades.get(5).add(
                 // Spell Book: Avada Kedavra - 64 emeralds + 64 netherite ingots (EXTREMELY EXPENSIVE!)
                 new DualCostItemListing(
@@ -110,7 +103,7 @@ public class GrindelwaldTrades {
 
     /**
      * Complex trade: Emeralds + Second Item -> Result
-     * For very expensive items like Elder Wand and evil spells
+     * For very expensive items like evil spells
      */
     static class DualCostItemListing implements VillagerTrades.ItemListing {
         private final ItemCost cost1;

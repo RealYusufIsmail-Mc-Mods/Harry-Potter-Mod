@@ -19,7 +19,7 @@ public class HarryPotterItemsInit {
     // Wands - Different tiers and cores
     // Starter wand (weak, given to new players)
     public static final RegistryObject<Item> BASIC_WAND = ITEMS.register("basic_wand",
-            () -> new WandItem(new Item.Properties(), 0.5f, 100, "Oak"));
+            () -> new WandItem(new Item.Properties(), 0.5f, 100, "Unicorn Hair"));
 
     // Phoenix Feather Core - Balanced, versatile (from Ollivander)
     public static final RegistryObject<Item> PHOENIX_WAND = ITEMS.register("phoenix_wand",
@@ -39,10 +39,10 @@ public class HarryPotterItemsInit {
 
     // Legacy names kept for compatibility
     public static final RegistryObject<Item> APPRENTICE_WAND = ITEMS.register("apprentice_wand",
-            () -> new WandItem(new Item.Properties(), 1.5f, 250, "Vine"));
+            () -> new WandItem(new Item.Properties(), 1.5f, 250, "Dragon Heartstring"));
 
     public static final RegistryObject<Item> MASTER_WAND = ITEMS.register("master_wand",
-            () -> new WandItem(new Item.Properties(), 2.0f, 500, "Elder"));
+            () -> new WandItem(new Item.Properties(), 2.0f, 500, "Dragon Heartstring"));
 
     // Spell Books - Used to learn new spells
     // Each has a unique color for programmatic glow effects (no texture needed!)

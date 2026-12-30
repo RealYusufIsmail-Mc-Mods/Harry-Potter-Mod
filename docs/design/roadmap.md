@@ -44,7 +44,7 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 - [x] Sodium and Iris (#36), and LambDynamicLights removed (#37)
 - [x] Light from spells, Lumos Maxima and Lumos Solem (#38). Waits for the client check.
 - [x] Coloured light (#39). Waits for the client check.
-- [ ] Lore mistakes in wands and shops (#40)
+- [x] Lore mistakes in wands and shops (#40)
 - [ ] Release (#41)
 
 ## 0.2.0: learn the magic
