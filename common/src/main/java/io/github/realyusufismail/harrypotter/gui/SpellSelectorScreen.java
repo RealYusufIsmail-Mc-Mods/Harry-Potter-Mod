@@ -3,6 +3,7 @@ package io.github.realyusufismail.harrypotter.gui;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.client.WandLight;
+import io.github.realyusufismail.harrypotter.client.gui.WandHintOverlay;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import net.minecraft.ChatFormatting;
@@ -114,12 +115,21 @@ public class SpellSelectorScreen extends Screen {
         scrollBy(0);
 
         int buttonWidth = Math.min((this.width - SPELL_SLOT_WIDTH) / 2 - PANEL_MARGIN - 4, 110);
-        Button wandLight = Button.builder(Component.empty(), button -> {
+        Button wandLight = new PaperButton(this.width - buttonWidth - 4, this.height - 24, buttonWidth, 20,
+                Component.empty(), button -> {
             WandLight.cycleMode();
             labelWandLight(button);
-        }).bounds(this.width - buttonWidth - 4, this.height - 24, buttonWidth, 20).build();
+        });
         labelWandLight(wandLight);
         addRenderableWidget(wandLight);
+
+        Button wandWindow = new PaperButton(this.width - buttonWidth - 4, this.height - 48, buttonWidth, 20,
+                Component.empty(), button -> {
+            WandHintOverlay.toggle();
+            labelWandWindow(button);
+        });
+        labelWandWindow(wandWindow);
+        addRenderableWidget(wandWindow);
     }
 
     private int listHeight() {
@@ -154,6 +164,15 @@ public class SpellSelectorScreen extends Screen {
         Component mode = Component.translatable("gui.harrypottermod.wand_light." + WandLight.mode().id());
         Component label = Component.translatable("gui.harrypottermod.wand_light", mode);
         button.setMessage(this.font.width(label) + 8 <= button.getWidth() ? label : mode);
+        button.setTooltip(Tooltip.create(label));
+    }
+
+    private void labelWandWindow(Button button) {
+        Component state = Component.translatable(
+                "gui.harrypottermod.wand_window." + (WandHintOverlay.isShown() ? "on" : "off"));
+        Component label = Component.translatable("gui.harrypottermod.wand_window", state);
+        button.setMessage(this.font.width(label) + 8 <= button.getWidth() ? label
+                : Component.translatable("gui.harrypottermod.wand_window.short", state));
         button.setTooltip(Tooltip.create(label));
     }
 

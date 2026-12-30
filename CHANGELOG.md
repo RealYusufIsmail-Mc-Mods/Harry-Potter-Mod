@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Each spell's light has its own colour, strong in the dark and faint by day. With Sodium, Iris or a similar mod the light has no colour
 - Two new spells: Lumos Maxima throws a ball of light, and Lumos Solem sets the undead near you on fire
 - Each spell has its own mark, shown on its book and in the spell selector
+- While you hold a wand, a small window shows your spell, its mana cost and the keys to use. Turn it off in the spell selector
 - `/karma get` shows an icon for good, neutral or evil
 
 ### Changed
@@ -29,7 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand
 - Each spell has its own cooldown
 - Walls block spells, and Accio only pulls items you could reach
-- The handbook only describes what the mod does, and lists all 20 spells
+- The Wizard's Handbook opens as a book with chapters, a contents page and a page for each of the 20 spells. It no longer prints to chat, and `/handbook <page>` opens it at that page
+- The handbook only describes what the mod does
 - Spell names are shown in full, not as ids like `petrificus_totalus`
 - Spell descriptions for Lumos, Reparo, Aparecium and Petrificus Totalus now match what the spells do
 

@@ -284,8 +284,44 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
-    public void handbookListsEverySpell(GameTestHelper helper) {
-        GameTestChecks.handbookListsEverySpell(helper);
+    public void handbookCoversContent(GameTestHelper helper) {
+        GameTestChecks.handbookCoversContent(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void handbookKeysAreTranslated(GameTestHelper helper) {
+        GameTestChecks.handbookKeysAreTranslated(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void handbookDoesNotSellTheElderWand(GameTestHelper helper) {
+        GameTestChecks.handbookDoesNotSellTheElderWand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void handbookRecipesMatchTheRecipes(GameTestHelper helper) {
+        GameTestChecks.handbookRecipesMatchTheRecipes(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void handbookCommandChecksThePage(GameTestHelper helper) {
+        GameTestChecks.handbookCommandChecksThePage(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandWindowSettingKeepsTheLightSetting(GameTestHelper helper) {
+        GameTestChecks.wandWindowSettingKeepsTheLightSetting(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandHintShowsTheRightRows(GameTestHelper helper) {
+        GameTestChecks.wandHintShowsTheRightRows(helper);
         helper.succeed();
     }
 

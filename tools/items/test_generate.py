@@ -11,7 +11,10 @@ import generate  # first: it puts tools/wands on the path
 import draw
 import item_data as data
 
-SELECTOR = generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter/gui/SpellSelectorScreen.java"
+JAVA = generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter"
+SELECTOR = JAVA / "gui/SpellSelectorScreen.java"
+BOOK = JAVA / "gui/HandbookScreen.java"
+HINT = JAVA / "client/gui/WandHintOverlay.java"
 # share of a mark's ink that the closest other mark doesn't have. The closest pair measured 0.35
 MARK_DIFFERENCE = 0.3
 # share of pixels that are clearly another colour or brightness. The closest pair of books measured over 0.2
@@ -34,6 +37,15 @@ def luminance(rgb):
 def contrast(a, b):
     low, high = sorted((luminance(a), luminance(b)))
     return (high + 0.05) / (low + 0.05)
+
+
+def inks(source):
+    return {name: tuple(bytes.fromhex(value)) for name, value in
+            re.findall(r"int (\w*INK) = 0xFF([0-9A-F]{6});", source.read_text(encoding="utf-8"))}
+
+
+def number(source, name):
+    return int(re.search(rf"int {name} = (\d+);", source.read_text(encoding="utf-8")).group(1))
 
 
 class ItemArtTest(unittest.TestCase):
@@ -63,6 +75,12 @@ class ItemArtTest(unittest.TestCase):
                 expected = (16, 16)
             elif "/karma_" in path:
                 expected = (9, 9)
+            elif path == "gui/sprites/handbook/book.png":
+                expected = draw.BOOK_SIZE
+            elif "/handbook/" in path:
+                expected = (18, 12)
+            elif "/hint/" in path:
+                expected = generate.HINT[:2]
             else:
                 expected = generate.NINE_SLICE[path.split("/")[-1][:-4]][:2]
             self.assertEqual(expected, (width, height), path)
@@ -85,17 +103,35 @@ class ItemArtTest(unittest.TestCase):
                 share = (np.abs(books[a] - books[b]).max(axis=-1) > 40).mean()
                 self.assertGreaterEqual(share, BOOK_DIFFERENCE, f"{a} and {b} at {size}")
 
+    def test_handbook_text_can_be_read(self):
+        used = inks(BOOK)
+        self.assertEqual({"INK", "FADED_INK", "MANA_INK"}, set(used))
+        book = pixels(self.files["gui/sprites/handbook/book.png"])
+        top, height = number(BOOK, "TEXT_TOP"), number(BOOK, "TEXT_HEIGHT")
+        width = number(BOOK, "TEXT_WIDTH")
+        for left in (number(BOOK, "LEFT_TEXT"), number(BOOK, "RIGHT_TEXT")):
+            paper = book[top:top + height, left:left + width, :3].reshape(-1, 3)
+            darkest = min(paper, key=luminance)
+            for name, ink in used.items():
+                self.assertGreaterEqual(contrast(ink, darkest), 4.5, f"{name} on the page at {left}")
+
+    def test_wand_window_text_can_be_read(self):
+        used = inks(HINT)
+        self.assertEqual({"INK", "FADED_INK", "MANA_INK", "WARN_INK"}, set(used))
+        paper = pixels(self.files["gui/sprites/hint/panel.png"])[4:-4, 4:-4, :3].reshape(-1, 3)
+        darkest = min(paper, key=luminance)
+        for name, ink in used.items():
+            self.assertGreaterEqual(contrast(ink, darkest), 4.5, name)
+
     def test_selector_text_can_be_read(self):
-        source = SELECTOR.read_text(encoding="utf-8")
-        inks = {name: tuple(bytes.fromhex(value)) for name, value in
-                re.findall(r"int (\w*INK) = 0xFF([0-9A-F]{6});", source)}
-        self.assertEqual({"INK", "FADED_INK", "MANA_INK"}, set(inks))
+        used = inks(SELECTOR)
+        self.assertEqual({"INK", "FADED_INK", "MANA_INK"}, set(used))
         # the slot inside its frame, and the panel inside its torn edge, where the title and hint sit
         papers = {name: pixels(self.files[f"gui/sprites/selector/{name}.png"])[5:-5, 5:-5] for name in data.SLOTS}
         papers["panel"] = pixels(self.files["gui/sprites/selector/panel.png"])[4:-4, 6:-6]
         for where, paper in papers.items():
             darkest = min(paper[..., :3].reshape(-1, 3), key=luminance)
-            for name, ink in inks.items():
+            for name, ink in used.items():
                 self.assertGreaterEqual(contrast(ink, darkest), 4.5, f"{name} on {where}")
             if where != "panel":
                 for spell, ink in data.INKS.items():

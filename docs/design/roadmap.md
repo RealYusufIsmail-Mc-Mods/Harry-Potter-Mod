@@ -38,14 +38,18 @@ Not tied to a version of the mod.
 
 The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.md) and [lighting.md](lighting.md).
 
-- [ ] The generator and one finished wand (#31), then the other six (#32)
-- [x] New art for books, potions, the handbook and the spell selector (#33). Waits for the client check.
+- [x] The generator and one finished wand (#31)
+- [ ] The other six wands (#32)
+- [ ] Our own effects for every spell (#71)
+- [x] New art for books, potions, the handbook and the spell selector (#33).
 - [x] The light core (#34)
-- [x] Lumos and Nox make real light (#35). Waits for the client check.
+- [x] Lumos and Nox make real light (#35).
 - [x] Sodium and Iris (#36), and LambDynamicLights removed (#37)
-- [x] Light from spells, Lumos Maxima and Lumos Solem (#38). Waits for the client check.
-- [x] Coloured light (#39). Waits for the client check.
+- [x] Light from spells, Lumos Maxima and Lumos Solem (#38).
+- [x] Coloured light (#39).
 - [x] Lore mistakes in wands and shops (#40)
+- [x] The handbook opens as a real book (#69).
+- [x] A window shows the spell and controls while you hold a wand (#70).
 - [ ] Before release: client check (#23), licence, sounds and fan notice (#24), public or private repo (#27)
 - [ ] Release (#41)
 

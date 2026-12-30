@@ -286,8 +286,44 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void handbookListsEverySpell(GameTestHelper helper) {
-        GameTestChecks.handbookListsEverySpell(helper);
+    public static void handbookCoversContent(GameTestHelper helper) {
+        GameTestChecks.handbookCoversContent(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookKeysAreTranslated(GameTestHelper helper) {
+        GameTestChecks.handbookKeysAreTranslated(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookDoesNotSellTheElderWand(GameTestHelper helper) {
+        GameTestChecks.handbookDoesNotSellTheElderWand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookRecipesMatchTheRecipes(GameTestHelper helper) {
+        GameTestChecks.handbookRecipesMatchTheRecipes(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookCommandChecksThePage(GameTestHelper helper) {
+        GameTestChecks.handbookCommandChecksThePage(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandWindowSettingKeepsTheLightSetting(GameTestHelper helper) {
+        GameTestChecks.wandWindowSettingKeepsTheLightSetting(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandHintShowsTheRightRows(GameTestHelper helper) {
+        GameTestChecks.wandHintShowsTheRightRows(helper);
         helper.succeed();
     }
 

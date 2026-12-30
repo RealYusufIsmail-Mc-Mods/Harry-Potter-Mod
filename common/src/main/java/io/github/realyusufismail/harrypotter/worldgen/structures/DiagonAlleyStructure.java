@@ -31,6 +31,7 @@ import java.util.Optional;
  * Generates as a standalone structure with multiple buildings
  */
 public class DiagonAlleyStructure extends Structure {
+    public static final int OLLIVANDER_LEVEL = 5;
     public static final MapCodec<DiagonAlleyStructure> CODEC = simpleCodec(DiagonAlleyStructure::new);
 
     public static final int MAX_HEIGHT_DIFFERENCE = 8;
@@ -631,7 +632,7 @@ public class DiagonAlleyStructure extends Structure {
                 ollivander.setVillagerData(new VillagerData(
                     VillagerType.PLAINS,
                     HarryPotterVillagers.WANDMAKER.get(),
-                    5
+                    OLLIVANDER_LEVEL
                 ));
                 ollivander.setCustomName(net.minecraft.network.chat.Component.literal("§5Mr. Ollivander §7(Wandmaker)"));
                 ollivander.setCustomNameVisible(true);

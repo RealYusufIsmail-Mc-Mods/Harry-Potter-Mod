@@ -91,7 +91,18 @@ def selector(written):
     return out.resize((720, 600), Image.Resampling.NEAREST)
 
 
+def handbook(written):
+    out = Image.new("RGBA", (640, 260), DARK)
+    out.alpha_composite(picture(written, "gui/sprites/handbook/book.png"), (8, 8))
+    for i, name in enumerate(data.ARROWS):
+        out.alpha_composite(picture(written, f"gui/sprites/handbook/{name}.png"), (320 + i * 24, 16))
+    panel_image = picture(written, "gui/sprites/hint/panel.png")
+    out.alpha_composite(nine_slice(panel_image, 220, 46, 6), (320, 48))
+    return out.resize((1280, 520), Image.Resampling.NEAREST)
+
+
 def sheets(written, folder):
+    handbook(written).save(folder / "handbook.png")
     items(written).save(folder / "items.png")
     marks(written).save(folder / "marks.png")
     selector(written).save(folder / "selector.png")
@@ -99,10 +110,10 @@ def sheets(written, folder):
     for i, name in enumerate(data.KARMA):
         karma.alpha_composite(scaled(picture(written, f"gui/karma_{name}.png"), 72), (i * 100 + 14, 14))
     karma.save(folder / "karma.png")
-    everything = Image.new("RGBA", (2100, 1600), (90, 90, 96, 255))
+    everything = Image.new("RGBA", (2100, 2200), (90, 90, 96, 255))
     y = 0
     for part, text in ((items(written), "items at 64, 32 and 16"), (marks(written), "marks"),
-                       (selector(written), "selector"), (karma, "karma")):
+                       (selector(written), "selector"), (karma, "karma"), (handbook(written), "handbook and window")):
         everything.alpha_composite(part, (0, y))
         label(everything, 1810, y, text)
         y += part.height

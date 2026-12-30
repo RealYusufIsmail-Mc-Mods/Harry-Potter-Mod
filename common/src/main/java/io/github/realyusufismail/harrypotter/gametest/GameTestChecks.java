@@ -6,6 +6,10 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.Component;
 import io.github.realyusufismail.harrypotter.items.HandbookPages;
+import io.github.realyusufismail.harrypotter.util.ClientSettings;
+import io.github.realyusufismail.harrypotter.network.OpenHandbookPacket;
+import io.github.realyusufismail.harrypotter.items.WandHint;
+import io.github.realyusufismail.harrypotter.items.ManaPotionItem;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
@@ -804,15 +808,204 @@ public final class GameTestChecks {
         helper.assertFalse(helper.getLevel().getBlockState(landing.below()).isAir(), "The command lands in mid-air");
     }
 
-    public static void handbookListsEverySpell(GameTestHelper helper) {
-        List<String> keys = new ArrayList<>();
-        for (int page = 0; page <= HandbookPages.LAST_PAGE; page++) {
-            HandbookPages.page(page).forEach(line -> collectText(line, keys, new StringBuilder()));
-        }
+    public static void handbookCoversContent(GameTestHelper helper) {
+        List<HandbookPages.Chapter> chapters = HandbookPages.chapters();
+        helper.assertValueEqual(chapters.size() - 1, HandbookPages.lastPage(), "last handbook page");
+        List<HandbookPages.Block> blocks = handbookBlocks(chapters);
         for (String spell : SpellRegistry.getAllSpells().keySet()) {
-            helper.assertTrue(keys.contains("spell." + HarryPotterMod.MODID + "." + spell),
-                    "The handbook does not list " + spell);
+            helper.assertTrue(blocks.stream().anyMatch(block -> block instanceof HandbookPages.SpellTitle title
+                    && title.spell().equals(spell)), "The handbook has no page for " + spell);
         }
+        int shownKinds = 0;
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof WandItem || item instanceof ManaPotionItem) {
+                shownKinds++;
+                handbookLine(helper, blocks, item);
+            }
+        }
+        helper.assertTrue(shownKinds > 0, "No wands or potions are registered");
+    }
+
+    public static void handbookKeysAreTranslated(GameTestHelper helper) {
+        JsonObject lang = readLang();
+        List<Component> components = new ArrayList<>();
+        components.add(Component.translatable(HandbookPages.CONTENTS_BUTTON));
+        for (HandbookPages.Block block : handbookBlocks(HandbookPages.chapters())) {
+            switch (block) {
+                case HandbookPages.Heading heading -> components.add(heading.text());
+                case HandbookPages.Text text -> components.add(text.text());
+                case HandbookPages.ItemLine line -> {
+                    components.add(line.name());
+                    components.add(line.detail());
+                }
+                case HandbookPages.Link link -> components.add(link.text());
+                case HandbookPages.SpellTitle title -> {
+                    components.add(title.name());
+                    components.add(title.mana());
+                    components.add(title.cooldown());
+                }
+                default -> {
+                }
+            }
+        }
+        for (String key : List.of("hud.harrypottermod.cast", "hud.harrypottermod.put_out",
+                "hud.harrypottermod.change", "hud.harrypottermod.choose", "hud.harrypottermod.no_spell",
+                "hud.harrypottermod.no_mana", "hud.harrypottermod.cost", "gui.harrypottermod.wand_window",
+                "gui.harrypottermod.wand_window.short", "gui.harrypottermod.wand_window.on",
+                "gui.harrypottermod.wand_window.off")) {
+            helper.assertTrue(lang.has(key), "Missing lang key " + key);
+        }
+        components.forEach(component -> assertTranslated(helper, lang, component));
+    }
+
+    public static void handbookDoesNotSellTheElderWand(GameTestHelper helper) {
+        Item elder = HarryPotterItemsInit.ELDER_WAND.get();
+        helper.assertTrue(HandbookPages.sellLevels(elder).isEmpty(), "A wandmaker sells the Elder Wand");
+        List<HandbookPages.Block> blocks = handbookBlocks(HandbookPages.chapters());
+        List<String> keys = new ArrayList<>();
+        collectKeys(handbookLine(helper, blocks, elder).detail(), keys);
+        helper.assertTrue(keys.contains("handbook.harrypottermod.source.creative"),
+                "The Elder Wand is not described as Creative only");
+        helper.assertTrue(keys.stream().noneMatch(key -> key.startsWith("handbook.harrypottermod.source.sold")),
+                "The Elder Wand is described as sold");
+        helper.assertTrue(blocks.stream().noneMatch(block -> block instanceof HandbookPages.Icons icons
+                && icons.items().contains(elder)), "The Elder Wand is shown as a trade");
+    }
+
+    public static void handbookRecipesMatchTheRecipes(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        for (RegistryObject<Item> entry : HarryPotterItemsInit.ITEMS.getEntries()) {
+            Item item = entry.get();
+            boolean hasRecipe = server.getRecipeManager().getRecipes().stream()
+                    .anyMatch(recipe -> recipe.value().getResultItem(server.registryAccess()).is(item));
+            helper.assertValueEqual(HandbookPages.craftable(item), hasRecipe, "craftable " + entry.getId());
+        }
+    }
+
+    public static void handbookCommandChecksThePage(GameTestHelper helper, ServerPlayer player) {
+        var dispatcher = player.server.getCommands().getDispatcher();
+        var source = player.createCommandSourceStack();
+        try {
+            dispatcher.execute("handbook " + HandbookPages.lastPage(), source);
+        } catch (CommandSyntaxException e) {
+            throw new GameTestAssertException("The last page was refused: " + e.getMessage());
+        }
+        for (int page : new int[]{HandbookPages.lastPage() + 1, -1}) {
+            try {
+                dispatcher.execute("handbook " + page, source);
+                throw new GameTestAssertException("Page " + page + " was accepted");
+            } catch (CommandSyntaxException expected) {
+            }
+        }
+    }
+
+    public static void wandWindowSettingKeepsTheLightSetting(GameTestHelper helper) {
+        try {
+            Path folder = Files.createTempDirectory("harrypottermod");
+            Path file = folder.resolve("harrypottermod-client.properties");
+            helper.assertTrue(ClientSettings.loadWandWindow(file), "The window is off without a file");
+
+            LightMode.save(file, LightMode.OFF);
+            ClientSettings.saveWandWindow(file, false);
+            helper.assertValueEqual(LightMode.load(file), LightMode.OFF, "light after saving the window");
+            LightMode.save(file, LightMode.FAST);
+            helper.assertFalse(ClientSettings.loadWandWindow(file), "Saving the light turned the window on");
+            ClientSettings.saveWandWindow(file, true);
+            helper.assertTrue(ClientSettings.loadWandWindow(file), "The window did not turn on");
+
+            Files.delete(file);
+            Files.delete(folder);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public static void wandHintShowsTheRightRows(GameTestHelper helper) {
+        WandHint.State normal = hintState(true, true, false, false, false, false, "stupefy", true, false, 100, false);
+        WandHint shown = WandHint.of(normal).orElseThrow();
+        helper.assertValueEqual(shown.spell(), SpellRegistry.STUPEFY, "spell");
+        helper.assertFalse(shown.putsOut() || shown.tooLittleMana(), "A normal cast is marked");
+
+        for (WandHint.State hidden : List.of(
+                hintState(false, true, false, false, false, false, "stupefy", true, false, 100, false),
+                hintState(true, false, false, false, false, false, "stupefy", true, false, 100, false),
+                hintState(true, true, true, false, false, false, "stupefy", true, false, 100, false),
+                hintState(true, true, false, true, false, false, "stupefy", true, false, 100, false),
+                hintState(true, true, false, false, true, false, "stupefy", true, false, 100, false),
+                hintState(true, true, false, false, false, true, "stupefy", true, false, 100, false))) {
+            helper.assertTrue(WandHint.of(hidden).isEmpty(), "Shown for " + hidden);
+        }
+
+        int cost = SpellRegistry.STUPEFY.getManaCost();
+        helper.assertTrue(WandHint.of(hintState(true, true, false, false, false, false, "stupefy", true, false,
+                cost - 1, false)).orElseThrow().tooLittleMana(), "No warning with too little mana");
+        helper.assertFalse(WandHint.of(hintState(true, true, false, false, false, false, "stupefy", true, false,
+                cost, false)).orElseThrow().tooLittleMana(), "Warning with just enough mana");
+        helper.assertFalse(WandHint.of(hintState(true, true, false, false, false, false, "stupefy", true, false,
+                0, true)).orElseThrow().tooLittleMana(), "Warning in Creative");
+
+        WandHint lit = WandHint.of(hintState(true, true, false, false, false, false, "lumos", true, true, 0, false))
+                .orElseThrow();
+        helper.assertTrue(lit.putsOut() && !lit.tooLittleMana(), "Lit Lumos does not put the light out for free");
+        helper.assertFalse(WandHint.of(hintState(true, true, false, false, false, false, "stupefy", true, true,
+                100, false)).orElseThrow().putsOut(), "Another spell puts the light out");
+
+        for (WandHint.State none : List.of(
+                hintState(true, true, false, false, false, false, "", true, false, 100, false),
+                hintState(true, true, false, false, false, false, "no_such_spell", true, false, 100, false),
+                hintState(true, true, false, false, false, false, "stupefy", false, false, 100, false))) {
+            helper.assertTrue(WandHint.of(none).orElseThrow().spell() == null, "A spell is shown for " + none);
+        }
+    }
+
+    private static WandHint.State hintState(boolean enabled, boolean wand, boolean hideGui, boolean debug,
+                                            boolean spectator, boolean screen, String selected, boolean known,
+                                            boolean lit, int mana, boolean creative) {
+        return new WandHint.State(enabled, wand, hideGui, debug, spectator, screen, selected, known, lit, mana,
+                creative);
+    }
+
+    private static List<HandbookPages.Block> handbookBlocks(List<HandbookPages.Chapter> chapters) {
+        return chapters.stream().flatMap(chapter -> chapter.blocks().stream()).toList();
+    }
+
+    private static HandbookPages.ItemLine handbookLine(GameTestHelper helper, List<HandbookPages.Block> blocks,
+                                                       Item item) {
+        for (HandbookPages.Block block : blocks) {
+            if (block instanceof HandbookPages.ItemLine line && line.item() == item) {
+                return line;
+            }
+        }
+        throw new GameTestAssertException("The handbook does not show " + BuiltInRegistries.ITEM.getKey(item));
+    }
+
+    private static void collectKeys(Component component, List<String> keys) {
+        if (component.getContents() instanceof TranslatableContents translatable) {
+            keys.add(translatable.getKey());
+            for (Object arg : translatable.getArgs()) {
+                if (arg instanceof Component inner) {
+                    collectKeys(inner, keys);
+                }
+            }
+        }
+        component.getSiblings().forEach(sibling -> collectKeys(sibling, keys));
+    }
+
+    private static void assertTranslated(GameTestHelper helper, JsonObject lang, Component component) {
+        if (component.getContents() instanceof TranslatableContents translatable) {
+            String key = translatable.getKey();
+            if (key.contains(HarryPotterMod.MODID)) {
+                helper.assertTrue(lang.has(key), "Missing lang key " + key);
+                long places = lang.get(key).getAsString().replace("%%", "").chars().filter(c -> c == '%').count();
+                helper.assertValueEqual((long) translatable.getArgs().length, places, "values for " + key);
+            }
+            for (Object arg : translatable.getArgs()) {
+                if (arg instanceof Component inner) {
+                    assertTranslated(helper, lang, inner);
+                }
+            }
+        }
+        component.getSiblings().forEach(sibling -> assertTranslated(helper, lang, sibling));
     }
 
     public static void spellBooksShowTheSpellName(GameTestHelper helper) {
@@ -1419,7 +1612,7 @@ public final class GameTestChecks {
     public static void packetsAreRegistered(GameTestHelper helper, Predicate<CustomPacketPayload> registered) {
         for (CustomPacketPayload packet : List.of(new SyncManaPacket(1, 1), new SyncSelectedSpellPacket("lumos"),
                 new SyncSpellKnowledgePacket(Set.of()), new SpellCastPacket("lumos"), new LumosPacket(List.of()),
-                new SpellLightPacket(1, "stupefy", Optional.empty()))) {
+                new SpellLightPacket(1, "stupefy", Optional.empty()), new OpenHandbookPacket(0))) {
             helper.assertTrue(registered.test(packet), packet.type().id() + " is not registered");
         }
     }
