@@ -13,6 +13,7 @@ import io.github.realyusufismail.harrypotter.commands.DiagonAlleyCommand;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
+import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.events.CommandRegistrationHandler;
 import io.github.realyusufismail.harrypotter.events.ManaRegenHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
@@ -24,6 +25,7 @@ import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.AvadaKedavraSpell;
+import io.github.realyusufismail.harrypotter.spells.impl.LumosMaximaSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.SectumsempraSpell;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -112,6 +114,9 @@ public class WikiDataProvider implements DataProvider {
         classes.add(spell.getClass());
         if (spell instanceof AvadaKedavraSpell) {
             classes.add(AvadaKedavraEntity.class);
+        }
+        if (spell instanceof LumosMaximaSpell) {
+            classes.add(LumosMaximaEntity.class);
         }
 
         JsonObject json = new JsonObject();

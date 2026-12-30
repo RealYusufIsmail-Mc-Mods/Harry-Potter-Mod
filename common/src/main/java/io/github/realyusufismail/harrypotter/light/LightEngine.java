@@ -116,6 +116,11 @@ public final class LightEngine {
     }
 
     private boolean due(LightSource source, long now) {
+        if (source.dropped) {
+            source.stopping = true;
+            source.fade = 0;
+            return true;
+        }
         if (!source.started) {
             source.started = true;
             source.fadeStart = now;

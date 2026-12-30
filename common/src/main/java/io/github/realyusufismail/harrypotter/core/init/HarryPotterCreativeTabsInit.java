@@ -40,6 +40,8 @@ public class HarryPotterCreativeTabsInit {
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_AGUAMENTI.get());
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_APARECIUM.get());
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_WINGARDIUM_LEVIOSA.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_LUMOS_MAXIMA.get());
+                        output.accept(HarryPotterItemsInit.SPELL_BOOK_LUMOS_SOLEM.get());
 
                         // Spell Books - Combat
                         output.accept(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());

@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
@@ -13,6 +14,11 @@ public class NoxSpell extends Spell {
 
     public NoxSpell() {
         super("nox", 2, 20, SpellType.CHARM); // Lower cost than Lumos
+    }
+
+    @Override
+    public CastLight castLight() {
+        return CastLight.NONE;
     }
 
     @Override

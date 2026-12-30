@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-30T03:24:41.173691	Item Models: harrypottermod
+// 1.21.1	2026-12-30T06:16:09.668502	Item Models: harrypottermod
 a27fdd7cd8c35cd49722e0e4d1939903b980540a assets/harrypottermod/models/item/apprentice_wand.json
 04cda19d0b6527421029061875880470c79e6186 assets/harrypottermod/models/item/basic_wand.json
 282fc16a70e05460d0b8d21bd38c353a91198c1d assets/harrypottermod/models/item/dragon_wand.json
@@ -15,6 +15,8 @@ b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell
 b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_episkey.json
 b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_expelliarmus.json
 b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_incendio.json
+b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_lumos_maxima.json
+b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_lumos_solem.json
 b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_obliviate.json
 b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_petrificus_totalus.json
 b87c47d42543208df0f8c170d226fe524608fdac assets/harrypottermod/models/item/spell_book_protego.json

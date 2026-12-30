@@ -94,6 +94,29 @@
       }
     ]
   },
+  "lumos_maxima_cast": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.lumos_maxima.cast",
+    "sounds": [
+      {
+        "name": "harrypottermod:lumous",
+        "volume": 1.5,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "lumos_solem_cast": {
+    "category": "player",
+    "subtitle": "spell.harrypottermod.lumos_solem.cast",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.4
+      }
+    ]
+  },
   "wand_whoosh": {
     "category": "player",
     "subtitle": "item.harrypottermod.wand.whoosh",

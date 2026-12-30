@@ -6,7 +6,7 @@ A Minecraft mod that adds wands, spells and a piece of the wizarding world. For 
 
 ## What's in it
 
-- **18 spells**, from Lumos and Accio to Protego and Avada Kedavra
+- **20 spells**, from Lumos and Accio to Protego and Avada Kedavra
 - **Seven wands**, and spell books that teach you new spells
 - **Mana** that refills over time, and potions that restore it
 - **Karma** that drops when you use dark magic

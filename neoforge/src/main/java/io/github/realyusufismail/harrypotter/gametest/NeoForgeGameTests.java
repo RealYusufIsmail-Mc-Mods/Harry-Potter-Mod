@@ -357,6 +357,54 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void lumosSolemBurnsUndeadInSight(GameTestHelper helper) {
+        GameTestChecks.lumosSolemBurnsUndeadInSight(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosMaximaHangsInTheAirAndGoesOut(GameTestHelper helper) {
+        GameTestChecks.lumosMaximaHangsInTheAirAndGoesOut(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellBoltIsSentToWatchers(GameTestHelper helper) {
+        GameTestChecks.spellBoltIsSentToWatchers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void castsFlashAtTheWand(GameTestHelper helper) {
+        GameTestChecks.castsFlashAtTheWand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellLightPacketTurnsAwayNonsense(GameTestHelper helper) {
+        GameTestChecks.spellLightPacketTurnsAwayNonsense(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void movingLightsKeepToTheLimit(GameTestHelper helper) {
+        GameTestChecks.movingLightsKeepToTheLimit(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void boltFliesToItsTarget(GameTestHelper helper) {
+        GameTestChecks.boltFliesToItsTarget(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newSpellBooksCanBeCrafted(GameTestHelper helper) {
+        GameTestChecks.newSpellBooksCanBeCrafted(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void packetsAreRegistered(GameTestHelper helper) {
         GameTestChecks.packetsAreRegistered(helper, packet -> NetworkRegistry.getCodec(
                 packet.type().id(), ConnectionProtocol.PLAY, PacketFlow.CLIENTBOUND) != null);

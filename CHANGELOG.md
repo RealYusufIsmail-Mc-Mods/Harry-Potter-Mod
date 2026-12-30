@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fabric and Forge versions, next to NeoForge
 - The Phoenix Wand is a carved 3D wand. The other six are still flat
 - Lumos makes real light that follows your wand and that other players see, with a setting for smooth, fast or off
+- Stupefy, Expelliarmus, Avada Kedavra and your other casts light up the world around them
+- Two new spells: Lumos Maxima throws a ball of light, and Lumos Solem sets the undead near you on fire
 
 ### Changed
 - Wands no longer glow all the time when LambDynamicLights is installed. The mod has its own light now
@@ -19,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand
 - Each spell has its own cooldown
 - Walls block spells, and Accio only pulls items you could reach
-- The handbook only describes what the mod does, and lists all 18 spells
+- The handbook only describes what the mod does, and lists all 20 spells
 - Spell names are shown in full, not as ids like `petrificus_totalus`
 - Spell descriptions for Lumos, Reparo, Aparecium and Petrificus Totalus now match what the spells do
 

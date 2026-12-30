@@ -9,6 +9,16 @@
     "Turns Lumos off.",
     "If Lumos is not on, casting Nox still costs mana."
   ],
+  "lumos_maxima": [
+    "Sends a ball of light from your wand, where you look. It slows down, hangs in the air and goes out after {LIFETIME_TICKS}.",
+    "It stops at walls and hurts nothing. Other players see it.",
+    "The light is only for your eyes: monsters can still spawn in it."
+  ],
+  "lumos_solem": [
+    "A burst of sunlight. It sets undead mobs within {RANGE} that you could reach on fire for {FIRE_DURATION_SECONDS}.",
+    "Walls block it, and it does not burn players or living creatures.",
+    "You can cast it with nothing near, just for the light."
+  ],
   "accio": [
     "Pulls dropped items within {PULL_RANGE} of you towards you. You do not need to aim.",
     "Items behind walls stay where they are. It only moves dropped items, not creatures, players or experience orbs.",

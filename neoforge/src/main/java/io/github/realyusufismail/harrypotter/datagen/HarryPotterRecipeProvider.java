@@ -38,6 +38,19 @@ public class HarryPotterRecipeProvider extends RecipeProvider implements ICondit
                 .requires(Items.BLAZE_POWDER)
                 .unlockedBy("has_book", has(Items.BOOK))
                 .save(recipeOutput);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, HarryPotterItemsInit.SPELL_BOOK_LUMOS_MAXIMA.get())
+                .requires(Items.BOOK)
+                .requires(Items.GLOWSTONE_DUST, 4)
+                .unlockedBy("has_book", has(Items.BOOK))
+                .save(recipeOutput);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, HarryPotterItemsInit.SPELL_BOOK_LUMOS_SOLEM.get())
+                .requires(Items.BOOK)
+                .requires(Items.GLOWSTONE_DUST, 4)
+                .requires(Items.SUNFLOWER)
+                .unlockedBy("has_book", has(Items.BOOK))
+                .save(recipeOutput);
     }
 }
 

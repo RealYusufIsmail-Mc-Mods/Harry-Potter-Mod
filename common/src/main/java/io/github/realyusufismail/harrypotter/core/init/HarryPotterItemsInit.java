@@ -66,6 +66,12 @@ public class HarryPotterItemsInit {
     public static final RegistryObject<Item> SPELL_BOOK_WINGARDIUM_LEVIOSA = ITEMS.register("spell_book_wingardium_leviosa",
             () -> new SpellBookItem(new Item.Properties().stacksTo(1), "wingardium_leviosa", 0xE6E6FA)); // Lavender
 
+    public static final RegistryObject<Item> SPELL_BOOK_LUMOS_MAXIMA = ITEMS.register("spell_book_lumos_maxima",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "lumos_maxima", 0xFFEFB0)); // White Gold
+
+    public static final RegistryObject<Item> SPELL_BOOK_LUMOS_SOLEM = ITEMS.register("spell_book_lumos_solem",
+            () -> new SpellBookItem(new Item.Properties().stacksTo(1), "lumos_solem", 0xFFC83C)); // Sun Gold
+
     // Combat Spell Books
     public static final RegistryObject<Item> SPELL_BOOK_STUPEFY = ITEMS.register("spell_book_stupefy",
             () -> new SpellBookItem(new Item.Properties().stacksTo(1), "stupefy", 0xFF4444)); // Red

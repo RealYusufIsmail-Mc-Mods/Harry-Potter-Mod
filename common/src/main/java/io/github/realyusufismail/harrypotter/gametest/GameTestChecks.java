@@ -23,19 +23,24 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePiece
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
+import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerTickHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
+import io.github.realyusufismail.harrypotter.light.Bolt;
 import io.github.realyusufismail.harrypotter.light.LevelLightSpace;
 import io.github.realyusufismail.harrypotter.light.LightEngine;
 import io.github.realyusufismail.harrypotter.light.LightMode;
 import io.github.realyusufismail.harrypotter.light.LightSource;
 import io.github.realyusufismail.harrypotter.light.LightSpace;
+import io.github.realyusufismail.harrypotter.light.LightStyle;
+import io.github.realyusufismail.harrypotter.light.MovingLights;
 import io.github.realyusufismail.harrypotter.light.WandTip;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
+import io.github.realyusufismail.harrypotter.network.SpellLightPacket;
 import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSelectedSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
@@ -43,7 +48,9 @@ import io.github.realyusufismail.harrypotter.network.WizardSync;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellAfterEffects;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
+import io.github.realyusufismail.harrypotter.spells.SpellLights;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure;
@@ -84,9 +91,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
@@ -125,10 +134,12 @@ import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
+import java.util.function.LongPredicate;
 import java.util.function.Predicate;
 import java.util.Set;
 import java.util.UUID;
@@ -138,9 +149,9 @@ public final class GameTestChecks {
     }
 
     public static void registeredContent(GameTestHelper helper) {
-        assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 27);
-        assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 1);
-        assertRegistered(helper, BuiltInRegistries.SOUND_EVENT, HarryPotterSounds.SOUND_EVENTS, 11);
+        assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 29);
+        assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 2);
+        assertRegistered(helper, BuiltInRegistries.SOUND_EVENT, HarryPotterSounds.SOUND_EVENTS, 13);
         assertRegistered(helper, BuiltInRegistries.CREATIVE_MODE_TAB, HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS, 1);
         assertRegistered(helper, BuiltInRegistries.VILLAGER_PROFESSION, HarryPotterVillagers.VILLAGER_PROFESSIONS, 1);
         assertRegistered(helper, BuiltInRegistries.POINT_OF_INTEREST_TYPE, HarryPotterVillagers.POI_TYPES, 1);
@@ -1354,7 +1365,8 @@ public final class GameTestChecks {
 
     public static void packetsAreRegistered(GameTestHelper helper, Predicate<CustomPacketPayload> registered) {
         for (CustomPacketPayload packet : List.of(new SyncManaPacket(1, 1), new SyncSelectedSpellPacket("lumos"),
-                new SyncSpellKnowledgePacket(Set.of()), new SpellCastPacket("lumos"), new LumosPacket(List.of()))) {
+                new SyncSpellKnowledgePacket(Set.of()), new SpellCastPacket("lumos"), new LumosPacket(List.of()),
+                new SpellLightPacket(1, "stupefy", Optional.empty()))) {
             helper.assertTrue(registered.test(packet), packet.type().id() + " is not registered");
         }
     }
@@ -1570,6 +1582,238 @@ public final class GameTestChecks {
         }
     }
 
+    public static void lumosSolemBurnsUndeadInSight(GameTestHelper helper, ServerPlayer player) {
+        WizardData data = aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_solem");
+        Zombie open = helper.spawn(EntityType.ZOMBIE, new Vec3(2.5, 2, 2.5));
+        Cow cow = helper.spawn(EntityType.COW, new Vec3(6.5, 2, 2.5));
+        Zombie hidden = helper.spawn(EntityType.ZOMBIE, new Vec3(4.5, 2, 5.5));
+        List.of(open, cow, hidden).forEach(mob -> mob.setNoAi(true));
+        BlockPos.betweenClosed(0, 1, 4, 7, 7, 4).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
+        int kills = data.getStats().getKillsWithMagic();
+
+        useWand(helper, player);
+
+        helper.assertValueEqual(open.getRemainingFireTicks(), 80, "fire ticks on a zombie in sight");
+        helper.assertTrue(cow.getRemainingFireTicks() <= 0, "Lumos Solem burned a cow");
+        helper.assertTrue(hidden.getRemainingFireTicks() <= 0, "Lumos Solem burned through a wall");
+        open.hurt(helper.getLevel().damageSources().onFire(), 1000);
+        SpellAfterEffects.countKills(player);
+        helper.assertValueEqual(data.getStats().getKillsWithMagic(), kills + 1, "kills after the zombie burned");
+        clearArea(helper, open, cow, hidden);
+    }
+
+    public static void lumosMaximaHangsInTheAirAndGoesOut(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_maxima");
+        Husk husk = spawnTarget(helper);
+        BlockPos.betweenClosed(0, 1, 7, 7, 7, 7).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
+
+        useWand(helper, player);
+
+        List<LumosMaximaEntity> balls =
+                helper.getLevel().getEntitiesOfClass(LumosMaximaEntity.class, helper.getBounds());
+        helper.assertValueEqual(balls.size(), 1, "balls of light");
+        LumosMaximaEntity ball = balls.getFirst();
+        tick(ball, 40);
+        double wall = helper.absoluteVec(new Vec3(0, 0, 7)).z;
+        helper.assertFalse(ball.isRemoved(), "The ball vanished at the wall");
+        helper.assertTrue(ball.getZ() < wall && ball.getZ() > wall - 0.5, "The ball did not stop at the wall");
+        helper.assertValueEqual(ball.getDeltaMovement(), Vec3.ZERO, "speed at the wall");
+        helper.assertValueEqual(husk.getHealth(), husk.getMaxHealth(), "health of a mob the ball flew through");
+        helper.assertFalse(ball.getType().canSerialize(), "The ball is saved with the world");
+        ball.tickCount = LumosMaximaEntity.LIFETIME_TICKS - 1;
+        ball.tick();
+        helper.assertFalse(ball.isRemoved(), "The ball went out early");
+        ball.tickCount = LumosMaximaEntity.LIFETIME_TICKS;
+        ball.tick();
+        helper.assertTrue(ball.isRemoved(), "The ball did not go out");
+
+        LumosMaximaEntity slow = new LumosMaximaEntity(helper.getLevel(), player);
+        slow.send(new Vec3(0, 1, 0), 0.2);
+        double from = slow.getY();
+        tick(slow, 100);
+        helper.assertValueEqual(slow.getDeltaMovement(), Vec3.ZERO, "speed of a ball in open air");
+        helper.assertTrue(slow.getY() - from > 1.5 && slow.getY() - from < 2.1,
+                "A ball did not slow down and hang, it rose " + (slow.getY() - from));
+        clearArea(helper, husk);
+    }
+
+    public static void spellBoltIsSentToWatchers(GameTestHelper helper) {
+        try (SpellLightPackets packets = new SpellLightPackets(helper)) {
+            ServerPlayer caster = helper.makeMockServerPlayerInLevel();
+            ServerPlayer near = helper.makeMockServerPlayerInLevel();
+            ServerPlayer far = helper.makeMockServerPlayerInLevel();
+            WizardData data = aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "stupefy");
+            data.getSpellKnowledge().learnSpell("expelliarmus");
+            moveAndTrack(helper, near, caster.position());
+            moveAndTrack(helper, far, caster.position().add(2000, 0, 0));
+
+            for (String spell : List.of("stupefy", "expelliarmus")) {
+                data.getSelectedSpell().setSelectedSpell(spell);
+                useWand(helper, caster);
+                helper.assertValueEqual(packets.take(caster), List.of(), spell + " light to the caster with no target");
+                helper.assertValueEqual(packets.take(near), List.of(), spell + " light nearby with no target");
+
+                Husk target = spawnTarget(helper);
+                List<SpellLightPacket> bolt = List.of(new SpellLightPacket(caster.getId(), spell,
+                        Optional.of(target.getBoundingBox().getCenter())));
+                useWand(helper, caster);
+                helper.assertValueEqual(packets.take(caster), bolt, spell + " light to the caster");
+                helper.assertValueEqual(packets.take(near), bolt, spell + " light to a player nearby");
+                helper.assertValueEqual(packets.take(far), List.of(), spell + " light to a player far away");
+                clearArea(helper, target);
+            }
+
+            disconnect(caster);
+            disconnect(near);
+            disconnect(far);
+        }
+    }
+
+    public static void castsFlashAtTheWand(GameTestHelper helper) {
+        try (SpellLightPackets packets = new SpellLightPackets(helper)) {
+            ServerPlayer caster = helper.makeMockServerPlayerInLevel();
+            WizardData data = aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "protego");
+            for (String spell : List.of("stupefy", "lumos_solem", "nox", "lumos")) {
+                data.getSpellKnowledge().learnSpell(spell);
+            }
+            assertLights(helper, packets, caster, "protego", "protego");
+            assertLights(helper, packets, caster, "lumos", null);
+            SpellCooldowns.clear(caster.getUUID());
+            assertLights(helper, packets, caster, "protego", null);
+            assertLights(helper, packets, caster, "lumos_solem", "lumos_solem");
+            Husk target = spawnTarget(helper);
+            useSelected(helper, caster, "stupefy");
+            helper.assertValueEqual(packets.take(caster).size(), 1, "bolts sent with Lumos lit");
+            assertLights(helper, packets, caster, "nox", null);
+            helper.assertFalse(LumosSpell.hasActiveLumos(caster), "Nox did not turn Lumos off");
+
+            clearArea(helper, target);
+            disconnect(caster);
+        }
+    }
+
+    public static void spellLightPacketTurnsAwayNonsense(GameTestHelper helper) {
+        Vec3 caster = new Vec3(10, 64, 10);
+        resend(helper, SpellLightPacket.CODEC, new SpellLightPacket(7, "stupefy", Optional.of(new Vec3(1.5, 2, -3))));
+        resend(helper, SpellLightPacket.CODEC, new SpellLightPacket(7, "protego", Optional.empty()));
+
+        helper.assertTrue(new SpellLightPacket(1, "stupefy", Optional.of(caster.add(12, 0, 0))).isSensible(caster),
+                "A bolt in range was refused");
+        helper.assertFalse(new SpellLightPacket(1, "sparkle", Optional.empty()).isSensible(caster),
+                "An unknown spell was accepted");
+        for (Vec3 point : List.of(caster.add(40, 0, 0), new Vec3(Double.NaN, 64, 10),
+                new Vec3(10, Double.POSITIVE_INFINITY, 10))) {
+            helper.assertFalse(new SpellLightPacket(1, "stupefy", Optional.of(point)).isSensible(caster),
+                    "A bolt to " + point + " was accepted");
+        }
+    }
+
+    public static void movingLightsKeepToTheLimit(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        MovingLights lights = new MovingLights();
+        for (int i = 0; i < 20; i++) {
+            lights.put(i, LightStyle.LUMOS, still(new Vec3(i * 40 + 0.5, 0.5, 0.5), now -> true));
+        }
+        Vec3 farEnd = new Vec3(19 * 40, 0, 0);
+
+        frames(lights, engine, Vec3.ZERO, 0, 400);
+        helper.assertValueEqual(engine.sources(), MovingLights.MAX_LIGHTS, "lights drawn of 20");
+        helper.assertTrue(engine.blockLevel(15 * 40, 0, 0) > 0, "The 16th nearest light is dark");
+        helper.assertValueEqual(engine.blockLevel(16 * 40, 0, 0), 0, "light of the 17th nearest");
+
+        frames(lights, engine, farEnd, 500, 900);
+        helper.assertValueEqual(engine.sources(), MovingLights.MAX_LIGHTS, "lights drawn from the other end");
+        helper.assertTrue(engine.blockLevel(19 * 40, 0, 0) > 0, "The nearest light is dark");
+        helper.assertValueEqual(engine.blockLevel(0, 0, 0), 0, "light of the one now furthest");
+
+        lights.put("flash", LightStyle.flash("stupefy"),
+                still(new Vec3(19 * 40 + 0.5, 0.5, 20.5), now -> now < 1100));
+        frames(lights, engine, farEnd, 1000);
+        helper.assertTrue(engine.blockLevel(19 * 40, 0, 20) > 0, "The flash did not light at once");
+        helper.assertValueEqual(engine.sources(), MovingLights.MAX_LIGHTS, "lights drawn with a flash");
+        frames(lights, engine, farEnd, 1100, 1500, 1900);
+        helper.assertValueEqual(lights.size(), 20, "lights kept after the flash faded");
+        helper.assertValueEqual(engine.blockLevel(19 * 40, 0, 20), 0, "light left by the flash");
+
+        frames(lights, engine, Vec3.ZERO, 2000, 2400);
+        helper.assertTrue(engine.blockLevel(0, 0, 0) > 0, "A light did not come back");
+        helper.assertValueEqual(engine.sources(), MovingLights.MAX_LIGHTS, "lights drawn after coming back");
+    }
+
+    public static void boltFliesToItsTarget(GameTestHelper helper) {
+        Vec3 tip = new Vec3(0.5, 1.5, 0.5);
+        Vec3 end = tip.add(0, 0, 12);
+        AtomicInteger tips = new AtomicInteger();
+        Bolt bolt = new Bolt(() -> tip.add(tips.getAndIncrement(), 0, 0), tip, end, 1000);
+
+        helper.assertTrue(bolt.shines(1000), "The bolt never shone");
+        helper.assertValueEqual(bolt.spot(1000).light(), tip, "bolt as it leaves the wand");
+        helper.assertTrue(bolt.spot(1150).light().distanceTo(tip.add(0, 0, 6)) < 0.001,
+                "The bolt is not half way after 150 ms, it is at " + bolt.spot(1150).light());
+        helper.assertValueEqual(bolt.spot(2000).light(), end, "bolt after it arrived");
+        helper.assertTrue(bolt.shines(1290) && !bolt.shines(1310), "The bolt did not go out on arrival");
+        helper.assertValueEqual(tips.get(), 1, "times the wand tip was read");
+
+        Bolt close = new Bolt(() -> tip, tip, tip.add(0, 0, 0.5), 0);
+        helper.assertTrue(close.shines(90) && !close.shines(100), "A short bolt is too short to see");
+    }
+
+    public static void newSpellBooksCanBeCrafted(GameTestHelper helper) {
+        for (Item book : List.of(HarryPotterItemsInit.SPELL_BOOK_LUMOS_MAXIMA.get(),
+                HarryPotterItemsInit.SPELL_BOOK_LUMOS_SOLEM.get())) {
+            helper.assertTrue(helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe
+                            .value().getResultItem(helper.getLevel().registryAccess()).is(book)),
+                    BuiltInRegistries.ITEM.getKey(book) + " has no recipe");
+        }
+    }
+
+    private static void useSelected(GameTestHelper helper, ServerPlayer player, String spell) {
+        WizardData data = WizardData.get(player);
+        data.getSelectedSpell().setSelectedSpell(spell);
+        data.getMana().setMana(100);
+        useWand(helper, player);
+    }
+
+    private static void assertLights(GameTestHelper helper, SpellLightPackets packets, ServerPlayer caster,
+                                     String spell, String flash) {
+        useSelected(helper, caster, spell);
+        List<SpellLightPacket> expected = flash == null ? List.of()
+                : List.of(new SpellLightPacket(caster.getId(), flash, Optional.empty()));
+        helper.assertValueEqual(packets.take(caster), expected, "light packets after casting " + spell);
+    }
+
+    private static void moveAndTrack(GameTestHelper helper, ServerPlayer player, Vec3 position) {
+        player.moveTo(position.x, position.y, position.z);
+        helper.getLevel().getChunkSource().move(player);
+    }
+
+    private static void tick(Entity entity, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            entity.tick();
+        }
+    }
+
+    private static MovingLights.Glow still(Vec3 position, LongPredicate shines) {
+        return new MovingLights.Glow() {
+            @Override
+            public boolean shines(long now) {
+                return shines.test(now);
+            }
+
+            @Override
+            public MovingLights.Spot spot(long now) {
+                return new MovingLights.Spot(position, position);
+            }
+        };
+    }
+
+    private static void frames(MovingLights lights, LightEngine engine, Vec3 camera, long... times) {
+        for (long now : times) {
+            lights.frame(engine, now, camera, false);
+            engine.update(now);
+        }
+    }
+
     private static void turnOnLumos(GameTestHelper helper, ServerPlayer player) {
         SpellRegistry.LUMOS.cast(player, helper.getLevel(), null, 1);
         helper.assertTrue(LumosSpell.hasActiveLumos(player), "Lumos did not turn on");
@@ -1601,6 +1845,26 @@ public final class GameTestChecks {
         @Override
         public void close() {
             LumosSpell.sender = sender;
+        }
+    }
+
+    private static final class SpellLightPackets implements AutoCloseable {
+        private final BiConsumer<ServerPlayer, SpellLightPacket> sender = SpellLights.sender;
+        private final Map<UUID, List<SpellLightPacket>> sent = new HashMap<>();
+
+        private SpellLightPackets(GameTestHelper helper) {
+            SpellLights.sender = (player, packet) -> sent.computeIfAbsent(player.getUUID(), key -> new ArrayList<>())
+                    .add(resend(helper, SpellLightPacket.CODEC, packet));
+        }
+
+        private List<SpellLightPacket> take(ServerPlayer player) {
+            List<SpellLightPacket> packets = sent.remove(player.getUUID());
+            return packets == null ? List.of() : packets;
+        }
+
+        @Override
+        public void close() {
+            SpellLights.sender = sender;
         }
     }
 

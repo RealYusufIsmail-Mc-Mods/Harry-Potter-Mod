@@ -16,6 +16,8 @@ public class SpellRegistry {
     // ========== Utility/Charm Spells ==========
     public static final Spell LUMOS = register(new LumosSpell());
     public static final Spell NOX = register(new NoxSpell());
+    public static final Spell LUMOS_MAXIMA = register(new LumosMaximaSpell());
+    public static final Spell LUMOS_SOLEM = register(new LumosSolemSpell());
     public static final Spell ACCIO = register(new AccioSpell());
     public static final Spell WINGARDIUM_LEVIOSA = register(new WingardiumLeviosaSpell());
     public static final Spell ALOHOMORA = register(new AlohomoraSpell());

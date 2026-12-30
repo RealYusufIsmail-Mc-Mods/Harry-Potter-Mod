@@ -1,10 +1,13 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellLights;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +33,11 @@ public class ExpelliarmusSpell extends Spell {
 
     public ExpelliarmusSpell() {
         super("expelliarmus", 15, 60, SpellType.CHARM); // 15 mana, 3 second cooldown
+    }
+
+    @Override
+    public CastLight castLight() {
+        return CastLight.BOLT;
     }
 
     @Override
@@ -92,6 +100,10 @@ public class ExpelliarmusSpell extends Spell {
         level.playSound(null, target.getX(), target.getY(), target.getZ(),
             io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds.EXPELLIARMUS_CAST.get(),
             SoundSource.PLAYERS, 1.0f, 1.0f);
+
+        if (player instanceof ServerPlayer caster) {
+            SpellLights.bolt(caster, this, target.getBoundingBox().getCenter());
+        }
 
         return true;
     }

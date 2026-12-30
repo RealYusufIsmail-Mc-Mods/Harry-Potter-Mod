@@ -408,6 +408,7 @@ def power_values(mod, spell, power):
         "aparecium": lambda: f"Lasts {ticks('EFFECT_DURATION_TICKS')}",
         "episkey": lambda: f"Heals {health('HEAL_AMOUNT')}, regeneration {ticks('REGEN_DURATION_TICKS')}",
         "incendio": lambda: f"{health('FIRE_DAMAGE')} damage, burns {plural(values['FIRE_DURATION_SECONDS'] * power, 'second')}",
+        "lumos_solem": lambda: f"Burns {plural(values['FIRE_DURATION_SECONDS'] * power, 'second')}",
         "obliviate": lambda: f"Lasts {ticks('EFFECT_DURATION_TICKS')}, blindness {ticks('BLINDNESS_DURATION_TICKS')}",
         "petrificus_totalus": lambda: f"Holds {ticks('BIND_DURATION_TICKS')}, blindness {ticks('BLINDNESS_DURATION_TICKS')}",
         "protego": lambda: f"Lasts {ticks('SHIELD_DURATION_TICKS')}",

@@ -8,6 +8,7 @@ import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
+import io.github.realyusufismail.harrypotter.spells.SpellLights;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.util.ClientAccess;
@@ -124,6 +125,7 @@ public class WandItem extends Item {
         );
         if (player instanceof ServerPlayer serverPlayer) {
             PacketHandler.sendToPlayer(new SpellCastPacket(spell.getName()), serverPlayer);
+            SpellLights.cast(serverPlayer, spell);
         }
         return InteractionResultHolder.success(stack);
     }

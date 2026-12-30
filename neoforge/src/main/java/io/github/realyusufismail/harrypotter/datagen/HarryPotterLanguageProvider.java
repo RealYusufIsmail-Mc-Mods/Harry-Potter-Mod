@@ -33,6 +33,8 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add(HarryPotterItemsInit.SPELL_BOOK_AGUAMENTI.get(), "Spell Book: Aguamenti");
         add(HarryPotterItemsInit.SPELL_BOOK_APARECIUM.get(), "Spell Book: Aparecium");
         add(HarryPotterItemsInit.SPELL_BOOK_WINGARDIUM_LEVIOSA.get(), "Spell Book: Wingardium Leviosa");
+        add(HarryPotterItemsInit.SPELL_BOOK_LUMOS_MAXIMA.get(), "Spell Book: Lumos Maxima");
+        add(HarryPotterItemsInit.SPELL_BOOK_LUMOS_SOLEM.get(), "Spell Book: Lumos Solem");
 
         // Spell Books - Combat
         add(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get(), "Spell Book: Stupefy");
@@ -66,6 +68,10 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("spell.harrypottermod.lumos.desc", "Lights up the dark from your wand tip");
         add("spell.harrypottermod.nox", "Nox");
         add("spell.harrypottermod.nox.desc", "Extinguishes the light from Lumos");
+        add("spell.harrypottermod.lumos_maxima", "Lumos Maxima");
+        add("spell.harrypottermod.lumos_maxima.desc", "Sends a ball of light where you look");
+        add("spell.harrypottermod.lumos_solem", "Lumos Solem");
+        add("spell.harrypottermod.lumos_solem.desc", "A burst of sunlight that sets nearby undead on fire");
         add("spell.harrypottermod.accio", "Accio");
         add("spell.harrypottermod.accio.desc", "Summons nearby items to you");
         add("spell.harrypottermod.alohomora", "Alohomora");
@@ -130,6 +136,8 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         // Sound Subtitles
         add("spell.harrypottermod.lumos.cast", "Lumos spell cast");
         add("spell.harrypottermod.nox.cast", "Nox spell cast");
+        add("spell.harrypottermod.lumos_maxima.cast", "Lumos Maxima spell cast");
+        add("spell.harrypottermod.lumos_solem.cast", "Lumos Solem spell cast");
         add("spell.harrypottermod.accio.cast", "Accio spell cast");
         add("spell.harrypottermod.stupefy.cast", "Stupefy spell cast");
         add("spell.harrypottermod.avada_kedavra.cast", "Avada Kedavra spell cast");

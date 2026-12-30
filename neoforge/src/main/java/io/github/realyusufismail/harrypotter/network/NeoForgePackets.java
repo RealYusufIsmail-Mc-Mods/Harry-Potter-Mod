@@ -37,5 +37,10 @@ public class NeoForgePackets {
                 LumosPacket.CODEC,
                 (packet, context) -> context.enqueueWork(() -> LumosPacket.handle(packet))
         );
+        registrar.playToClient(
+                SpellLightPacket.TYPE,
+                SpellLightPacket.CODEC,
+                (packet, context) -> context.enqueueWork(() -> SpellLightPacket.handle(packet))
+        );
     }
 }

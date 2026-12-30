@@ -3,6 +3,7 @@ package io.github.realyusufismail.harrypotter.client;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.client.gui.ManaHudOverlay;
 import io.github.realyusufismail.harrypotter.client.renderer.AvadaKedavraRenderer;
+import io.github.realyusufismail.harrypotter.client.renderer.LumosMaximaRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -23,6 +24,7 @@ public class ForgeClientEvents {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(HarryPotterEntities.AVADA_KEDAVRA.get(), AvadaKedavraRenderer::new);
+        event.registerEntityRenderer(HarryPotterEntities.LUMOS_MAXIMA.get(), LumosMaximaRenderer::new);
     }
 
     @SubscribeEvent

@@ -1,9 +1,11 @@
 package io.github.realyusufismail.harrypotter.client;
 
 import io.github.realyusufismail.harrypotter.client.renderer.AvadaKedavraRenderer;
+import io.github.realyusufismail.harrypotter.client.renderer.LumosMaximaRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
+import io.github.realyusufismail.harrypotter.network.SpellLightPacket;
 import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSelectedSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
@@ -17,6 +19,7 @@ public class HarryPotterFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         HarryPotterClient.init();
         EntityRendererRegistry.register(HarryPotterEntities.AVADA_KEDAVRA.get(), AvadaKedavraRenderer::new);
+        EntityRendererRegistry.register(HarryPotterEntities.LUMOS_MAXIMA.get(), LumosMaximaRenderer::new);
         FabricPlatformHelper.setServerSender(ClientPlayNetworking::send);
         ClientPlayNetworking.registerGlobalReceiver(SyncSpellKnowledgePacket.TYPE,
                 (packet, context) -> SyncSpellKnowledgePacket.handle(packet, context.player()));
@@ -28,5 +31,7 @@ public class HarryPotterFabricClient implements ClientModInitializer {
                 (packet, context) -> SpellCastPacket.handle(packet, context.player()));
         ClientPlayNetworking.registerGlobalReceiver(LumosPacket.TYPE,
                 (packet, context) -> LumosPacket.handle(packet));
+        ClientPlayNetworking.registerGlobalReceiver(SpellLightPacket.TYPE,
+                (packet, context) -> SpellLightPacket.handle(packet));
     }
 }

@@ -14,6 +14,7 @@ public final class LightSource {
     boolean blocksChanged;
     boolean strengthChanged;
     boolean stopRequested;
+    boolean dropped;
 
     boolean started;
     boolean stopping;
@@ -69,11 +70,16 @@ public final class LightSource {
         stopRequested = true;
     }
 
+    public void drop() {
+        dropped = true;
+    }
+
     public int colour() {
         return colour;
     }
 
     void restart() {
+        dropped = false;
         stopRequested = false;
         stopping = false;
         started = false;
