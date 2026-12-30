@@ -4,7 +4,7 @@
     "subtitle": "spell.harrypottermod.avada_kedavra.cast",
     "sounds": [
       {
-        "name": "harrypottermod:avad",
+        "name": "harrypottermod:avada_kedavra",
         "volume": 1.0,
         "pitch": 1.0,
         "stream": false
@@ -16,9 +16,9 @@
     "subtitle": "spell.harrypottermod.avada_kedavra.hit",
     "sounds": [
       {
-        "name": "harrypottermod:avad",
-        "volume": 0.8,
-        "pitch": 0.8,
+        "name": "harrypottermod:avada_kedavra_hit",
+        "volume": 1.0,
+        "pitch": 1.0,
         "stream": false
       }
     ]
@@ -28,8 +28,8 @@
     "subtitle": "spell.harrypottermod.lumos.cast",
     "sounds": [
       {
-        "name": "harrypottermod:lumous",
-        "volume": 1.5,
+        "name": "harrypottermod:lumos",
+        "volume": 1.0,
         "pitch": 1.0,
         "stream": false
       }
@@ -40,9 +40,9 @@
     "subtitle": "spell.harrypottermod.nox.cast",
     "sounds": [
       {
-        "name": "harrypottermod:lumous",
-        "volume": 0.7,
-        "pitch": 0.8,
+        "name": "harrypottermod:nox",
+        "volume": 1.0,
+        "pitch": 1.0,
         "stream": false
       }
     ]
@@ -108,9 +108,9 @@
     "subtitle": "spell.harrypottermod.lumos_maxima.cast",
     "sounds": [
       {
-        "name": "harrypottermod:lumous",
-        "volume": 1.5,
-        "pitch": 0.7
+        "name": "harrypottermod:lumos",
+        "volume": 1.0,
+        "pitch": 0.8
       }
     ]
   },
