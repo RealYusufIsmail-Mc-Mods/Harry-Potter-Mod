@@ -10,6 +10,7 @@ public class FabricPackets {
         PayloadTypeRegistry.playS2C().register(SyncManaPacket.TYPE, SyncManaPacket.CODEC);
         PayloadTypeRegistry.playS2C().register(SyncSelectedSpellPacket.TYPE, SyncSelectedSpellPacket.CODEC);
         PayloadTypeRegistry.playS2C().register(SpellCastPacket.TYPE, SpellCastPacket.CODEC);
+        PayloadTypeRegistry.playS2C().register(LumosPacket.TYPE, LumosPacket.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SelectSpellPacket.TYPE,
                 (packet, context) -> SelectSpellPacket.handle(packet, context.player()));
     }

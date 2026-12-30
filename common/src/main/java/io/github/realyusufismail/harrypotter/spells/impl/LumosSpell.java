@@ -1,11 +1,14 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.network.LumosPacket;
+import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -14,26 +17,13 @@ import net.minecraft.world.phys.HitResult;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 
 /**
  * Lumos Spell - The Wand-Lighting Charm.
  * <p>
- * Creates magical light that follows the player when holding a wand.
- * </p>
- *
- * <h2>How it works</h2>
- * <ul>
- *   <li>Tracks Lumos active state per player</li>
- *   <li>Wand emits torch-level light (14) when held</li>
- *   <li>Light automatically follows the player via LambDynamicLights item system</li>
- *   <li>Use {@link NoxSpell} to deactivate</li>
- * </ul>
- *
- * <h2>Note on current implementation</h2>
- * <p>
- * Due to LambDynamicLights API limitations (sealed ItemLuminance interface),
- * wands currently emit light constantly when held, rather than only when Lumos is active.
- * The Lumos state tracking is preserved for future conditional lighting support.
+ * The server keeps who has Lumos on, saves it on the player and tells every client, which draws the light from the
+ * wand tip while the player holds a wand. Cast it again or use {@link NoxSpell} to turn it off.
  * </p>
  *
  * @author RealYusufIsmail
@@ -44,6 +34,9 @@ public class LumosSpell extends Spell {
     // Track which players have Lumos active (for wand glowing)
     // Using ConcurrentHashMap.newKeySet() for thread-safe Set
     private static final Set<UUID> ACTIVE_LUMOS = ConcurrentHashMap.newKeySet();
+
+    public static BiConsumer<ServerPlayer, LumosPacket> sender =
+            (player, packet) -> PacketHandler.sendToPlayer(packet, player);
 
     public LumosSpell() {
         super("lumos", 5, 40, SpellType.CHARM);
@@ -64,13 +57,7 @@ public class LumosSpell extends Spell {
             return false;
         }
 
-        // Activate Lumos - wand will now emit light via LambDynamicLights
-        ACTIVE_LUMOS.add(player.getUUID());
-
-        // Save to persistent data
-        io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
-            WizardData.get(player).getMana();
-        manaData.setLumosActive(true);
+        set((ServerPlayer) player, true);
 
         // Success message
         player.displayClientMessage(
@@ -90,14 +77,8 @@ public class LumosSpell extends Spell {
             return;
         }
 
-        UUID playerUUID = player.getUUID();
-        boolean wasActive = ACTIVE_LUMOS.remove(playerUUID);
-
-        if (wasActive) {
-            // Save to persistent data
-            io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
-                WizardData.get(player).getMana();
-            manaData.setLumosActive(false);
+        if (hasActiveLumos(player)) {
+            set((ServerPlayer) player, false);
 
             player.displayClientMessage(
                 Component.literal("§7✦ Nox! ✦ §8(Light extinguished)"),
@@ -107,14 +88,16 @@ public class LumosSpell extends Spell {
     }
 
     /**
-     * Remove Lumos when player disconnects
+     * Turn the light off for everyone else when a player leaves. The saved flag stays, so it comes back.
      */
-    public static void removeAllPlayerLights(UUID playerUUID, Level level) {
-        ACTIVE_LUMOS.remove(playerUUID);
+    public static void removeAllPlayerLights(ServerPlayer player) {
+        if (ACTIVE_LUMOS.remove(player.getUUID())) {
+            tellEveryoneBut(player);
+        }
     }
 
     /**
-     * Clear all Lumos states (called on world unload)
+     * Clear all Lumos states (called when the server stops)
      */
     public static void clearAllLumos() {
         ACTIVE_LUMOS.clear();
@@ -123,22 +106,42 @@ public class LumosSpell extends Spell {
     /**
      * Sync Lumos state from persistent data (called on player login)
      */
-    public static void syncLumosStateFromData(Player player) {
-        if (player.level().isClientSide) {
-            return;
+    public static void syncLumosStateFromData(ServerPlayer player) {
+        boolean lit = WizardData.get(player).getMana().hasLumosActive();
+        if (lit ? ACTIVE_LUMOS.add(player.getUUID()) : ACTIVE_LUMOS.remove(player.getUUID())) {
+            tellEveryoneBut(player);
         }
+        sender.accept(player, LumosPacket.of(ACTIVE_LUMOS));
 
-        io.github.realyusufismail.harrypotter.capabilities.ManaCapability manaData =
-            WizardData.get(player).getMana();
-
-        if (manaData.hasLumosActive()) {
-            // Restore Lumos state - wand will emit light via LambDynamicLights
-            ACTIVE_LUMOS.add(player.getUUID());
-
+        if (lit) {
             player.displayClientMessage(
                 Component.literal("§e✦ Lumos Restored ✦ §7(from previous session)"),
                 true
             );
+        }
+    }
+
+    /**
+     * A respawned player keeps the UUID, so follow what death did to the saved flag
+     */
+    public static void syncLumosStateAfterRespawn(ServerPlayer player) {
+        set(player, WizardData.get(player).getMana().hasLumosActive());
+    }
+
+    private static void set(ServerPlayer player, boolean lit) {
+        WizardData.get(player).getMana().setLumosActive(lit);
+        if (lit ? ACTIVE_LUMOS.add(player.getUUID()) : ACTIVE_LUMOS.remove(player.getUUID())) {
+            LumosPacket packet = LumosPacket.of(ACTIVE_LUMOS);
+            player.server.getPlayerList().getPlayers().forEach(other -> sender.accept(other, packet));
+        }
+    }
+
+    private static void tellEveryoneBut(ServerPlayer player) {
+        LumosPacket packet = LumosPacket.of(ACTIVE_LUMOS);
+        for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
+            if (!other.getUUID().equals(player.getUUID())) {
+                sender.accept(other, packet);
+            }
         }
     }
 

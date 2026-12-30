@@ -740,7 +740,7 @@ def getting_started_page(mod):
 <h2 id="install">Install</h2>
 <p>You need Minecraft {esc(props['minecraft_version'])} and one of these. The <a href="{CURSEFORGE}">download is on CurseForge</a>.</p>
 {table(["Loader", "Built with", "Also needs"], loaders, f"Version {esc(mod.version)}")}
-<p>LambDynamicLights is optional, on Fabric and NeoForge. The mod is built against version {esc(lights)}. With it, a held wand lights the world around you.</p>
+<p>LambDynamicLights is optional, on Fabric and NeoForge. The mod is built against version {esc(lights)}. With it, a held wand glows all the time, even with Lumos off.</p>
 <h2 id="start">What you start with</h2>
 <ul class="plain">{items}</ul>
 <p>You also know {spells}, and {mod.spell_name(starter['selectedSpell'])} is already selected.</p>

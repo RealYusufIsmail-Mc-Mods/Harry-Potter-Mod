@@ -63,7 +63,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
 
         // Basic Spells
         add("spell.harrypottermod.lumos", "Lumos");
-        add("spell.harrypottermod.lumos.desc", "Lights your wand tip");
+        add("spell.harrypottermod.lumos.desc", "Lights up the dark from your wand tip");
         add("spell.harrypottermod.nox", "Nox");
         add("spell.harrypottermod.nox.desc", "Extinguishes the light from Lumos");
         add("spell.harrypottermod.accio", "Accio");
@@ -120,6 +120,12 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
 
         // Structures
         add("structure.harrypottermod.diagon_alley", "Diagon Alley");
+
+        // Spell selector
+        add("gui.harrypottermod.wand_light", "Wand light: %s");
+        add("gui.harrypottermod.wand_light.smooth", "Smooth");
+        add("gui.harrypottermod.wand_light.fast", "Fast");
+        add("gui.harrypottermod.wand_light.off", "Off");
 
         // Sound Subtitles
         add("spell.harrypottermod.lumos.cast", "Lumos spell cast");

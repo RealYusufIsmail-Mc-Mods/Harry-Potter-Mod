@@ -1,10 +1,10 @@
 # Light engine
 
-Status: agreed 30 December 2026. The core is built and tested (`light` package). Nothing draws it yet.
+Status: agreed 30 December 2026. The core (`light` package) and step 1, block light for Lumos and Nox, are built.
 
 ## Today
 
-Lumos makes no light. It relies on another mod, LambDynamicLights, and the wands are registered there as always lit: any held wand glows at level 14 whether or not Lumos is on. That mod has no Forge version.
+Lumos lights up the dark from the wand tip on all three loaders, and every player sees it. With LambDynamicLights installed, a held wand also glows at level 14 whether or not Lumos is on, because the wands are still registered there as always lit. That support goes in #37. LambDynamicLights is in the Fabric and NeoForge development runtimes, so take it out there before judging this mod's own light.
 
 ## Goal
 
@@ -39,11 +39,24 @@ How the core behaves:
 - The clock given to `update` must never go back. Use `Util.getMillis()`.
 - Known limit: in tight clutter a block can jump by a few levels when the light enters a new block, because the way around is measured between block centres.
 
-**Drawing, step 1: block light.** When Minecraft draws a block it asks `LevelRenderer.getLightColor` how bright it is. We answer with our light when it is brighter, do the same for entities and the held item, and redraw the chunk sections the light touches.
+**Who has Lumos on.** The server decides and sends the whole list of lit players to everyone when it changes, and to a player who joins (`LumosPacket`). The list is emptied when the server stops, not when a level unloads: NeoForge and Forge report a level unload on the client too, at every change of dimension.
 
-- Sodium, a widely used performance mod, asks the same method. This was checked in its 1.21.1 source, but not yet in game.
-- The light is the normal torch colour. Sodium also rounds it to 15 steps.
+**Drawing, step 1: block light.** `client/WandLight` owns one engine for the level the player is in, with one light for each lit player holding a wand. Once a frame it moves the lights, updates the engine and marks the changed chunk sections to redraw. The mixins are in `mixin/client`:
+
+| What is lit | Hook |
+|---|---|
+| Blocks with smooth lighting on or off, liquids, block entities, particles | `LevelRenderer.getLightColor`. NeoForge and Forge's own block lighters ask it too |
+| Custom block models with smooth lighting on, on Fabric | `AoCalculator.getLightmapCoordinates`, Fabric's renderer |
+| Entities, the held wand, dropped items | `EntityRenderer.getPackedLightCoords` |
+
+- The hooks raise the block light before it is packed, not the packed result. LambDynamicLights changes the result, and two mods that both replace it cannot both run.
+- A leash is not lit, because it asks for block light another way.
+- Sodium, a widely used performance mod, asks `getLightColor` too. This was checked in its 1.21.1 source, but not yet in game.
+- The light is the normal torch colour, strength 14 and radius 14. It fades in over 300 ms and out over 400 ms. It does not flicker yet; that goes with coloured light (#39).
+- The light starts at the wand tip: in the camera's space in first person, at the hand in third person, and in front of the face when swimming or gliding.
 - Redrawing chunk sections is the main cost.
+
+**Settings.** A button on the spell selector cycles Smooth, Fast and Off, saved in `config/harrypottermod-client.properties`. Smooth moves the light with the frame. Fast keeps it at block centres, so it redraws less. Off draws nothing.
 
 **Drawing, step 2: coloured light.** A shader adds smooth, coloured light on top for each pixel, with no chunk redraws. It turns itself off when Sodium or an Iris shader pack replaces Minecraft's shaders, and step 1 keeps working.
 
@@ -52,7 +65,7 @@ How the core behaves:
 - **Our own code.** LambDynamicLights describes its method publicly, and step 1 uses the same known idea. Don't copy its code: its licence is a custom one. What is new here is that walls stop the light, and the colour in step 2.
 - **Not Veil.** It already does coloured lights, but has no Forge version and needs extra mods to work with shader packs.
 - **Only visual at first.** Monsters can still spawn in the light, because the server doesn't know about it.
-- **LambDynamicLights support is removed** once step 1 works, so wands stop glowing all the time.
+- **LambDynamicLights support is removed** in #37, so wands stop glowing all the time.
 
 ## Limits to hold
 
@@ -75,13 +88,26 @@ Apple M4, `java -cp common/build/classes/java/main tools/light/Benchmark.java`. 
 
 A million `level` reads take 24 ms with 8 lights, about 24 ns each, and 0.7 ms with none. Numbers go up when the Mac is busy.
 
-The benchmark uses made-up blocks, so it leaves out Minecraft's own block lookups. A one-off timing with real blocks on a Fabric test server, with all 8 changing block, took 6.2 ms median and 8.5 ms at the 95th percentile. The client has not been measured.
+The benchmark uses made-up blocks, so it leaves out Minecraft's own block lookups. A one-off timing with real blocks on a Fabric test server, with all 8 changing block, took 6.2 ms median and 8.5 ms at the 95th percentile.
+
+**In the game.** One run on Fabric on 30 December 2026, Apple M4 with 16 GB, a 3200 by 1790 window, without LambDynamicLights. A forest at midnight, render distance 12, vsync and frame limit off. Eight players walk in circles at 4.3 blocks a second in every case, so only the number of lights changes. Each case is 10 seconds after a 6 second warm up. Frame times in ms:
+
+| Lights | Setting | Frames a second | Median | 95th | 99th | Slowest | One `update`, 95th and slowest | In `update` each second |
+|---|---|---|---|---|---|---|---|---|
+| 0, first | | 196 | 4.3 | 10.3 | 14.0 | 26.9 | | 0 |
+| 0, last | | 186 | 4.1 | 11.4 | 17.2 | 28.0 | | 0 |
+| 1 | Smooth | 185 | 4.4 | 11.0 | 15.9 | 24.4 | 1.9 and 3.1 | 24 ms |
+| 8 | Smooth | 166 | 4.8 | 11.5 | 16.6 | 21.4 | 4.7 and 11.5 | 105 ms |
+| 1 | Fast | 178 | 4.4 | 11.3 | 15.9 | 26.5 | 1.9 and 3.3 | 24 ms |
+| 8 | Fast | 160 | 5.1 | 11.9 | 16.3 | 29.6 | 3.0 and 9.2 | 115 ms |
+
+No frame took over 50 ms. `update` runs on the render thread, and lights switched on together update in the same frame. Fast redrew fewer sections than Smooth (362 against 556 a second with 8 lights) but was not faster in this run.
 
 ## Order
 
 1. Core with tests
-2. Lumos and Nox on vanilla, with the state sent to other players
-3. Check with Sodium on Fabric and NeoForge, and measure
+2. Lumos and Nox on vanilla, with the state sent to other players (done)
+3. Check with Sodium on Fabric and NeoForge, and measure with it (#36)
 4. Light from spells, Lumos Maxima
 5. Coloured light
 

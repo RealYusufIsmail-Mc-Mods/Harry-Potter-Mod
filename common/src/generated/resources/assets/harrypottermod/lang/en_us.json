@@ -1,5 +1,9 @@
 {
   "entity.minecraft.villager.harrypottermod.wandmaker": "Wandmaker",
+  "gui.harrypottermod.wand_light": "Wand light: %s",
+  "gui.harrypottermod.wand_light.fast": "Fast",
+  "gui.harrypottermod.wand_light.off": "Off",
+  "gui.harrypottermod.wand_light.smooth": "Smooth",
   "item.harrypottermod.apprentice_wand": "Vine Wand",
   "item.harrypottermod.basic_wand": "Basic Oak Wand",
   "item.harrypottermod.dragon_wand": "Dragon Heartstring Wand",
@@ -56,7 +60,7 @@
   "spell.harrypottermod.incendio.desc": "The Fire-Making Spell - Creates fire and sets entities ablaze",
   "spell.harrypottermod.lumos": "Lumos",
   "spell.harrypottermod.lumos.cast": "Lumos spell cast",
-  "spell.harrypottermod.lumos.desc": "Lights your wand tip",
+  "spell.harrypottermod.lumos.desc": "Lights up the dark from your wand tip",
   "spell.harrypottermod.nox": "Nox",
   "spell.harrypottermod.nox.cast": "Nox spell cast",
   "spell.harrypottermod.nox.desc": "Extinguishes the light from Lumos",

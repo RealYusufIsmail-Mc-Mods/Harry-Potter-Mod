@@ -19,6 +19,9 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public boolean sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+        if (player.connection.getConnection().isConnected() && !player.connection.hasChannel(payload)) {
+            return false;
+        }
         PacketDistributor.sendToPlayer(player, payload);
         return true;
     }

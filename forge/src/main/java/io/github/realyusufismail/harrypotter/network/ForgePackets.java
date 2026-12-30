@@ -35,5 +35,9 @@ public class ForgePackets {
                 .codec(SpellCastPacket.CODEC)
                 .consumerMainThread((packet, context) -> SpellCastPacket.handle(packet, ClientAccess.localPlayer.get()))
                 .add();
+        CHANNEL.messageBuilder(LumosPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .codec(LumosPacket.CODEC)
+                .consumerMainThread((packet, context) -> LumosPacket.handle(packet))
+                .add();
     }
 }

@@ -5,8 +5,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
@@ -27,7 +27,7 @@ public class FabricEvents {
                 (oldPlayer, newPlayer, alive) -> PlayerRespawnHandler.onPlayerRespawn(newPlayer));
         ServerTickEvents.END_SERVER_TICK.register(
                 server -> server.getPlayerList().getPlayers().forEach(PlayerTickHandler::onPlayerTick));
-        ServerWorldEvents.UNLOAD.register((server, level) -> LevelUnloadHandler.onLevelUnload(level));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ServerStopHandler.onServerStopped());
         UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
             if (hitResult == null && !player.isSpectator()) {
                 VillagerInteractionHandler.onEntityInteract(player, level, entity);

@@ -108,7 +108,7 @@ public final class HandbookPages {
                 .append(Component.literal(" §7(" + spell.getManaCost() + " mana) - "
                         + StringUtils.capitalize(spell.getType().name().toLowerCase(Locale.ROOT))))));
         text(lines, "");
-        text(lines, "§aLumos §7lights your wand tip. Cast it again, or cast Nox, to turn it off.");
+        text(lines, "§aLumos §7lights up the dark from your wand tip. Cast it again, or cast Nox, to turn it off.");
         text(lines, "§4Avada Kedavra §7takes half a heart of your max health for good and damages your wand.");
     }
 
