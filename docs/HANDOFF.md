@@ -9,13 +9,13 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 - All the 0.0.6 bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. None of it has been seen in game.
 - The player wiki is built from the mod's files (#28, `docs/wiki.md`). It isn't online.
 - The Phoenix Wand is the first 3D wand (#31, `docs/wands.md`). The user has to see it before the other six (#32) start.
-- Lumos and Nox make real light with our own engine (#35, `docs/design/lighting.md`). The issue stays open until the user has tried it.
+- Lumos, Nox and spells make real, coloured light with our own engine (#35, #39, `docs/design/lighting.md`). #35 stays open until the user has tried it.
 
 ## Next
 
 1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0. Coloured light (#39), then lore mistakes in wands and shops (#40). The other wands (#32) wait for the user's answer on #31.
+3. 0.1.0. Lore mistakes in wands and shops (#40), then new textures (#33). The other wands (#32) wait for the user's answer on #31.
 
 Waiting for the user: licence and sound sources (#24), public or private repo (#27), whether they like the Phoenix Wand (#31), and Lumos in play (#35).
 
@@ -49,6 +49,13 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 ## Done (newest first)
 
+### 30 December 2026: coloured light (#39)
+
+- `client/WandTint` multiplies the picture by each light's colour in its own shader pass, with no chunk redraws. Every spell that makes a light has a colour in `LightStyle.colourOf`. It is off with Sodium, Iris and similar mods, and plain light stays.
+- An independent review is closed. Left as it is: water, glass and most particles aren't coloured.
+- Checked: 83 GameTests on each loader, `build`, and pictures from a real client on each loader, also with Sodium and Iris on Fabric and NeoForge. 90 frames a second with 8 lights, against 160 to 170 without.
+- Not checked: other graphics cards than this Mac's, the Nether and the End.
+
 ### 30 December 2026: light from spells, Lumos Maxima and Solem (#38, #62)
 
 - `light/MovingLights` holds every light and draws the 16 nearest. Stupefy and Expelliarmus send `SpellLightPacket`, because they have no projectile. Avada Kedavra and the Maxima ball are followed as entities.
@@ -74,11 +81,8 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 ### 30 December 2026: the light core (#34)
 
-- The `light` package works out light that spreads through open space and stops at walls. Nothing draws it yet. How it behaves and the measured times are in `docs/design/lighting.md`.
-- 8 lights all entering a new block take 3.4 ms on this Mac, and 6.2 ms with real blocks on a test server. A light that hasn't moved costs nothing. The client isn't measured yet: do it in #35.
-- An independent review is closed: sections next to a changed block are redrawn too, a light can be started again, `blockLevel` gives the whole number to draw, and `chunkChanged` handles loaded chunks.
-- Left as it is: in tight clutter a block can jump by a few levels when the light enters a new block, and lights started together do their work in the same frame.
-- Checked: 56 GameTests on each loader, `build`, and 28,800 random updates against a second implementation.
+- The `light` package works out light that spreads through open space and stops at walls. How it behaves and the measured times are in `docs/design/lighting.md`.
+- An independent review is closed. Checked with 56 GameTests on each loader and 28,800 random updates against a second implementation.
 
 ### 30 December 2026: the first 3D wand (#31)
 

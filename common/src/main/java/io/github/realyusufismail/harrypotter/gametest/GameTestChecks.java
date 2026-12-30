@@ -30,6 +30,9 @@ import io.github.realyusufismail.harrypotter.events.PlayerTickHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.light.Bolt;
+import io.github.realyusufismail.harrypotter.light.LightTint;
+import io.github.realyusufismail.harrypotter.light.LightColour;
+import io.github.realyusufismail.harrypotter.light.LightAtlas;
 import io.github.realyusufismail.harrypotter.light.LevelLightSpace;
 import io.github.realyusufismail.harrypotter.light.LightEngine;
 import io.github.realyusufismail.harrypotter.light.LightMode;
@@ -51,6 +54,7 @@ import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellAfterEffects;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
 import io.github.realyusufismail.harrypotter.spells.SpellLights;
+import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure;
@@ -1785,12 +1789,236 @@ public final class GameTestChecks {
         helper.assertTrue(close.shines(90) && !close.shines(100), "A short bolt is too short to see");
     }
 
+    public static void lightSpellsHaveTheirOwnColours(GameTestHelper helper) {
+        Map<Integer, String> colours = new HashMap<>();
+        SpellRegistry.getAllSpells().forEach((id, spell) -> {
+            if (spell.castLight() != CastLight.NONE) {
+                String other = colours.put(LightStyle.flash(id).colour(), id);
+                helper.assertTrue(other == null, id + " has the colour of " + other);
+            }
+        });
+        helper.assertValueEqual(LightStyle.flash("sparkle").colour(), LightStyle.LUMOS.colour(),
+                "colour of an unknown spell");
+        helper.assertValueEqual(LightStyle.MAXIMA.colour(), LightStyle.flash("lumos_maxima").colour(), "Maxima ball");
+        helper.assertValueEqual(LightStyle.SOLEM.colour(), LightStyle.flash("lumos_solem").colour(), "Solem burst");
+        helper.assertValueEqual(LightStyle.KILLING_CURSE.colour(), LightStyle.flash("avada_kedavra").colour(),
+                "killing curse");
+
+        float[] stupefy = LightColour.multiplier(LightStyle.flash("stupefy").colour());
+        helper.assertTrue(stupefy[0] > 1.5f && stupefy[0] <= 2 && stupefy[1] < 0.5f && stupefy[2] < 0.5f,
+                "Stupefy does not turn a white wall red: " + Arrays.toString(stupefy));
+    }
+
+    public static void colouredLightStaysOffWithOtherRenderers(GameTestHelper helper) {
+        for (LightMode mode : List.of(LightMode.SMOOTH, LightMode.FAST)) {
+            helper.assertTrue(mode.colours(id -> false), "No colour in " + mode);
+            for (String mod : List.of("sodium", "embeddium", "rubidium", "iris", "oculus", "canvas", "vulkanmod")) {
+                helper.assertFalse(mode.colours(mod::equals), "Colour with " + mod);
+            }
+        }
+        helper.assertFalse(LightMode.OFF.colours(id -> false), "Colour with the light off");
+    }
+
+    public static void lightAtlasKeepsEachFieldInItsSlot(GameTestHelper helper) {
+        LightEngine walled = new LightEngine(new MadeUpSpace(pos -> pos.getX() == 3));
+        LightEngine open = new LightEngine(new MadeUpSpace(pos -> false));
+        lamp(walled, 0.5, 0.5, 0.5, 6, 15);
+        LightSource wide = lamp(open, 100.5, 0.5, 0.5, 14, 15);
+        walled.update(0);
+        open.update(0);
+        List<LightEngine.View> views = new ArrayList<>(walled.views());
+        views.addAll(open.views());
+
+        LightAtlas atlas = new LightAtlas();
+        byte[] texture = new byte[LightAtlas.WIDTH * LightAtlas.HEIGHT * LightAtlas.DEPTH * 2];
+        int[] slots = atlas.place(views, upload -> write(helper, texture, upload));
+        helper.assertTrue(slots.length == 2 && slots[0] >= 0 && slots[1] >= 0 && slots[0] != slots[1],
+                "slots " + Arrays.toString(slots));
+
+        for (int w = 0; w < LightAtlas.DEPTH; w++) {
+            for (int v = 0; v < LightAtlas.HEIGHT; v++) {
+                for (int u = 0; u < LightAtlas.WIDTH; u++) {
+                    int texel = 2 * (u + LightAtlas.WIDTH * (v + LightAtlas.HEIGHT * w));
+                    int x = u - LightAtlas.u(slots[0]) - 6;
+                    int y = w - 6;
+                    int z = v - LightAtlas.v(slots[0]) - 6;
+                    LightEngine engine = walled;
+                    if (Math.max(Math.max(x, y), z) > 6 || Math.min(x, z) < -6) {
+                        engine = open;
+                        x = u - LightAtlas.u(slots[1]) - 14 + 100;
+                        y = w - 14;
+                        z = v - LightAtlas.v(slots[1]) - 14;
+                        if (x < 86 || x > 114 || Math.abs(y) > 14 || Math.abs(z) > 14) {
+                            helper.assertTrue(texture[texel] == 0 && texture[texel + 1] == 0,
+                                    "A texel outside every light was written at " + u + " " + v + " " + w);
+                            continue;
+                        }
+                    }
+                    int level = Math.round(engine.level(x, y, z) * 16);
+                    helper.assertValueEqual(texture[texel] & 0xFF, level, "level at " + x + " " + y + " " + z);
+                }
+            }
+        }
+        int near = 2 * (LightAtlas.u(slots[0]) + 8 + LightAtlas.WIDTH * (LightAtlas.v(slots[0]) + 6
+                + LightAtlas.HEIGHT * 6));
+        helper.assertValueEqual(texture[near + 1] & 0xFF, 255, "open mark in front of the wall");
+        helper.assertValueEqual(texture[near + 3] & 0xFF, 0, "open mark of the wall");
+
+        List<LightAtlas.Upload> uploads = new ArrayList<>();
+        atlas.place(views, uploads::add);
+        helper.assertValueEqual(uploads.size(), 0, "uploads of fields that did not change");
+        wide.move(100.8, 0.5, 0.5, 100.8, 0.5, 0.5);
+        open.update(100);
+        List<LightEngine.View> moved = new ArrayList<>(walled.views());
+        moved.addAll(open.views());
+        atlas.place(moved, uploads::add);
+        helper.assertValueEqual(uploads.size(), 1, "uploads after one light moved");
+        helper.assertValueEqual(uploads.getFirst().u(), LightAtlas.u(slots[1]), "slot of the moved light");
+        helper.assertValueEqual(atlas.place(open.views(), uploads::add)[0], slots[1], "slot after the other light went");
+
+        LightEngine crowd = new LightEngine(new MadeUpSpace(pos -> false));
+        for (int i = 0; i <= MovingLights.MAX_LIGHTS; i++) {
+            lamp(crowd, i * 40 + 0.5, 0.5, 0.5, 4, 15);
+        }
+        crowd.update(0);
+        int[] all = new LightAtlas().place(crowd.views(), upload -> {
+        });
+        helper.assertValueEqual((int) Arrays.stream(all).filter(slot -> slot >= 0).distinct().count(),
+                MovingLights.MAX_LIGHTS, "slots given out");
+        helper.assertValueEqual(all[MovingLights.MAX_LIGHTS], -1, "slot of one light too many");
+    }
+
+    public static void wandTintWeighsTheLights(GameTestHelper helper) {
+        float night = LightColour.ambient(0, 15, 0, 0);
+        float noon = LightColour.ambient(0, 15, 1, 0);
+        float cave = LightColour.ambient(0, 0, 0, 0);
+        float torches = LightColour.ambient(12, 0, 0, 0);
+        float alone = LightColour.weights(new float[]{12}, new float[]{night})[0];
+
+        helper.assertTrue(alone > 0.6f && alone < 1, "A dark night gives weak colour: " + alone);
+        float day = LightColour.weights(new float[]{12}, new float[]{noon})[0];
+        helper.assertTrue(day > 0 && day < 0.25f, "Noon gives more than a hint of colour: " + day);
+        helper.assertValueEqual(LightColour.ambient(0, 0, 0, 1), noon, "ambient light with Night Vision");
+        helper.assertTrue(LightColour.weights(new float[]{12}, new float[]{torches})[0]
+                < LightColour.weights(new float[]{12}, new float[]{cave})[0], "Torches do not weaken the colour");
+
+        float[] two = LightColour.weights(new float[]{12, 6}, new float[]{night, night});
+        helper.assertTrue(two[0] < alone && two[1] > 0 && two[0] + two[1] < 1
+                && Math.abs(two[0] - 2 * two[1]) < 0.001f, "Two lights mix as " + Arrays.toString(two));
+        float[] none = LightColour.weights(new float[]{0, 0}, new float[]{cave, cave});
+        helper.assertTrue(cave > 0 && none[0] == 0 && none[1] == 0, "No light gives a tint");
+    }
+
+    public static void wandTintFollowsAMover(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        LightSource source = lamp(engine, 0.2, 0.5, 0.5, 8, 15);
+        engine.update(0);
+        LightTint tint = new LightTint();
+        List<LightAtlas.Upload> uploads = new ArrayList<>();
+        Vec3 camera = new Vec3(0, 0, -4);
+        LightEngine.View before = engine.views().getFirst();
+        LightTint.Frame first = tint.frame(engine.views(), pos -> 5, camera, 1000, false, uploads::add);
+
+        source.move(0.8, 0.5, 0.5, 0.8, 0.5, 0.5);
+        engine.update(10);
+        LightEngine.View after = engine.views().getFirst();
+        LightTint.Frame second = tint.frame(engine.views(), pos -> 40, camera, 1016, false, uploads::add);
+
+        Object field = before.field();
+        helper.assertTrue(field == after.field(), "The light spread again within one update");
+        helper.assertValueEqual(before.x(), 0.2, "view before the move");
+        helper.assertValueEqual(after.x(), 0.8, "view after the move");
+        helper.assertValueEqual(first.count(), 1, "lights in the frame");
+        helper.assertValueEqual(first.lights()[0], 0.2f, "tint before the move");
+        helper.assertValueEqual(second.lights()[0], 0.8f, "tint after the move");
+        helper.assertValueEqual(second.lights()[2], 4.5f, "tint from the camera");
+        helper.assertValueEqual(second.spreads()[0], 0.2f, "where the light spread from");
+        helper.assertValueEqual(second.corners()[0], -8f, "corner of the field");
+        helper.assertValueEqual(uploads.size(), 1, "uploads of one field");
+
+        helper.assertValueEqual(first.tints()[3], 5f, "ambient light at first");
+        helper.assertTrue(second.tints()[3] > 5 && second.tints()[3] < 15,
+                "The ambient light jumped to " + second.tints()[3]);
+        float settled = tint.frame(engine.views(), pos -> 40, camera, 9000, false, uploads::add).tints()[3];
+        helper.assertTrue(Math.abs(settled - 40) < 0.1f, "The ambient light settled at " + settled);
+    }
+
+    public static void stoppedLightLosesItsTint(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        LightSource source = new LightSource(8, 13, 0xFF1E2E, 0, 400);
+        source.move(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+        engine.start(source);
+        LightTint tint = new LightTint();
+
+        engine.update(0);
+        float full = strength(helper, tint, engine, 0);
+        helper.assertValueEqual(full, 13f, "strength of the tint");
+        source.stop();
+        engine.update(100);
+        engine.update(300);
+        helper.assertValueEqual(strength(helper, tint, engine, 300), 6.5f, "strength half way out");
+        engine.update(600);
+        helper.assertValueEqual(engine.views().size(), 0, "views of a light that went out");
+        helper.assertValueEqual(tint.frame(engine.views(), pos -> 5, Vec3.ZERO, 600, false, upload -> {
+        }).count(), 0, "lights in the frame");
+    }
+
+    public static void onlySmoothLumosFlickers(GameTestHelper helper) {
+        LightEngine engine = new LightEngine(new MadeUpSpace(pos -> false));
+        LightSource lumos = LightStyle.LUMOS.source();
+        LightSource flash = LightStyle.flash("protego").source();
+        for (LightSource source : List.of(lumos, flash)) {
+            source.move(0.5, 0.5, 0.5, 0.5, 0.5, 0.5);
+            engine.start(source);
+        }
+        engine.update(0);
+        engine.update(1000);
+        LightTint tint = new LightTint();
+
+        float lowest = 0;
+        float highest = 0;
+        float previous = 0;
+        for (long now = 1000; now < 21000; now += 16) {
+            float[] flickers = tint.frame(engine.views(), pos -> 5, Vec3.ZERO, now, true, upload -> {
+            }).flickers();
+            helper.assertValueEqual(flickers[1], 0f, "flicker of a spell");
+            helper.assertTrue(now == 1000 || Math.abs(flickers[0] - previous) < 0.01f,
+                    "Lumos flashed at " + now + " ms");
+            previous = flickers[0];
+            lowest = Math.min(lowest, previous);
+            highest = Math.max(highest, previous);
+        }
+        helper.assertTrue(highest > 0.01f && lowest < -0.01f && highest <= 0.05f && lowest >= -0.05f,
+                "Lumos flickers between " + lowest + " and " + highest);
+        float still = tint.frame(engine.views(), pos -> 5, Vec3.ZERO, 1500, false, upload -> {
+        }).flickers()[0];
+        helper.assertValueEqual(still, 0f, "flicker in Fast");
+    }
+
     public static void newSpellBooksCanBeCrafted(GameTestHelper helper) {
         for (Item book : List.of(HarryPotterItemsInit.SPELL_BOOK_LUMOS_MAXIMA.get(),
                 HarryPotterItemsInit.SPELL_BOOK_LUMOS_SOLEM.get())) {
             helper.assertTrue(helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe
                             .value().getResultItem(helper.getLevel().registryAccess()).is(book)),
                     BuiltInRegistries.ITEM.getKey(book) + " has no recipe");
+        }
+    }
+
+    private static float strength(GameTestHelper helper, LightTint tint, LightEngine engine, long now) {
+        LightTint.Frame frame = tint.frame(engine.views(), pos -> 5, Vec3.ZERO, now, false, upload -> {
+        });
+        helper.assertValueEqual(frame.count(), 1, "lights in the frame at " + now + " ms");
+        return frame.spreads()[3];
+    }
+
+    private static void write(GameTestHelper helper, byte[] texture, LightAtlas.Upload upload) {
+        int side = upload.side();
+        helper.assertValueEqual(upload.texels().length, 2 * side * side * side, "bytes in an upload");
+        for (int w = 0; w < side; w++) {
+            for (int v = 0; v < side; v++) {
+                System.arraycopy(upload.texels(), 2 * side * (v + side * w), texture, 2 * (upload.u()
+                        + LightAtlas.WIDTH * (upload.v() + v + LightAtlas.HEIGHT * w)), 2 * side);
+            }
         }
     }
 

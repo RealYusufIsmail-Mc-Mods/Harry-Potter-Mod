@@ -5,13 +5,17 @@ import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.items.WandItem;
 import io.github.realyusufismail.harrypotter.light.Bolt;
 import io.github.realyusufismail.harrypotter.light.LevelLightSpace;
+import io.github.realyusufismail.harrypotter.light.LightAtlas;
+import io.github.realyusufismail.harrypotter.light.LightColour;
 import io.github.realyusufismail.harrypotter.light.LightEngine;
 import io.github.realyusufismail.harrypotter.light.LightMode;
 import io.github.realyusufismail.harrypotter.light.LightStyle;
+import io.github.realyusufismail.harrypotter.light.LightTint;
 import io.github.realyusufismail.harrypotter.light.LitPlayers;
 import io.github.realyusufismail.harrypotter.light.MovingLights;
 import io.github.realyusufismail.harrypotter.light.WandTip;
 import io.github.realyusufismail.harrypotter.network.SpellLightPacket;
+import io.github.realyusufismail.harrypotter.platform.Services;
 import io.github.realyusufismail.harrypotter.spells.CastLight;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import net.minecraft.Util;
@@ -19,19 +23,27 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -40,6 +52,7 @@ public final class WandLight {
     private static final int BURST_MILLIS = 1000;
 
     private static final MovingLights LIGHTS = new MovingLights();
+    private static final LightTint TINT = new LightTint();
     private static ClientLevel level;
     private static volatile LightEngine engine;
     private static LightMode mode;
@@ -91,6 +104,30 @@ public final class WandLight {
         }
     }
 
+    public static void tint(double x, double y, double z, Matrix4f frustumMatrix, Matrix4f projectionMatrix) {
+        if (engine == null || engine.sources() == 0 || WandTint.failed()
+                || !mode().colours(Services.PLATFORM::isModLoaded)) {
+            return;
+        }
+        // the fog there is thick enough to hide the blocks this would colour
+        FogType fluid = camera.getFluidInCamera();
+        if (fluid == FogType.LAVA || fluid == FogType.POWDER_SNOW) {
+            return;
+        }
+        List<LightEngine.View> views = engine.views();
+        if (views.isEmpty()) {
+            return;
+        }
+        float daylight = (level.getSkyDarken(1) - 0.2f) / 0.8f;
+        float nightVision = camera.getEntity() instanceof LivingEntity viewer && viewer.hasEffect(MobEffects.NIGHT_VISION)
+                ? GameRenderer.getNightVisionScale(viewer, partialTick(viewer)) : 0;
+        List<LightAtlas.Upload> uploads = new ArrayList<>();
+        LightTint.Frame frame = TINT.frame(views, pos -> LightColour.ambient(level.getBrightness(LightLayer.BLOCK, pos),
+                        level.getBrightness(LightLayer.SKY, pos), daylight, nightVision),
+                new Vec3(x, y, z), Util.getMillis(), mode == LightMode.SMOOTH, uploads::add);
+        WandTint.draw(frame, uploads, frustumMatrix, projectionMatrix, Minecraft.getInstance().getMainRenderTarget());
+    }
+
     public static int blockLight(int vanilla, BlockPos pos) {
         LightEngine current = engine;
         return current == null ? vanilla
@@ -120,6 +157,7 @@ public final class WandLight {
         engine = null;
         level = null;
         LIGHTS.clear();
+        TINT.clear();
     }
 
     public static void cast(SpellLightPacket packet) {

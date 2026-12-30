@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Phoenix Wand is a carved 3D wand. The other six are still flat
 - Lumos makes real light that follows your wand and that other players see, with a setting for smooth, fast or off
 - Stupefy, Expelliarmus, Avada Kedavra and your other casts light up the world around them
+- Each spell's light has its own colour, strong in the dark and faint by day. With Sodium, Iris or a similar mod the light has no colour
 - Two new spells: Lumos Maxima throws a ball of light, and Lumos Solem sets the undead near you on fire
 
 ### Changed

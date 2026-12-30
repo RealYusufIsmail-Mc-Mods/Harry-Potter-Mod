@@ -16,6 +16,7 @@ Use it together with the shared `mod-kit:mod-content` skill. Paths are under `co
    - Before breaking or placing a block, check `level.mayInteract(player, pos)`.
    - Dark spells change karma through `KarmaHelper`.
 2. **Register it** in `spells/SpellRegistry.java`, in the matching group.
+   - Unless `castLight()` is `NONE`, give it its own colour in `light/LightStyle.colourOf`. A GameTest fails without one.
 3. **Book.** Add `SPELL_BOOK_<NAME>` in `core/init/HarryPotterItemsInit.java` with its glow colour, then add it to `core/init/HarryPotterCreativeTabsInit.java`.
 4. **Data.** Add the book to `HarryPotterItemModelProvider`. In `HarryPotterLanguageProvider`, add the book's name, `spell.harrypottermod.<id>`, `.desc` and `.cast`.
 5. **Make it obtainable** with a recipe, a trade or loot. 13 books were once creative only because this step was missed. `mod-audit` lists any that still are.
