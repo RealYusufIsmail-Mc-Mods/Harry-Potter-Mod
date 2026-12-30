@@ -4,15 +4,17 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Now (30 December 2026)
 
-- The mod is being split into `common`, `fabric`, `neoforge` and `forge` (#9), on branch `t3/multi-loader-fabric-neoforge-forge`.
-- All three loaders run from the shared code and pass the same 12 GameTests. #9 and #7 stay open until the client check is done.
-- The research and designs for new wands, textures and a light engine are written, and the user said to go ahead: `docs/design/lore.md`, `wands.md`, `lighting.md`.
+- #11 is merged: the mod runs on Fabric, NeoForge and Forge from one codebase, and 12 GameTests pass on each. #7 and #9 stay open until the client check (#23).
+- Everything left to do is a GitHub issue, #12 to #50, in the milestones 0.0.6, Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order.
+- Nothing is being built right now.
 
 ## Next
 
-1. Finish #9: the same GameTests pass on all three loaders, then an independent review, then a client check.
-2. The other 0.0.6 fixes in `docs/design/roadmap.md`, with an issue for each item.
-3. 0.1.0, wands and light. Start with the generator, one finished wand and the basic Lumos light, so the user can try both before the rest.
+1. The 0.0.6 quick fixes (#20, #15, #14, #21), then casting (#13, #16, #19, #17), then #12, #18 and #22.
+2. The player wiki (#28). It can be built at any time, but going online (#29) waits for #27.
+3. 0.1.0. Start with one finished wand (#31) and the light core (#34), so the user can try them before the rest.
+
+Waiting for the user: licence and sound sources (#24), public or private repo (#27).
 
 ## Decisions
 
@@ -35,6 +37,11 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 - Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
 
 ## Done (newest first)
+
+### 30 December 2026: three loaders (#11)
+
+- Fabric and Forge added, player data moved to a shared mixin, and an independent review closed: Lumos on Fabric, a disconnect error, the GitHub test step, and the version set to 0.0.6.
+- Checked: 12 GameTests on each loader here and on GitHub, and `build`. Not checked: any client, a real server, a real 0.0.5.1 world.
 
 ### 30 December 2026: research
 
