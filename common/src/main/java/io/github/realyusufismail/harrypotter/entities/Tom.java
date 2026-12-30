@@ -68,7 +68,7 @@ public class Tom extends AbstractVillager {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F, 1.0F));
         goalSelector.addGoal(2, new MoveTowardsRestrictionGoal(this, 0.35));
         goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.35));
         goalSelector.addGoal(4, new RandomLookAroundGoal(this));
