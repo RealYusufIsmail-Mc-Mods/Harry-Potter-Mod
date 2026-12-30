@@ -58,6 +58,7 @@ main:focus { outline: none; }
 
 header { border-bottom: 3px solid var(--brass); padding: 0.75rem 0 0.5rem; }
 .home { font-size: 1.5rem; color: var(--text); text-decoration: none; }
+.home img { image-rendering: auto; margin-right: 0.25rem; }
 header ul { list-style: none; margin: 0.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
 header li a { display: inline-block; padding: 0.25rem 0; }
 [aria-current] { font-weight: 700; color: var(--text); text-decoration: underline 3px var(--brass); text-underline-offset: 0.3em; }

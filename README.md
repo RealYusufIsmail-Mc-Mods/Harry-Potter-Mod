@@ -1,5 +1,7 @@
 # Harry Potter Mod
 
+<img src="wiki/logo.png" alt="A wand lighting up a brick wall" width="200">
+
 A Minecraft mod that adds wands, spells and a piece of the wizarding world. For Minecraft 1.21.1 on Fabric, NeoForge and Forge.
 
 **In development.** The latest release is 0.0.5.1, on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod) for NeoForge only. Most spell books are only available in Creative mode. The [roadmap](docs/design/roadmap.md) shows what is being fixed next.
@@ -14,6 +16,8 @@ A Minecraft mod that adds wands, spells and a piece of the wizarding world. For 
 - **Diagon Alley**, a street of eight shops found in plains, and Mr. Ollivander, who sells wands
 
 ## How to play
+
+The [player wiki](https://realyusufismail-mc-mods.github.io/Harry-Potter-Mod/) lists every spell, wand, recipe and trade.
 
 You start with a Basic Wand, a Wizard's Handbook, and the Lumos and Nox spells.
 
@@ -45,7 +49,7 @@ You need JDK 21.
 ./gradlew :fabric:runClient     # starts the game with the mod, or use :neoforge or :forge
 ```
 
-The player wiki is built from the mod's own files. [docs/wiki.md](docs/wiki.md) says how.
+The [player wiki](https://realyusufismail-mc-mods.github.io/Harry-Potter-Mod/) is built from the mod's own files. [docs/wiki.md](docs/wiki.md) says how.
 
 ## Work on it with Claude
 

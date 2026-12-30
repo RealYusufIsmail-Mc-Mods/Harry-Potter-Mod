@@ -1,0 +1,55 @@
+name: Wiki
+
+on:
+  push:
+    branches: ['1.21.1']
+    paths:
+      - 'wiki/**'
+      - 'tools/wiki/**'
+      - 'common/src/main/resources/**'
+      - 'common/src/generated/resources/**'
+      - 'common/src/main/java/io/github/realyusufismail/harrypotter/worldgen/**'
+      - 'common/src/main/java/io/github/realyusufismail/harrypotter/items/HandbookPages.java'
+      - 'gradle.properties'
+      - 'CHANGELOG.md'
+      - 'docs/design/roadmap.md'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build the wiki and check its links
+        run: |
+          python tools/wiki/build.py
+          python tools/wiki/check_links.py
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/wiki
+
+      - name: Put it online
+        id: deploy
+        uses: actions/deploy-pages@v5
