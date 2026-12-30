@@ -18,6 +18,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 | Date | Decision | Why |
 |---|---|---|
+| 30 Dec 2026 | PRs merge into `1.21.1` without the user's approval, and `main` only changes at a release | The user asked for it, like Ben 10 |
 | 30 Dec 2026 | Fabric, NeoForge and Forge from one codebase, still on 1.21.1 | The user asked for it, like Ben 10. Replaces the NeoForge only decision of 28 December |
 | 30 Dec 2026 | Player data is stored by our own mixin, not by each loader | One implementation and one set of tests. Data from 0.0.5.1 is still read |
 | 30 Dec 2026 | Wands and light come before the survival path | The user asked for them now and said to keep going |

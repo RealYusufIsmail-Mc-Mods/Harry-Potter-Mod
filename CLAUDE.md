@@ -20,7 +20,7 @@ If `mod-gradle` isn't found, the plugin isn't installed. Follow the once per com
 | Java | 21 |
 | Mappings | Mojang + Parchment 2024.11.17 (Forge: Mojang only) |
 | Build | Gradle 9.8.1, ModDevGradle 2.0.137, Loom 1.17, ForgeGradle 7 |
-| Default branch | `main` |
+| Default branch | `1.21.1`. `main` only changes at a release |
 
 Versions live in `gradle.properties`. A property used in `neoforge.mods.toml`, `mods.toml` or `fabric.mod.json` must also be listed in `buildSrc/src/main/groovy/multiloader-common.gradle`.
 
@@ -86,7 +86,9 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 
 - Start from a GitHub issue. Link the PR with `Closes #N`.
 - Build what `docs/design/roadmap.md` lists for the version in progress. New ideas go to a later version.
-- Don't commit, push or publish unless asked.
+- PRs go into `1.21.1`. Merge them yourself once every check is green and the review is closed; the user doesn't approve merges. GitHub can't enforce this on a private repo, so look at the checks first.
+- Only merge into `main` at a release, as `docs/releasing.md` says.
+- Don't publish to CurseForge without a clear yes from the user for that version.
 - Say what was run and what was only read.
 
 ## Project skills
