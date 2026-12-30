@@ -1,6 +1,6 @@
 # The flat items, the spell selector and the particles
 
-A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art, handbook art, wand window panel, karma icons and spell particles. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
+A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art, handbook art, wand window panel, karma icons, spell particles and Tom the barman's skin. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
 
 ```bash
 python3 tools/items/generate.py
@@ -25,10 +25,11 @@ All under `common/src/main/resources/assets/harrypottermod/textures/`.
 | `gui/sprites/handbook/<next/back>.png` and `_hovered` | 18x12 page arrows |
 | `gui/sprites/hint/panel.png` and `.mcmeta` | Nine-slice parchment for the wand window |
 | `gui/karma_<good/neutral/evil>.png` | 9x9, used by the font in `assets/harrypottermod/font/karma.json` |
+| `entity/tom.png` | 64x64, Tom's skin on the villager model. `tom.py` draws it |
 
 The generator also owns `textures/particle/<name>_<frame>.png` and `assets/harrypottermod/particles/<name>.json`, which lists the frames of one particle type.
 
-`build/items/preview.png` shows everything at several sizes. It isn't in Git.
+`build/items/preview.png` shows everything at several sizes, and `build/items/tom.png` shows Tom's skin folded onto the model. Neither is in Git.
 
 ## Rules
 

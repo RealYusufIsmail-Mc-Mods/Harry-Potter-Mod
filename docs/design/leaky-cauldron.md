@@ -1,0 +1,68 @@
+# The Leaky Cauldron
+
+A shabby London pub in a village (#66). One design for every kind of village. Tom the barman runs it, and the brick wall at the back of its yard is where #67 puts the way to Diagon Alley.
+
+## The building
+
+13 wide, 18 deep and 12 high, counted with the eaves and the chimney.
+
+- A jettied upper floor over the front step, a bay window, and a cauldron and a sign over the door.
+- Two roofs that don't match: a tall gable facing the street and a lower ridge running across. The chimney on the side leans one block.
+- Old brick and mud brick below, dirty plaster and dark oak above, a stone floor.
+- Inside: the bar with casks behind it, a fireplace with a cauldron over it, four tables, candles and a few lanterns.
+- Stairs at the back to two bed nooks.
+- A walled, bare yard with a bin. Its far wall is plain `bricks`, 11 wide and 4 high, with nothing behind it.
+
+The casks are logs, not barrels, because a barrel is a job site.
+
+### What a village can take from it
+
+| Block | Where | Who can use it |
+|---|---|---|
+| Cauldron | Over the fire | A leatherworker |
+| Cauldron | Over the door | Nobody. It hangs too high to reach |
+| Composter | The bin in the yard | A farmer |
+| 2 beds | Upstairs | Two villagers, so the village can grow by two |
+
+There are no chests.
+
+## Tom
+
+Bald, lined and toothless, in a dirty white shirt, brown waistcoat and apron. His skin is `textures/entity/tom.png`, made for the villager model. The skin can't bend the model, so any stoop has to come from the renderer.
+
+The template saves him as `harrypottermod:tom` behind the bar, with no home. The game calls `finalizeSpawn` with `MobSpawnType.STRUCTURE` once it has put him in place, so that is where his home can be set.
+
+## Template coordinates
+
+x runs across the front, y up, and z from the street to the back. The front faces north.
+
+| What | Where |
+|---|---|
+| Door jigsaw, facing north | 8, 1, 0 |
+| Front door, lower half | 8, 2, 1 |
+| Back door, lower half | 6, 2, 10 |
+| Tom's feet, facing east | 3, 2, 6 |
+| Yard floor blocks | x 2 to 10, y 1, z 11 to 15 |
+| Yard wall | x 1 to 11, y 2 to 5, z 16 |
+| Middle of the yard wall at floor level | 6, 2, 16 |
+
+## How it joins a village
+
+The front door jigsaw has `minecraft:building_entrance` as name and target, `minecraft:empty` as pool and an `aligned` joint, as village houses do. It turns into a stone brick step. With the jigsaw at y 1, the floor is one block above the street, the bottom layer of the template takes the place of the ground, and the village's terrain fill works up to it.
+
+Use it as a `single` pool element with `rigid` projection and no processors. The template lists air inside, over the yard and under the jetty, so those are cleared. Places it leaves out keep what was there.
+
+## Changing it
+
+The pub is code in `tools/structures/pub.py`. Change that, not the `.nbt`.
+
+```bash
+uv run tools/structures/generate.py
+python3 -m unittest discover -s tools/structures
+```
+
+The first command writes the template and draws pictures in `build/structures`: a plan of each layer, and views from outside, inside and cut open. The pictures read block textures from the vanilla client jar, so run a Gradle build once first, or add `--no-preview`. They are a guide. Check the real thing in a client.
+
+A block the pub hasn't used before needs its properties in `block_states.json`. Make the data report of Minecraft 1.21.1 (`net.minecraft.data.Main --reports`) and run `generate.py --states <report>/reports/blocks.json`.
+
+The tests check the size, the jigsaw, Tom, the yard wall, the block states, that nothing floats, that the walls and roof have no holes, that no place inside is dark, that no fire is next to wood, the job sites and beds, and that a player can walk from the street to the yard and up to both beds.
