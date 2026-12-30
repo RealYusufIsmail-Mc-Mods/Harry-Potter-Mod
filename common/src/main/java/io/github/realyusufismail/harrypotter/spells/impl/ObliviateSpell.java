@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -11,12 +12,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Obliviate - The Memory Charm
@@ -35,12 +32,17 @@ public class ObliviateSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
 
-        LivingEntity target = findTarget(player, level, hitResult);
+        LivingEntity target = SpellTargets.findLiving(player, 10, 0.7);
 
         if (target == null) {
             player.displayClientMessage(
@@ -54,7 +56,7 @@ public class ObliviateSpell extends Spell {
         // Nausea - disorientation
         target.addEffect(new MobEffectInstance(
             MobEffects.CONFUSION,
-            EFFECT_DURATION_TICKS,
+            scaleTicks(EFFECT_DURATION_TICKS, power),
             0,
             false, true, true
         ));
@@ -62,7 +64,7 @@ public class ObliviateSpell extends Spell {
         // Blindness - can't see
         target.addEffect(new MobEffectInstance(
             MobEffects.BLINDNESS,
-            EFFECT_DURATION_TICKS / 2,
+            scaleTicks(EFFECT_DURATION_TICKS / 2, power),
             0,
             false, true, true
         ));
@@ -70,7 +72,7 @@ public class ObliviateSpell extends Spell {
         // Slowness - stumbling
         target.addEffect(new MobEffectInstance(
             MobEffects.MOVEMENT_SLOWDOWN,
-            EFFECT_DURATION_TICKS,
+            scaleTicks(EFFECT_DURATION_TICKS, power),
             2,
             false, true, true
         ));
@@ -78,7 +80,7 @@ public class ObliviateSpell extends Spell {
         // Weakness - forget how to fight
         target.addEffect(new MobEffectInstance(
             MobEffects.WEAKNESS,
-            EFFECT_DURATION_TICKS,
+            scaleTicks(EFFECT_DURATION_TICKS, power),
             2,
             false, true, true
         ));
@@ -101,41 +103,6 @@ public class ObliviateSpell extends Spell {
         );
 
         return true;
-    }
-
-    private LivingEntity findTarget(Player player, Level level, HitResult hitResult) {
-        if (hitResult instanceof EntityHitResult entityHit) {
-            if (entityHit.getEntity() instanceof LivingEntity living && living != player) {
-                return living;
-            }
-        }
-
-        Vec3 lookVec = player.getLookAngle();
-        Vec3 eyePos = player.getEyePosition();
-
-        AABB searchArea = player.getBoundingBox().inflate(10);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, searchArea,
-            e -> e != player && e.isAlive());
-
-        LivingEntity closest = null;
-        double closestDist = Double.MAX_VALUE;
-
-        for (LivingEntity entity : entities) {
-            Vec3 toEntity = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(eyePos);
-            double dist = toEntity.length();
-
-            if (dist > 10) continue;
-
-            double dot = toEntity.normalize().dot(lookVec);
-            if (dot > 0.7) {
-                if (dist < closestDist) {
-                    closest = entity;
-                    closestDist = dist;
-                }
-            }
-        }
-
-        return closest;
     }
 
     @Override

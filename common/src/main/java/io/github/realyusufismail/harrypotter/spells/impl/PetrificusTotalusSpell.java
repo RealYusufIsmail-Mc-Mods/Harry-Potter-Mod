@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -11,12 +12,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Petrificus Totalus - The Full Body-Bind Curse
@@ -35,12 +32,17 @@ public class PetrificusTotalusSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
 
-        LivingEntity target = findTarget(player, level, hitResult);
+        LivingEntity target = SpellTargets.findLiving(player, 12, 0.7);
 
         if (target == null) {
             player.displayClientMessage(
@@ -54,7 +56,7 @@ public class PetrificusTotalusSpell extends Spell {
         // Maximum slowness - essentially frozen
         target.addEffect(new MobEffectInstance(
             MobEffects.MOVEMENT_SLOWDOWN,
-            BIND_DURATION_TICKS,
+            scaleTicks(BIND_DURATION_TICKS, power),
             255, // Maximum slowness
             false, true, true
         ));
@@ -62,7 +64,7 @@ public class PetrificusTotalusSpell extends Spell {
         // Prevent jumping
         target.addEffect(new MobEffectInstance(
             MobEffects.JUMP,
-            BIND_DURATION_TICKS,
+            scaleTicks(BIND_DURATION_TICKS, power),
             128, // Negative jump boost = can't jump
             false, true, true
         ));
@@ -70,7 +72,7 @@ public class PetrificusTotalusSpell extends Spell {
         // Mining fatigue - can't break blocks
         target.addEffect(new MobEffectInstance(
             MobEffects.DIG_SLOWDOWN,
-            BIND_DURATION_TICKS,
+            scaleTicks(BIND_DURATION_TICKS, power),
             4, // Mining Fatigue V
             false, true, true
         ));
@@ -78,7 +80,7 @@ public class PetrificusTotalusSpell extends Spell {
         // Weakness - can't deal damage
         target.addEffect(new MobEffectInstance(
             MobEffects.WEAKNESS,
-            BIND_DURATION_TICKS,
+            scaleTicks(BIND_DURATION_TICKS, power),
             4, // Weakness V
             false, true, true
         ));
@@ -86,7 +88,7 @@ public class PetrificusTotalusSpell extends Spell {
         // Blindness for extra effect
         target.addEffect(new MobEffectInstance(
             MobEffects.BLINDNESS,
-            BIND_DURATION_TICKS / 2,
+            scaleTicks(BIND_DURATION_TICKS / 2, power),
             0,
             false, true, true
         ));
@@ -102,42 +104,6 @@ public class PetrificusTotalusSpell extends Spell {
         );
 
         return true;
-    }
-
-    private LivingEntity findTarget(Player player, Level level, HitResult hitResult) {
-        if (hitResult instanceof EntityHitResult entityHit) {
-            if (entityHit.getEntity() instanceof LivingEntity living && living != player) {
-                return living;
-            }
-        }
-
-        // Cone search
-        Vec3 lookVec = player.getLookAngle();
-        Vec3 eyePos = player.getEyePosition();
-
-        AABB searchArea = player.getBoundingBox().inflate(12);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, searchArea,
-            e -> e != player && e.isAlive());
-
-        LivingEntity closest = null;
-        double closestDist = Double.MAX_VALUE;
-
-        for (LivingEntity entity : entities) {
-            Vec3 toEntity = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(eyePos);
-            double dist = toEntity.length();
-
-            if (dist > 12) continue;
-
-            double dot = toEntity.normalize().dot(lookVec);
-            if (dot > 0.7) {
-                if (dist < closestDist) {
-                    closest = entity;
-                    closestDist = dist;
-                }
-            }
-        }
-
-        return closest;
     }
 
     @Override

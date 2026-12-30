@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -12,12 +13,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Wingardium Leviosa - The Levitation Charm
@@ -38,12 +35,17 @@ public class WingardiumLeviosaSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
 
-        Entity target = findTarget(player, level, hitResult);
+        Entity target = findTarget(player);
 
         if (target == null) {
             player.displayClientMessage(
@@ -66,7 +68,7 @@ public class WingardiumLeviosaSpell extends Spell {
         if (target instanceof LivingEntity living) {
             living.addEffect(new MobEffectInstance(
                 MobEffects.LEVITATION,
-                LEVITATION_DURATION_TICKS,
+                scaleTicks(LEVITATION_DURATION_TICKS, power),
                 1, // Levitation II - moderate upward speed
                 false,
                 true,
@@ -76,7 +78,7 @@ public class WingardiumLeviosaSpell extends Spell {
             // Also apply slow falling at the end to prevent fall damage
             living.addEffect(new MobEffectInstance(
                 MobEffects.SLOW_FALLING,
-                LEVITATION_DURATION_TICKS + 60, // Lasts a bit longer for safe landing
+                scaleTicks(LEVITATION_DURATION_TICKS, power) + 60, // Lasts a bit longer for safe landing
                 0,
                 false,
                 true,
@@ -112,41 +114,13 @@ public class WingardiumLeviosaSpell extends Spell {
         return true;
     }
 
-    private Entity findTarget(Player player, Level level, HitResult hitResult) {
-        // First check if we hit an entity directly
-        if (hitResult instanceof EntityHitResult entityHit) {
-            return entityHit.getEntity();
+    private Entity findTarget(Player player) {
+        LivingEntity living = SpellTargets.findLiving(player, 8, 0.85);
+        ItemEntity item = SpellTargets.find(player, ItemEntity.class, 8, 0.85);
+        if (living == null || item == null) {
+            return living == null ? item : living;
         }
-
-        // Otherwise, look for entities in front of the player
-        Vec3 lookVec = player.getLookAngle();
-        Vec3 eyePos = player.getEyePosition();
-
-        // Check in a 8-block range
-        AABB searchArea = player.getBoundingBox().inflate(8);
-        List<Entity> entities = level.getEntities(player, searchArea,
-            e -> e != player && (e instanceof LivingEntity || e instanceof ItemEntity));
-
-        Entity closest = null;
-        double closestDist = Double.MAX_VALUE;
-
-        for (Entity entity : entities) {
-            Vec3 toEntity = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(eyePos);
-            double dist = toEntity.length();
-
-            if (dist > 8) continue; // Too far
-
-            // Check if entity is roughly in the direction player is looking
-            double dot = toEntity.normalize().dot(lookVec);
-            if (dot > 0.85) { // Within ~30 degree cone
-                if (dist < closestDist) {
-                    closest = entity;
-                    closestDist = dist;
-                }
-            }
-        }
-
-        return closest;
+        return player.distanceToSqr(living) <= player.distanceToSqr(item) ? living : item;
     }
 
     @Override

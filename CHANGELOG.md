@@ -13,9 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Your selected spell and starter kit now survive death
 - Mana, karma and spells are saved in a new format. Worlds from 0.0.5.1 are converted when you join. Back up your world first: going back to 0.0.5.1 afterwards loses that progress
+- Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand
+- Each spell has its own cooldown
+- Walls block spells, and Accio only pulls items you could reach
+- The handbook shows the real wand powers and mana costs
 
 ### Fixed
 - Dedicated servers no longer crash while loading the mod
+- Lumos and Avada Kedavra cost their listed mana, not double
+- A spell that fails no longer costs mana
 - `/spell learn`, `/spell forget` and `/spell clear` now need operator rights
 - `/spell clear` really clears your spells
 - The wandmaker talks to every player, not only the first one to arrive

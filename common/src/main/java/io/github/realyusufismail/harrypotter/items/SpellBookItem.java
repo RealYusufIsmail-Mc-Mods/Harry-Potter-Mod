@@ -120,6 +120,9 @@ public class SpellBookItem extends Item {
             tooltip.add(Component.literal("§6Teaches: " + spell.getName()));
             tooltip.add(Component.literal("§7Mana Cost: " + spell.getManaCost()));
             tooltip.add(Component.literal("§7Type: " + spell.getType().name()));
+            if (spell.usesWandPower()) {
+                tooltip.add(Component.literal("§7Stronger with a more powerful wand"));
+            }
             tooltip.add(Component.literal(""));
             tooltip.add(spell.getDescription());
             tooltip.add(Component.literal(""));

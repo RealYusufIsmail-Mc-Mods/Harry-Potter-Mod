@@ -16,7 +16,7 @@ public class NoxSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (!level.isClientSide) {
             // Remove the player's Lumos light
             LumosSpell.removeLumos(player, level);

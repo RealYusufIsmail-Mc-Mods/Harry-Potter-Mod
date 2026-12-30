@@ -18,10 +18,14 @@ import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -32,12 +36,21 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
@@ -242,6 +255,106 @@ public final class GameTestChecks {
         PlayerLogoutHandler.onPlayerLogout(second);
     }
 
+    public static void everySpellCostsItsMana(GameTestHelper helper, ServerPlayer player) {
+        for (Spell spell : SpellRegistry.getAllSpells().values()) {
+            WizardData data = aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), spell.getName());
+            player.setHealth(10);
+            player.getMainHandItem().setDamageValue(50);
+            Husk target = spawnTarget(helper);
+            ItemEntity item = dropItem(helper);
+            boolean needsGate = spell.getName().equals("alohomora");
+            if (needsGate) {
+                helper.setBlock(new BlockPos(4, 3, 2), Blocks.OAK_FENCE_GATE);
+            }
+
+            useWand(helper, player);
+
+            helper.assertValueEqual(data.getMana().getMana(), 100 - spell.getManaCost(),
+                    "mana after casting " + spell.getName());
+            clearArea(helper, target, item);
+            LumosSpell.removeLumos(player, helper.getLevel());
+        }
+    }
+
+    public static void failedCastCostsNothing(GameTestHelper helper, ServerPlayer player) {
+        WizardData data = aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "stupefy");
+        player.setXRot(-90);
+
+        InteractionResult result = useWand(helper, player);
+
+        helper.assertTrue(result == InteractionResult.FAIL, "A cast without a target counted as a success");
+        helper.assertValueEqual(data.getMana().getMana(), 100, "mana after a failed cast");
+        helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 0, "wand damage after a failed cast");
+
+        player.setXRot(0);
+        Husk target = spawnTarget(helper);
+        useWand(helper, player);
+        helper.assertTrue(target.getHealth() < target.getMaxHealth(), "A failed cast started the cooldown");
+        clearArea(helper, target);
+    }
+
+    public static void spellsHaveTheirOwnCooldown(GameTestHelper helper, ServerPlayer player) {
+        WizardData data = aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "protego");
+        data.getSpellKnowledge().learnSpell("aparecium");
+
+        useWand(helper, player);
+        helper.assertValueEqual(data.getMana().getMana(), 80, "mana after Protego");
+        InteractionResult repeated = useWand(helper, player);
+        helper.assertTrue(repeated == InteractionResult.FAIL, "Protego was cast again before its cooldown ended");
+        helper.assertValueEqual(data.getMana().getMana(), 80, "mana after repeating Protego");
+
+        data.getSelectedSpell().setSelectedSpell("aparecium");
+        useWand(helper, player);
+        helper.assertValueEqual(data.getMana().getMana(), 65, "mana after Aparecium");
+
+        Spell protego = SpellRegistry.getSpell("protego").orElseThrow();
+        long now = helper.getLevel().getGameTime();
+        helper.assertFalse(SpellCooldowns.isReady(player.getUUID(), protego, now + protego.getCooldownTicks() - 1),
+                "The cooldown ended early");
+        helper.assertTrue(SpellCooldowns.isReady(player.getUUID(), protego, now + protego.getCooldownTicks()),
+                "The cooldown did not end");
+
+        PlayerLogoutHandler.onPlayerLogout(player);
+        data.getSelectedSpell().setSelectedSpell("protego");
+        useWand(helper, player);
+        helper.assertValueEqual(data.getMana().getMana(), 45, "mana after leaving and casting Protego");
+    }
+
+    public static void wallsBlockSpells(GameTestHelper helper, ServerPlayer player) {
+        for (String spell : List.of("accio", "expelliarmus", "incendio", "obliviate", "petrificus_totalus",
+                "reducto", "sectumsempra", "stupefy", "wingardium_leviosa")) {
+            for (boolean wall : new boolean[]{true, false}) {
+                aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), spell);
+                Husk target = spawnTarget(helper);
+                ItemEntity item = dropItem(helper);
+                if (wall) {
+                    BlockPos.betweenClosed(0, 1, 3, 7, 7, 3)
+                            .forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
+                }
+
+                useWand(helper, player);
+
+                boolean hit = spell.equals("accio")
+                        ? item.getDeltaMovement().lengthSqr() > 0
+                        : target.getHealth() < target.getMaxHealth() || !target.getActiveEffects().isEmpty()
+                        || target.getMainHandItem().isEmpty();
+                helper.assertTrue(hit != wall, spell + (wall ? " went through a wall" : " missed in the open"));
+                clearArea(helper, target, item);
+            }
+        }
+    }
+
+    public static void wandPowerChangesSpells(GameTestHelper helper, ServerPlayer player) {
+        Item weak = HarryPotterItemsInit.BASIC_WAND.get();
+        Item strong = HarryPotterItemsInit.PHOENIX_WAND.get();
+        assertStupefy(helper, player, weak, 3, 30);
+        assertStupefy(helper, player, strong, 9, 90);
+        assertEpiskey(helper, player, weak, 4);
+        assertEpiskey(helper, player, strong, 12);
+        assertProtego(helper, player, weak, 50);
+        assertProtego(helper, player, strong, 150);
+    }
+
     private static <T> void assertRegistered(GameTestHelper helper, Registry<T> registry,
                                              RegistrationProvider<T> provider, int expected) {
         helper.assertValueEqual(provider.getEntries().size(), expected,
@@ -258,6 +371,72 @@ public final class GameTestChecks {
         player.setPos(position);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
         return WizardData.get(player);
+    }
+
+    private static void assertStupefy(GameTestHelper helper, ServerPlayer player, Item wand, int damage, int ticks) {
+        aimWand(helper, player, wand, "stupefy");
+        Husk target = spawnTarget(helper);
+        useWand(helper, player);
+        helper.assertValueEqual(Math.round(target.getMaxHealth() - target.getHealth()), damage, "Stupefy damage");
+        assertEffect(helper, target, MobEffects.MOVEMENT_SLOWDOWN, ticks);
+        clearArea(helper, target);
+    }
+
+    private static void assertEpiskey(GameTestHelper helper, ServerPlayer player, Item wand, int healed) {
+        aimWand(helper, player, wand, "episkey");
+        player.setHealth(2);
+        useWand(helper, player);
+        helper.assertValueEqual(Math.round(player.getHealth()), 2 + healed, "health after Episkey");
+    }
+
+    private static void assertProtego(GameTestHelper helper, ServerPlayer player, Item wand, int ticks) {
+        aimWand(helper, player, wand, "protego");
+        player.removeAllEffects();
+        useWand(helper, player);
+        assertEffect(helper, player, MobEffects.DAMAGE_RESISTANCE, ticks);
+    }
+
+    private static void assertEffect(GameTestHelper helper, LivingEntity entity, Holder<MobEffect> effect, int ticks) {
+        MobEffectInstance instance = entity.getEffect(effect);
+        helper.assertTrue(instance != null, "Missing effect " + effect.getRegisteredName());
+        helper.assertValueEqual(instance.getDuration(), ticks, effect.getRegisteredName() + " ticks");
+    }
+
+    private static WizardData aimWand(GameTestHelper helper, ServerPlayer player, Item wand, String spell) {
+        PlayerLogoutHandler.onPlayerLogout(player);
+        player.setGameMode(GameType.SURVIVAL);
+        Vec3 position = helper.absoluteVec(new Vec3(4.5, 2, 0.5));
+        player.moveTo(position.x, position.y, position.z, 0, 0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wand));
+        WizardData data = WizardData.get(player);
+        data.getSpellKnowledge().learnSpell(spell);
+        data.getSelectedSpell().setSelectedSpell(spell);
+        data.getMana().setMana(100);
+        return data;
+    }
+
+    private static Husk spawnTarget(GameTestHelper helper) {
+        Husk target = helper.spawn(EntityType.HUSK, new Vec3(4.5, 2, 5.5));
+        target.setNoAi(true);
+        target.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        return target;
+    }
+
+    private static ItemEntity dropItem(GameTestHelper helper) {
+        Vec3 position = helper.absoluteVec(new Vec3(5.5, 2, 5.5));
+        ItemEntity item = new ItemEntity(helper.getLevel(), position.x, position.y, position.z,
+                new ItemStack(Items.STICK), 0, 0, 0);
+        helper.getLevel().addFreshEntity(item);
+        return item;
+    }
+
+    private static void clearArea(GameTestHelper helper, Entity... entities) {
+        for (Entity entity : entities) {
+            entity.discard();
+        }
+        helper.getLevel().getEntitiesOfClass(Entity.class, helper.getBounds(), entity -> !(entity instanceof Player))
+                .forEach(Entity::discard);
+        BlockPos.betweenClosed(0, 1, 0, 7, 7, 7).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.AIR));
     }
 
     private static InteractionResult useWand(GameTestHelper helper, ServerPlayer player) {

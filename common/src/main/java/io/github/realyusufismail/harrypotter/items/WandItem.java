@@ -4,6 +4,7 @@ import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.util.ClientAccess;
@@ -20,19 +21,12 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 public class WandItem extends Item {
-    private static final Map<Player, Long> COOLDOWNS = new HashMap<>();
     private final float powerMultiplier;
     private final String coreType;
 
@@ -95,46 +89,45 @@ public class WandItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        long currentTime = level.getGameTime();
-        Long lastCast = COOLDOWNS.get(player);
-        if (lastCast != null && currentTime - lastCast < spell.getCooldownTicks()) {
-            return InteractionResultHolder.fail(stack);
-        }
-
-        // Check and consume mana (ManaHelper handles creative mode unlimited mana)
-        if (!ManaHelper.consumeMana(player, spell.getManaCost())) {
+        if (!ManaHelper.hasMana(player, spell.getManaCost())) {
             if (!level.isClientSide) {
                 player.sendSystemMessage(Component.literal("§cNot enough mana!"));
             }
             return InteractionResultHolder.fail(stack);
         }
 
-        // Raycast for blocks (entity raycasting is done by individual spells that need it)
-        HitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
-
-        if (!level.isClientSide) {
-            boolean success = spell.cast(player, level, hitResult);
-            if (success) {
-                COOLDOWNS.put(player, currentTime);
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-
-                // Send feedback with spell name
-                player.displayClientMessage(
-                    Component.literal("§e✦ §6" + spell.getName().toUpperCase() + "! §e✦"),
-                    true
-                );
-            }
-        } else {
+        if (level.isClientSide) {
             spell.playEffects(player, level);
+            return InteractionResultHolder.success(stack);
         }
 
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        long gameTime = level.getGameTime();
+        if (!SpellCooldowns.isReady(player.getUUID(), spell, gameTime)) {
+            return InteractionResultHolder.fail(stack);
+        }
+
+        // Raycast for blocks (entity raycasting is done by individual spells that need it)
+        HitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
+        if (!spell.cast(player, level, hitResult, powerMultiplier)) {
+            return InteractionResultHolder.fail(stack);
+        }
+
+        ManaHelper.consumeMana(player, spell.getManaCost());
+        SpellCooldowns.start(player.getUUID(), spell, gameTime);
+        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+
+        // Send feedback with spell name
+        player.displayClientMessage(
+            Component.literal("§e✦ §6" + spell.getName().toUpperCase() + "! §e✦"),
+            true
+        );
+        return InteractionResultHolder.consume(stack);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal("§5Core: §d" + coreType));
-        tooltip.add(Component.literal("§6Power: §e" + (int)(powerMultiplier * 100) + "%"));
+        tooltip.add(Component.literal("§6Power: §e" + Math.round(powerMultiplier * 100) + "%"));
         tooltip.add(Component.literal("§7Durability: " + (stack.getMaxDamage() - stack.getDamageValue()) + "/" + stack.getMaxDamage()));
         tooltip.add(Component.literal(""));
 
@@ -147,6 +140,10 @@ public class WandItem extends Item {
 
             if (selectedSpell != null) {
                 tooltip.add(Component.literal("§aSelected: §e" + selectedSpell.getName()));
+                if (selectedSpell.usesWandPower()) {
+                    tooltip.add(Component.literal("§7Damage, healing and duration at "
+                            + Math.round(powerMultiplier * 100) + "%"));
+                }
                 tooltip.add(Component.literal(""));
             }
         }

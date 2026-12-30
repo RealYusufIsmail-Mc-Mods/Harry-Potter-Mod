@@ -93,11 +93,11 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
 
         // Defensive Spells
         add("spell.harrypottermod.protego", "Protego");
-        add("spell.harrypottermod.protego.desc", "The Shield Charm - Creates a protective barrier granting damage resistance for 5 seconds");
+        add("spell.harrypottermod.protego.desc", "The Shield Charm - Creates a protective barrier that reduces damage for a short time");
 
         // Healing Spells
         add("spell.harrypottermod.episkey", "Episkey");
-        add("spell.harrypottermod.episkey.desc", "The Minor Healing Spell - Heals 4 hearts and grants brief regeneration");
+        add("spell.harrypottermod.episkey.desc", "The Minor Healing Spell - Heals you and grants brief regeneration");
 
         // Dark Curses
         add("spell.harrypottermod.reducto", "Reducto");

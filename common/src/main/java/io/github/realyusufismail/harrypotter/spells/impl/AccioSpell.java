@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -31,7 +32,7 @@ public class AccioSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
@@ -42,7 +43,8 @@ public class AccioSpell extends Spell {
             playerPos.x + PULL_RANGE, playerPos.y + PULL_RANGE, playerPos.z + PULL_RANGE
         );
 
-        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, searchBox);
+        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, searchBox,
+            item -> SpellTargets.canReach(player, item));
 
         if (items.isEmpty()) {
             player.displayClientMessage(

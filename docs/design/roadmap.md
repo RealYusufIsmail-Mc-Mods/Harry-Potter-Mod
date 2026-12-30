@@ -18,7 +18,7 @@ Every item is a GitHub issue, grouped by milestone. The issue holds the details,
 - [x] The selected spell and starter kit survive death (#9)
 - [x] GameTests run on every PR (#9)
 - [x] Quick fixes: village data (#20), `/spell` permissions (#15), clearing spells (#14), wandmaker dialogue (#21)
-- [ ] Casting: mana charged once (#13), a cooldown for each spell (#16), walls (#19), wand power (#17)
+- [x] Casting: mana charged once (#13), a cooldown for each spell (#16), walls (#19), wand power (#17)
 - [ ] Mana, known spells and selected spell on screen match the server (#12)
 - [ ] Duels can be won, and stats are recorded (#18)
 - [ ] Diagon Alley generates once (#22)

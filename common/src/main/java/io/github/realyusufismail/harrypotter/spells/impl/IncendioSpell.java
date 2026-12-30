@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,12 +13,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Incendio - The Fire-Making Spell
@@ -36,17 +34,22 @@ public class IncendioSpell extends Spell {
     }
 
     @Override
-    public boolean cast(Player player, Level level, HitResult hitResult) {
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
         }
 
         // FIRST: Try to hit entities in the line of fire (cone attack)
         // This takes priority over block placement
-        LivingEntity target = findTarget(player, level);
+        LivingEntity target = SpellTargets.findLiving(player, 10, 0.8);
         if (target != null) {
-            target.setRemainingFireTicks(FIRE_DURATION_SECONDS * 20);
-            target.hurt(level.damageSources().magic(), FIRE_DAMAGE);
+            target.setRemainingFireTicks(scaleTicks(FIRE_DURATION_SECONDS * 20, power));
+            target.hurt(level.damageSources().magic(), FIRE_DAMAGE * power);
 
             level.playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.FIRECHARGE_USE,
@@ -85,28 +88,6 @@ public class IncendioSpell extends Spell {
             true
         );
         return false;
-    }
-
-    private LivingEntity findTarget(Player player, Level level) {
-        Vec3 lookVec = player.getLookAngle();
-        Vec3 eyePos = player.getEyePosition();
-
-        AABB searchArea = player.getBoundingBox().inflate(10);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, searchArea,
-            e -> e != player && e.isAlive());
-
-        for (LivingEntity entity : entities) {
-            Vec3 toEntity = entity.position().add(0, entity.getBbHeight() / 2, 0).subtract(eyePos);
-            double dist = toEntity.length();
-
-            if (dist > 10) continue;
-
-            double dot = toEntity.normalize().dot(lookVec);
-            if (dot > 0.8) {
-                return entity;
-            }
-        }
-        return null;
     }
 
     @Override

@@ -112,6 +112,36 @@ public class NeoForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void everySpellCostsItsMana(GameTestHelper helper) {
+        GameTestChecks.everySpellCostsItsMana(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void failedCastCostsNothing(GameTestHelper helper) {
+        GameTestChecks.failedCastCostsNothing(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellsHaveTheirOwnCooldown(GameTestHelper helper) {
+        GameTestChecks.spellsHaveTheirOwnCooldown(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wallsBlockSpells(GameTestHelper helper) {
+        GameTestChecks.wallsBlockSpells(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandPowerChangesSpells(GameTestHelper helper) {
+        GameTestChecks.wandPowerChangesSpells(helper, player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

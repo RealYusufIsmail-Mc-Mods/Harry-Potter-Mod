@@ -108,6 +108,36 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void everySpellCostsItsMana(GameTestHelper helper) {
+        GameTestChecks.everySpellCostsItsMana(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void failedCastCostsNothing(GameTestHelper helper) {
+        GameTestChecks.failedCastCostsNothing(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellsHaveTheirOwnCooldown(GameTestHelper helper) {
+        GameTestChecks.spellsHaveTheirOwnCooldown(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wallsBlockSpells(GameTestHelper helper) {
+        GameTestChecks.wallsBlockSpells(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandPowerChangesSpells(GameTestHelper helper) {
+        GameTestChecks.wandPowerChangesSpells(helper, player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }
