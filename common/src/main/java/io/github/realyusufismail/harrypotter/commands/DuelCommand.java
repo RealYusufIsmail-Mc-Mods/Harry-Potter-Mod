@@ -103,6 +103,11 @@ public class DuelCommand {
             return 0;
         }
 
+        if (!accepter.isAlive() || !challenger.isAlive()) {
+            accepter.sendSystemMessage(Component.literal("§cYou both have to be alive to start a duel!"));
+            return 0;
+        }
+
         // Start the duel!
         WizardStatsHelper.startDuel(challenger, accepter);
 

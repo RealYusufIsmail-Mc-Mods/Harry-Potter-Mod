@@ -57,8 +57,10 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 ### 30 December 2026: duels and stats (#18)
 
 - Dying in any way or leaving loses a duel. Two mixins do it (`ServerPlayer.die`, `PlayerList.remove`), so there is no event for each loader. A server that stops gives nobody a loss.
-- Only a kill by the spell's own hit counts as a magic kill, not later burning or bleeding.
-- Checked: 30 GameTests on each loader and `build`. Not checked with two real players.
+- A kill by the spell's hit counts as a magic kill, and so does later burning or bleeding (`SpellAfterEffects`). The last caster gets it.
+- An independent review of this and #22 is closed: dead players can't start a duel, armour stands survive Avada Kedavra, and a flying Ender Dragon counts.
+- Left as it is: a server crash could count as one player leaving a duel, and a street half built by 0.0.5.1 could get a second arch or Mr. Ollivander.
+- Checked: 36 GameTests on each loader and `build`. Not checked with two real players.
 
 ### 30 December 2026: the screen matches the server (#12)
 

@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
@@ -18,6 +19,7 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
+import io.github.realyusufismail.harrypotter.events.PlayerTickHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
@@ -40,6 +42,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -52,6 +55,8 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -60,6 +65,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.npc.Villager;
@@ -515,18 +523,88 @@ public final class GameTestChecks {
         Husk target = spawnTarget(helper);
         target.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
         target.setDropChance(EquipmentSlot.MAINHAND, 2);
-        AvadaKedavraEntity curse = new AvadaKedavraEntity(helper.getLevel(), player);
-        curse.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
-        curse.shoot(0, 0, 1, 1.5f, 0);
-        for (int tick = 0; tick < 10 && !curse.isRemoved(); tick++) {
-            curse.tick();
-        }
+        shootKillingCurse(helper, player);
 
         helper.assertTrue(target.isDeadOrDying(), "The killing curse did not kill");
         helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills");
         helper.assertFalse(helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(),
                 item -> item.getItem().is(Items.STICK)).isEmpty(), "The target died without dropping its items");
         clearArea(helper, target);
+    }
+
+    public static void deadPlayersCannotStartADuel(GameTestHelper helper) {
+        ServerPlayer challenger = helper.makeMockServerPlayerInLevel();
+        ServerPlayer challenged = helper.makeMockServerPlayerInLevel();
+        challenged.addTag("challenged");
+        for (ServerPlayer dead : List.of(challenger, challenged)) {
+            runCommand(challenger, "duel @a[tag=challenged,limit=1]");
+            dead.setHealth(0);
+            runCommand(challenged, "duel accept");
+            helper.assertFalse(WizardStatsHelper.isInDuel(challenger) || WizardStatsHelper.isInDuel(challenged),
+                    "A duel started with a dead player");
+            dead.setHealth(20);
+        }
+
+        runCommand(challenger, "duel @a[tag=challenged,limit=1]");
+        runCommand(challenged, "duel accept");
+        helper.assertTrue(WizardStatsHelper.isInDuel(challenger) && WizardStatsHelper.isInDuel(challenged),
+                "The duel did not start");
+        leave(challenger);
+        leave(challenged);
+    }
+
+    public static void lastingSpellDamageCounts(GameTestHelper helper, ServerPlayer player) {
+        WizardStatsCapability stats = WizardStatsHelper.getStats(player);
+        DamageSources sources = helper.getLevel().damageSources();
+        Map<String, DamageSource> spells = Map.of("incendio", sources.onFire(), "sectumsempra", sources.wither());
+        int kills = 0;
+        for (Map.Entry<String, DamageSource> spell : spells.entrySet()) {
+            aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), spell.getKey());
+            Husk target = spawnTarget(helper);
+            useWand(helper, player);
+            helper.assertTrue(target.isAlive() && target.getHealth() < target.getMaxHealth(), spell.getKey() + " missed");
+            target.invulnerableTime = 0;
+            target.setHealth(1);
+            target.hurt(spell.getValue(), 5);
+            helper.assertTrue(target.isDeadOrDying(), "The target survived " + spell.getKey());
+            PlayerTickHandler.onPlayerTick(player);
+            PlayerTickHandler.onPlayerTick(player);
+            helper.assertValueEqual(stats.getKillsWithMagic(), ++kills, "magic kills after " + spell.getKey());
+            clearArea(helper, target);
+        }
+    }
+
+    public static void otherDeathsAreNotMagicKills(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "incendio");
+        Husk target = spawnTarget(helper);
+        useWand(helper, player);
+        target.invulnerableTime = 0;
+        target.setHealth(1);
+        target.hurt(helper.getLevel().damageSources().fall(), 5);
+        PlayerTickHandler.onPlayerTick(player);
+        helper.assertTrue(target.isDeadOrDying(), "The target survived the fall");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 0, "magic kills after a fall");
+        clearArea(helper, target);
+    }
+
+    public static void killingCurseSparesArmourStands(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "avada_kedavra");
+        ArmorStand stand = helper.spawn(EntityType.ARMOR_STAND, new Vec3(4.5, 2, 5.5));
+        shootKillingCurse(helper, player);
+
+        helper.assertTrue(stand.isAlive(), "The killing curse destroyed an armour stand");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 0, "magic kills");
+        clearArea(helper, stand);
+    }
+
+    public static void dragonCountsAsAMagicKill(GameTestHelper helper, ServerPlayer player) {
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "reducto");
+        EnderDragon dragon = helper.spawn(EntityType.ENDER_DRAGON, new Vec3(4.5, 2, 5.5));
+        dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
+        dragon.setHealth(1);
+        useWand(helper, player);
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills");
+        clearArea(helper, dragon);
     }
 
     public static void diagonAlleyStaysInItsChunk(GameTestHelper helper) {
@@ -610,6 +688,25 @@ public final class GameTestChecks {
         data.getSelectedSpell().setSelectedSpell(spell);
         data.getMana().setMana(100);
         return data;
+    }
+
+    private static void shootKillingCurse(GameTestHelper helper, ServerPlayer player) {
+        AvadaKedavraEntity curse = new AvadaKedavraEntity(helper.getLevel(), player);
+        curse.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
+        curse.shoot(0, 0, 1, 1.5f, 0);
+        for (int tick = 0; tick < 10 && !curse.isRemoved(); tick++) {
+            curse.tick();
+        }
+        helper.assertTrue(curse.isRemoved(), "The killing curse hit nothing");
+    }
+
+    private static void runCommand(ServerPlayer player, String command) {
+        try {
+            player.server.getCommands().getDispatcher()
+                    .execute(command, player.createCommandSourceStack().withPermission(2));
+        } catch (CommandSyntaxException e) {
+            throw new GameTestAssertException("/" + command + ": " + e.getMessage());
+        }
     }
 
     private static Husk spawnTarget(GameTestHelper helper) {

@@ -1,6 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellAfterEffects;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 import net.minecraft.core.BlockPos;
@@ -50,6 +51,7 @@ public class IncendioSpell extends Spell {
         if (target != null) {
             target.setRemainingFireTicks(scaleTicks(FIRE_DURATION_SECONDS * 20, power));
             hurt(player, target, level.damageSources().magic(), FIRE_DAMAGE * power);
+            SpellAfterEffects.start(player, target, target.getRemainingFireTicks());
 
             level.playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.FIRECHARGE_USE,

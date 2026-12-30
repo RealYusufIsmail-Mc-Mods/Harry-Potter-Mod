@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every world can have a Mr. Ollivander. Before, making a second world in one session could leave the street without him
 - Duels end when someone dies or leaves, and count as a win and a loss
 - `/wizardstats` counts the spells you cast and your magic kills, and shows the kills
+- Kills by the fire of Incendio and the bleeding of Sectumsempra count as magic kills too
+- Avada Kedavra no longer destroys armour stands and what they wear
 - Avada Kedavra on someone holding a Totem of Undying no longer makes their items vanish
 - The mana bar, selected spell and known spells on screen match the server, also after dying or changing dimension
 - Spell particles only show when the spell works
