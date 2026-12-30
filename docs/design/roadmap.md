@@ -41,7 +41,7 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 - [ ] The generator and one finished wand (#31), then the other six (#32), then books, potions and the screen (#33)
 - [x] The light core (#34)
 - [x] Lumos and Nox make real light (#35). Waits for the client check.
-- [ ] Sodium and Iris (#36), and LambDynamicLights removed (#37)
+- [x] Sodium and Iris (#36), and LambDynamicLights removed (#37)
 - [ ] Light from spells, Lumos Maxima and Lumos Solem (#38), then coloured light (#39)
 - [ ] Lore mistakes in wands and shops (#40)
 - [ ] Release (#41)

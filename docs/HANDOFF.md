@@ -15,7 +15,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 1. Before a release, the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0. Sodium and Iris (#36), then LambDynamicLights removed (#37). The other wands (#32) wait for the user's answer on #31.
+3. 0.1.0. Light from spells, Lumos Maxima and Lumos Solem (#38), then coloured light (#39). The other wands (#32) wait for the user's answer on #31.
 
 Waiting for the user: licence and sound sources (#24), public or private repo (#27), whether they like the Phoenix Wand (#31), and Lumos in play (#35).
 
@@ -48,13 +48,20 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 ## Done (newest first)
 
+### 30 December 2026: other light and performance mods (#36, #37)
+
+- Lumos works with Sodium, and with Iris and a shader pack, on Fabric and NeoForge. No code had to change. What was tried and the frame rates are in `docs/design/lighting.md`.
+- LambDynamicLights support is gone, so a wand is dark until Lumos. `html/` still holds a saved page of that mod's documentation: ask the user before deleting it.
+- One `@NonNull` in `DiagonAlleyStructure` only compiled because that mod's API brought it along, so it went too.
+- Checked: real clients on Fabric and NeoForge with each mod, `build`, `runData`, 68 GameTests on each loader and the wiki links. Iris ran with our finished Fabric jar; NeoForge ran from the project.
+
 ### 30 December 2026: Lumos and Nox make real light (#35)
 
 - The server keeps the list of lit players and sends all of it in `LumosPacket`, on every change and to anyone who joins. The client draws the light through mixins in `LevelRenderer` and `EntityRenderer`.
 - Holding right click no longer switches Lumos on and off. The spell selector has a Wand light button: Smooth, Fast or Off.
 - An independent review is closed. Left as it is: the packet holds at most 1,024 lit players, and only the 16 nearest are drawn.
 - Checked: 68 GameTests on each loader, `build`, `runData`, the wiki links, and pictures from a real client on each loader. Fabric also went through the Nether, a death and rejoining. With 8 lights it ran at 160 frames a second or more on this Mac.
-- Not checked: two real players, a shipped jar, and Sodium or Iris (#36).
+- Not checked: two real players.
 
 ### 30 December 2026: the light core (#34)
 

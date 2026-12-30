@@ -13,11 +13,6 @@ neoForge {
 
 dependencies {
     compileOnly 'org.spongepowered:mixin:0.8.5'
-    compileOnly("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:${lambdynamiclights_version}") {
-        attributes {
-            attribute(Attribute.of('net.minecraft.mappings', String), 'mojmap')
-        }
-    }
 }
 
 configurations {

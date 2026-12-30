@@ -22,9 +22,6 @@
     ],
     "fabric-gametest": [
       "io.github.realyusufismail.harrypotter.gametest.FabricGameTests"
-    ],
-    "lambdynlights:initializer": [
-      "io.github.realyusufismail.harrypotter.compat.HarryPotterDynamicLightsInit"
     ]
   },
   "mixins": [
@@ -36,8 +33,5 @@
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}",
     "fabric-api": "*"
-  },
-  "suggests": {
-    "lambdynlights": "*"
   }
 }

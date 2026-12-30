@@ -14,9 +14,6 @@ displayURL="${mod_display_url}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
-[modproperties."${mod_id}"."yumi:entrypoints"]
-"lambdynlights:initializer" = "io.github.realyusufismail.harrypotter.compat.HarryPotterDynamicLightsInit"
-
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"

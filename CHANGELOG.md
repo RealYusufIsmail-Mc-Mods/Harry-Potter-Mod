@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lumos makes real light that follows your wand and that other players see, with a setting for smooth, fast or off
 
 ### Changed
+- Wands no longer glow all the time when LambDynamicLights is installed. The mod has its own light now
 - Your selected spell and starter kit now survive death
 - Mana, karma and spells are saved in a new format. Worlds from 0.0.5.1 are converted when you join. Back up your world first: going back to 0.0.5.1 afterwards loses that progress
 - Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand
