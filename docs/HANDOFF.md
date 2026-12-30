@@ -32,6 +32,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 - The mana bar and F1, the spell selector, learning a book, the Avada Kedavra projectile, and changing dimension.
 - A shipped jar on a real server, on each loader. The GameTests only run the development setup.
 - A world from 0.0.5.1 still has its mana, spells and karma.
+- Fabric: cast Lumos, quit to the title and reopen the world. Casting it again must turn it off.
 
 ## Done (newest first)
 

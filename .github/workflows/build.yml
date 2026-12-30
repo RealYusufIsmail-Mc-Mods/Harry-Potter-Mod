@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: ['1.21.1', main]
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -56,6 +60,8 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run GameTests
+        shell: bash
         run: |
-          ./gradlew :${{ matrix.loader }}:runGameTestServer 2>&1 | tee gametest.log || true
-          grep -E "All [1-9][0-9]* required tests passed" gametest.log
+          expected=$(grep -cE '^    public static void \w+\(GameTestHelper' common/src/main/java/io/github/realyusufismail/harrypotter/gametest/GameTestChecks.java)
+          ./gradlew :${{ matrix.loader }}:runGameTestServer 2>&1 | tee gametest.log
+          grep "All $expected required tests passed" gametest.log
