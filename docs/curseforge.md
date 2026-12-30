@@ -1,6 +1,6 @@
 # The CurseForge page
 
-The text for the mod's page on CurseForge. Only the user can change that page. The project icon is `common/src/main/resources/logo.png`.
+The text for the mod's page on CurseForge. Only the user can change that page. The project icon is `docs/images/curseforge-logo.png`, 400x400 because CurseForge asks for that. `tools/logo` draws it.
 
 Keep it to what the mod does. Use the first text while 0.0.5.1 is the newest file, and the second when 0.1.0 is out.
 
