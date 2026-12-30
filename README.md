@@ -53,4 +53,6 @@ The repo is set up for Claude Code. [CLAUDE.md](CLAUDE.md) describes the code an
 
 ## Licence
 
-All rights reserved. This is a fan project. It is not affiliated with or endorsed by Warner Bros., J.K. Rowling or Mojang.
+Copyright 2026 Yusuf Ismail. Everything made for this project is under the [Apache License 2.0](LICENSE): code, art, sounds, tools, docs and Claude skills.
+
+This is an unofficial fan project. It is not affiliated with or endorsed by Warner Bros., J.K. Rowling, HBO, Mojang or Microsoft. The licence gives no rights in Harry Potter names or logos. See [NOTICE](NOTICE).

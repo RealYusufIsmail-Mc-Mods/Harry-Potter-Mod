@@ -33,6 +33,12 @@ dependencies {
     compileOnly 'org.jetbrains:annotations:24.1.0'
 }
 
+tasks.withType(Jar).configureEach {
+    from(rootProject.files('LICENSE', 'NOTICE', 'TEMPLATE_LICENSE.txt')) {
+        into 'META-INF'
+    }
+}
+
 processResources {
     def expandProps = [
             'minecraft_version'           : minecraft_version,

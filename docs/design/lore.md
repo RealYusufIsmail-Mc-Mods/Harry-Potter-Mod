@@ -109,7 +109,7 @@ Arcanum (Fabric 1.21.1) has 9 wands, a spell wheel and a Hogwarts dimension. Har
 
 ## Rights
 
-This is an unofficial fan project. No Warner Bros. rule on Minecraft mods was found. Warner Bros. has had a Lord of the Rings mod taken down over its name, after which it was renamed (S). Keep the fan project notice, use only original art and sound, and find out where `avad.ogg` and `lumous.ogg` came from before the next release.
+This is an unofficial fan project. No Warner Bros. rule on Minecraft mods was found. Warner Bros. has had a Lord of the Rings mod taken down over its name, after which it was renamed (S). Keep the fan project notice, and use only original art and sound. `tools/sounds` makes the spell sounds. The two older ones came from an online video and are gone.
 
 ## Sources
 

@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/karma get` shows an icon for good, neutral or evil
 
 ### Changed
+- The mod is now open source, under the Apache License 2.0
+- New sounds for Lumos, Nox, Lumos Maxima and Avada Kedavra, made for this mod
 - New art for the spell books, mana potions and Wizard's Handbook. Each spell book now looks different, and they no longer have the enchantment glint, which hid the covers
 - The spell selector is a parchment page with a mark beside each spell
 - Wands no longer glow all the time when LambDynamicLights is installed. The mod has its own light now
