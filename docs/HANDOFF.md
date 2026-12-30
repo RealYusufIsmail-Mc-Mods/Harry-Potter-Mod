@@ -5,7 +5,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 ## Now (30 December 2026)
 
 - The mod is being split into `common`, `fabric`, `neoforge` and `forge` (#9), on branch `t3/multi-loader-fabric-neoforge-forge`.
-- All three loaders run from the shared code and pass the same 12 GameTests. The PR into `1.21.1` closes #9 and #7.
+- All three loaders run from the shared code and pass the same 12 GameTests. #9 and #7 stay open until the client check is done.
 - The research and designs for new wands, textures and a light engine are written, and the user said to go ahead: `docs/design/lore.md`, `wands.md`, `lighting.md`.
 
 ## Next
