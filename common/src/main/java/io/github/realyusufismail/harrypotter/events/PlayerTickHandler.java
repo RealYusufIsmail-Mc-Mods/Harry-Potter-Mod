@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class PlayerTickHandler {
     public static void onPlayerTick(ServerPlayer player) {
-        ManaRegenHandler.onPlayerTick(player);
+        ManaRegenHandler.regenerate(player);
         WizardData.get(player).getSync().sendChanges(player, payload -> PacketHandler.sendToPlayer(payload, player));
     }
 }

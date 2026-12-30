@@ -160,6 +160,13 @@ public class NeoForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void playerTickReachesTheMod(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        GameTestChecks.playerTickReachesTheMod(helper, player, player::doTick);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

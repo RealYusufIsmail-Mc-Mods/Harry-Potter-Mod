@@ -44,8 +44,9 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 ### 30 December 2026: the screen matches the server (#12)
 
 - `WizardSync` compares mana, the selected spell and known spells with what was last sent, every tick, and sends only what changed. A new player object or dimension sends everything again.
+- An independent review is closed: a click without enough mana no longer uses the item in the other hand, going to a dimension and back sends everything again, and each loader's tick event has a test.
 - `SpellCastPacket` plays the particles, so a failed cast shows none.
-- Checked: 24 GameTests on each loader and `build`. Not checked on a real client.
+- Checked: 25 GameTests on each loader and `build`. Not checked on a real client.
 
 ### 30 December 2026: casting (#13, #16, #19, #17)
 

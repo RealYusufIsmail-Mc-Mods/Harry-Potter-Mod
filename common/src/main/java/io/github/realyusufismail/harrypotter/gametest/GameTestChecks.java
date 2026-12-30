@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.gametest;
 
 import com.google.gson.JsonObject;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
@@ -16,6 +17,7 @@ import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerLogoutHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerInteractionHandler;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
+import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSelectedSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
@@ -374,9 +376,14 @@ public final class GameTestChecks {
         data.getSelectedSpell().setSelectedSpell("accio");
         assertSynced(helper, player, screen, 3, "joining");
         assertSynced(helper, player, screen, 0, "nothing changed");
+        resend(helper, SpellCastPacket.CODEC, new SpellCastPacket("accio"));
 
         data.getMana().addMana(5);
         assertSynced(helper, player, screen, 1, "mana went up");
+        helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                player.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "mana set 70");
+        helper.assertValueEqual(data.getMana().getMana(), 70, "mana after /mana set");
+        assertSynced(helper, player, screen, 1, "/mana set");
         SpellKnowledgeHelper.learnSpell(player, "nox", "Nox");
         assertSynced(helper, player, screen, 1, "learning a spell");
         SelectSpellPacket.handle(new SelectSpellPacket("nox"), player);
@@ -388,6 +395,9 @@ public final class GameTestChecks {
 
         player.setServerLevel(helper.getLevel().getServer().getLevel(Level.NETHER));
         assertSynced(helper, player, screen, 3, "changing dimension");
+        player.setServerLevel(helper.getLevel().getServer().getLevel(Level.END));
+        player.setServerLevel(helper.getLevel().getServer().getLevel(Level.NETHER));
+        assertSynced(helper, player, screen, 3, "going to a dimension and back");
         player.setServerLevel(helper.getLevel());
     }
 
@@ -404,6 +414,15 @@ public final class GameTestChecks {
                 "The selected spell was not sent after respawning");
         helper.assertTrue(sent.contains(new SyncSpellKnowledgePacket(Set.of("accio"))),
                 "Known spells were not sent after respawning");
+    }
+
+    public static void playerTickReachesTheMod(GameTestHelper helper, ServerPlayer player, Runnable tick) {
+        ManaCapability mana = WizardData.get(player).getMana();
+        mana.setMana(50);
+        for (int i = 0; i < 20; i++) {
+            tick.run();
+        }
+        helper.assertTrue(mana.getMana() > 50, "Mana did not come back while ticking");
     }
 
     public static void unsentScreenDataIsRetried(GameTestHelper helper, ServerPlayer player) {
