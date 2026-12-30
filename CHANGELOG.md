@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Dedicated servers no longer crash while loading the mod
+- The mana bar, selected spell and known spells on screen match the server, also after dying or changing dimension
+- Spell particles only show when the spell works
 - Lumos and Avada Kedavra cost their listed mana, not double
 - A spell that fails no longer costs mana
 - `/spell learn`, `/spell forget` and `/spell clear` now need operator rights

@@ -146,6 +146,24 @@ public class ForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void screenDataFollowsTheServer(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsTheServer(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void screenDataFollowsARespawn(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsARespawn(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unsentScreenDataIsRetried(GameTestHelper helper) {
+        GameTestChecks.unsentScreenDataIsRetried(helper, player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         GameProfile profile = new GameProfile(UUID.randomUUID(), "wizard");

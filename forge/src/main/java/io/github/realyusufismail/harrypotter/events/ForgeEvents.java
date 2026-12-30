@@ -37,7 +37,7 @@ public class ForgeEvents {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (event.player instanceof ServerPlayer player) {
-            ManaRegenHandler.onPlayerTick(player);
+            PlayerTickHandler.onPlayerTick(player);
         }
     }
 

@@ -3,6 +3,8 @@ package io.github.realyusufismail.harrypotter.items;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
+import io.github.realyusufismail.harrypotter.network.PacketHandler;
+import io.github.realyusufismail.harrypotter.network.SpellCastPacket;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
@@ -11,6 +13,7 @@ import io.github.realyusufismail.harrypotter.util.ClientAccess;
 import io.github.realyusufismail.harrypotter.util.PlayerDataHelper;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -97,8 +100,7 @@ public class WandItem extends Item {
         }
 
         if (level.isClientSide) {
-            spell.playEffects(player, level);
-            return InteractionResultHolder.success(stack);
+            return InteractionResultHolder.consume(stack);
         }
 
         long gameTime = level.getGameTime();
@@ -121,7 +123,10 @@ public class WandItem extends Item {
             Component.literal("§e✦ §6" + spell.getName().toUpperCase() + "! §e✦"),
             true
         );
-        return InteractionResultHolder.consume(stack);
+        if (player instanceof ServerPlayer serverPlayer) {
+            PacketHandler.sendToPlayer(new SpellCastPacket(spell.getName()), serverPlayer);
+        }
+        return InteractionResultHolder.success(stack);
     }
 
     @Override

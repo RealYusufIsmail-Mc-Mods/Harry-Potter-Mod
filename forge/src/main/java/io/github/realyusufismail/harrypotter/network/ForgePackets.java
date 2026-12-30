@@ -23,5 +23,17 @@ public class ForgePackets {
                 .consumerMainThread((packet, context) ->
                         SyncSpellKnowledgePacket.handle(packet, ClientAccess.localPlayer.get()))
                 .add();
+        CHANNEL.messageBuilder(SyncManaPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .codec(SyncManaPacket.CODEC)
+                .consumerMainThread((packet, context) -> SyncManaPacket.handle(packet, ClientAccess.localPlayer.get()))
+                .add();
+        CHANNEL.messageBuilder(SyncSelectedSpellPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .codec(SyncSelectedSpellPacket.CODEC)
+                .consumerMainThread((packet, context) -> SyncSelectedSpellPacket.handle(packet, ClientAccess.localPlayer.get()))
+                .add();
+        CHANNEL.messageBuilder(SpellCastPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .codec(SpellCastPacket.CODEC)
+                .consumerMainThread((packet, context) -> SpellCastPacket.handle(packet, ClientAccess.localPlayer.get()))
+                .add();
     }
 }

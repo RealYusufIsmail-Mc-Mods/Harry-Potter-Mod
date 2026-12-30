@@ -9,7 +9,7 @@ public class PacketHandler {
         Services.PLATFORM.sendToServer(packet);
     }
 
-    public static <T extends CustomPacketPayload> void sendToPlayer(T packet, ServerPlayer player) {
-        Services.PLATFORM.sendToPlayer(player, packet);
+    public static <T extends CustomPacketPayload> boolean sendToPlayer(T packet, ServerPlayer player) {
+        return Services.PLATFORM.sendToPlayer(player, packet);
     }
 }

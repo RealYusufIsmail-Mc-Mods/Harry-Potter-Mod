@@ -142,6 +142,24 @@ public class NeoForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public static void screenDataFollowsTheServer(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsTheServer(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void screenDataFollowsARespawn(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsARespawn(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unsentScreenDataIsRetried(GameTestHelper helper) {
+        GameTestChecks.unsentScreenDataIsRetried(helper, player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

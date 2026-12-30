@@ -47,7 +47,7 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `capabilities` | Player data: `WizardData` holds mana, karma, known spells, selected spell, stats and the starter kit flags. A helper for each |
 | `mixin` | Stores `WizardData` on the player, saves it and copies it on respawn |
 | `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, and `ManaCrystalBlock`, which is not registered |
-| `network` | The two packets: select a spell, sync known spells |
+| `network` | The packets, and `WizardSync`, which sends changed player data to the client |
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `client`, `gui` | HUD, renderers and the spell selector screen |
 | `worldgen` | Diagon Alley, built in code |
@@ -74,7 +74,7 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - A new event needs a common method and a call from each loader. A new GameTest needs a line in each loader's test class.
 - Only `client`, `gui` and `compat` may use `net.minecraft.client`. Anything else crashes a dedicated server.
 - New player data goes in `WizardData`, in `save` and `load`. It is then kept on death unless `copyFrom` resets it.
-- Only known spells are synced to the client. Mana, karma and the selected spell are not.
+- `WizardSync` sends mana, the selected spell and known spells to the client when they change. Karma and stats are not sent.
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
 - Avada Kedavra deals magic damage and doesn't call `kill()`.

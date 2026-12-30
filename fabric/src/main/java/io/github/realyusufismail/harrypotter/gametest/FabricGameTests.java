@@ -138,6 +138,24 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void screenDataFollowsTheServer(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsTheServer(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void screenDataFollowsARespawn(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsARespawn(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void unsentScreenDataIsRetried(GameTestHelper helper) {
+        GameTestChecks.unsentScreenDataIsRetried(helper, player(helper));
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }
