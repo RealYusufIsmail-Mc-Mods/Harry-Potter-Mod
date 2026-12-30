@@ -31,7 +31,7 @@ The item ids stay the same, because the mod is live on CurseForge and players ow
 
 ## How to make them
 
-- **Plain Minecraft item models**, built from thin boxes. Two boxes crossed at 45 degrees look round, and 8 to 14 short sections give the taper. They need no extra library and work on all three loaders.
+- **Plain Minecraft item models**, built from thin boxes. Four boxes for each short section make an eight-sided shape that looks round. They need no extra library and work on all three loaders.
 - **A Python generator** in `tools/`, like Ben 10's alien generator. It writes the models and 64x64 textures with wood grain and soft shadows, and draws a preview sheet, so a design can be judged without starting the game.
 - **Edit the generator, not the images.**
 

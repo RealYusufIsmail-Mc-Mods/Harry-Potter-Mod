@@ -23,7 +23,6 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
         handheldModItem(HarryPotterItemsInit.BASIC_WAND.get());
         handheldModItem(HarryPotterItemsInit.APPRENTICE_WAND.get());
         handheldModItem(HarryPotterItemsInit.MASTER_WAND.get());
-        handheldModItem(HarryPotterItemsInit.PHOENIX_WAND.get());
         handheldModItem(HarryPotterItemsInit.DRAGON_WAND.get());
         handheldModItem(HarryPotterItemsInit.UNICORN_WAND.get());
         handheldModItem(HarryPotterItemsInit.ELDER_WAND.get());

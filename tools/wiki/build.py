@@ -337,6 +337,9 @@ def table(headers, rows, caption, extra=""):
 
 
 def icon(mod, up, item_id, size=32):
+    render = f"{item_id.split(':')[1]}.png"
+    if (ROOT / "wiki/icons" / render).is_file():
+        return f'<img class="render" src="{up}icons/{render}" width="{size}" height="{size}" alt="">'
     texture = mod.texture(item_id)
     width = png_width(RESOURCES / f"assets/{MOD}/textures/item/{texture}")
     scale = max(1, size // width)
@@ -801,6 +804,7 @@ def build():
     for name in ("style.css", "site.js"):
         shutil.copy(ROOT / "wiki" / name, OUT / name)
     shutil.copytree(ROOT / "wiki/fonts", OUT / "fonts")
+    shutil.copytree(ROOT / "wiki/icons", OUT / "icons")
     shutil.copytree(RESOURCES / f"assets/{MOD}/textures/item", OUT / "textures")
 
     pages = {

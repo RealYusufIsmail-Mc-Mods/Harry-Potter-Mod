@@ -12,7 +12,11 @@ minecraft {
             args '--mixin.config', "${mod_id}.mixins.json"
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
         }
-        register('client')
+        register('client') {
+            if (System.getProperty('os.name').startsWith('Mac')) {
+                jvmArgs '-XstartOnFirstThread'
+            }
+        }
         register('server') {
             args '--nogui'
         }
