@@ -399,6 +399,48 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void lightSpellsHaveTheirOwnColours(GameTestHelper helper) {
+        GameTestChecks.lightSpellsHaveTheirOwnColours(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void colouredLightStaysOffWithOtherRenderers(GameTestHelper helper) {
+        GameTestChecks.colouredLightStaysOffWithOtherRenderers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightAtlasKeepsEachFieldInItsSlot(GameTestHelper helper) {
+        GameTestChecks.lightAtlasKeepsEachFieldInItsSlot(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandTintWeighsTheLights(GameTestHelper helper) {
+        GameTestChecks.wandTintWeighsTheLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandTintFollowsAMover(GameTestHelper helper) {
+        GameTestChecks.wandTintFollowsAMover(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void stoppedLightLosesItsTint(GameTestHelper helper) {
+        GameTestChecks.stoppedLightLosesItsTint(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void onlySmoothLumosFlickers(GameTestHelper helper) {
+        GameTestChecks.onlySmoothLumosFlickers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void newSpellBooksCanBeCrafted(GameTestHelper helper) {
         GameTestChecks.newSpellBooksCanBeCrafted(helper);
         helper.succeed();

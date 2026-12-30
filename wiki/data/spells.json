@@ -3,7 +3,8 @@
     "Lights up the dark from the tip of your wand. The light follows your wand, stops at walls, and other players see it.",
     "It shines while you hold a wand, in either hand. To turn it off, right-click again with Lumos selected, or cast Nox. Dying turns it off too.",
     "The light is only for your eyes: monsters can still spawn in it.",
-    "In the spell selector, the Wand light button picks Smooth, Fast or Off. Fast redraws less often. The setting is yours alone."
+    "In the spell selector, the Wand light button picks Smooth, Fast or Off. Fast redraws less often. The setting is yours alone.",
+    "In Smooth and Fast, lights also colour what they shine on: each spell has its own colour, such as red for Stupefy and green for the killing curse. The colour is strong in the dark and faint by day. With Sodium, Iris or a similar mod the light has no colour."
   ],
   "nox": [
     "Turns Lumos off.",

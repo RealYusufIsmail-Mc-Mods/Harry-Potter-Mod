@@ -1,10 +1,10 @@
 # Light engine
 
-Status: agreed 30 December 2026. The core (`light` package), block light for Lumos and Nox, and light from spells are built.
+Status: agreed 30 December 2026. The core (`light` package), block light for Lumos and Nox, light from spells and coloured light are built.
 
 ## Today
 
-Lumos lights up the dark from the wand tip on all three loaders, and every player sees it. A wand without Lumos is dark, also with LambDynamicLights installed.
+Lumos lights up the dark from the wand tip on all three loaders, and every player sees it. Each light colours what it shines on. A wand without Lumos is dark, also with LambDynamicLights installed.
 
 ## Goal
 
@@ -52,7 +52,7 @@ How the core behaves:
 - The hooks raise the block light before it is packed, not the packed result. LambDynamicLights changes the result, and two mods that both replace it cannot both run.
 - A leash is not lit, because it asks for block light another way.
 - Sodium asks `getLightColor` too, so it needs no code of its own. See [With other mods](#with-other-mods).
-- The light is the normal torch colour, strength 14 and radius 14. It fades in over 300 ms and out over 400 ms. It does not flicker yet; that goes with coloured light (#39).
+- The light is the normal torch colour, strength 14 and radius 14. It fades in over 300 ms and out over 400 ms. Block light does not flicker; only the colour does.
 - The light starts at the wand tip: in the camera's space in first person, at the hand in third person, and in front of the face when swimming or gliding.
 - Redrawing chunk sections is the main cost.
 
@@ -69,11 +69,30 @@ How the core behaves:
 - Stupefy and Expelliarmus have no projectile, so the server sends `SpellLightPacket` with where the bolt went, to the caster and to players who have the caster's chunk. The same packet, without a point, makes the flash and the Lumos Solem burst.
 - Avada Kedavra and Lumos Maxima need no packet, because the client already has the entity.
 - A caster with Lumos lit gets no flash, and Nox makes none.
-- Each light has its spell's colour, which is not drawn until step 2.
+- Each light has its spell's colour, drawn by step 2.
 
 **Settings.** A button on the spell selector cycles Smooth, Fast and Off, saved in `config/harrypottermod-client.properties`. Smooth moves the light with the frame. Fast keeps it at block centres, so it redraws less. Off draws nothing.
 
-**Drawing, step 2: coloured light.** A shader adds smooth, coloured light on top for each pixel, with no chunk redraws. It turns itself off when Sodium or an Iris shader pack replaces Minecraft's shaders, and step 1 keeps working.
+**Drawing, step 2: coloured light.** A pass on top of Minecraft's picture, with no chunk redraws. `client/WandTint` draws it from the HEAD of `LevelRenderer.renderSectionLayer` for the translucent layer, which every loader calls once a frame, after solid blocks, entities and block entities. It has its own GL program, compiled once from `shaders/wand_tint.vsh` and `.fsh`, so no loader needs a shader event.
+
+- One triangle covers the screen. Each pixel's position is rebuilt from the depth of the main target, and its normal from the neighbouring depths.
+- It draws into its own framebuffer, which has only the main colour texture, so it can read the depth texture.
+- It multiplies the picture, between 0 and 2 for each colour channel. Alpha is left alone.
+- Walls: each light's spread is a slot in one 3D texture (`light/LightAtlas`), uploaded when that light spreads again. The shader reads it half a block in front of the surface and leaves closed cells out of the blend, so corners don't go black.
+- Movement: the brightness comes from the distance to where the light is this frame. The spread only says how much of it gets there. So the colour moves every frame between the 50 ms updates.
+- Strength: a light's weight at a point is its share of all the light there, its own, the other wand and spell lights, and the ambient light. The ambient light is the block and sky light where the light is, sky counting for much more by day, eased over time. So the colour is strong in the dark and faint at noon, or with Night Vision.
+- Lumos flickers by at most 5% in Smooth, in the colour pass only.
+- It does no GL work in a frame without lights, and puts back the GL state it changes. If the shader or framebuffer fails, it logs one warning and stays off until the game restarts.
+- It is off with the Off setting, and with Sodium, Embeddium, Rubidium, Iris, Oculus, Canvas or VulkanMod installed (`LightMode.colours`). The plain light stays. Only Sodium and Iris were run.
+
+**Colours.** `LightStyle.colourOf` has one for each spell that makes a light. Lumos is a warm white, close to the plain light, and an unknown spell gets the same.
+
+**Known limits of the colour.**
+
+- It only colours what the picture already shows. Where the plain light is dim, such as a short flash in a dark cave, the colour is faint.
+- Water, glass, ice and other see-through blocks are not coloured themselves, only what is behind them. Clouds, weather and most particles are not coloured.
+- The held wand, the hand and the screen overlays are not coloured. Nothing is coloured while your head is in lava or powder snow.
+- A fast bolt's colour can trail by one update at its front edge, where the light is weakest.
 
 ## Choices
 
@@ -118,6 +137,16 @@ The benchmark uses made-up blocks, so it leaves out Minecraft's own block lookup
 
 No frame took over 50 ms. `update` runs on the render thread, and lights switched on together update in the same frame. Fast redrew fewer sections than Smooth (362 against 556 a second with 8 lights) but was not faster in this run.
 
+**With coloured light.** The same forest and window on 30 December 2026, from the finished Fabric jar with no other mods, 10 seconds for each case. The Mac was busier than for the 233 frames a second below, so compare only within this table:
+
+| Case | Frames a second | Median | 95th | 99th | Slowest |
+|---|---|---|---|---|---|
+| No light, first and last | 160 and 170 | 4.0 and 4.6 ms | 16.3 and 12.0 ms | 22.4 and 18.4 ms | 32 and 31 ms |
+| 8 lights | 90 | 9.1 ms | 24.6 ms | 31.2 ms | 77 ms |
+| 8 lit players casting Stupefy twice a second, and 2 Maxima balls | 92 | 9.5 ms | 24.0 ms | 29.3 ms | 36 ms |
+
+The colour pass is most of that cost, because every pixel near the lights adds up all of them. A pass over the whole screen without any lights costs about 1 ms. Copying fields to the graphics card and restoring GL state cost nothing that could be measured on their own. Slower graphics cards aren't measured.
+
 ## With other mods
 
 Checked in a real client on 30 December 2026 by a temporary script: first and third person, behind a wall, Nox, walking, a second player, smooth lighting off, and the Fast and Off settings.
@@ -137,10 +166,11 @@ Frame rates from the finished Fabric jar, in the forest scene above but with 10 
 | Sodium | 261 and 293 | 271 | 3.4 and 3.3 ms | 9.3 ms |
 | Sodium, Iris and the shader pack | 25 and 24 | 24 | 40.5 and 41.2 ms | 64.2 ms |
 
-With no other mods, 8 lit players who each cast Stupefy twice a second and two Maxima balls gave 233 frames a second, against 253 and 255 without light. The slowest frame took 14 ms.
+With no other mods, 8 lit players who each cast Stupefy twice a second and two Maxima balls gave 233 frames a second, against 253 and 255 without light. The slowest frame took 14 ms. That was before coloured light.
 
 The shader pack is slow on this Mac with or without our light. The table in the section above came from a development run, so don't compare the two.
 
+- Coloured light turns itself off with Sodium and Iris, so the Sodium rows above have the plain light.
 - LambDynamicLights 4.8.12 runs next to our light on Fabric and NeoForge. A torch in the hand glows, and a wand stays dark until Lumos.
 - Sodium 0.8.15 needs NeoForge 21.1.262 or newer, and the project builds with 21.1.217. For a check, set `ORG_GRADLE_PROJECT_neo_version=21.1.269`.
 - Iris crashes in `:fabric:runClient`, because Fabric's development name translator can't read one of its mixins. Use a Loom `ClientProductionRunTask`, which runs the finished jar.
@@ -151,11 +181,11 @@ The shader pack is slow on this Mac with or without our light. The table in the 
 2. Lumos and Nox on vanilla, with the state sent to other players (done)
 3. Check with Sodium on Fabric and NeoForge, and measure with it (#36, done)
 4. Light from spells, Lumos Maxima and Lumos Solem (#38, done)
-5. Coloured light
+5. Coloured light (#39, done)
 
 ## Risks
 
 - **Chunk redraws can stutter** when running. Fall back to updating less often.
 - **The video setting "Chunk Builder: Fully Blocking"** redraws near sections on the main thread, so a moving light will probably stutter with it. Not measured.
 - **Optimisation mods change often.** Each needs a check before a release.
-- Minecraft's own light code changed a lot after 1.21.1, so step 2 must be redone when the mod moves version.
+- Minecraft's own drawing code changed a lot after 1.21.1, so step 2 must be redone when the mod moves version.

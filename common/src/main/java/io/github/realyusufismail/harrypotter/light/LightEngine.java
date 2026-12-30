@@ -41,6 +41,17 @@ public final class LightEngine {
         return rounded(brightest(fields, x, y, z));
     }
 
+    public List<View> views() {
+        List<View> views = new ArrayList<>();
+        for (LightSource source : sources) {
+            if (source.field != null) {
+                views.add(new View(source, source.x, source.y, source.z, source.radius, source.colour(),
+                        source.flickers, source.field));
+            }
+        }
+        return views;
+    }
+
     public void blockChanged(int x, int y, int z) {
         for (LightSource source : sources) {
             if (source.dependsOn(x, x, z, z) && source.dependsOnHeight(y)) {
@@ -192,7 +203,8 @@ public final class LightEngine {
                         (byte) Math.round(scale * falloff(distance / source.radius));
             }
         }
-        return new Field(source.blockX - reach, source.blockY - reach, source.blockZ - reach, side, levels);
+        return new Field(source.blockX - reach, source.blockY - reach, source.blockZ - reach, side, levels,
+                source.closed, source.lightX, source.lightY, source.lightZ, source.strength * source.fade);
     }
 
     private static float falloff(float t) {
@@ -284,8 +296,13 @@ public final class LightEngine {
     public record Section(int x, int y, int z) {
     }
 
-    // The light of one source, in sixteenths of a level
-    record Field(int minX, int minY, int minZ, int side, byte[] levels) {
+    public record View(Object key, double x, double y, double z, float radius, int colour, boolean flickers,
+                       Field field) {
+    }
+
+    // The light of one source, in sixteenths of a level. Spread from lightX, Y and Z, peak levels strong there
+    record Field(int minX, int minY, int minZ, int side, byte[] levels, boolean[] closed,
+                 double lightX, double lightY, double lightZ, float peak) {
         int at(int x, int y, int z) {
             int dx = x - minX;
             int dy = y - minY;

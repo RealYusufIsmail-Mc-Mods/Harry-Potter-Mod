@@ -8,6 +8,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
@@ -31,6 +32,15 @@ public class LevelRendererMixin {
                                                GameRenderer gameRenderer, LightTexture lightTexture,
                                                Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
         WandLight.frame((LevelRenderer) (Object) this, deltaTracker, camera);
+    }
+
+    // every loader draws this layer once a frame, after the solid blocks and entities
+    @Inject(method = "renderSectionLayer", at = @At("HEAD"))
+    private void harrypottermod$colourWandLights(RenderType type, double x, double y, double z,
+                                                 Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
+        if (type == RenderType.translucent()) {
+            WandLight.tint(x, y, z, frustumMatrix, projectionMatrix);
+        }
     }
 
     @ModifyVariable(method = "getLightColor(Lnet/minecraft/world/level/BlockAndTintGetter;"

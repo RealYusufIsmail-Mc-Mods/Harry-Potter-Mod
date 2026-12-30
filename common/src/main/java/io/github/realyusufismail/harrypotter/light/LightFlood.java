@@ -163,6 +163,20 @@ final class LightFlood {
             sizes[bucket] = 0;
         }
         source.reached = count;
+        source.closed = closed(reach);
+    }
+
+    // a new array each time, because the fields already handed out keep the old one
+    private boolean[] closed(int reach) {
+        int side = 2 * reach + 1;
+        boolean[] closed = new boolean[side * side * side];
+        for (int i = 0; i < closed.length; i++) {
+            int x = i % side - reach;
+            int z = i / side % side - reach;
+            int y = i / (side * side) - reach;
+            closed[i] = info[MIDDLE + x + SIDE * (z + SIDE * y)] == LightSpace.CLOSED;
+        }
+        return closed;
     }
 
     private void spread(int cell, int limit) {

@@ -30,6 +30,8 @@ public final class LightSource {
     final int[] cells;
     final float[] detours;
     int reached;
+    boolean[] closed;
+    boolean flickers;
     LightEngine.Field field;
 
     public LightSource(float radius, int strength, int colour, int fadeInMillis, int fadeOutMillis) {

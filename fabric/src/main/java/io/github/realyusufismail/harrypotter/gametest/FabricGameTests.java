@@ -397,6 +397,48 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void lightSpellsHaveTheirOwnColours(GameTestHelper helper) {
+        GameTestChecks.lightSpellsHaveTheirOwnColours(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void colouredLightStaysOffWithOtherRenderers(GameTestHelper helper) {
+        GameTestChecks.colouredLightStaysOffWithOtherRenderers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void lightAtlasKeepsEachFieldInItsSlot(GameTestHelper helper) {
+        GameTestChecks.lightAtlasKeepsEachFieldInItsSlot(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandTintWeighsTheLights(GameTestHelper helper) {
+        GameTestChecks.wandTintWeighsTheLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandTintFollowsAMover(GameTestHelper helper) {
+        GameTestChecks.wandTintFollowsAMover(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void stoppedLightLosesItsTint(GameTestHelper helper) {
+        GameTestChecks.stoppedLightLosesItsTint(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void onlySmoothLumosFlickers(GameTestHelper helper) {
+        GameTestChecks.onlySmoothLumosFlickers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void newSpellBooksCanBeCrafted(GameTestHelper helper) {
         GameTestChecks.newSpellBooksCanBeCrafted(helper);
         helper.succeed();
