@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.gui;
 
+import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.client.WandLight;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -11,6 +12,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
@@ -29,6 +31,18 @@ public class SpellSelectorScreen extends Screen {
     private static final int SPELL_SLOT_PADDING = 5;
     private static final int LIST_TOP = 36;
     private static final int LIST_BOTTOM_MARGIN = 36;
+    private static final int PANEL_MARGIN = 8;
+    private static final int TITLE_HEIGHT = 16;
+    private static final int PANEL_PADDING = 10;
+    private static final int HINT_GAP = 6;
+    private static final int MARK_SIZE = 16;
+    private static final int INK = 0xFF2C180C;
+    private static final int FADED_INK = 0xFF54361E;
+    private static final int MANA_INK = 0xFF1E326E;
+    private static final ResourceLocation PANEL = sprite("selector/panel");
+    private static final ResourceLocation SLOT = sprite("selector/slot");
+    private static final ResourceLocation SLOT_HOVERED = sprite("selector/slot_hovered");
+    private static final ResourceLocation SLOT_SELECTED = sprite("selector/slot_selected");
 
     private final Player player;
     private final List<SpellSlot> spellSlots = new ArrayList<>();
@@ -36,16 +50,25 @@ public class SpellSelectorScreen extends Screen {
     private int hoveredIndex = -1;
     private int scroll;
     private int maxScroll;
+    private int listStart;
+    private int shownHeight;
 
     public SpellSelectorScreen(Player player) {
         super(Component.literal("Select Spell"));
         this.player = player;
     }
 
+    private static ResourceLocation sprite(String path) {
+        return ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, path);
+    }
+
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Render a clean dark overlay without blur
         graphics.fill(0, 0, this.width, this.height, 0xD0000000);
+        int top = listStart - TITLE_HEIGHT - PANEL_PADDING;
+        graphics.blitSprite(PANEL, (this.width - SPELL_SLOT_WIDTH) / 2 - PANEL_MARGIN, top,
+                SPELL_SLOT_WIDTH + 2 * PANEL_MARGIN, hintY() + this.font.lineHeight + PANEL_PADDING / 2 - top);
     }
 
     @Override
@@ -66,6 +89,8 @@ public class SpellSelectorScreen extends Screen {
         int startX = (this.width - SPELL_SLOT_WIDTH) / 2;
         int startY = LIST_TOP + Math.max(0, listHeight() - totalHeight) / 2;
         maxScroll = Math.max(0, totalHeight - listHeight());
+        listStart = startY;
+        shownHeight = Math.max(0, Math.min(totalHeight, listHeight()));
 
         // Create spell slots in vertical list
         for (int i = 0; i < spellList.size(); i++) {
@@ -88,7 +113,7 @@ public class SpellSelectorScreen extends Screen {
         }
         scrollBy(0);
 
-        int buttonWidth = Math.min((this.width - SPELL_SLOT_WIDTH) / 2 - 8, 110);
+        int buttonWidth = Math.min((this.width - SPELL_SLOT_WIDTH) / 2 - PANEL_MARGIN - 4, 110);
         Button wandLight = Button.builder(Component.empty(), button -> {
             WandLight.cycleMode();
             labelWandLight(button);
@@ -121,8 +146,8 @@ public class SpellSelectorScreen extends Screen {
         int x = (this.width + SPELL_SLOT_WIDTH) / 2 + 4;
         int length = Math.max(10, listHeight() * listHeight() / (listHeight() + maxScroll));
         int y = LIST_TOP + (listHeight() - length) * scroll / maxScroll;
-        graphics.fill(x, LIST_TOP, x + 3, LIST_TOP + listHeight(), 0xFF303030);
-        graphics.fill(x, y, x + 3, y + length, 0xFF9E9E9E);
+        graphics.fill(x, LIST_TOP, x + 3, LIST_TOP + listHeight(), 0xFFA5865A);
+        graphics.fill(x, y, x + 3, y + length, INK);
     }
 
     private void labelWandLight(Button button) {
@@ -134,13 +159,10 @@ public class SpellSelectorScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Dark background overlay
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
 
-        // Title (use larger font for better visibility)
-        graphics.drawCenteredString(this.font,
-                Component.literal("SELECT SPELL").withStyle(style -> style.withBold(true)),
-                this.width / 2, 20, 0xFFD700);
+        drawCentred(graphics, Component.literal("SELECT SPELL").withStyle(style -> style.withBold(true)),
+                listStart - TITLE_HEIGHT);
 
         // Check which slot is hovered
         hoveredIndex = slotAt(mouseX, mouseY);
@@ -167,11 +189,15 @@ public class SpellSelectorScreen extends Screen {
             graphics.renderComponentTooltip(this.font, hoveredSlot.getTooltip(), mouseX, mouseY);
         }
 
-        // Instructions at bottom
-        graphics.drawCenteredString(this.font, "§7Click to select spell • ESC to close",
-                this.width / 2, this.height - 30, 0xAAAAAA);
+        drawCentred(graphics, Component.literal("Click to select spell • ESC to close"), hintY());
+    }
 
-        super.render(graphics, mouseX, mouseY, partialTick);
+    private int hintY() {
+        return listStart + shownHeight + HINT_GAP;
+    }
+
+    private void drawCentred(GuiGraphics graphics, Component text, int y) {
+        graphics.drawString(this.font, text, (this.width - this.font.width(text)) / 2, y, INK, false);
     }
 
     @Override
@@ -263,55 +289,30 @@ public class SpellSelectorScreen extends Screen {
         }
 
         public void render(GuiGraphics graphics, net.minecraft.client.gui.Font font, boolean hovered, boolean selected) {
-            // Background color
-            int bgColor;
-            if (selected) {
-                bgColor = 0xFF4CAF50; // Green for selected
-            } else if (hovered) {
-                bgColor = 0xFF2196F3; // Blue for hovered
-            } else {
-                bgColor = 0xFF424242; // Gray default
-            }
+            ResourceLocation background = selected ? SLOT_SELECTED : hovered ? SLOT_HOVERED : SLOT;
+            graphics.blitSprite(background, x, y, SPELL_SLOT_WIDTH, SPELL_SLOT_HEIGHT);
 
-            // Draw slot background (rectangular for list)
-            graphics.fill(x, y, x + SPELL_SLOT_WIDTH, y + SPELL_SLOT_HEIGHT, bgColor);
-
-            // Draw border
-            int borderColor = selected ? 0xFFFFEB3B : (hovered ? 0xFF64B5F6 : 0xFF757575);
-            // Top border
-            graphics.fill(x, y, x + SPELL_SLOT_WIDTH, y + 2, borderColor);
-            // Bottom border
-            graphics.fill(x, y + SPELL_SLOT_HEIGHT - 2, x + SPELL_SLOT_WIDTH, y + SPELL_SLOT_HEIGHT, borderColor);
-            // Left border
-            graphics.fill(x, y, x + 2, y + SPELL_SLOT_HEIGHT, borderColor);
-            // Right border
-            graphics.fill(x + SPELL_SLOT_WIDTH - 2, y, x + SPELL_SLOT_WIDTH, y + SPELL_SLOT_HEIGHT, borderColor);
-
-            // Get translated spell name
-            String translationKey = "spell.harrypottermod." + spellId;
-            Component spellName = Component.translatable(translationKey);
-            String displayName = spellName.getString();
-
-            int textColor = selected ? 0xFFFFEB3B : 0xFFFFFFFF;
+            int textY = y + (SPELL_SLOT_HEIGHT - font.lineHeight) / 2;
 
             // Show number for quick selection (1-9) on the left
-            int textStartX = x + 10;
             if (index < 9) {
-                String number = "§8[" + (index + 1) + "]";
-                graphics.drawString(font, number, x + 4, y + (SPELL_SLOT_HEIGHT - font.lineHeight) / 2, 0xFFFFFFFF);
-                // Move text start to the right to make room for number
-                textStartX = x + 30;
+                graphics.drawString(font, "[" + (index + 1) + "]", x + 8, textY, FADED_INK, false);
             }
 
-            // Draw spell name (left-aligned after the number)
-            int textY = y + (SPELL_SLOT_HEIGHT - font.lineHeight) / 2;
-            graphics.drawString(font, displayName, textStartX, textY, textColor);
+            if (spell != null) {
+                graphics.blitSprite(SpellSelectorScreen.sprite("spell/" + spellId), x + 24,
+                        y + (SPELL_SLOT_HEIGHT - MARK_SIZE) / 2, MARK_SIZE, MARK_SIZE);
+            }
+
+            Component spellName = Component.translatable("spell.harrypottermod." + spellId)
+                    .withStyle(style -> style.withBold(selected));
+            graphics.drawString(font, spellName, x + 46, textY, INK, false);
 
             // Show mana cost on the right
             if (spell != null) {
-                String manaCost = "§b" + spell.getManaCost() + " ✦";
+                String manaCost = spell.getManaCost() + " ✦";
                 int costX = x + SPELL_SLOT_WIDTH - font.width(manaCost) - 10;
-                graphics.drawString(font, manaCost, costX, textY, 0xFFFFFFFF);
+                graphics.drawString(font, manaCost, costX, textY, MANA_INK, false);
             }
         }
 

@@ -1,0 +1,106 @@
+import io
+import itertools
+import json
+import re
+import unittest
+
+import numpy as np
+from PIL import Image
+
+import generate  # first: it puts tools/wands on the path
+import draw
+import item_data as data
+
+SELECTOR = generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter/gui/SpellSelectorScreen.java"
+# share of a mark's ink that the closest other mark doesn't have. The closest pair measured 0.35
+MARK_DIFFERENCE = 0.3
+# share of pixels that are clearly another colour or brightness. The closest pair of books measured over 0.2
+BOOK_DIFFERENCE = 0.2
+
+
+def pixels(content, size=None):
+    image = Image.open(io.BytesIO(content)).convert("RGBA")
+    if size:
+        image = image.resize((size, size), Image.Resampling.NEAREST)
+    return np.asarray(image, int)
+
+
+def luminance(rgb):
+    part = np.asarray(rgb, float) / 255
+    part = np.where(part <= 0.04045, part / 12.92, ((part + 0.055) / 1.055) ** 2.4)
+    return part @ [0.2126, 0.7152, 0.0722]
+
+
+def contrast(a, b):
+    low, high = sorted((luminance(a), luminance(b)))
+    return (high + 0.05) / (low + 0.05)
+
+
+class ItemArtTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = generate.files()
+
+    def test_two_runs_give_identical_files(self):
+        self.assertEqual(self.files, generate.files())
+
+    def test_written_files_match_the_data(self):
+        for path, content in self.files.items():
+            written = (generate.TEXTURES / path).read_bytes()
+            if path.endswith(".png"):
+                np.testing.assert_array_equal(pixels(content), pixels(written), path)
+            else:
+                self.assertEqual(content, written, path)
+
+    def test_sizes(self):
+        for path, content in self.files.items():
+            if not path.endswith(".png"):
+                continue
+            height, width = pixels(content).shape[:2]
+            if path.startswith("item/"):
+                expected = (32, 32)
+            elif "/spell/" in path:
+                expected = (16, 16)
+            elif "/karma_" in path:
+                expected = (9, 9)
+            else:
+                expected = generate.NINE_SLICE[path.split("/")[-1][:-4]][:2]
+            self.assertEqual(expected, (width, height), path)
+
+    def test_every_spell_has_a_mark_and_every_book_a_cover(self):
+        spells = json.loads((generate.ROOT / "wiki/data/spells.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(spells), set(data.MARKS))
+        self.assertEqual(set(spells), set(data.INKS))
+        self.assertEqual(set(spells) - {"lumos", "nox"}, set(data.BOOKS))
+
+    def test_marks_differ_in_shape(self):
+        for a, b in itertools.combinations(data.MARKS, 2):
+            one, two = draw.mask(data.MARKS[a]), draw.mask(data.MARKS[b])
+            self.assertGreaterEqual((one ^ two).sum() / (one | two).sum(), MARK_DIFFERENCE, f"{a} and {b}")
+
+    def test_books_differ_in_a_slot(self):
+        for size in (32, 16):
+            books = {spell: pixels(self.files[f"item/spell_book_{spell}.png"], size) for spell in data.BOOKS}
+            for a, b in itertools.combinations(books, 2):
+                share = (np.abs(books[a] - books[b]).max(axis=-1) > 40).mean()
+                self.assertGreaterEqual(share, BOOK_DIFFERENCE, f"{a} and {b} at {size}")
+
+    def test_selector_text_can_be_read(self):
+        source = SELECTOR.read_text(encoding="utf-8")
+        inks = {name: tuple(bytes.fromhex(value)) for name, value in
+                re.findall(r"int (\w*INK) = 0xFF([0-9A-F]{6});", source)}
+        self.assertEqual({"INK", "FADED_INK", "MANA_INK"}, set(inks))
+        # the slot inside its frame, and the panel inside its torn edge, where the title and hint sit
+        papers = {name: pixels(self.files[f"gui/sprites/selector/{name}.png"])[5:-5, 5:-5] for name in data.SLOTS}
+        papers["panel"] = pixels(self.files["gui/sprites/selector/panel.png"])[4:-4, 6:-6]
+        for where, paper in papers.items():
+            darkest = min(paper[..., :3].reshape(-1, 3), key=luminance)
+            for name, ink in inks.items():
+                self.assertGreaterEqual(contrast(ink, darkest), 4.5, f"{name} on {where}")
+            if where != "panel":
+                for spell, ink in data.INKS.items():
+                    self.assertGreaterEqual(contrast(ink, darkest), 3, f"the {spell} mark on {where}")
+
+
+if __name__ == "__main__":
+    unittest.main()

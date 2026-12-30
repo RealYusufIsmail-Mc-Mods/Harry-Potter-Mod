@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "harrypottermod:item/spell_book"
+    "layer0": "harrypottermod:item/spell_book_protego"
   }
 }

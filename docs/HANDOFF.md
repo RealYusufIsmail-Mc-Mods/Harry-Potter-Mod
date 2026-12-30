@@ -4,18 +4,19 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Now (30 December 2026)
 
-- #11 is merged: the mod runs on Fabric, NeoForge and Forge from one codebase, and 12 GameTests pass on each. #7 and #9 stay open until the client check (#23).
-- Everything left to do is a GitHub issue, #12 to #50, in the milestones 0.0.6, Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order.
-- All the 0.0.6 bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. None of it has been seen in game.
+- #11 is merged: the mod runs on Fabric, NeoForge and Forge from one codebase, with the same GameTests on each.
+- 0.0.6 is skipped. The next release is 0.1.0 and it includes everything done for 0.0.6.
+- Everything left to do is a GitHub issue, in the milestones Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
+- All the bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. The user hasn't played any of it.
 - The player wiki is built from the mod's files (#28, `docs/wiki.md`). It isn't online.
 - The Phoenix Wand is the first 3D wand (#31, `docs/wands.md`). The user has to see it before the other six (#32) start.
 - Lumos, Nox and spells make real, coloured light with our own engine (#35, #39, `docs/design/lighting.md`). #35 stays open until the user has tried it.
 
 ## Next
 
-1. Before a release, the user has to play it (#23) and answer #24 and #27.
+1. Before the 0.1.0 release (#41), the user has to play it (#23) and answer #24 and #27.
 2. The wiki goes online (#29) after #27 is answered.
-3. 0.1.0. New textures for books, potions and the screen (#33). The other wands (#32) wait for the user's answer on #31.
+3. The other wands (#32) wait for the user's answer on #31. Nothing else in 0.1.0 can be built without the user.
 
 Waiting for the user: licence and sound sources (#24), public or private repo (#27), whether they like the Phoenix Wand (#31), and Lumos in play (#35).
 
@@ -23,6 +24,8 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 | Date | Decision | Why |
 |---|---|---|
+| 30 Dec 2026 | Leaky Cauldron pubs in villages lead to one hidden Diagon Alley (#66, #67), in 0.2.0 | The user left the choice to us. It is how the books do it, and players on a server meet there |
+| 30 Dec 2026 | Skip 0.0.6 and make one full release at 0.1.0 | The user asked for it |
 | 30 Dec 2026 | Wand power multiplies damage, healing and duration. Other spells don't change | It is the number players already see. The Basic Wand is now weaker than before (50%) |
 | 30 Dec 2026 | PRs merge into `1.21.1` without the user's approval, and `main` only changes at a release | The user asked for it, like Ben 10 |
 | 30 Dec 2026 | Fabric, NeoForge and Forge from one codebase, still on 1.21.1 | The user asked for it, like Ben 10. Replaces the NeoForge only decision of 28 December |
@@ -48,6 +51,12 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 30 December 2026: new textures (#33)
+
+- `tools/items` draws the spell books, potions, handbook, spell marks, selector and karma icons (`docs/items.md`). Each spell's mark is on its book and in the selector.
+- The books lost the enchantment glint, because it turned every cover purple in game.
+- Checked: 89 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures from a real client on each loader: books in the hand, in frames and on the ground, clicking a spell, the number keys and the Wand light button.
 
 ### 30 December 2026: lore mistakes (#40)
 
@@ -87,7 +96,7 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 ### 30 December 2026: the light core (#34)
 
 - The `light` package works out light that spreads through open space and stops at walls. How it behaves and the measured times are in `docs/design/lighting.md`.
-- An independent review is closed. Checked with 56 GameTests on each loader and 28,800 random updates against a second implementation.
+- Checked with 56 GameTests on each loader and 28,800 random updates against a second implementation.
 
 ### 30 December 2026: the first 3D wand (#31)
 
@@ -99,14 +108,13 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 ### 30 December 2026: player wiki, and the bugs it found (#28, #55)
 
 - The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages. GitHub fails a PR when that file is out of date or a link is broken.
-- Reading every spell for the wiki found bugs: villagers could never become wandmakers, `/diagonalley` landed at height 2, Petrificus Totalus launched its target, lifted items never fell, Expelliarmus emptied the wrong hand, and the handbook described things that don't exist.
+- Reading every spell for the wiki found bugs, all fixed and listed in the changelog.
 - Left as it is: walking gives as much mana as standing (#56). Mr. Ollivander only sells two level 5 trades (#46). Avada Kedavra kills Creative players and wears the main hand item even when the wand is in the other hand (#48).
-- Checked: 43 GameTests on each loader, `build`, `runData`, the link check, and pages at phone and desktop size in a browser. Not seen in game.
 
 ### 30 December 2026: upload command (#25)
 
 - `publishCurseForge` uploads the three jars, `curseForgeDryRun` only shows them, and `release.yml` makes a GitHub release from a tag. CurseForgeGradle stays on 1.1.28, because newer versions need Java 25.
-- Checked: the dry run, and the errors for no token and an unreleased changelog. Not checked: a real upload, and the workflow on GitHub.
+- Not checked: a real upload, and the workflow on GitHub.
 
 ### 30 December 2026: Diagon Alley (#22)
 
@@ -116,15 +124,12 @@ Waiting for the user: licence and sound sources (#24), public or private repo (#
 
 - Dying in any way or leaving loses a duel. Two mixins do it (`ServerPlayer.die`, `PlayerList.remove`), so there is no event for each loader. A server that stops gives nobody a loss.
 - A kill by the spell's hit counts as a magic kill, and so does later burning or bleeding (`SpellAfterEffects`). The last caster gets it.
-- An independent review of this and #22 is closed: dead players can't start a duel, armour stands survive Avada Kedavra, and a flying Ender Dragon counts.
 - Left as it is: a server crash could count as one player leaving a duel, and a street half built by 0.0.5.1 could get a second arch or Mr. Ollivander.
 - Checked: 36 GameTests on each loader and `build`. Not checked with two real players.
 
 ### 30 December 2026: the screen matches the server (#12)
 
 - `WizardSync` compares mana, the selected spell and known spells with what was last sent, every tick, and sends only what changed. A new player object or dimension sends everything again.
-- An independent review is closed: a click without enough mana no longer uses the item in the other hand, going to a dimension and back sends everything again, and each loader's tick event has a test.
-- `SpellCastPacket` plays the particles, so a failed cast shows none.
 
 ### 30 December 2026: three loaders, casting and quick fixes (#11 to #21)
 

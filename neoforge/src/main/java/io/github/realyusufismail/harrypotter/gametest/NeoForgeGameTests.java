@@ -465,6 +465,24 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void everySpellHasAMark(GameTestHelper helper) {
+        GameTestChecks.everySpellHasAMark(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellBooksHaveTheirOwnTextures(GameTestHelper helper) {
+        GameTestChecks.spellBooksHaveTheirOwnTextures(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void karmaLineStartsWithItsIcon(GameTestHelper helper) {
+        GameTestChecks.karmaLineStartsWithItsIcon(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void packetsAreRegistered(GameTestHelper helper) {
         GameTestChecks.packetsAreRegistered(helper, packet -> NetworkRegistry.getCodec(
                 packet.type().id(), ConnectionProtocol.PLAY, PacketFlow.CLIENTBOUND) != null);

@@ -119,10 +119,5 @@ public class SpellBookItem extends Item {
             tooltip.add(Component.literal("§eRight-click to learn this spell"));
         }
     }
-
-    @Override
-    public boolean isFoil(ItemStack stack) {
-        return true; // Enchanted glow effect
-    }
 }
 

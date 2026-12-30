@@ -35,6 +35,7 @@ forge/     entry point, event forwarding, packets, GameTest class
 buildSrc/  shared Gradle setup
 wiki/      player wiki sources, built by tools/wiki (see docs/wiki.md)
 tools/wands/ writes the 3D wand models, textures and wiki/icons (see docs/wands.md)
+tools/items/ writes the flat item textures, spell marks, selector and karma icons (see docs/items.md)
 ```
 
 Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:

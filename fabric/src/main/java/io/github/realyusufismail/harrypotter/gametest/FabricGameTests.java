@@ -463,6 +463,24 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void everySpellHasAMark(GameTestHelper helper) {
+        GameTestChecks.everySpellHasAMark(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void spellBooksHaveTheirOwnTextures(GameTestHelper helper) {
+        GameTestChecks.spellBooksHaveTheirOwnTextures(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void karmaLineStartsWithItsIcon(GameTestHelper helper) {
+        GameTestChecks.karmaLineStartsWithItsIcon(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void packetsAreRegistered(GameTestHelper helper) {
         GameTestChecks.packetsAreRegistered(helper, packet -> PayloadTypeRegistryImpl.PLAY_S2C.get(packet.type()) != null);
         helper.succeed();

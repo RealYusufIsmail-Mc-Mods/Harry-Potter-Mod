@@ -63,6 +63,10 @@ import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import io.github.realyusufismail.harrypotter.commands.DiagonAlleyCommand;
+import io.github.realyusufismail.harrypotter.commands.KarmaCommand;
+import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
+import io.github.realyusufismail.harrypotter.items.SpellBookItem;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -2047,6 +2051,50 @@ public final class GameTestChecks {
         }
     }
 
+    public static void everySpellHasAMark(GameTestHelper helper) {
+        for (String spell : SpellRegistry.getAllSpells().keySet()) {
+            assertAsset(helper, "textures/gui/sprites/spell/" + spell + ".png");
+        }
+    }
+
+    public static void spellBooksHaveTheirOwnTextures(GameTestHelper helper) {
+        int books = 0;
+        for (var item : BuiltInRegistries.ITEM) {
+            if (!(item instanceof SpellBookItem)) {
+                continue;
+            }
+            books++;
+            String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+            String texture = readAsset("models/item/" + name + ".json").getAsJsonObject("textures")
+                    .get("layer0").getAsString();
+            helper.assertValueEqual(texture, HarryPotterMod.MODID + ":item/" + name, "texture of " + name);
+            assertAsset(helper, "textures/item/" + name + ".png");
+        }
+        helper.assertTrue(books > 0, "No spell books are registered");
+    }
+
+    public static void karmaLineStartsWithItsIcon(GameTestHelper helper, ServerPlayer player) {
+        assertKarmaIcon(helper, player, 100, "\uE000", "good");
+        assertKarmaIcon(helper, player, 0, "\uE001", "neutral");
+        assertKarmaIcon(helper, player, -100, "\uE002", "evil");
+        assertAsset(helper, "font/karma.json");
+    }
+
+    private static void assertKarmaIcon(GameTestHelper helper, ServerPlayer player, int karma, String glyph,
+                                        String name) {
+        KarmaHelper.setKarma(player, karma);
+        Component icon = KarmaCommand.karmaLine(player, karma).getSiblings().get(0);
+        helper.assertValueEqual(icon.getString(), glyph, name + " icon");
+        helper.assertValueEqual(icon.getStyle().getFont(),
+                ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "karma"), name + " font");
+        assertAsset(helper, "textures/gui/karma_" + name + ".png");
+    }
+
+    private static void assertAsset(GameTestHelper helper, String path) {
+        helper.assertTrue(GameTestChecks.class.getResource("/assets/" + HarryPotterMod.MODID + "/" + path) != null,
+                "Missing " + path);
+    }
+
     private static float strength(GameTestHelper helper, LightTint tint, LightEngine engine, long now) {
         LightTint.Frame frame = tint.frame(engine.views(), pos -> 5, Vec3.ZERO, now, false, upload -> {
         });
@@ -2240,7 +2288,11 @@ public final class GameTestChecks {
     }
 
     private static JsonObject readLang() {
-        String path = "/assets/" + HarryPotterMod.MODID + "/lang/en_us.json";
+        return readAsset("lang/en_us.json");
+    }
+
+    private static JsonObject readAsset(String asset) {
+        String path = "/assets/" + HarryPotterMod.MODID + "/" + asset;
         try (InputStream stream = GameTestChecks.class.getResourceAsStream(path)) {
             if (stream == null) {
                 throw new IllegalStateException("Missing " + path);

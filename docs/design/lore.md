@@ -99,7 +99,7 @@ Ollivander uses only these three (S). Most wands are 9 to 14 inches (S). Flexibi
 
 ## Lore mistakes in the mod
 
-Fixed in 0.0.6 (#40): the Elder Wand was sold, Grindelwald was a wandmaker instead of Gregorovitch, three wands had a wood as their core, and some shops were invented. Still open:
+Fixed in 0.1.0 (#40): the Elder Wand was sold, Grindelwald was a wandmaker instead of Gregorovitch, three wands had a wood as their core, and some shops were invented. Still open:
 
 - **Wand of choice:** players pick a wand from a trade list. The wand should choose them.
 
