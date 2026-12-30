@@ -123,7 +123,7 @@ Waiting for the user: after the release, pasting `docs/curseforge.md` into its p
 
 ### 30 December 2026: player wiki, and the bugs it found (#28, #55)
 
-- The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages. GitHub fails a PR when that file is out of date or a link is broken.
+- The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages.
 - Reading every spell for the wiki found bugs, all fixed and listed in the changelog.
 - Left as it is: walking gives as much mana as standing (#56). Mr. Ollivander only sells two level 5 trades (#46). Avada Kedavra kills Creative players and wears the main hand item even when the wand is in the other hand (#48).
 
