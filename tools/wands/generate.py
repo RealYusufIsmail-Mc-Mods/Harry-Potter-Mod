@@ -5,9 +5,11 @@ purpose: the wands are data in wand_data.py. Edit that, not the files this write
 inputs:  none. Needs numpy and Pillow.
 output:  models/item/<id>.json and textures/item/<id>.png in common, wiki/icons/<id>.png, build/wands/preview.png
 example: python3 tools/wands/generate.py
+         python3 tools/wands/generate.py elder_wand --no-sheets
 """
 
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -39,7 +41,10 @@ def compact(value, indent=0):
 def main():
     for folder in (ASSETS / "models/item", ASSETS / "textures/item", ICONS, PREVIEW):
         folder.mkdir(parents=True, exist_ok=True)
-    for wand in WANDS:
+    sheets = "--no-sheets" not in sys.argv[1:]
+    only = [name for name in sys.argv[1:] if not name.startswith("-")]
+    made = []
+    for wand in (wand for wand in WANDS if not only or wand["id"] in only):
         model_path = ASSETS / f"models/item/{wand['id']}.json"
         texture_path = ASSETS / f"textures/item/{wand['id']}.png"
         texture = bake.texture(wand)
@@ -49,9 +54,13 @@ def main():
         model = json.loads(model_path.read_text(encoding="utf-8"))
         image = Image.open(texture_path).convert("RGBA")
         preview.icon(model, image).save(ICONS / f"{wand['id']}.png")
-        name = "preview.png" if len(WANDS) == 1 else f"{wand['id']}.png"
-        preview.sheet(wand, model, image).save(PREVIEW / name)
-        print(f"{wand['id']}: {len(model['elements'])} elements, preview {PREVIEW / name}")
+        if sheets:
+            preview.sheet(wand, model, image).save(PREVIEW / f"{wand['id']}.png")
+        made.append((wand["id"], wand, model, image))
+        print(f"{wand['id']}: {len(model['elements'])} elements")
+    if sheets and not only:
+        preview.lineup(made).save(PREVIEW / "preview.png")
+        print(f"sheets: {PREVIEW}")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,10 @@
 # Wands and textures
 
-Status: agreed 30 December 2026, not built. The lore behind it is in [lore.md](lore.md).
+Status: agreed 30 December 2026. Steps 1 to 3 are built. Step 4 is not. The lore behind it is in [lore.md](lore.md).
 
 ## Today
 
-Seven wands, all flat images. Five are 16x16 and two are 32x32. They differ in durability and in a power number that does nothing yet.
+Seven carved 3D wands, one for each row below. See [wands.md](../wands.md). They differ in shape, core, durability and power.
 
 ## Goal
 
@@ -20,7 +20,7 @@ A wand looks like a carved piece of wood in the hand, and each player's wand is 
 | Item today | Becomes | Shape |
 |---|---|---|
 | Basic Wand | Ash, unicorn hair. Second-hand | Pale, straight, chipped, thread around the grip |
-| Apprentice Wand | Vine, dragon heartstring | Two stems twisted together |
+| Apprentice Wand | Vine, dragon heartstring | Two living vine stems wound round each other |
 | Phoenix Wand | Holly, phoenix feather | Reddish, rippled grip |
 | Unicorn Wand | Willow, unicorn hair | Slim, pale, gently curved |
 | Dragon Wand | Blackthorn, dragon heartstring | Dark, thorn stubs, heavy grip |

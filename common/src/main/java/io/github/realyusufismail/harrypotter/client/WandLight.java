@@ -27,6 +27,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
@@ -221,6 +222,12 @@ public final class WandLight {
         return null;
     }
 
+    private static String wandIn(Player player, boolean leftArm) {
+        InteractionHand hand = leftArm == (player.getMainArm() == HumanoidArm.LEFT)
+                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        return BuiltInRegistries.ITEM.getKey(player.getItemInHand(hand).getItem()).getPath();
+    }
+
     public static boolean wandArmIsLeft(Player player) {
         HumanoidArm arm = wandHand(player) == InteractionHand.OFF_HAND
                 ? player.getMainArm().getOpposite() : player.getMainArm();
@@ -237,12 +244,13 @@ public final class WandLight {
     }
 
     public static Vec3 tip(Player player, Camera view, boolean leftArm, float partialTick) {
+        String wand = wandIn(player, leftArm);
         if (view.getEntity() == player && !view.isDetached()) {
-            return WandTip.firstPerson(view.getPosition(), view.rotation(), leftArm);
+            return WandTip.firstPerson(wand, view.getPosition(), view.rotation(), leftArm);
         }
         if (player.getPose() == Pose.STANDING || player.getPose() == Pose.CROUCHING) {
             float bodyYaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
-            return WandTip.thirdPerson(player.getPosition(partialTick), bodyYaw, leftArm, player.isCrouching());
+            return WandTip.thirdPerson(wand, player.getPosition(partialTick), bodyYaw, leftArm, player.isCrouching());
         }
         return player.getEyePosition(partialTick).add(player.getViewVector(partialTick).scale(0.8));
     }

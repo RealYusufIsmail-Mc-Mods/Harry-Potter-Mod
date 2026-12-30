@@ -14,7 +14,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.1.0: the other six wands (#32), the Leaky Cauldron (#66) and the hidden Diagon Alley (#67).
+1. 0.1.0: the Leaky Cauldron (#66), the hidden Diagon Alley (#67) and wands in 3D on the wiki (#30).
 2. Before the release (#41), the user has to play it (#23).
 
 Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/curseforge.md` into its page (#24).
@@ -51,6 +51,14 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 30 December 2026: the other six wands (#32)
+
+- `tools/wands` now makes all seven. `wand_data.py` has fields for curves, twisted stems, thorns, swellings, chips and thread (`docs/wands.md`).
+- `WandTip` has the tip of each wand, so light and spells start there. A generator test compares its numbers with the models.
+- Two names changed to match the wood: Basic Wand and Master Wand. The ids are the same.
+- Left as it is: while the arm swings in third person, a spell starts at the resting tip.
+- Checked: 103 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures on each loader.
 
 ### 30 December 2026: our own spell effects (#71)
 
@@ -104,10 +112,6 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 - An independent review is closed. Left as it is: the packet holds at most 1,024 lit players, and only the 16 nearest are drawn.
 - Checked in a real client on each loader. Fabric also went through the Nether, a death and rejoining. Not checked: two real players.
 
-### 30 December 2026: the light core (#34)
-
-- Light spreads through open space and stops at walls. How it behaves and the measured times are in `docs/design/lighting.md`.
-
 ### 30 December 2026: the first 3D wand (#31)
 
 - `tools/wands` writes the Phoenix Wand's model, texture and wiki icon, and a preview sheet. The generator owns those files, so the wand is no longer in `HarryPotterItemModelProvider`.
@@ -120,11 +124,6 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 - The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages. GitHub fails a PR when that file is out of date or a link is broken.
 - Reading every spell for the wiki found bugs, all fixed and listed in the changelog.
 - Left as it is: walking gives as much mana as standing (#56). Mr. Ollivander only sells two level 5 trades (#46). Avada Kedavra kills Creative players and wears the main hand item even when the wand is in the other hand (#48).
-
-### 30 December 2026: upload command (#25)
-
-- `publishCurseForge` uploads the three jars, `curseForgeDryRun` only shows them. CurseForgeGradle stays on 1.1.28, because newer versions need Java 25.
-- Not checked: a real upload.
 
 ### 30 December 2026: Diagon Alley (#22)
 
