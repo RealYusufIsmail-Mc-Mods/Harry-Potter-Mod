@@ -1,0 +1,13 @@
+{
+  "type": "harrypottermod:diagon_alley",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "harrypottermod:diagon_alley",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

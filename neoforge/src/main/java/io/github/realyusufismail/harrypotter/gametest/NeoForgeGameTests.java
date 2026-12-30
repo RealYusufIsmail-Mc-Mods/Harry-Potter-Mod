@@ -287,8 +287,79 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void diagonAlleyCommandLandsOnTheGround(GameTestHelper helper) {
-        GameTestChecks.diagonAlleyCommandLandsOnTheGround(helper);
+    public static void diagonAlleyIsBuiltOnce(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsBuiltOnce(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyIsBuiltAgainAfterAHalfBuild(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsBuiltAgainAfterAHalfBuild(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyHasAnArchWallAndClosedEdges(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasAnArchWallAndClosedEdges(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyMarkAndWayBackAreSaved(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyMarkAndWayBackAreSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyTakesYouBackWhereYouWere(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouBackWhereYouWere(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyTakesYouNearbyWhenYourSpotIsTaken(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouNearbyWhenYourSpotIsTaken(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyTakesYouHomeWhenTheWayBackIsGone(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouHomeWhenTheWayBackIsGone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyPutsYouBackIfYouFall(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyPutsYouBackIfYouFall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyHasNoBedsRaidsWeatherOrSpawns(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasNoBedsRaidsWeatherOrSpawns(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyIsInOldWorldsWithoutAWarning(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsInOldWorldsWithoutAWarning(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newPlainsGetNoDiagonAlley(GameTestHelper helper) {
+        GameTestChecks.newPlainsGetNoDiagonAlley(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldDiagonAlleyStreetsStillLoad(GameTestHelper helper) {
+        GameTestChecks.oldDiagonAlleyStreetsStillLoad(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyCommandTakesYouThere(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyCommandTakesYouThere(helper);
         helper.succeed();
     }
 

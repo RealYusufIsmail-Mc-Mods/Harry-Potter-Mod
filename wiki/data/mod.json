@@ -86,7 +86,6 @@
     }
   ],
   "diagonAlley": {
-    "commandSearchRadius": 100,
     "maxGroundHeight": 90,
     "maxHeightDifference": 8,
     "minGroundHeight": 60,

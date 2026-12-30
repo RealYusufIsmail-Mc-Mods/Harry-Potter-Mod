@@ -1,4 +1,9 @@
 {
+  "biome.harrypottermod.diagon_alley": "Diagon Alley",
+  "command.harrypottermod.diagonalley.already": "You are already in Diagon Alley.",
+  "command.harrypottermod.diagonalley.missing": "Diagon Alley cannot be reached right now.",
+  "command.harrypottermod.diagonalley.players_only": "Only players can use this command.",
+  "command.harrypottermod.diagonalley.welcome": "Welcome to Diagon Alley!",
   "dialogue.harrypottermod.tom.no_spells": "A wand wants more than a light on its tip. Find a spell book. A wandmaker sells a few.",
   "dialogue.harrypottermod.tom.no_wand": "No wand? Two sticks under an ender pearl make a simple one. A wandmaker sells them too.",
   "dialogue.harrypottermod.tom.says": "%s: \"%s\"",

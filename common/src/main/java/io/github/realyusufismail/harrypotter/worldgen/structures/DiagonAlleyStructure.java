@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Diagon Alley Structure - A magical shopping district
@@ -104,6 +105,14 @@ public class DiagonAlleyStructure extends Structure {
     public static class DiagonAlleyPiece extends StructurePiece {
         public static final int STREET_LENGTH = 80; // Long street - 80 blocks
         public static final int STREET_WIDTH = 50; // MUCH WIDER for proper city street with space between buildings
+
+        private UUID ollivanderId;
+
+        public static DiagonAlleyPiece hidden(BlockPos pos, UUID ollivanderId) {
+            DiagonAlleyPiece piece = new DiagonAlleyPiece(pos, RandomSource.create(0));
+            piece.ollivanderId = ollivanderId;
+            return piece;
+        }
 
         public DiagonAlleyPiece(BlockPos pos, RandomSource random) {
             super(io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces.DIAGON_ALLEY_PIECE.get(), 0, makeBoundingBox(pos));
@@ -628,6 +637,9 @@ public class DiagonAlleyStructure extends Structure {
             // Spawn Mr. Ollivander
             Villager ollivander = EntityType.VILLAGER.create(area.level().getLevel());
             if (ollivander != null) {
+                if (ollivanderId != null) {
+                    ollivander.setUUID(ollivanderId);
+                }
                 ollivander.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                 ollivander.setVillagerData(new VillagerData(
                     VillagerType.PLAINS,

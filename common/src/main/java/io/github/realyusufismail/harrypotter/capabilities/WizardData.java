@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.capabilities;
 
+import io.github.realyusufismail.harrypotter.alley.WayBack;
 import io.github.realyusufismail.harrypotter.network.WizardSync;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -9,6 +10,7 @@ public class WizardData {
     private static final String TAG = "harrypottermod";
     private static final String FIRST_JOIN_TAG = "harrypottermod:first_join";
     private static final String HANDBOOK_RECEIVED_TAG = "harrypottermod:received_handbook";
+    private static final String WAY_BACK_TAG = "way_back";
     private static final String LEGACY_ATTACHMENTS_TAG = "neoforge:attachments";
     private static final String LEGACY_PERSISTENT_TAG = "NeoForgeData";
 
@@ -20,6 +22,7 @@ public class WizardData {
     private final WizardSync sync = new WizardSync();
     private boolean firstJoinDone;
     private boolean handbookReceived;
+    private WayBack wayBack;
 
     public static WizardData get(Player player) {
         return ((WizardDataHolder) player).harrypottermod$getWizardData();
@@ -65,6 +68,14 @@ public class WizardData {
         this.handbookReceived = handbookReceived;
     }
 
+    public WayBack getWayBack() {
+        return wayBack;
+    }
+
+    public void setWayBack(WayBack wayBack) {
+        this.wayBack = wayBack;
+    }
+
     public void saveToPlayerTag(CompoundTag playerTag, HolderLookup.Provider provider) {
         playerTag.put(TAG, save(provider));
     }
@@ -95,6 +106,9 @@ public class WizardData {
         tag.put("wizard_stats", stats.serializeNBT(provider));
         tag.putBoolean("first_join", firstJoinDone);
         tag.putBoolean("received_handbook", handbookReceived);
+        if (wayBack != null) {
+            tag.put(WAY_BACK_TAG, wayBack.save());
+        }
         return tag;
     }
 
@@ -102,6 +116,7 @@ public class WizardData {
         loadCapabilities(tag, "", provider);
         firstJoinDone = tag.getBoolean("first_join");
         handbookReceived = tag.getBoolean("received_handbook");
+        wayBack = tag.contains(WAY_BACK_TAG) ? WayBack.load(tag.getCompound(WAY_BACK_TAG)) : null;
     }
 
     private void loadLegacyNeoForge(CompoundTag playerTag, HolderLookup.Provider provider) {

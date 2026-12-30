@@ -5,11 +5,15 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "harrypottermod.refmap.json",
   "mixins": [
+    "GameTestDimensionsMixin",
     "JigsawPlacerMixin",
+    "LevelWeatherMixin",
+    "MappedRegistryMixin",
     "PlayerListMixin",
     "PlayerMixin",
     "ServerPlayerMixin",
-    "StructureTemplatePoolAccessor"
+    "StructureTemplatePoolAccessor",
+    "WorldDimensionsMixin"
   ],
   "client": [
     "client.ClientLevelMixin",
