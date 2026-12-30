@@ -7,7 +7,6 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import com.mojang.authlib.GameProfile;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
-import io.github.realyusufismail.harrypotter.entities.Tom;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -674,17 +673,17 @@ public class NeoForgeGameTests {
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void tomReturnsAfterDeath(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, tom -> tom.hurt(tom.damageSources().generic(), 1000));
+        GameTestChecks.tomComesBackAfterDying(helper);
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void tomReturnsAfterKillCommand(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, GameTestChecks::killTom);
+        GameTestChecks.tomComesBackAfterKillCommand(helper);
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void tomReturnsAfterBeingDiscarded(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, Tom::discard);
+        GameTestChecks.tomComesBackAfterRemoval(helper);
     }
 
     @GameTest(template = EMPTY)

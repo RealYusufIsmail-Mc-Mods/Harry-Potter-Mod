@@ -520,7 +520,19 @@ public final class GameTestChecks {
         }
     }
 
-    public static void tomComesBack(GameTestHelper helper, Consumer<Tom> remove) {
+    public static void tomComesBackAfterDying(GameTestHelper helper) {
+        tomComesBack(helper, tom -> tom.hurt(tom.damageSources().generic(), 1000));
+    }
+
+    public static void tomComesBackAfterKillCommand(GameTestHelper helper) {
+        tomComesBack(helper, GameTestChecks::killTom);
+    }
+
+    public static void tomComesBackAfterRemoval(GameTestHelper helper) {
+        tomComesBack(helper, Tom::discard);
+    }
+
+    private static void tomComesBack(GameTestHelper helper, Consumer<Tom> remove) {
         ServerLevel level = helper.getLevel();
         layFloor(helper);
         Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
@@ -550,7 +562,7 @@ public final class GameTestChecks {
                 .thenSucceed();
     }
 
-    public static void killTom(Tom tom) {
+    private static void killTom(Tom tom) {
         MinecraftServer server = tom.getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(),
                 "kill " + tom.getStringUUID());

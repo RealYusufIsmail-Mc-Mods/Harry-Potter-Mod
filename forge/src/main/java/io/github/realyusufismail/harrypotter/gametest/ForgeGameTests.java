@@ -9,7 +9,6 @@ import net.minecraftforge.common.MinecraftForge;
 import com.mojang.authlib.GameProfile;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.netty.channel.embedded.EmbeddedChannel;
-import io.github.realyusufismail.harrypotter.entities.Tom;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -682,17 +681,17 @@ public class ForgeGameTests {
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void tomReturnsAfterDeath(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, tom -> tom.hurt(tom.damageSources().generic(), 1000));
+        GameTestChecks.tomComesBackAfterDying(helper);
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void tomReturnsAfterKillCommand(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, GameTestChecks::killTom);
+        GameTestChecks.tomComesBackAfterKillCommand(helper);
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public static void tomReturnsAfterBeingDiscarded(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, Tom::discard);
+        GameTestChecks.tomComesBackAfterRemoval(helper);
     }
 
     @GameTest(template = EMPTY)

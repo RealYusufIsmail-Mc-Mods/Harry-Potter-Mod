@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.impl.networking.PayloadTypeRegistryImpl;
-import io.github.realyusufismail.harrypotter.entities.Tom;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -671,17 +670,17 @@ public class FabricGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public void tomReturnsAfterDeath(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, tom -> tom.hurt(tom.damageSources().generic(), 1000));
+        GameTestChecks.tomComesBackAfterDying(helper);
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public void tomReturnsAfterKillCommand(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, GameTestChecks::killTom);
+        GameTestChecks.tomComesBackAfterKillCommand(helper);
     }
 
     @GameTest(template = EMPTY, timeoutTicks = 200)
     public void tomReturnsAfterBeingDiscarded(GameTestHelper helper) {
-        GameTestChecks.tomComesBack(helper, Tom::discard);
+        GameTestChecks.tomComesBackAfterRemoval(helper);
     }
 
     @GameTest(template = EMPTY)
