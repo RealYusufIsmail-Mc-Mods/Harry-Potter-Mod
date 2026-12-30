@@ -35,6 +35,7 @@ forge/     entry point, event forwarding, packets, GameTest class
 buildSrc/  shared Gradle setup
 wiki/      player wiki sources, built by tools/wiki (see docs/wiki.md)
 tools/wands/ writes the 3D wand models, textures and wiki/icons (see docs/wands.md)
+tools/structures/ writes the Leaky Cauldron template (see docs/design/leaky-cauldron.md)
 tools/items/ writes the flat item textures, spell marks, selector and karma icons (see docs/items.md)
 tools/sounds/ makes our own spell sounds
 tools/logo/  draws the logo from the Phoenix Wand
@@ -48,13 +49,13 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `platform` | `RegistrationProvider` and `IPlatformHelper`, which each loader implements |
 | `spells`, `spells/impl` | `Spell`, `SpellRegistry`, and one class for each spell |
 | `capabilities` | Player data: `WizardData` holds mana, karma, known spells, selected spell, stats and the starter kit flags. A helper for each |
-| `mixin` | Stores `WizardData` on the player, saves it and copies it on respawn |
+| `mixin` | Stores `WizardData` on the player, saves it and copies it on respawn. Keeps a village to one pub |
 | `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, and `ManaCrystalBlock`, which is not registered |
 | `network` | The packets, and `WizardSync`, which sends changed player data to the client |
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `client`, `gui` | HUD, renderers and the spell selector screen |
 | `client/effect` | What each spell looks like (`SpellEffects`), and the particles and beams it uses |
-| `worldgen` | Diagon Alley, built in code |
+| `worldgen` | Diagon Alley, built in code. `VillagePubs` adds the Leaky Cauldron to village street ends |
 | `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. `client/WandLight` draws it |
 | `gametest` | `GameTestChecks`, run by all three loaders |
 
@@ -84,7 +85,8 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
 - Avada Kedavra deals magic damage and doesn't call `kill()`.
-- Diagon Alley only appears in new chunks, so test it in a new world.
+- Diagon Alley and the Leaky Cauldron only appear in new chunks, so test them in a new world.
+- Tom must never be lost. If he is removed, `TomReturns` brings him back to his bar.
 - `CHANGELOG.md` describes some features that nothing calls yet. Check the code before relying on it.
 
 ## Working agreements

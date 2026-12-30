@@ -149,6 +149,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -387,6 +388,10 @@ public final class GameTestChecks {
     public static void villagePubPools(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         Registry<StructureTemplatePool> pools = server.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
+        for (String village : VillagePubs.KINDS) {
+            ResourceLocation id = VillagePubs.terminators(village);
+            assertOnePub(helper, pools.get(id), readPool(helper, id));
+        }
         VillagePubs.add(server);
 
         for (String village : VillagePubs.KINDS) {
@@ -409,7 +414,6 @@ public final class GameTestChecks {
     }
 
     public static void villagesGetAtMostOnePub(GameTestHelper helper) {
-        helper.assertTrue(VillagePubs.isHooked(), "The one pub hook was not applied");
         ServerLevel level = helper.getLevel();
         warmVillageTemplates(level);
 
@@ -430,10 +434,6 @@ public final class GameTestChecks {
         Registry<StructureTemplatePool> pools = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
         Holder<StructureTemplatePool> centres = pools.getHolderOrThrow(ResourceKey.create(Registries.TEMPLATE_POOL,
                 ResourceLocation.withDefaultNamespace("village/plains/town_centers")));
-        var zombieCentre = ((StructureTemplatePoolAccessor) centres.value()).harrypottermod$getTemplates().stream()
-                .filter(element -> element.toString().contains("/zombie/")).findFirst().orElseThrow();
-        Holder<StructureTemplatePool> zombies = Holder.direct(new StructureTemplatePool(
-                pools.getHolderOrThrow(Pools.EMPTY), List.of(Pair.of(zombieCentre, 1))));
 
         int ground = level.getChunkSource().getGenerator().getFirstFreeHeight(0, 0,
                 Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
@@ -448,8 +448,20 @@ public final class GameTestChecks {
             assertStreetsEnded(helper, open);
             helper.assertTrue(pubsIn(open) <= 1, "Two pubs at the ends of one village, seed " + seed);
             withPub += (int) pubsIn(open);
-
-            helper.assertValueEqual(pubsIn(shortVillage(level, zombies, seed, 0)), 0L, "pubs in a zombie village");
+            open.stream().filter(piece -> piece.getElement() == VillagePubs.PUB)
+                    .forEach(pub -> assertSavedPub(helper, pub));
+        }
+        for (String kind : VillagePubs.KINDS) {
+            var townCentres = pools.getOrThrow(ResourceKey.create(Registries.TEMPLATE_POOL,
+                    ResourceLocation.withDefaultNamespace("village/" + kind + "/town_centers")));
+            var zombieCentre = ((StructureTemplatePoolAccessor) townCentres).harrypottermod$getTemplates().stream()
+                    .filter(element -> element.toString().contains("/zombie/")).findFirst().orElseThrow();
+            Holder<StructureTemplatePool> zombies = Holder.direct(new StructureTemplatePool(
+                    pools.getHolderOrThrow(Pools.EMPTY), List.of(Pair.of(zombieCentre, 1))));
+            for (int seed = 0; seed < 16; seed++) {
+                helper.assertValueEqual(pubsIn(shortVillage(level, zombies, seed, 0)), 0L,
+                        "pubs in a " + kind + " zombie village");
+            }
         }
         helper.assertTrue(withPub >= 8, "Only " + withPub + " of 16 short villages got a pub");
     }
@@ -545,6 +557,15 @@ public final class GameTestChecks {
     }
 
     public static void tomReturnsAreSaved(GameTestHelper helper) {
+        layFloor(helper);
+        Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
+        BlockPos his = tom.getHome().pos();
+        tom.discard();
+        TomReturns returns = TomReturns.of(helper.getLevel());
+        helper.assertTrue(returns.dueTime(his) != null, "Tom is not coming back");
+        helper.assertFalse(returns.isDirty(), "A crash now would forget Tom");
+        returns.cancel(his);
+
         BlockPos home = new BlockPos(12, 70, -30);
         Path folder;
         try {
@@ -1778,6 +1799,14 @@ public final class GameTestChecks {
                         new DimensionPadding(0, cutFromSky), LiquidSettings.APPLY_WATERLOGGING)
                 .orElseThrow().getPiecesBuilder().build().pieces().stream()
                 .map(PoolElementStructurePiece.class::cast).toList();
+    }
+
+    private static void assertSavedPub(GameTestHelper helper, PoolElementStructurePiece pub) {
+        var context = StructurePieceSerializationContext.fromLevel(helper.getLevel());
+        var loaded = new PoolElementStructurePiece(context, pub.createTag(context));
+        helper.assertValueEqual(loaded.getElement().toString(), pub.getElement().toString(), "saved pub");
+        helper.assertValueEqual(loaded.getBoundingBox(), pub.getBoundingBox(), "saved pub's place");
+        helper.assertValueEqual(loaded.getRotation(), pub.getRotation(), "saved pub's rotation");
     }
 
     private static long pubsIn(List<PoolElementStructurePiece> pieces) {

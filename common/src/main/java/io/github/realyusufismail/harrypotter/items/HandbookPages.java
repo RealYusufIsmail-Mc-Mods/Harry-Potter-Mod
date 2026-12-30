@@ -37,7 +37,7 @@ import java.util.Locale;
 import java.util.Set;
 
 public final class HandbookPages {
-    public static final int SPELL_INDEX_PAGE = 10;
+    public static final int SPELL_INDEX_PAGE = 11;
     private static final String PREFIX = "handbook." + HarryPotterMod.MODID + ".";
     public static final String CONTENTS_BUTTON = PREFIX + "contents_button";
     private static final int HIGHEST_LEVEL = 5;
@@ -96,6 +96,7 @@ public final class HandbookPages {
         chapters.add(wandmakers(offers));
         chapters.add(karma());
         chapters.add(duels());
+        chapters.add(leakyCauldron());
         chapters.add(diagonAlley());
         chapters.add(spellIndex());
         SpellRegistry.getAllSpells().values().forEach(spell -> chapters.add(spell(spell, offers)));
@@ -119,7 +120,7 @@ public final class HandbookPages {
         blocks.add(new PageBreak());
         blocks.add(new Heading(text("contents")));
         List<String> titles = List.of("start", "wands", "mana", "potions", "finding", "wandmakers", "karma", "duels",
-                "diagon", "spells");
+                "pub", "diagon", "spells");
         for (int i = 0; i < titles.size(); i++) {
             blocks.add(new Link(text("contents_line", i + 1, text(titles.get(i) + ".title")), i + 1, null));
         }
@@ -249,6 +250,15 @@ public final class HandbookPages {
                     : text("duels.title.casts", name, title.spellsCast());
             blocks.add(new Text(line, false));
         }
+        return new Chapter(blocks);
+    }
+
+    private static Chapter leakyCauldron() {
+        List<Block> blocks = chapter("pub");
+        paragraph(blocks, text("pub.where"));
+        paragraph(blocks, text("pub.new"));
+        paragraph(blocks, text("pub.tom"));
+        paragraph(blocks, text("pub.yard"));
         return new Chapter(blocks);
     }
 

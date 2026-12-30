@@ -8,12 +8,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
-import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public final class VillagePubs {
@@ -32,9 +30,6 @@ public final class VillagePubs {
     }
 
     public static void add(MinecraftServer server) {
-        if (!isHooked()) {
-            HarryPotterMod.LOGGER.error("Could not limit villages to one pub, so some may get more");
-        }
         Registry<StructureTemplatePool> pools = server.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
         KINDS.forEach(village -> pools.getOptional(terminators(village)).ifPresentOrElse(
                 pool -> add(pool),
@@ -57,6 +52,9 @@ public final class VillagePubs {
     }
 
     public static void keepOne(List<StructurePoolElement> candidates, List<?> pieces) {
+        if (!candidates.contains(PUB) || pieces.isEmpty()) {
+            return;
+        }
         if (isZombie(pieces.get(0)) || pieces.stream().anyMatch(VillagePubs::isPub)) {
             candidates.removeIf(candidate -> candidate == PUB);
         }
@@ -69,11 +67,5 @@ public final class VillagePubs {
     private static boolean isZombie(Object townCentre) {
         return townCentre instanceof PoolElementStructurePiece centre
                 && centre.getElement().toString().contains("/zombie/");
-    }
-
-    public static boolean isHooked() {
-        return Arrays.stream(JigsawPlacement.class.getDeclaredClasses())
-                .flatMap(type -> Arrays.stream(type.getDeclaredMethods()))
-                .anyMatch(method -> method.getName().contains("harrypottermod$keepOnePub"));
     }
 }

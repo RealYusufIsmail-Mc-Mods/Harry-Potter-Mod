@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every spell has its own effect, drawn for this mod. Bolts are beams of light, Protego is a dome around you, and everyone nearby sees them
 - Learning a spell and drinking a mana potion show a swirl
 - While you hold a wand, a small window shows your spell, its mana cost and the keys to use. Turn it off in the spell selector
+- The Leaky Cauldron, a pub at the end of a street in about half of all new villages, with Tom the landlord behind the bar. He gives you hints
 - `/karma get` shows an icon for good, neutral or evil
 
 ### Changed

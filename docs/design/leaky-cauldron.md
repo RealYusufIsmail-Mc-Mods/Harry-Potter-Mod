@@ -79,7 +79,7 @@ The tests check the size, the jigsaw, Tom, the yard wall, the block states, that
 
 The pub stands at the end of a street. As each server starts, `VillagePubs` adds it once, with weight 1, to `minecraft:village/{plains,desert,savanna,snowy,taiga}/terminators`, the pieces a street ends with. No vanilla file is replaced. A pub that doesn't fit is passed over and the street gets a normal end.
 
-`JigsawPlacerMixin` takes the pub off the list once a village has one. Zombie plains, snowy and taiga villages end their streets from the same pools, so it also takes it off when the town centre is a zombie one.
+`JigsawPlacerMixin` takes the pub off the list once a village has one. Zombie plains, snowy and taiga villages end their streets from the same pools, so it also takes it off when the town centre is a zombie one. If another mod stops the mixin from applying, the game still runs, but a village can get more than one pub.
 
 ### Why a street end
 
@@ -99,4 +99,4 @@ Measured on 200 villages of each kind, laid out without placing blocks. Real ter
 
 No village had two. Weight 2 gave 66% to 78% on real terrain, so it stays at 1, the lowest there is.
 
-The GameTest `villagesGetAtMostOnePub` lays out 100 flat villages of each kind and asks for 30% to 75% with a pub and never two. `pubEndsAStreet` checks that a street still ends when no pub fits, and that zombie villages get none.
+The GameTest `villagesGetAtMostOnePub` lays out 100 flat villages of each kind and asks for 30% to 75% with a pub and never two. `pubEndsAStreet` checks that a street still ends when no pub fits, that zombie villages of every kind get none, and that a pub survives saving.

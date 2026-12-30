@@ -192,6 +192,11 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("handbook.harrypottermod.duels.titles", "Casting spells and winning duels earns titles. Type /wizardstats to see yours.");
         add("handbook.harrypottermod.duels.title.casts", "%s: %s casts");
         add("handbook.harrypottermod.duels.title.wins", "%s: %s wins, %s casts");
+        add("handbook.harrypottermod.pub.title", "The Leaky Cauldron");
+        add("handbook.harrypottermod.pub.where", "About half of all villages have this old pub. Look at the ends of the streets for red bricks and a cauldron over the door.");
+        add("handbook.harrypottermod.pub.new", "It only appears in villages nobody has visited yet, and never in abandoned ones.");
+        add("handbook.harrypottermod.pub.tom", "Tom, the landlord, stands at the bar. Use him to hear a hint. If he dies, he is back after a minute or so.");
+        add("handbook.harrypottermod.pub.yard", "The back door leads to a small yard with a brick wall.");
         add("handbook.harrypottermod.diagon.title", "Diagon Alley");
         add("handbook.harrypottermod.diagon.where", "A street of shops found in plains and sunflower plains. It only appears in land nobody has visited yet.");
         add("handbook.harrypottermod.diagon.command", "Type /diagonalley to go to the nearest one.");

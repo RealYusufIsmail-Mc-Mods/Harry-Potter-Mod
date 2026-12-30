@@ -14,7 +14,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.1.0: the Leaky Cauldron (#66), the hidden Diagon Alley (#67) and wands in 3D on the wiki (#30).
+1. 0.1.0: the hidden Diagon Alley (#67) and wands in 3D on the wiki (#30).
 2. Before the release (#41), the user has to play it (#23).
 
 Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/curseforge.md` into its page (#24).

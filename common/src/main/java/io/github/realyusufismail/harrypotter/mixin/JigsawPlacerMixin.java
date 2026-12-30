@@ -19,7 +19,7 @@ public class JigsawPlacerMixin {
 
     @ModifyVariable(method = "tryPlacingChildren",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/CompoundTag;getInt(Ljava/lang/String;)I"),
-            require = 0)
+            ordinal = 0, require = 0)
     private List<StructurePoolElement> harrypottermod$keepOnePub(List<StructurePoolElement> candidates) {
         VillagePubs.keepOne(candidates, pieces);
         return candidates;

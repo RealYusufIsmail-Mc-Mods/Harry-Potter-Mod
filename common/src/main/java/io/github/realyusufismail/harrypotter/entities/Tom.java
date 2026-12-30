@@ -159,6 +159,7 @@ public class Tom extends AbstractVillager {
             ServerLevel homeLevel = level.getServer().getLevel(home.dimension());
             if (homeLevel != null) {
                 TomReturns.of(homeLevel).schedule(home.pos(), homeLevel.getGameTime() + TomReturns.DELAY);
+                homeLevel.getDataStorage().save();
             }
         }
         super.remove(reason);
