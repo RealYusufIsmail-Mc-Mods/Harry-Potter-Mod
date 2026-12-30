@@ -14,10 +14,12 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.1.0: the Leaky Cauldron (#66), the hidden Diagon Alley (#67) and wands in 3D on the wiki (#30).
-2. Before the release (#41), the user has to play it (#23).
+1. 0.1.0: the hidden Diagon Alley (#67) and wands in 3D on the wiki (#30).
+2. The final checks (#23), then the release (#41).
 
-Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/curseforge.md` into its page (#24).
+The user said yes to CurseForge for 0.1.0 on 30 December, without playing it first. A later version needs a new yes.
+
+Waiting for the user: after the release, pasting `docs/curseforge.md` into its page (#24).
 
 ## Decisions
 
@@ -39,7 +41,6 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 
 - Spell book tooltips and the cast message read well. `/diagonalley` puts you on the street.
 - A villager next to an enchanting table becomes a wandmaker and sells wands.
-- Everything, on each loader. Nobody has played the mod since work restarted.
 - The mana bar follows casting, regeneration, potions and `/mana`, and is right after joining, dying and using a portal. Particles only show for a cast that works.
 - The mana bar and F1, the spell selector, learning a book, the Avada Kedavra projectile, and changing dimension.
 - Diagon Alley in a new world: the street is complete, with one Mr. Ollivander, and flying towards it doesn't stutter.
@@ -51,6 +52,13 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 30 December 2026: the Leaky Cauldron in villages (#66)
+
+- `VillagePubs` adds the pub to the street ends of all five kinds of village, and `JigsawPlacerMixin` keeps it to one. `docs/design/leaky-cauldron.md` has the numbers and the building.
+- Tom comes back a minute after he is lost. The time is saved at once, so a crash can't forget him.
+- An independent review is closed. Left as it is: Tom sometimes stands on the shelf behind his bar (fixed with #67).
+- Checked: 115 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures in new worlds: all five kinds on Fabric, a taiga one on NeoForge and Forge.
 
 ### 30 December 2026: the other six wands (#32)
 
@@ -115,13 +123,9 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 
 ### 30 December 2026: player wiki, and the bugs it found (#28, #55)
 
-- The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages. GitHub fails a PR when that file is out of date or a link is broken.
+- The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages.
 - Reading every spell for the wiki found bugs, all fixed and listed in the changelog.
 - Left as it is: walking gives as much mana as standing (#56). Mr. Ollivander only sells two level 5 trades (#46). Avada Kedavra kills Creative players and wears the main hand item even when the wand is in the other hand (#48).
-
-### 30 December 2026: Diagon Alley (#22)
-
-- Every placement is limited to the area the call is given, and a test compares the street built chunk by chunk with one built in one go.
 
 ### 30 December 2026: duels and stats (#18)
 
@@ -135,9 +139,5 @@ Waiting for the user: at the release, a yes for CurseForge, and pasting `docs/cu
 ### 30 December 2026: three loaders, casting and quick fixes (#11 to #21)
 
 - One codebase for Fabric, NeoForge and Forge, with player data in a shared mixin. Mana is charged once and only when a cast works, each spell has its own cooldown, walls block spells, and wand power works.
-- Every fix has a GameTest that failed on Fabric before it. A real 0.0.5.1 world is not checked.
-- The mod **is** published: CurseForge project 1426384, about 5,500 downloads.
-
-### 28 December 2026: Claude setup (#6)
-
-- Added `CLAUDE.md`, this log, the roadmap, the release steps, the `spell-content` skill and the `mod-kit` plugin.
+- Every fix has a GameTest that failed on Fabric before it.
+- The mod **is** published: CurseForge project 1426384.

@@ -28,6 +28,7 @@ NAV = [
     ("wands.html", "Wands"),
     ("mana-and-karma.html", "Mana and karma"),
     ("duels.html", "Duels"),
+    ("leaky-cauldron.html", "The Leaky Cauldron"),
     ("diagon-alley.html", "Diagon Alley"),
     ("items.html", "Items"),
     ("recipes.html", "Recipes"),
@@ -384,6 +385,7 @@ def home_page(mod):
         ("wands.html", "Wands", "Seven wands and what each one changes."),
         ("mana-and-karma.html", "Mana and karma", "What spells cost, and what dark magic costs you."),
         ("duels.html", "Duels", "Fight another player and earn a title."),
+        ("leaky-cauldron.html", "The Leaky Cauldron", "The pub in villages, and Tom the landlord."),
         ("diagon-alley.html", "Diagon Alley", "The street, Mr. Ollivander and wandmaker trades."),
     ]
     links = "".join(f'<li><a href="{href}">{name}</a> {text}</li>' for href, name, text in sections)
@@ -572,6 +574,19 @@ def duels_page(mod):
 <h2 id="titles">Wizard titles</h2>
 <p>You get the highest title whose two numbers you have both reached. <code>/wizardstats</code> shows your title and your record.</p>
 {table(["Title", "Spells cast", "Duels won"], titles, "Wizard titles")}"""
+
+
+def pub_page():
+    return """<h1>The Leaky Cauldron</h1>
+<p>An old pub with a bar, a fire and two beds upstairs.</p>
+<h2 id="find">Finding it</h2>
+<p>About half of all villages have one, in plains, desert, savanna, snowy and taiga villages. Look at the ends of the streets for red bricks and a cauldron over the door. A village never has more than one, and abandoned villages have none.</p>
+<p>It only appears in villages that have not been generated yet. In an old world you must explore somewhere new.</p>
+<h2 id="tom">Tom</h2>
+<p>Tom is the landlord. He stands at the bar and does not trade. Right-click him to hear a hint about what to do next. It depends on whether you have a wand and which spells you know.</p>
+<p>He goes back to his bar if something moves him away. If he dies, he comes back after about a minute, once you are near the pub.</p>
+<h2 id="yard">The yard</h2>
+<p>The back door leads to a small yard with a brick wall.</p>"""
 
 
 def diagon_page(mod):
@@ -813,6 +828,7 @@ def build():
         "wands.html": ("Wands", wands_page(mod)),
         "mana-and-karma.html": ("Mana and karma", mana_page(mod)),
         "duels.html": ("Duels", duels_page(mod)),
+        "leaky-cauldron.html": ("The Leaky Cauldron", pub_page()),
         "diagon-alley.html": ("Diagon Alley", diagon_page(mod)),
         "items.html": ("Items", items_page(mod)),
         "recipes.html": ("Recipes", recipes_page(mod)),

@@ -644,6 +644,70 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void villagePubPools(GameTestHelper helper) {
+        GameTestChecks.villagePubPools(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "village", timeoutTicks = 400)
+    public void pubEndsAStreet(GameTestHelper helper) {
+        GameTestChecks.pubEndsAStreet(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "village", timeoutTicks = 400)
+    public void villagesGetAtMostOnePub(GameTestHelper helper) {
+        GameTestChecks.villagesGetAtMostOnePub(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void pubTemplate(GameTestHelper helper) {
+        GameTestChecks.pubTemplate(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public void tomReturnsAfterDeath(GameTestHelper helper) {
+        GameTestChecks.tomComesBackAfterDying(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public void tomReturnsAfterKillCommand(GameTestHelper helper) {
+        GameTestChecks.tomComesBackAfterKillCommand(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public void tomReturnsAfterBeingDiscarded(GameTestHelper helper) {
+        GameTestChecks.tomComesBackAfterRemoval(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void tomReturnsAreSaved(GameTestHelper helper) {
+        GameTestChecks.tomReturnsAreSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void neverTwoToms(GameTestHelper helper) {
+        GameTestChecks.neverTwoToms(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void tomWaitsForHisChunk(GameTestHelper helper) {
+        GameTestChecks.tomWaitsForHisChunk(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void tomGivesHints(GameTestHelper helper) {
+        GameTestChecks.tomGivesHints(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void tomStaysPut(GameTestHelper helper) {
+        GameTestChecks.tomStaysPut(helper, player(helper));
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

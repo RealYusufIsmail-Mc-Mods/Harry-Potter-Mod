@@ -10,6 +10,7 @@ from PIL import Image
 import generate  # first: it puts tools/wands on the path
 import draw
 import item_data as data
+import tom
 
 JAVA = generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter"
 SELECTOR = JAVA / "gui/SpellSelectorScreen.java"
@@ -66,6 +67,26 @@ class ItemArtTest(unittest.TestCase):
             else:
                 self.assertEqual(content, written, path)
 
+    def test_toms_skin_fills_the_villager_model(self):
+        skin = pixels(self.files["entity/tom.png"])
+        self.assertEqual(skin.shape[:2], (64, 64))
+        for name, part in tom.MODEL.items():
+            for side, (left, top, width, height) in tom.faces(part).items():
+                alpha = skin[top:top + height, left:left + width, 3]
+                if name == "hat":
+                    self.assertEqual(alpha.max(), 0, "no hat on a bald head")
+                elif name != "jacket":
+                    self.assertEqual(alpha.min(), 255, f"a hole in the {side} of the {name}")
+
+    def test_tom_is_bald_and_wears_an_apron(self):
+        skin = pixels(self.files["entity/tom.png"])
+        left, top, width, height = tom.faces(tom.MODEL["head"])["top"]
+        crown = skin[top:top + height, left:left + width, :3]
+        self.assertTrue((crown[..., 0] - crown[..., 2] > 20).all(), "bare skin on top, not grey hair")
+        left, top, width, _ = tom.faces(tom.MODEL["jacket"])["front"]
+        self.assertEqual(skin[top:top + 9, left:left + width, 3].max(), 0, "the chest shows through")
+        self.assertEqual(skin[top + 11:top + 19, left + 1:left + 7, 3].min(), 255, "the apron")
+
     def test_particle_definitions_list_their_frames(self):
         types = generate.particle_types()
         self.assertEqual({f"{name}.json" for name in [*data.PARTICLES, "glow", "burst"]}, set(types))
@@ -90,6 +111,8 @@ class ItemArtTest(unittest.TestCase):
                 expected = (32, 32)
             elif "/spell/" in path:
                 expected = (16, 16)
+            elif path.startswith("entity/"):
+                expected = (64, 64)
             elif path.startswith("particle/"):
                 side = PARTICLE_SIZES.get(path[len("particle/"):].rsplit("_", 1)[0], 8)
                 expected = (side, side)

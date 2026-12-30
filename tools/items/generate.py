@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write the flat item textures, spell marks, selector slots, karma icons and particles, and a preview sheet.
+"""Write the flat item textures, spell marks, selector slots, karma icons, particles and Tom's skin, and preview sheets.
 
 purpose: the art is data in item_data.py. Edit that or draw.py, not the files this writes.
 inputs:  none. Needs numpy and Pillow.
-output:  textures and particle definitions in common, and build/items/preview.png
+output:  textures and particle definitions in common, and build/items/preview.png and tom.png
 example: python3 tools/items/generate.py
 """
 
@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE.parent / "wands"))
 import draw
 import item_data as data
 import preview_items
+import tom
 
 MOD = "harrypottermod"
 ASSETS = ROOT / "common/src/main/resources/assets" / MOD
@@ -68,6 +69,7 @@ def files():
     for name in data.POTIONS:
         out[f"item/{name}.png"] = png(draw.potion(name))
     out["item/wizards_handbook.png"] = png(draw.handbook())
+    out["entity/tom.png"] = png(tom.draw())
     for name, size in NINE_SLICE.items():
         nine_slice(out, f"selector/{name}", draw.panel() if name == "panel" else draw.slot(name), size)
     nine_slice(out, "hint/panel", draw.hint_panel(), HINT)
@@ -94,6 +96,7 @@ def main():
         (ASSETS / "particles" / path).write_bytes(content)
     PREVIEW.mkdir(parents=True, exist_ok=True)
     preview_items.sheets(written, PREVIEW)
+    tom.sheet(tom.draw()).save(PREVIEW / "tom.png")
     print(f"{len(written) + len(types)} files, preview in {PREVIEW}")
 
 

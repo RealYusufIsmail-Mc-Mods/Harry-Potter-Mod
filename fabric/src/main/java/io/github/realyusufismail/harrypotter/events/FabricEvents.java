@@ -27,6 +27,8 @@ public class FabricEvents {
                 (oldPlayer, newPlayer, alive) -> PlayerRespawnHandler.onPlayerRespawn(newPlayer));
         ServerTickEvents.END_SERVER_TICK.register(
                 server -> server.getPlayerList().getPlayers().forEach(PlayerTickHandler::onPlayerTick));
+        ServerLifecycleEvents.SERVER_STARTING.register(ServerStartingHandler::onServerStarting);
+        ServerTickEvents.END_SERVER_TICK.register(ServerTickHandler::onServerTick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ServerStopHandler.onServerStopped());
         UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {
             if (hitResult == null && !player.isSpectator()) {
