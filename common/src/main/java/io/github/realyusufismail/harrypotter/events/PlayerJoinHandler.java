@@ -1,5 +1,9 @@
 package io.github.realyusufismail.harrypotter.events;
 
+import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import net.minecraft.world.item.Item;
+import org.apache.commons.lang3.StringUtils;
+import java.util.List;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
@@ -12,6 +16,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class PlayerJoinHandler {
+    public static final RegistryObject<Item> STARTER_WAND = HarryPotterItemsInit.BASIC_WAND;
+    public static final RegistryObject<Item> STARTER_HANDBOOK = HarryPotterItemsInit.WIZARDS_HANDBOOK;
+    public static final List<String> STARTER_SPELLS = List.of("lumos", "nox");
+    public static final String STARTER_SELECTED_SPELL = "lumos";
+
     public static void onPlayerLogin(ServerPlayer player) {
         WizardData data = WizardData.get(player);
         data.getStats().endDuel();
@@ -30,12 +39,13 @@ public class PlayerJoinHandler {
 
         data.setFirstJoinDone(true);
 
-        player.getInventory().add(new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        player.getInventory().add(new ItemStack(STARTER_WAND.get()));
 
-        SpellKnowledgeHelper.learnSpell(player, "lumos", "Lumos");
-        SpellKnowledgeHelper.learnSpell(player, "nox", "Nox");
+        for (String spell : STARTER_SPELLS) {
+            SpellKnowledgeHelper.learnSpell(player, spell, StringUtils.capitalize(spell));
+        }
 
-        SelectedSpellHelper.setSelectedSpell(player, "lumos");
+        SelectedSpellHelper.setSelectedSpell(player, STARTER_SELECTED_SPELL);
 
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§6§l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
@@ -62,7 +72,7 @@ public class PlayerJoinHandler {
             return;
         }
 
-        ItemStack handbook = new ItemStack(HarryPotterItemsInit.WIZARDS_HANDBOOK.get());
+        ItemStack handbook = new ItemStack(STARTER_HANDBOOK.get());
         player.addItem(handbook);
 
         // Mark as received

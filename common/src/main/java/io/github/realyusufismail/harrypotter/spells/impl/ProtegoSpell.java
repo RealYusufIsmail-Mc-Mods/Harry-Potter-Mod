@@ -31,6 +31,9 @@ public class ProtegoSpell extends Spell {
     // Track active shields for visual effects
     private static final Map<UUID, Long> ACTIVE_SHIELDS = new ConcurrentHashMap<>();
     private static final int SHIELD_DURATION_TICKS = 100; // 5 seconds
+    private static final int RESISTANCE_AMPLIFIER = 1;
+    private static final int FIRE_RESISTANCE_AMPLIFIER = 0;
+    private static final int ABSORPTION_AMPLIFIER = 1;
 
     public ProtegoSpell() {
         super("protego", 20, 120, SpellType.DEFENSIVE); // 20 mana, 6 second cooldown
@@ -52,7 +55,7 @@ public class ProtegoSpell extends Spell {
         player.addEffect(new MobEffectInstance(
             MobEffects.DAMAGE_RESISTANCE,
             scaleTicks(SHIELD_DURATION_TICKS, power),
-            1, // Resistance II
+            RESISTANCE_AMPLIFIER,
             false, // ambient
             true,  // visible particles
             true   // show icon
@@ -62,7 +65,7 @@ public class ProtegoSpell extends Spell {
         player.addEffect(new MobEffectInstance(
             MobEffects.FIRE_RESISTANCE,
             scaleTicks(SHIELD_DURATION_TICKS, power),
-            0,
+            FIRE_RESISTANCE_AMPLIFIER,
             false,
             true,
             true
@@ -72,7 +75,7 @@ public class ProtegoSpell extends Spell {
         player.addEffect(new MobEffectInstance(
             MobEffects.ABSORPTION,
             scaleTicks(SHIELD_DURATION_TICKS, power),
-            1, // Absorption II - 4 extra hearts
+            ABSORPTION_AMPLIFIER,
             false,
             true,
             true

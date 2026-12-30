@@ -26,6 +26,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public class PetrificusTotalusSpell extends Spell {
     private static final int BIND_DURATION_TICKS = 160; // 8 seconds
+    private static final double RANGE = 12;
+    private static final int BLINDNESS_DURATION_TICKS = BIND_DURATION_TICKS / 2;
+    private static final int SLOWNESS_AMPLIFIER = 255;
+    private static final int JUMP_BOOST_AMPLIFIER = 128;
+    private static final int MINING_FATIGUE_AMPLIFIER = 4;
+    private static final int WEAKNESS_AMPLIFIER = 4;
+    private static final int BLINDNESS_AMPLIFIER = 0;
 
     public PetrificusTotalusSpell() {
         super("petrificus_totalus", 18, 100, SpellType.JINX);
@@ -42,7 +49,7 @@ public class PetrificusTotalusSpell extends Spell {
             return true;
         }
 
-        LivingEntity target = SpellTargets.findLiving(player, 12, 0.7);
+        LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.7);
 
         if (target == null) {
             player.displayClientMessage(
@@ -57,7 +64,7 @@ public class PetrificusTotalusSpell extends Spell {
         target.addEffect(new MobEffectInstance(
             MobEffects.MOVEMENT_SLOWDOWN,
             scaleTicks(BIND_DURATION_TICKS, power),
-            255, // Maximum slowness
+            SLOWNESS_AMPLIFIER,
             false, true, true
         ));
 
@@ -65,7 +72,7 @@ public class PetrificusTotalusSpell extends Spell {
         target.addEffect(new MobEffectInstance(
             MobEffects.JUMP,
             scaleTicks(BIND_DURATION_TICKS, power),
-            128, // Negative jump boost = can't jump
+            JUMP_BOOST_AMPLIFIER,
             false, true, true
         ));
 
@@ -73,7 +80,7 @@ public class PetrificusTotalusSpell extends Spell {
         target.addEffect(new MobEffectInstance(
             MobEffects.DIG_SLOWDOWN,
             scaleTicks(BIND_DURATION_TICKS, power),
-            4, // Mining Fatigue V
+            MINING_FATIGUE_AMPLIFIER,
             false, true, true
         ));
 
@@ -81,15 +88,15 @@ public class PetrificusTotalusSpell extends Spell {
         target.addEffect(new MobEffectInstance(
             MobEffects.WEAKNESS,
             scaleTicks(BIND_DURATION_TICKS, power),
-            4, // Weakness V
+            WEAKNESS_AMPLIFIER,
             false, true, true
         ));
 
         // Blindness for extra effect
         target.addEffect(new MobEffectInstance(
             MobEffects.BLINDNESS,
-            scaleTicks(BIND_DURATION_TICKS / 2, power),
-            0,
+            scaleTicks(BLINDNESS_DURATION_TICKS, power),
+            BLINDNESS_AMPLIFIER,
             false, true, true
         ));
 

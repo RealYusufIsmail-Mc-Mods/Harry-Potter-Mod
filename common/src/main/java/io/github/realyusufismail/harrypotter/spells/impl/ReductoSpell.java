@@ -28,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ReductoSpell extends Spell {
     private static final float DAMAGE = 8.0f;
+    private static final double RANGE = 15;
 
     public ReductoSpell() {
         super("reducto", 25, 80, SpellType.CURSE);
@@ -48,7 +49,7 @@ public class ReductoSpell extends Spell {
         Vec3 impactPoint = null;
 
         // FIRST: Check for entities in cone (priority over blocks)
-        LivingEntity target = SpellTargets.findLiving(player, 15, 0.85);
+        LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.85);
         if (target != null) {
             hurt(player, target, level.damageSources().explosion(player, player), DAMAGE * power);
 

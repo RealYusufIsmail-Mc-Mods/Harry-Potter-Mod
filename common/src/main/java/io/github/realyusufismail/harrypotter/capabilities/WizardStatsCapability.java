@@ -3,12 +3,25 @@ package io.github.realyusufismail.harrypotter.capabilities;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
  * Tracks wizard statistics for dueling and progression.
  */
 public class WizardStatsCapability {
+    public record Title(String name, int duelsWon, int spellsCast) {
+    }
+
+    public static final List<Title> TITLES = List.of(
+            new Title("Legendary Wizard", 100, 1000),
+            new Title("Master Wizard", 50, 500),
+            new Title("Expert Wizard", 25, 200),
+            new Title("Skilled Wizard", 10, 100),
+            new Title("Journeyman Wizard", 0, 50),
+            new Title("Novice Wizard", 0, 10),
+            new Title("Apprentice Wizard", 0, 0));
+
 
     // Dueling stats
     private int duelsWon = 0;
@@ -125,21 +138,11 @@ public class WizardStatsCapability {
     }
 
     private void updateTitle() {
-        // Update title based on achievements
-        if (duelsWon >= 100 && spellsCast >= 1000) {
-            currentTitle = "Legendary Wizard";
-        } else if (duelsWon >= 50 && spellsCast >= 500) {
-            currentTitle = "Master Wizard";
-        } else if (duelsWon >= 25 && spellsCast >= 200) {
-            currentTitle = "Expert Wizard";
-        } else if (duelsWon >= 10 && spellsCast >= 100) {
-            currentTitle = "Skilled Wizard";
-        } else if (spellsCast >= 50) {
-            currentTitle = "Journeyman Wizard";
-        } else if (spellsCast >= 10) {
-            currentTitle = "Novice Wizard";
-        } else {
-            currentTitle = "Apprentice Wizard";
+        for (Title title : TITLES) {
+            if (duelsWon >= title.duelsWon() && spellsCast >= title.spellsCast()) {
+                currentTitle = title.name();
+                return;
+            }
         }
     }
 

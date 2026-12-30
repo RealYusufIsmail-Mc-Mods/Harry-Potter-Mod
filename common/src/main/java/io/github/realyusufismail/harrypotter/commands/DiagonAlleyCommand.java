@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
  * Command to locate and teleport to naturally generated Diagon Alley mini-city.
  */
 public class DiagonAlleyCommand {
+    public static final int SEARCH_RADIUS = 100;
+
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
@@ -52,7 +54,7 @@ public class DiagonAlleyCommand {
                 net.minecraft.core.HolderSet.direct(structureHolder.get());
 
             var pair = level.getChunkSource().getGenerator().findNearestMapStructure(
-                level, structures, playerPos, 100, false
+                level, structures, playerPos, SEARCH_RADIUS, false
             );
 
             if (pair != null) {

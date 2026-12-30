@@ -34,6 +34,10 @@ import java.util.Optional;
 public class DiagonAlleyStructure extends Structure {
     public static final MapCodec<DiagonAlleyStructure> CODEC = simpleCodec(DiagonAlleyStructure::new);
 
+    public static final int MAX_HEIGHT_DIFFERENCE = 8;
+    public static final int MIN_GROUND_HEIGHT = 60;
+    public static final int MAX_GROUND_HEIGHT = 90;
+
     public DiagonAlleyStructure(StructureSettings settings) {
         super(settings);
     }
@@ -70,12 +74,12 @@ public class DiagonAlleyStructure extends Structure {
         int maxHeight = Math.max(Math.max(check1, check2), Math.max(check3, check4));
 
         // If terrain varies more than 8 blocks, it's too hilly - skip this location
-        if (maxHeight - minHeight > 8) {
+        if (maxHeight - minHeight > MAX_HEIGHT_DIFFERENCE) {
             return Optional.empty(); // Too hilly, don't generate here
         }
 
         // Only generate if we're at a reasonable ground level (not too high in mountains)
-        if (centerY < 60 || centerY > 90) {
+        if (centerY < MIN_GROUND_HEIGHT || centerY > MAX_GROUND_HEIGHT) {
             return Optional.empty(); // Too high or too low
         }
 
@@ -98,8 +102,8 @@ public class DiagonAlleyStructure extends Structure {
      * The actual structure piece that generates the Diagon Alley
      */
     public static class DiagonAlleyPiece extends StructurePiece {
-        private static final int STREET_LENGTH = 80; // Long street - 80 blocks
-        private static final int STREET_WIDTH = 50; // MUCH WIDER for proper city street with space between buildings
+        public static final int STREET_LENGTH = 80; // Long street - 80 blocks
+        public static final int STREET_WIDTH = 50; // MUCH WIDER for proper city street with space between buildings
 
         public DiagonAlleyPiece(BlockPos pos, RandomSource random) {
             super(io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces.DIAGON_ALLEY_PIECE.get(), 0, makeBoundingBox(pos));

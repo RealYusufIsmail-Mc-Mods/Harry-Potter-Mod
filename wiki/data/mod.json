@@ -1,0 +1,954 @@
+{
+  "commands": [
+    {
+      "command": "/diagonalley",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/duel <player>",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/duel accept",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/duel decline",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/duel forfeit",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/handbook",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/handbook <page>",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/karma add <player> <amount>",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/karma get",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/karma get <player>",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/karma set <player> <amount>",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/mana add <amount>",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/mana check",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/mana restore",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/mana set <amount>",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/spell clear",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/spell forget <spell>",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/spell give <player> <spell>",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/spell learn <spell>",
+      "permissionLevel": 2
+    },
+    {
+      "command": "/spell list",
+      "permissionLevel": 0
+    },
+    {
+      "command": "/wizardstats",
+      "permissionLevel": 0
+    }
+  ],
+  "diagonAlley": {
+    "commandSearchRadius": 100,
+    "maxGroundHeight": 90,
+    "maxHeightDifference": 8,
+    "minGroundHeight": 60,
+    "streetLength": 80,
+    "streetWidth": 50
+  },
+  "items": [
+    {
+      "id": "harrypottermod:apprentice_wand",
+      "maxStackSize": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "harrypottermod:basic_wand",
+      "maxStackSize": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "harrypottermod:dragon_wand",
+      "maxStackSize": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "harrypottermod:elder_wand",
+      "maxStackSize": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "harrypottermod:greater_mana_potion",
+      "maxStackSize": 16,
+      "rarity": "epic"
+    },
+    {
+      "id": "harrypottermod:mana_potion",
+      "maxStackSize": 16,
+      "rarity": "rare"
+    },
+    {
+      "id": "harrypottermod:master_wand",
+      "maxStackSize": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "harrypottermod:minor_mana_potion",
+      "maxStackSize": 16,
+      "rarity": "uncommon"
+    },
+    {
+      "id": "harrypottermod:phoenix_wand",
+      "maxStackSize": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "harrypottermod:spell_book_accio",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "accio"
+    },
+    {
+      "id": "harrypottermod:spell_book_aguamenti",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "aguamenti"
+    },
+    {
+      "id": "harrypottermod:spell_book_alohomora",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "alohomora"
+    },
+    {
+      "id": "harrypottermod:spell_book_aparecium",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "aparecium"
+    },
+    {
+      "id": "harrypottermod:spell_book_avada_kedavra",
+      "maxStackSize": 1,
+      "rarity": "epic",
+      "spell": "avada_kedavra"
+    },
+    {
+      "id": "harrypottermod:spell_book_episkey",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "episkey"
+    },
+    {
+      "id": "harrypottermod:spell_book_expelliarmus",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "expelliarmus"
+    },
+    {
+      "id": "harrypottermod:spell_book_incendio",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "incendio"
+    },
+    {
+      "id": "harrypottermod:spell_book_obliviate",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "obliviate"
+    },
+    {
+      "id": "harrypottermod:spell_book_petrificus_totalus",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "petrificus_totalus"
+    },
+    {
+      "id": "harrypottermod:spell_book_protego",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "protego"
+    },
+    {
+      "id": "harrypottermod:spell_book_reducto",
+      "maxStackSize": 1,
+      "rarity": "rare",
+      "spell": "reducto"
+    },
+    {
+      "id": "harrypottermod:spell_book_reparo",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "reparo"
+    },
+    {
+      "id": "harrypottermod:spell_book_sectumsempra",
+      "maxStackSize": 1,
+      "rarity": "rare",
+      "spell": "sectumsempra"
+    },
+    {
+      "id": "harrypottermod:spell_book_stupefy",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "stupefy"
+    },
+    {
+      "id": "harrypottermod:spell_book_wingardium_leviosa",
+      "maxStackSize": 1,
+      "rarity": "common",
+      "spell": "wingardium_leviosa"
+    },
+    {
+      "id": "harrypottermod:unicorn_wand",
+      "maxStackSize": 1,
+      "rarity": "common"
+    },
+    {
+      "id": "harrypottermod:wizards_handbook",
+      "maxStackSize": 1,
+      "rarity": "uncommon"
+    }
+  ],
+  "karma": {
+    "baseMaxHealth": 20.0,
+    "changes": [
+      {
+        "change": -25,
+        "spell": "avada_kedavra"
+      },
+      {
+        "change": -5,
+        "spell": "sectumsempra"
+      }
+    ],
+    "darkWizardAtOrBelow": -30,
+    "healthLostPerUnforgivableCurse": 1,
+    "lightWizardAtOrAbove": 30,
+    "max": 100,
+    "min": -100,
+    "minMaxHealth": 2.0
+  },
+  "mana": {
+    "max": 100,
+    "regenPerSecond": {
+      "base": 2.0,
+      "regenerationEffectBonus": 2.0,
+      "sprintingChange": -1.0,
+      "standingBonus": 1.0,
+      "wellFedBonus": 1.0
+    },
+    "wellFedAboveFoodLevel": 15
+  },
+  "potions": [
+    {
+      "id": "harrypottermod:greater_mana_potion",
+      "manaRestored": 100
+    },
+    {
+      "id": "harrypottermod:mana_potion",
+      "manaRestored": 50
+    },
+    {
+      "id": "harrypottermod:minor_mana_potion",
+      "manaRestored": 25
+    }
+  ],
+  "spells": [
+    {
+      "type": "charm",
+      "cooldownTicks": 60,
+      "id": "accio",
+      "mana": 10,
+      "usesWandPower": false,
+      "values": {
+        "PULL_RANGE": 10.0,
+        "PULL_STRENGTH": 0.5
+      }
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 40,
+      "id": "aguamenti",
+      "mana": 8,
+      "usesWandPower": false,
+      "values": {
+        "PLACE_DISTANCE": 3
+      }
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 20,
+      "id": "alohomora",
+      "mana": 5,
+      "usesWandPower": false,
+      "values": {}
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 200,
+      "id": "aparecium",
+      "mana": 15,
+      "usesWandPower": true,
+      "values": {
+        "EFFECT_DURATION_TICKS": 600
+      }
+    },
+    {
+      "type": "unforgivable",
+      "cooldownTicks": 200,
+      "id": "avada_kedavra",
+      "mana": 50,
+      "usesWandPower": false,
+      "values": {
+        "DAMAGE": 3.4028235E38,
+        "LIFETIME_TICKS": 200,
+        "PROJECTILE_INACCURACY": 0.5,
+        "PROJECTILE_SPEED": 1.5,
+        "WAND_DURABILITY_DIVISOR": 2,
+        "WAND_DURABILITY_LEFT": 1
+      }
+    },
+    {
+      "type": "healing",
+      "cooldownTicks": 120,
+      "id": "episkey",
+      "mana": 20,
+      "usesWandPower": true,
+      "values": {
+        "HEAL_AMOUNT": 8.0,
+        "REGEN_AMPLIFIER": 0,
+        "REGEN_DURATION_TICKS": 60
+      }
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 60,
+      "id": "expelliarmus",
+      "mana": 15,
+      "usesWandPower": false,
+      "values": {
+        "RANGE": 10.0
+      }
+    },
+    {
+      "type": "jinx",
+      "cooldownTicks": 60,
+      "id": "incendio",
+      "mana": 12,
+      "usesWandPower": true,
+      "values": {
+        "FIRE_DAMAGE": 4.0,
+        "FIRE_DURATION_SECONDS": 5,
+        "RANGE": 10.0
+      }
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 40,
+      "id": "lumos",
+      "mana": 5,
+      "usesWandPower": false,
+      "values": {}
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 20,
+      "id": "nox",
+      "mana": 2,
+      "usesWandPower": false,
+      "values": {}
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 120,
+      "id": "obliviate",
+      "mana": 20,
+      "usesWandPower": true,
+      "values": {
+        "BLINDNESS_AMPLIFIER": 0,
+        "BLINDNESS_DURATION_TICKS": 100,
+        "EFFECT_DURATION_TICKS": 200,
+        "MOB_INVULNERABLE_TICKS": 40,
+        "NAUSEA_AMPLIFIER": 0,
+        "RANGE": 10.0,
+        "SLOWNESS_AMPLIFIER": 2,
+        "WEAKNESS_AMPLIFIER": 2
+      }
+    },
+    {
+      "type": "jinx",
+      "cooldownTicks": 100,
+      "id": "petrificus_totalus",
+      "mana": 18,
+      "usesWandPower": true,
+      "values": {
+        "BIND_DURATION_TICKS": 160,
+        "BLINDNESS_AMPLIFIER": 0,
+        "BLINDNESS_DURATION_TICKS": 80,
+        "JUMP_BOOST_AMPLIFIER": 128,
+        "MINING_FATIGUE_AMPLIFIER": 4,
+        "RANGE": 12.0,
+        "SLOWNESS_AMPLIFIER": 255,
+        "WEAKNESS_AMPLIFIER": 4
+      }
+    },
+    {
+      "type": "defensive",
+      "cooldownTicks": 120,
+      "id": "protego",
+      "mana": 20,
+      "usesWandPower": true,
+      "values": {
+        "ABSORPTION_AMPLIFIER": 1,
+        "FIRE_RESISTANCE_AMPLIFIER": 0,
+        "RESISTANCE_AMPLIFIER": 1,
+        "SHIELD_DURATION_TICKS": 100
+      }
+    },
+    {
+      "type": "curse",
+      "cooldownTicks": 80,
+      "id": "reducto",
+      "mana": 25,
+      "usesWandPower": true,
+      "values": {
+        "DAMAGE": 8.0,
+        "RANGE": 15.0
+      }
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 80,
+      "id": "reparo",
+      "mana": 15,
+      "usesWandPower": false,
+      "values": {
+        "REPAIR_AMOUNT": 100
+      }
+    },
+    {
+      "type": "curse",
+      "cooldownTicks": 100,
+      "id": "sectumsempra",
+      "mana": 30,
+      "usesWandPower": true,
+      "values": {
+        "BLEED_DURATION_TICKS": 100,
+        "INITIAL_DAMAGE": 10.0,
+        "KARMA_PENALTY": -5,
+        "RANGE": 12.0,
+        "WITHER_AMPLIFIER": 1
+      }
+    },
+    {
+      "type": "jinx",
+      "cooldownTicks": 40,
+      "id": "stupefy",
+      "mana": 15,
+      "usesWandPower": true,
+      "values": {
+        "BLINDNESS_AMPLIFIER": 0,
+        "BLINDNESS_DURATION_TICKS": 30,
+        "DAMAGE": 6.0,
+        "RANGE": 12.0,
+        "SLOWNESS_AMPLIFIER": 3,
+        "STUN_DURATION_TICKS": 60,
+        "WEAKNESS_AMPLIFIER": 1
+      }
+    },
+    {
+      "type": "charm",
+      "cooldownTicks": 80,
+      "id": "wingardium_leviosa",
+      "mana": 12,
+      "usesWandPower": true,
+      "values": {
+        "LEVITATION_AMPLIFIER": 1,
+        "LEVITATION_DURATION_TICKS": 80,
+        "RANGE": 8.0,
+        "SLOW_FALLING_AMPLIFIER": 0,
+        "SLOW_FALLING_EXTRA_TICKS": 60
+      }
+    }
+  ],
+  "starter": {
+    "items": [
+      "harrypottermod:basic_wand",
+      "harrypottermod:wizards_handbook"
+    ],
+    "selectedSpell": "lumos",
+    "spells": [
+      "lumos",
+      "nox"
+    ]
+  },
+  "titles": [
+    {
+      "duelsWon": 0,
+      "name": "Apprentice Wizard",
+      "spellsCast": 0
+    },
+    {
+      "duelsWon": 0,
+      "name": "Novice Wizard",
+      "spellsCast": 10
+    },
+    {
+      "duelsWon": 0,
+      "name": "Journeyman Wizard",
+      "spellsCast": 50
+    },
+    {
+      "duelsWon": 10,
+      "name": "Skilled Wizard",
+      "spellsCast": 100
+    },
+    {
+      "duelsWon": 25,
+      "name": "Expert Wizard",
+      "spellsCast": 200
+    },
+    {
+      "duelsWon": 50,
+      "name": "Master Wizard",
+      "spellsCast": 500
+    },
+    {
+      "duelsWon": 100,
+      "name": "Legendary Wizard",
+      "spellsCast": 1000
+    }
+  ],
+  "trades": [
+    {
+      "costs": [
+        {
+          "count": 10,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 1,
+      "maxUses": 3,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:basic_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 16,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 1,
+      "maxUses": 3,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:basic_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 5,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 1,
+      "maxUses": 12,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:spell_book_accio"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 8,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 1,
+      "maxUses": 5,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:spell_book_accio"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 20,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 2,
+      "maxUses": 3,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:apprentice_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 32,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 2,
+      "maxUses": 3,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:apprentice_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 32,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 2,
+      "maxUses": 2,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:phoenix_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 15,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 2,
+      "maxUses": 2,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:spell_book_accio"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 8,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 2,
+      "maxUses": 8,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:spell_book_stupefy"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 40,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 3,
+      "maxUses": 2,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:dragon_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 30,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 3,
+      "maxUses": 2,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:master_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 12,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 3,
+      "maxUses": 4,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:spell_book_stupefy"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 25,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 3,
+      "maxUses": 2,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:spell_book_stupefy"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 28,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 3,
+      "maxUses": 2,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:unicorn_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 16,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 3,
+      "maxUses": 6,
+      "result": {
+        "count": 1,
+        "item": "minecraft:book"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 40,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 4,
+      "maxUses": 1,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:dragon_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 50,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 4,
+      "maxUses": 1,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:master_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 40,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 4,
+      "maxUses": 1,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:phoenix_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 40,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 4,
+      "maxUses": 1,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:unicorn_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 48,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 4,
+      "maxUses": 2,
+      "result": {
+        "count": 1,
+        "item": "minecraft:enchanted_book"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 64,
+          "item": "minecraft:emerald"
+        },
+        {
+          "count": 32,
+          "item": "minecraft:diamond"
+        }
+      ],
+      "level": 5,
+      "maxUses": 1,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:elder_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 64,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 5,
+      "maxUses": 1,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:master_wand"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 64,
+          "item": "minecraft:emerald"
+        },
+        {
+          "count": 64,
+          "item": "minecraft:netherite_ingot"
+        }
+      ],
+      "level": 5,
+      "maxUses": 1,
+      "result": {
+        "count": 1,
+        "item": "harrypottermod:spell_book_avada_kedavra"
+      }
+    },
+    {
+      "costs": [
+        {
+          "count": 64,
+          "item": "minecraft:emerald"
+        }
+      ],
+      "level": 5,
+      "maxUses": 1,
+      "result": {
+        "count": 1,
+        "item": "minecraft:enchanted_book"
+      }
+    }
+  ],
+  "wandmaker": {
+    "jobBlocks": [
+      "minecraft:enchanting_table"
+    ]
+  },
+  "wands": [
+    {
+      "core": "Vine",
+      "durability": 250,
+      "id": "harrypottermod:apprentice_wand",
+      "power": 1.5
+    },
+    {
+      "core": "Oak",
+      "durability": 100,
+      "id": "harrypottermod:basic_wand",
+      "power": 0.5
+    },
+    {
+      "core": "Dragon Heartstring",
+      "durability": 200,
+      "id": "harrypottermod:dragon_wand",
+      "power": 2.0
+    },
+    {
+      "core": "Thestral Tail Hair",
+      "durability": 1000,
+      "id": "harrypottermod:elder_wand",
+      "power": 3.0
+    },
+    {
+      "core": "Elder",
+      "durability": 500,
+      "id": "harrypottermod:master_wand",
+      "power": 2.0
+    },
+    {
+      "core": "Phoenix Feather",
+      "durability": 300,
+      "id": "harrypottermod:phoenix_wand",
+      "power": 1.5
+    },
+    {
+      "core": "Unicorn Hair",
+      "durability": 500,
+      "id": "harrypottermod:unicorn_wand",
+      "power": 1.3
+    }
+  ]
+}

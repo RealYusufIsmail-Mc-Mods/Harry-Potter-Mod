@@ -26,6 +26,11 @@ import net.minecraft.world.phys.Vec3;
 public class StupefySpell extends Spell {
     private static final float DAMAGE = 6.0f;
     private static final int STUN_DURATION_TICKS = 60; // 3 seconds
+    private static final double RANGE = 12;
+    private static final int BLINDNESS_DURATION_TICKS = STUN_DURATION_TICKS / 2;
+    private static final int SLOWNESS_AMPLIFIER = 3;
+    private static final int WEAKNESS_AMPLIFIER = 1;
+    private static final int BLINDNESS_AMPLIFIER = 0;
 
     public StupefySpell() {
         super("stupefy", 15, 40, SpellType.JINX);
@@ -42,7 +47,7 @@ public class StupefySpell extends Spell {
             return true;
         }
 
-        LivingEntity target = SpellTargets.findLiving(player, 12, 0.75);
+        LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.75);
 
         if (target == null) {
             player.displayClientMessage(
@@ -59,19 +64,19 @@ public class StupefySpell extends Spell {
         target.addEffect(new MobEffectInstance(
             MobEffects.MOVEMENT_SLOWDOWN,
             scaleTicks(STUN_DURATION_TICKS, power),
-            3, // Slowness IV
+            SLOWNESS_AMPLIFIER,
             false, true, true
         ));
         target.addEffect(new MobEffectInstance(
             MobEffects.WEAKNESS,
             scaleTicks(STUN_DURATION_TICKS, power),
-            1, // Weakness II
+            WEAKNESS_AMPLIFIER,
             false, true, true
         ));
         target.addEffect(new MobEffectInstance(
             MobEffects.BLINDNESS,
-            scaleTicks(STUN_DURATION_TICKS / 2, power), // Shorter blindness
-            0,
+            scaleTicks(BLINDNESS_DURATION_TICKS, power),
+            BLINDNESS_AMPLIFIER,
             false, true, true
         ));
 

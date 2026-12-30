@@ -6,6 +6,10 @@ import net.minecraft.world.entity.player.Player;
  * Helper class for accessing and modifying player karma.
  */
 public class KarmaHelper {
+    public static final int UNFORGIVABLE_KARMA_CHANGE = -25;
+    public static final float BASE_MAX_HEALTH = 20.0f;
+    public static final float MIN_MAX_HEALTH = 2.0f;
+
 
     /**
      * Get the player's karma capability.
@@ -49,7 +53,7 @@ public class KarmaHelper {
     public static void useUnforgivableCurse(Player player) {
         KarmaCapability karma = getKarmaCapability(player);
         karma.incrementUnforgivableCount();
-        karma.addKarma(-25); // Severe karma penalty
+        karma.addKarma(UNFORGIVABLE_KARMA_CHANGE);
 
         // Apply permanent health penalty
         applyHealthPenalty(player);
@@ -64,10 +68,10 @@ public class KarmaHelper {
 
         // Max health attribute: 20.0 = 10 hearts
         // Each penalty removes 1 HP (0.5 hearts)
-        float newMaxHealth = 20.0f - penalty;
+        float newMaxHealth = BASE_MAX_HEALTH - penalty;
 
         // Don't go below 2 HP (1 heart) - player must have at least 1 heart
-        newMaxHealth = Math.max(2.0f, newMaxHealth);
+        newMaxHealth = Math.max(MIN_MAX_HEALTH, newMaxHealth);
 
         // Set max health attribute
         player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)

@@ -29,6 +29,10 @@ import net.minecraft.world.phys.Vec3;
 public class WingardiumLeviosaSpell extends Spell {
 
     private static final int LEVITATION_DURATION_TICKS = 80; // 4 seconds
+    private static final double RANGE = 8;
+    private static final int LEVITATION_AMPLIFIER = 1;
+    private static final int SLOW_FALLING_EXTRA_TICKS = 60;
+    private static final int SLOW_FALLING_AMPLIFIER = 0;
 
     public WingardiumLeviosaSpell() {
         super("wingardium_leviosa", 12, 80, SpellType.CHARM); // 12 mana, 4 second cooldown
@@ -69,7 +73,7 @@ public class WingardiumLeviosaSpell extends Spell {
             living.addEffect(new MobEffectInstance(
                 MobEffects.LEVITATION,
                 scaleTicks(LEVITATION_DURATION_TICKS, power),
-                1, // Levitation II - moderate upward speed
+                LEVITATION_AMPLIFIER,
                 false,
                 true,
                 true
@@ -78,8 +82,8 @@ public class WingardiumLeviosaSpell extends Spell {
             // Also apply slow falling at the end to prevent fall damage
             living.addEffect(new MobEffectInstance(
                 MobEffects.SLOW_FALLING,
-                scaleTicks(LEVITATION_DURATION_TICKS, power) + 60, // Lasts a bit longer for safe landing
-                0,
+                scaleTicks(LEVITATION_DURATION_TICKS, power) + SLOW_FALLING_EXTRA_TICKS,
+                SLOW_FALLING_AMPLIFIER,
                 false,
                 true,
                 true
@@ -115,8 +119,8 @@ public class WingardiumLeviosaSpell extends Spell {
     }
 
     private Entity findTarget(Player player) {
-        LivingEntity living = SpellTargets.findLiving(player, 8, 0.85);
-        ItemEntity item = SpellTargets.find(player, ItemEntity.class, 8, 0.85);
+        LivingEntity living = SpellTargets.findLiving(player, RANGE, 0.85);
+        ItemEntity item = SpellTargets.find(player, ItemEntity.class, RANGE, 0.85);
         if (living == null || item == null) {
             return living == null ? item : living;
         }

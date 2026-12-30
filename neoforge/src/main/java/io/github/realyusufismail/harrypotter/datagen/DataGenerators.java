@@ -21,6 +21,8 @@ public class DataGenerators {
         generator.addProvider(event.includeClient(), new HarryPotterItemModelProvider(output, existingFileHelper));
         generator.addProvider(event.includeServer(), new HarryPotterRecipeProvider(output, lookupProvider));
 
+        generator.addProvider(event.includeServer(), new WikiDataProvider(output));
+
         HarryPotterMod.LOGGER.info("Data generation setup complete!");
     }
 }

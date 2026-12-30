@@ -24,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ExpelliarmusSpell extends Spell {
 
+    private static final double RANGE = 10;
+
     public ExpelliarmusSpell() {
         super("expelliarmus", 15, 60, SpellType.CHARM); // 15 mana, 3 second cooldown
     }
@@ -35,7 +37,7 @@ public class ExpelliarmusSpell extends Spell {
         }
 
         // Try to find target entity
-        LivingEntity target = SpellTargets.findLiving(player, 10, 0.7);
+        LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.7);
 
         if (target == null) {
             player.displayClientMessage(

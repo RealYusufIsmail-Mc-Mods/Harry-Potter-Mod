@@ -25,6 +25,7 @@ import net.minecraft.world.phys.HitResult;
 public class EpiskeySpell extends Spell {
     private static final float HEAL_AMOUNT = 8.0f; // 4 hearts
     private static final int REGEN_DURATION_TICKS = 60; // 3 seconds
+    private static final int REGEN_AMPLIFIER = 0;
 
     public EpiskeySpell() {
         super("episkey", 20, 120, SpellType.HEALING);
@@ -61,7 +62,7 @@ public class EpiskeySpell extends Spell {
         player.addEffect(new MobEffectInstance(
             MobEffects.REGENERATION,
             scaleTicks(REGEN_DURATION_TICKS, power),
-            0, // Regeneration I
+            REGEN_AMPLIFIER,
             false, true, true
         ));
 

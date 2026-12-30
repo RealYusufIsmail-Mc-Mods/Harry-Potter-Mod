@@ -23,6 +23,9 @@ import net.minecraft.world.phys.HitResult;
  */
 public class AvadaKedavraEntity extends ThrowableProjectile {
 
+    private static final float DAMAGE = Float.MAX_VALUE;
+    private static final int LIFETIME_TICKS = 200;
+
     public AvadaKedavraEntity(EntityType<? extends AvadaKedavraEntity> type, Level level) {
         super(type, level);
     }
@@ -63,7 +66,7 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
         }
 
         // Despawn after 10 seconds
-        if (this.tickCount > 200) {
+        if (this.tickCount > LIFETIME_TICKS) {
             this.discard();
         }
     }
@@ -84,7 +87,7 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
                     // Using hurt() with magic damage bypasses armor and resistances
                     boolean wasDefeated = Spell.isDefeated(target);
                     DamageSource source = target.damageSources().magic();
-                    target.hurt(source, Float.MAX_VALUE);
+                    target.hurt(source, DAMAGE);
 
                     // If still alive (somehow), force kill
                     if (target.isAlive()) {
