@@ -10,7 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 public class ManaCapability implements IManaCapability {
 
     // Default values
-    private static final int DEFAULT_MAX_MANA = 100;
+    public static final int DEFAULT_MAX_MANA = 100;
     private static final float DEFAULT_REGEN_RATE = 0.1f; // 0.1 mana per tick = 2 per second
 
     private int mana;

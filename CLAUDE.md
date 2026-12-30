@@ -35,6 +35,7 @@ neoforge/  entry point, event forwarding, packets, data generators, GameTest cla
 fabric/    entry points, event forwarding, packets, GameTest class
 forge/     entry point, event forwarding, packets, GameTest class
 buildSrc/  shared Gradle setup
+wiki/      player wiki sources, built by tools/wiki (see docs/wiki.md)
 ```
 
 Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:

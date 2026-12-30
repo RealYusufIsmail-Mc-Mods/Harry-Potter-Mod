@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand
 - Each spell has its own cooldown
 - Walls block spells, and Accio only pulls items you could reach
-- The handbook shows the real wand powers and mana costs
+- The handbook only describes what the mod does, and lists all 18 spells
+- Spell names are shown in full, not as ids like `petrificus_totalus`
+- Spell descriptions for Lumos, Reparo, Aparecium and Petrificus Totalus now match what the spells do
 
 ### Fixed
 - Dedicated servers no longer crash while loading the mod
@@ -35,6 +37,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/spell clear` really clears your spells
 - The wandmaker talks to every player, not only the first one to arrive
 - The mod no longer breaks the village tag or replaces the plains village houses
+- Villagers can become wandmakers: place an enchanting table near one without a job
+- Petrificus Totalus no longer launches its target into the air
+- Items lifted by Wingardium Leviosa come back down
+- Expelliarmus takes the item in the main hand and leaves a raised shield alone. The item can't be picked up for 2 seconds
+- `/diagonalley` puts you on the street instead of deep underground
 
 ## [0.0.5.1] - 02/02/2026
 

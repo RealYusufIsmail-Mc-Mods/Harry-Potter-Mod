@@ -1,8 +1,9 @@
 package io.github.realyusufismail.harrypotter.spells;
 
+import net.minecraft.network.chat.Component;
 import io.github.realyusufismail.harrypotter.spells.impl.*;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -10,7 +11,7 @@ import java.util.Optional;
  * Central registry for all spells in the mod.
  */
 public class SpellRegistry {
-    private static final Map<String, Spell> SPELLS = new HashMap<>();
+    private static final Map<String, Spell> SPELLS = new LinkedHashMap<>();
 
     // ========== Utility/Charm Spells ==========
     public static final Spell LUMOS = register(new LumosSpell());
@@ -49,6 +50,10 @@ public class SpellRegistry {
 
     public static Optional<Spell> getSpell(String name) {
         return Optional.ofNullable(SPELLS.get(name));
+    }
+
+    public static Component getDisplayName(String name) {
+        return getSpell(name).map(Spell::getDisplayName).orElseGet(() -> Component.literal(name));
     }
 
     public static Map<String, Spell> getAllSpells() {

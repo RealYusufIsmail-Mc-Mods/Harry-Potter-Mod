@@ -27,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class AguamentiSpell extends Spell {
 
+    private static final int PLACE_DISTANCE = 3;
+
     public AguamentiSpell() {
         super("aguamenti", 8, 40, SpellType.CHARM);
     }
@@ -46,9 +48,9 @@ public class AguamentiSpell extends Spell {
             // Place water in front of player if no block hit
             Vec3 lookVec = player.getLookAngle();
             targetPos = player.blockPosition().offset(
-                (int)(lookVec.x * 3),
-                (int)(lookVec.y * 3) + 1,
-                (int)(lookVec.z * 3)
+                (int)(lookVec.x * PLACE_DISTANCE),
+                (int)(lookVec.y * PLACE_DISTANCE) + 1,
+                (int)(lookVec.z * PLACE_DISTANCE)
             );
         }
 

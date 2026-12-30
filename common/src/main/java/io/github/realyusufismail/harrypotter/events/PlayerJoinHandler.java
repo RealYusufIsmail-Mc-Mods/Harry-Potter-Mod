@@ -1,5 +1,8 @@
 package io.github.realyusufismail.harrypotter.events;
 
+import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import net.minecraft.world.item.Item;
+import java.util.List;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
@@ -12,6 +15,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class PlayerJoinHandler {
+    public static final RegistryObject<Item> STARTER_WAND = HarryPotterItemsInit.BASIC_WAND;
+    public static final RegistryObject<Item> STARTER_HANDBOOK = HarryPotterItemsInit.WIZARDS_HANDBOOK;
+    public static final List<String> STARTER_SPELLS = List.of("lumos", "nox");
+    public static final String STARTER_SELECTED_SPELL = "lumos";
+
     public static void onPlayerLogin(ServerPlayer player) {
         WizardData data = WizardData.get(player);
         data.getStats().endDuel();
@@ -30,12 +38,13 @@ public class PlayerJoinHandler {
 
         data.setFirstJoinDone(true);
 
-        player.getInventory().add(new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        player.getInventory().add(new ItemStack(STARTER_WAND.get()));
 
-        SpellKnowledgeHelper.learnSpell(player, "lumos", "Lumos");
-        SpellKnowledgeHelper.learnSpell(player, "nox", "Nox");
+        for (String spell : STARTER_SPELLS) {
+            SpellKnowledgeHelper.learnSpell(player, spell);
+        }
 
-        SelectedSpellHelper.setSelectedSpell(player, "lumos");
+        SelectedSpellHelper.setSelectedSpell(player, STARTER_SELECTED_SPELL);
 
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§6§l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
@@ -44,15 +53,15 @@ public class PlayerJoinHandler {
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§7You've received:"));
         player.sendSystemMessage(Component.literal("  §e• Basic Wand"));
-        player.sendSystemMessage(Component.literal("  §e• Lumos spell (create light)"));
-        player.sendSystemMessage(Component.literal("  §e• Nox spell (remove light)"));
+        player.sendSystemMessage(Component.literal("  §e• Lumos spell (light your wand tip)"));
+        player.sendSystemMessage(Component.literal("  §e• Nox spell (turn Lumos off)"));
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§6How to use:"));
         player.sendSystemMessage(Component.literal("  §7• §eRight-Click§7 wand to cast selected spell"));
         player.sendSystemMessage(Component.literal("  §7• §eShift+Right-Click§7 to open spell selector"));
         player.sendSystemMessage(Component.literal("  §7• Select §eNox§7 to turn off Lumos"));
         player.sendSystemMessage(Component.literal(""));
-        player.sendSystemMessage(Component.literal("§7Find spell books to learn more spells!"));
+        player.sendSystemMessage(Component.literal("§7Spell books teach you more spells."));
         player.sendSystemMessage(Component.literal("§7Use §e/handbook§7 to view the guide."));
         player.sendSystemMessage(Component.literal(""));
     }
@@ -62,7 +71,7 @@ public class PlayerJoinHandler {
             return;
         }
 
-        ItemStack handbook = new ItemStack(HarryPotterItemsInit.WIZARDS_HANDBOOK.get());
+        ItemStack handbook = new ItemStack(STARTER_HANDBOOK.get());
         player.addItem(handbook);
 
         // Mark as received

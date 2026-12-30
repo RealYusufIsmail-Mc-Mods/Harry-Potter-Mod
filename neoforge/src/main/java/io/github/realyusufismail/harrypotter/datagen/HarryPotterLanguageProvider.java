@@ -63,7 +63,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
 
         // Basic Spells
         add("spell.harrypottermod.lumos", "Lumos");
-        add("spell.harrypottermod.lumos.desc", "Creates a magical light in front of you");
+        add("spell.harrypottermod.lumos.desc", "Lights your wand tip");
         add("spell.harrypottermod.nox", "Nox");
         add("spell.harrypottermod.nox.desc", "Extinguishes the light from Lumos");
         add("spell.harrypottermod.accio", "Accio");
@@ -71,11 +71,11 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("spell.harrypottermod.alohomora", "Alohomora");
         add("spell.harrypottermod.alohomora.desc", "The Unlocking Charm - Opens doors, gates, and trapdoors");
         add("spell.harrypottermod.reparo", "Reparo");
-        add("spell.harrypottermod.reparo.desc", "The Mending Charm - Repairs damaged items and blocks");
+        add("spell.harrypottermod.reparo.desc", "The Mending Charm - Repairs your held item, cracked bricks and anvils");
         add("spell.harrypottermod.aguamenti", "Aguamenti");
         add("spell.harrypottermod.aguamenti.desc", "The Water-Making Spell - Creates water and extinguishes fires");
         add("spell.harrypottermod.aparecium", "Aparecium");
-        add("spell.harrypottermod.aparecium.desc", "The Revealing Charm - Grants night vision and makes entities glow");
+        add("spell.harrypottermod.aparecium.desc", "The Revealing Charm - Grants night vision, but makes you glow");
         add("spell.harrypottermod.wingardium_leviosa", "Wingardium Leviosa");
         add("spell.harrypottermod.wingardium_leviosa.desc", "The Levitation Charm - Levitates the targeted entity or item into the air");
 
@@ -85,7 +85,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("spell.harrypottermod.expelliarmus", "Expelliarmus");
         add("spell.harrypottermod.expelliarmus.desc", "The Disarming Charm - Forces target to drop their held item and knocks them back");
         add("spell.harrypottermod.petrificus_totalus", "Petrificus Totalus");
-        add("spell.harrypottermod.petrificus_totalus.desc", "The Full Body-Bind Curse - Completely immobilizes the target");
+        add("spell.harrypottermod.petrificus_totalus.desc", "The Full Body-Bind Curse - Stops the target walking and weakens it");
         add("spell.harrypottermod.incendio", "Incendio");
         add("spell.harrypottermod.incendio.desc", "The Fire-Making Spell - Creates fire and sets entities ablaze");
         add("spell.harrypottermod.obliviate", "Obliviate");

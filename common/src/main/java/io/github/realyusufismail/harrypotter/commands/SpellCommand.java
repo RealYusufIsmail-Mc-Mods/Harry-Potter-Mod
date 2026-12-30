@@ -1,5 +1,8 @@
 package io.github.realyusufismail.harrypotter.commands;
 
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.ChatFormatting;
+import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -67,7 +70,8 @@ public class SpellCommand {
             player.sendSystemMessage(Component.literal("§7You know §e" + knownSpells.size() + "§7 spell(s):"));
             player.sendSystemMessage(Component.literal(""));
             for (String spell : knownSpells) {
-                player.sendSystemMessage(Component.literal("  §e• §b" + spell.toUpperCase()));
+                player.sendSystemMessage(Component.literal("  §e• ")
+                        .append(spellName(spell).withStyle(ChatFormatting.AQUA)));
             }
         }
 
@@ -83,10 +87,12 @@ public class SpellCommand {
             return 0;
         }
 
-        boolean learned = SpellKnowledgeHelper.learnSpell(player, spellId, spellId.toUpperCase());
+        boolean learned = SpellKnowledgeHelper.learnSpell(player, spellId);
 
         if (learned) {
-            player.sendSystemMessage(Component.literal("§aSuccessfully learned " + spellId + "!"));
+            player.sendSystemMessage(Component.literal("§aSuccessfully learned ")
+                    .append(spellName(spellId).withStyle(ChatFormatting.GREEN))
+                    .append(Component.literal("§a!")));
         }
 
         return 1;
@@ -98,7 +104,9 @@ public class SpellCommand {
         }
 
         SpellKnowledgeHelper.forgetSpell(player, spellId);
-        player.sendSystemMessage(Component.literal("§cForgotten " + spellId + "!"));
+        player.sendSystemMessage(Component.literal("§cForgotten ")
+                .append(spellName(spellId).withStyle(ChatFormatting.RED))
+                .append(Component.literal("§c!")));
 
         return 1;
     }
@@ -113,21 +121,26 @@ public class SpellCommand {
     }
 
     private static int giveSpell(CommandContext<CommandSourceStack> context, ServerPlayer target, String spellId) {
-        boolean learned = SpellKnowledgeHelper.learnSpell(target, spellId, spellId.toUpperCase());
+        boolean learned = SpellKnowledgeHelper.learnSpell(target, spellId);
 
         if (learned) {
             context.getSource().sendSuccess(
-                    () -> Component.literal("§aGave " + target.getName().getString() + " the spell: " + spellId),
+                    () -> Component.literal("§aGave " + target.getName().getString() + " the spell: ")
+                            .append(spellName(spellId).withStyle(ChatFormatting.GREEN)),
                     true
             );
         } else {
             context.getSource().sendSuccess(
-                    () -> Component.literal("§7" + target.getName().getString() + " already knows " + spellId),
+                    () -> Component.literal("§7" + target.getName().getString() + " already knows ")
+                            .append(spellName(spellId).withStyle(ChatFormatting.GRAY)),
                     true
             );
         }
 
         return 1;
     }
-}
 
+    private static MutableComponent spellName(String spellId) {
+        return SpellRegistry.getDisplayName(spellId).copy();
+    }
+}

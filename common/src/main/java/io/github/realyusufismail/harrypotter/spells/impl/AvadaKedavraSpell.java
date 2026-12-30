@@ -26,6 +26,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public class AvadaKedavraSpell extends Spell {
 
+    private static final int WAND_DURABILITY_DIVISOR = 2;
+    private static final int WAND_DURABILITY_LEFT = 1;
+    private static final float PROJECTILE_SPEED = 1.5f;
+    private static final float PROJECTILE_INACCURACY = 0.5f;
+
     public AvadaKedavraSpell() {
         super("avada_kedavra", 50, 200, SpellType.UNFORGIVABLE); // High cost, long cooldown
     }
@@ -63,10 +68,10 @@ public class AvadaKedavraSpell extends Spell {
         if (wand.isDamageableItem()) {
             int currentDamage = wand.getDamageValue();
             int maxDurability = wand.getMaxDamage();
-            int halfDurability = maxDurability / 2;
+            int halfDurability = maxDurability / WAND_DURABILITY_DIVISOR;
 
             // Damage wand by half its total durability
-            wand.setDamageValue(Math.min(maxDurability - 1, currentDamage + halfDurability));
+            wand.setDamageValue(Math.min(maxDurability - WAND_DURABILITY_LEFT, currentDamage + halfDurability));
 
             player.displayClientMessage(
                 Component.literal("§c§lThe immense dark power damages your wand severely!"),
@@ -80,7 +85,7 @@ public class AvadaKedavraSpell extends Spell {
         // Set projectile velocity based on player's look direction
         Vec3 lookVec = player.getLookAngle();
         projectile.setPos(player.getX(), player.getEyeY() - 0.1, player.getZ());
-        projectile.shoot(lookVec.x, lookVec.y, lookVec.z, 1.5f, 0.5f);
+        projectile.shoot(lookVec.x, lookVec.y, lookVec.z, PROJECTILE_SPEED, PROJECTILE_INACCURACY);
 
         level.addFreshEntity(projectile);
 

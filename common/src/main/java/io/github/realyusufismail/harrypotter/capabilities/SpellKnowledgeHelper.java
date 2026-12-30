@@ -1,6 +1,9 @@
 package io.github.realyusufismail.harrypotter.capabilities;
 
+import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -26,12 +29,15 @@ public class SpellKnowledgeHelper {
      * Teach a spell to a player
      * @return true if spell was newly learned
      */
-    public static boolean learnSpell(Player player, String spellId, String spellName) {
+    public static boolean learnSpell(Player player, String spellId) {
         SpellKnowledgeCapability knowledge = getSpellKnowledge(player);
+        MutableComponent spellName = SpellRegistry.getDisplayName(spellId).copy();
 
         // Check if already known
         if (knowledge.knowsSpell(spellId)) {
-            player.sendSystemMessage(Component.literal("§7You already know " + spellName + "!"));
+            player.sendSystemMessage(Component.literal("§7You already know ")
+                    .append(spellName.withStyle(ChatFormatting.GRAY))
+                    .append(Component.literal("§7!")));
             return false;
         }
 
@@ -41,7 +47,7 @@ public class SpellKnowledgeHelper {
         // Notify player with fancy message
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§6§l✦ NEW SPELL LEARNED ✦"));
-        player.sendSystemMessage(Component.literal("§e" + spellName));
+        player.sendSystemMessage(spellName.withStyle(ChatFormatting.YELLOW));
         player.sendSystemMessage(Component.literal("§7You can now cast this spell with your wand!"));
         player.sendSystemMessage(Component.literal(""));
         return true;

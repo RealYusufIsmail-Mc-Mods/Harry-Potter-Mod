@@ -233,6 +233,46 @@ public class NeoForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void villagerBecomesWandmaker(GameTestHelper helper) {
+        GameTestChecks.villagerBecomesWandmaker(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void petrifiedTargetIsNotGivenJumpBoost(GameTestHelper helper) {
+        GameTestChecks.petrifiedTargetIsNotGivenJumpBoost(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void levitatedItemComesDown(GameTestHelper helper) {
+        GameTestChecks.levitatedItemComesDown(helper, player(helper));
+    }
+
+    @GameTest(template = EMPTY)
+    public static void expelliarmusEmptiesTheMainHand(GameTestHelper helper) {
+        GameTestChecks.expelliarmusEmptiesTheMainHand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyCommandLandsOnTheGround(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyCommandLandsOnTheGround(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookListsEverySpell(GameTestHelper helper) {
+        GameTestChecks.handbookListsEverySpell(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellBooksShowTheSpellName(GameTestHelper helper) {
+        GameTestChecks.spellBooksShowTheSpellName(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

@@ -9,10 +9,11 @@ import net.minecraft.nbt.CompoundTag;
  */
 public class KarmaCapability implements IKarmaCapability {
 
-    private static final int MIN_KARMA = -100;
-    private static final int MAX_KARMA = 100;
-    private static final int DARK_WIZARD_THRESHOLD = -30;
-    private static final int LIGHT_WIZARD_THRESHOLD = 30;
+    public static final int MIN_KARMA = -100;
+    public static final int MAX_KARMA = 100;
+    public static final int DARK_WIZARD_THRESHOLD = -30;
+    public static final int LIGHT_WIZARD_THRESHOLD = 30;
+    public static final int HEALTH_PENALTY_PER_CURSE = 1;
 
     private int karma = 0; // Starts neutral
     private int unforgivableCount = 0; // Number of times unforgivable curses were used
@@ -45,7 +46,7 @@ public class KarmaCapability implements IKarmaCapability {
     @Override
     public int getHealthPenalty() {
         // Each unforgivable curse use = 1 HP (half heart) removed permanently
-        return unforgivableCount;
+        return unforgivableCount * HEALTH_PENALTY_PER_CURSE;
     }
 
     @Override

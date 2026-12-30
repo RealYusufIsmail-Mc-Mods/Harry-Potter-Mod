@@ -26,6 +26,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ObliviateSpell extends Spell {
     private static final int EFFECT_DURATION_TICKS = 200; // 10 seconds
+    private static final double RANGE = 10;
+    private static final int BLINDNESS_DURATION_TICKS = EFFECT_DURATION_TICKS / 2;
+    private static final int NAUSEA_AMPLIFIER = 0;
+    private static final int BLINDNESS_AMPLIFIER = 0;
+    private static final int SLOWNESS_AMPLIFIER = 2;
+    private static final int WEAKNESS_AMPLIFIER = 2;
+    private static final int MOB_INVULNERABLE_TICKS = 40;
 
     public ObliviateSpell() {
         super("obliviate", 20, 120, SpellType.CHARM);
@@ -42,7 +49,7 @@ public class ObliviateSpell extends Spell {
             return true;
         }
 
-        LivingEntity target = SpellTargets.findLiving(player, 10, 0.7);
+        LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.7);
 
         if (target == null) {
             player.displayClientMessage(
@@ -57,15 +64,15 @@ public class ObliviateSpell extends Spell {
         target.addEffect(new MobEffectInstance(
             MobEffects.CONFUSION,
             scaleTicks(EFFECT_DURATION_TICKS, power),
-            0,
+            NAUSEA_AMPLIFIER,
             false, true, true
         ));
 
         // Blindness - can't see
         target.addEffect(new MobEffectInstance(
             MobEffects.BLINDNESS,
-            scaleTicks(EFFECT_DURATION_TICKS / 2, power),
-            0,
+            scaleTicks(BLINDNESS_DURATION_TICKS, power),
+            BLINDNESS_AMPLIFIER,
             false, true, true
         ));
 
@@ -73,7 +80,7 @@ public class ObliviateSpell extends Spell {
         target.addEffect(new MobEffectInstance(
             MobEffects.MOVEMENT_SLOWDOWN,
             scaleTicks(EFFECT_DURATION_TICKS, power),
-            2,
+            SLOWNESS_AMPLIFIER,
             false, true, true
         ));
 
@@ -81,7 +88,7 @@ public class ObliviateSpell extends Spell {
         target.addEffect(new MobEffectInstance(
             MobEffects.WEAKNESS,
             scaleTicks(EFFECT_DURATION_TICKS, power),
-            2,
+            WEAKNESS_AMPLIFIER,
             false, true, true
         ));
 
@@ -90,7 +97,7 @@ public class ObliviateSpell extends Spell {
             // Reset the target's last hurt by player time
             target.setLastHurtByPlayer(null);
             // Set a long invulnerability from player attacks to make them "forget"
-            target.invulnerableTime = 40;
+            target.invulnerableTime = MOB_INVULNERABLE_TICKS;
         }
 
         level.playSound(null, target.getX(), target.getY(), target.getZ(),

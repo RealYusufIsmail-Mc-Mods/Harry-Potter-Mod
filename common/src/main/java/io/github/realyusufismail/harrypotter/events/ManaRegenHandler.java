@@ -27,14 +27,15 @@ public class ManaRegenHandler {
 
     // Tick counter for each player
     private static final Map<UUID, Integer> tickCounters = new ConcurrentHashMap<>();
-    private static final int REGEN_FREQUENCY = 5; // Run every 5 ticks (0.25 seconds)
+    public static final int REGEN_FREQUENCY = 5; // Run every 5 ticks (0.25 seconds)
 
     // Multiplied by 5 since we run every 5 ticks instead of every tick
-    private static final float BASE_REGEN_RATE = 0.5f; // Normal rate (2/second)
-    private static final float STANDING_BONUS = 0.25f; // Bonus when still
-    private static final float SPRINTING_PENALTY = -0.25f; // Penalty when sprinting
-    private static final float REGEN_POTION_BONUS = 0.5f; // Bonus from regeneration effect
-    private static final float WELL_FED_BONUS = 0.25f; // Bonus when hunger > 15
+    public static final float BASE_REGEN_RATE = 0.5f; // Normal rate (2/second)
+    public static final float STANDING_BONUS = 0.25f; // Bonus when still
+    public static final float SPRINTING_PENALTY = -0.25f; // Penalty when sprinting
+    public static final float REGEN_POTION_BONUS = 0.5f; // Bonus from regeneration effect
+    public static final float WELL_FED_BONUS = 0.25f; // Bonus when hunger > 15
+    public static final int WELL_FED_FOOD_LEVEL = 15;
 
     static void regenerate(ServerPlayer player) {
         UUID playerId = player.getUUID();
@@ -68,7 +69,7 @@ public class ManaRegenHandler {
         }
 
         // Bonus when well-fed (hunger > 15)
-        if (player.getFoodData().getFoodLevel() > 15) {
+        if (player.getFoodData().getFoodLevel() > WELL_FED_FOOD_LEVEL) {
             regenRate += WELL_FED_BONUS;
         }
 

@@ -28,7 +28,10 @@ import net.minecraft.world.phys.Vec3;
 public class SectumsempraSpell extends Spell {
     private static final float INITIAL_DAMAGE = 10.0f;
     private static final int BLEED_DURATION_TICKS = 100; // 5 seconds
-    private static final int KARMA_PENALTY = -5; // Dark magic, but not Unforgivable
+    public static final int KARMA_PENALTY = -5; // Dark magic, but not Unforgivable
+
+    private static final double RANGE = 12;
+    private static final int WITHER_AMPLIFIER = 1;
 
     public SectumsempraSpell() {
         super("sectumsempra", 30, 100, SpellType.CURSE);
@@ -45,7 +48,7 @@ public class SectumsempraSpell extends Spell {
             return true;
         }
 
-        LivingEntity target = SpellTargets.findLiving(player, 12, 0.8);
+        LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.8);
 
         if (target == null) {
             player.displayClientMessage(
@@ -62,7 +65,7 @@ public class SectumsempraSpell extends Spell {
         target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
             net.minecraft.world.effect.MobEffects.WITHER,
             scaleTicks(BLEED_DURATION_TICKS, power),
-            1,   // Wither II
+            WITHER_AMPLIFIER,
             false, true, true
         ));
         SpellAfterEffects.start(player, target, scaleTicks(BLEED_DURATION_TICKS, power));

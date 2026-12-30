@@ -27,6 +27,7 @@ neoForge {
         }
         data {
             data()
+            systemProperty 'harrypottermod.wikiData', rootProject.file('wiki/data').absolutePath
             programArguments.addAll '--mod', mod_id, '--all',
                     '--output', rootProject.file('common/src/generated/resources').absolutePath,
                     '--existing', rootProject.file('common/src/main/resources').absolutePath

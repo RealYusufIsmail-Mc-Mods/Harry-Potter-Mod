@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 public class IncendioSpell extends Spell {
     private static final int FIRE_DURATION_SECONDS = 5;
     private static final float FIRE_DAMAGE = 4.0f;
+    private static final double RANGE = 10;
 
     public IncendioSpell() {
         super("incendio", 12, 60, SpellType.JINX);
@@ -47,7 +48,7 @@ public class IncendioSpell extends Spell {
 
         // FIRST: Try to hit entities in the line of fire (cone attack)
         // This takes priority over block placement
-        LivingEntity target = SpellTargets.findLiving(player, 10, 0.8);
+        LivingEntity target = SpellTargets.findLiving(player, RANGE, 0.8);
         if (target != null) {
             target.setRemainingFireTicks(scaleTicks(FIRE_DURATION_SECONDS * 20, power));
             hurt(player, target, level.damageSources().magic(), FIRE_DAMAGE * power);

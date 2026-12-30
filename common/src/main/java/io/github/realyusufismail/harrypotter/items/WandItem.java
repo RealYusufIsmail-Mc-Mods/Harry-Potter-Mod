@@ -12,6 +12,7 @@ import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.util.ClientAccess;
 import io.github.realyusufismail.harrypotter.util.PlayerDataHelper;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -113,7 +114,9 @@ public class WandItem extends Item {
 
         // Send feedback with spell name
         player.displayClientMessage(
-            Component.literal("§e✦ §6" + spell.getName().toUpperCase() + "! §e✦"),
+            Component.literal("§e✦ ")
+                .append(spell.getDisplayName().copy().withStyle(ChatFormatting.GOLD))
+                .append(Component.literal("§e! ✦")),
             true
         );
         if (player instanceof ServerPlayer serverPlayer) {
@@ -137,7 +140,8 @@ public class WandItem extends Item {
                 SpellRegistry.getSpell(selectedSpellId).orElse(null);
 
             if (selectedSpell != null) {
-                tooltip.add(Component.literal("§aSelected: §e" + selectedSpell.getName()));
+                tooltip.add(Component.literal("§aSelected: ")
+                        .append(selectedSpell.getDisplayName().copy().withStyle(ChatFormatting.YELLOW)));
                 if (selectedSpell.usesWandPower()) {
                     tooltip.add(Component.literal("§7Damage, healing and duration at "
                             + Math.round(powerMultiplier * 100) + "%"));
