@@ -35,7 +35,7 @@ The item ids stay the same, because the mod is live on CurseForge and players ow
 - **A Python generator** in `tools/`, like Ben 10's alien generator. It writes the models and 64x64 textures with wood grain and soft shadows, and draws a preview sheet, so a design can be judged without starting the game.
 - **Edit the generator, not the images.**
 
-The other flat items get the same treatment: spell books, handbook and mana potions. `TEXTURES_NEEDED.txt` lists what is missing.
+The other flat items get the same treatment: spell books, handbook and mana potions. `tools/items` draws them, see [items.md](../items.md).
 
 ## Your own wand (second step)
 

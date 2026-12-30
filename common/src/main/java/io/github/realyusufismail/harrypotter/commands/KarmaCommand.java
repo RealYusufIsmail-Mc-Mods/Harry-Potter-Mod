@@ -3,17 +3,23 @@ package io.github.realyusufismail.harrypotter.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
 /**
  * Commands for managing player karma.
  */
 public class KarmaCommand {
+
+    private static final Style ICON_STYLE = Style.EMPTY
+            .withFont(ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "karma"));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("karma")
@@ -48,10 +54,9 @@ public class KarmaCommand {
         int karma = KarmaHelper.getKarma(player);
         int unforgivableCount = KarmaHelper.getUnforgivableCount(player);
         float maxHealth = player.getMaxHealth();
-        String alignment = getAlignment(player);
 
         player.sendSystemMessage(Component.literal("§6━━━━━━━━ Karma Status ━━━━━━━━"));
-        player.sendSystemMessage(Component.literal("§7Karma: §f" + karma + " §8(" + alignment + "§8)"));
+        player.sendSystemMessage(karmaLine(player, karma));
         player.sendSystemMessage(Component.literal("§7Unforgivable Curses Used: §c" + unforgivableCount));
         player.sendSystemMessage(Component.literal("§7Max Health: §a" + (maxHealth / 2.0f) + " ❤"));
         player.sendSystemMessage(Component.literal("§7Health Penalty: §c-" + KarmaHelper.getHealthPenalty(player) + " HP"));
@@ -64,10 +69,9 @@ public class KarmaCommand {
         int karma = KarmaHelper.getKarma(target);
         int unforgivableCount = KarmaHelper.getUnforgivableCount(target);
         float maxHealth = target.getMaxHealth();
-        String alignment = getAlignment(target);
 
         context.getSource().sendSuccess(() -> Component.literal("§6━━━━━━━━ " + target.getName().getString() + "'s Karma ━━━━━━━━"), false);
-        context.getSource().sendSuccess(() -> Component.literal("§7Karma: §f" + karma + " §8(" + alignment + "§8)"), false);
+        context.getSource().sendSuccess(() -> karmaLine(target, karma), false);
         context.getSource().sendSuccess(() -> Component.literal("§7Unforgivable Curses: §c" + unforgivableCount), false);
         context.getSource().sendSuccess(() -> Component.literal("§7Max Health: §a" + (maxHealth / 2.0f) + " ❤"), false);
 
@@ -87,6 +91,22 @@ public class KarmaCommand {
         context.getSource().sendSuccess(() ->
             Component.literal("§aAdded " + amount + " karma to " + target.getName().getString() + " (now " + newKarma + ")"), true);
         return 1;
+    }
+
+    public static Component karmaLine(Player player, int karma) {
+        return Component.empty()
+                .append(Component.literal(getIcon(player)).withStyle(ICON_STYLE))
+                .append(Component.literal(" §7Karma: §f" + karma + " §8(" + getAlignment(player) + "§8)"));
+    }
+
+    private static String getIcon(Player player) {
+        if (KarmaHelper.isDarkWizard(player)) {
+            return "\uE002";
+        } else if (KarmaHelper.isLightWizard(player)) {
+            return "\uE000";
+        } else {
+            return "\uE001";
+        }
     }
 
     private static String getAlignment(Player player) {

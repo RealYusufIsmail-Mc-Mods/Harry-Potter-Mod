@@ -27,36 +27,36 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
         handheldModItem(HarryPotterItemsInit.UNICORN_WAND.get());
         handheldModItem(HarryPotterItemsInit.ELDER_WAND.get());
 
-        // Spell Books - ALL use spell_book.png (no duplication needed!)
+        // Spell Books
         // Utility/Charm Spells
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_ALOHOMORA.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_REPARO.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_AGUAMENTI.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_APARECIUM.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_WINGARDIUM_LEVIOSA.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_LUMOS_MAXIMA.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_LUMOS_SOLEM.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_ALOHOMORA.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_REPARO.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_AGUAMENTI.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_APARECIUM.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_WINGARDIUM_LEVIOSA.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_LUMOS_MAXIMA.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_LUMOS_SOLEM.get());
 
         // Combat Spells
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_EXPELLIARMUS.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_PETRIFICUS_TOTALUS.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_INCENDIO.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_OBLIVIATE.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_STUPEFY.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_EXPELLIARMUS.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_PETRIFICUS_TOTALUS.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_INCENDIO.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_OBLIVIATE.get());
 
         // Defensive Spells
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_PROTEGO.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_PROTEGO.get());
 
         // Healing Spells
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_EPISKEY.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_EPISKEY.get());
 
         // Dark Curses
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_REDUCTO.get());
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_SECTUMSEMPRA.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_REDUCTO.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_SECTUMSEMPRA.get());
 
         // Unforgivable Curses
-        spellBookItem(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get());
+        simpleItem(HarryPotterItemsInit.SPELL_BOOK_AVADA_KEDAVRA.get());
 
         // Mana Potions
         simpleItem(HarryPotterItemsInit.MINOR_MANA_POTION.get());
@@ -75,15 +75,4 @@ public class HarryPotterItemModelProvider extends ItemModelProvider {
         withExistingParent(name, "item/handheld")
                 .texture("layer0", ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "item/" + name));
     }
-
-    /**
-     * Creates a spell book model that uses the shared spell_book.png texture.
-     * All spell books use the same base texture - visual differences come from the foil effect.
-     */
-    private void spellBookItem(Item item) {
-        String name = BuiltInRegistries.ITEM.getKey(item).getPath();
-        withExistingParent(name, "item/generated")
-                .texture("layer0", ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "item/spell_book"));
-    }
 }
-

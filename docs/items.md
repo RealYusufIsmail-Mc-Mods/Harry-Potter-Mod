@@ -1,0 +1,35 @@
+# The flat items and the spell selector
+
+A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art and karma icons. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
+
+```bash
+python3 tools/items/generate.py
+python3 -m unittest discover -s tools/items
+```
+
+You need Python 3.9 or newer, numpy and Pillow.
+
+`item_data.py` holds the marks, colours and bottle shapes. `draw.py` turns them into pictures. Each picture has a fixed seed, so two runs give the same files.
+
+## Files it owns
+
+All under `common/src/main/resources/assets/harrypottermod/textures/`.
+
+| File | What it is |
+|---|---|
+| `item/spell_book_<id>.png` | A 32x32 book |
+| `item/<tier>_mana_potion.png`, `item/mana_potion.png`, `item/wizards_handbook.png` | 32x32 |
+| `gui/sprites/spell/<id>.png` | A 16x16 mark |
+| `gui/sprites/selector/<name>.png` and `.mcmeta` | Nine-slice parchment panel and slots |
+| `gui/karma_<good/neutral/evil>.png` | 9x9, used by the font in `assets/harrypottermod/font/karma.json` |
+
+`build/items/preview.png` shows everything at several sizes. It isn't in Git.
+
+## Rules
+
+- A mark is a plain shape, drawn two pixels wide, so it can be read at half size. No two may differ only in colour. The test measures this.
+- A book's leather is a muted form of its spell's colour. Its binding shows the kind of spell: charms have corner patches and ribbons, jinxes a strap, curses iron corners, the unforgivable curse iron bands, Protego an iron rim and Episkey cloth.
+- Selector text must keep 4.5 to 1 contrast. The test reads the colours from `SpellSelectorScreen`.
+- The selected row has a heavier frame, corner pieces and a bold name, so it doesn't rely on colour.
+
+A new spell needs a mark, an ink colour and, if it has a book, a book entry.

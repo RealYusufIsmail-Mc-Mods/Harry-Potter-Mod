@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
-## [0.0.6] - Unreleased
+## [0.1.0] - Unreleased
 
 ### Added
 - Fabric and Forge versions, next to NeoForge
@@ -14,8 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stupefy, Expelliarmus, Avada Kedavra and your other casts light up the world around them
 - Each spell's light has its own colour, strong in the dark and faint by day. With Sodium, Iris or a similar mod the light has no colour
 - Two new spells: Lumos Maxima throws a ball of light, and Lumos Solem sets the undead near you on fire
+- Each spell has its own mark, shown on its book and in the spell selector
+- `/karma get` shows an icon for good, neutral or evil
 
 ### Changed
+- New art for the spell books, mana potions and Wizard's Handbook. Each spell book now looks different, and they no longer have the enchantment glint, which hid the covers
+- The spell selector is a parchment page with a mark beside each spell
 - Wands no longer glow all the time when LambDynamicLights is installed. The mod has its own light now
 - The Elder Wand is no longer for sale. If you own one, you keep it
 - The Basic, Apprentice and Master Wands have real wand cores instead of woods
