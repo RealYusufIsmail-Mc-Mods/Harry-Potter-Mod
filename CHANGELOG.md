@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Spells and weapons can't hurt or set alight anyone who works or shops in Diagon Alley
 
 ### Changed
+- The Wizard's Handbook has tabs down the side, a list on the left and the one you pick on the right. Start here ticks off your next steps, Spells shows which you know, and Places lists every shop with what it sells and its price
+- `/handbook <page>` now opens one entry, such as a spell or a shop, and the numbers are not the old ones
 - Diagon Alley is rebuilt. It is now a long, crooked street of sixteen shops you can walk into, ten of them with rooms upstairs, with a square, a fountain, market stalls and Gringotts at the far end
 - If you have visited the street before, the new one takes its place when the world starts. Mr. Ollivander keeps his trades, and dropped items and what was in chests move to the arch. Anything else built in the old street is removed
 - Every shop has its name on a board over its window and a painted sign hanging below it, and Gringotts has its name over the door

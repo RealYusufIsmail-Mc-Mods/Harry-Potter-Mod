@@ -11,7 +11,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.2.0 is Diagon Alley. The street (#47) and the shop signs (#86) are done. Of our own witches and wizards (#87), the shopkeepers and shoppers are built and Mr. Ollivander is next, then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere. The new handbook (#101) reads `WizardAdvancement`.
+1. 0.2.0 is Diagon Alley. The street (#47) and the shop signs (#86) are done. Of our own witches and wizards (#87), the shopkeepers and shoppers are built and Mr. Ollivander is next, then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
@@ -45,6 +45,11 @@ The rest need real players, ears or a real server, so an agent can't do them (#2
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 31 December 2026: the handbook with tabs (#101)
+
+- The `handbook` package holds the content, so a server and the GameTests can load it. `HandbookScreen` and `HandbookEntryView` in `gui` draw it. Every block of text must fit three lines, and a new spell needs `handbook.harrypottermod.about.<id>`.
+- Pictures on Fabric at GUI scales 2 to 4 and 320x240. Not seen: NeoForge and Forge. Not heard: the narrator.
 
 ### 31 December 2026: advancements (#100)
 
@@ -107,6 +112,6 @@ The rest need real players, ears or a real server, so an agent can't do them (#2
 
 ### 30 December 2026: handbook, wand window, textures, lore and coloured light (#69, #70, #33, #40, #39)
 
-- `HandbookPages` builds the handbook from the running code, and `HandbookScreen` lays it out. `tools/items` draws the flat textures (`docs/items.md`).
+- The handbook was rebuilt in #101, above. `tools/items` draws the flat textures (`docs/items.md`).
 - Nobody sells the Elder Wand. The lore changes were not seen in game.
 - `client/WandTint` colours the light in its own shader pass, off with Sodium and Iris. Left as it is: water, glass and most particles aren't coloured. Not checked: other graphics cards, the Nether and the End.

@@ -17,6 +17,7 @@ import wizard
 JAVA = generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter"
 SELECTOR = JAVA / "gui/SpellSelectorScreen.java"
 BOOK = JAVA / "gui/HandbookScreen.java"
+BOOK_LAYOUT = JAVA / "handbook/HandbookLayout.java"
 ARCH = JAVA / "blocks/ArchBricksBlock.java"
 HINT = JAVA / "client/gui/WandHintOverlay.java"
 MANA_HUD = JAVA / "client/gui/ManaHudOverlay.java"
@@ -197,8 +198,10 @@ class ItemArtTest(unittest.TestCase):
                 expected = (50, 5)
             elif path == "gui/sprites/handbook/book.png":
                 expected = draw.BOOK_SIZE
+            elif path == "gui/sprites/handbook/scroll_thumb.png":
+                expected = draw.THUMB[:2]
             elif "/handbook/" in path:
-                expected = (18, 12)
+                expected = draw.TAB_SIZE
             elif "/hint/" in path:
                 expected = generate.HINT[:2]
             else:
@@ -267,11 +270,11 @@ class ItemArtTest(unittest.TestCase):
 
     def test_handbook_text_can_be_read(self):
         used = inks(BOOK)
-        self.assertEqual({"INK", "FADED_INK", "MANA_INK"}, set(used))
+        self.assertEqual({"INK", "FADED_INK", "MANA_INK", "DONE_INK"}, set(used))
         book = pixels(self.files["gui/sprites/handbook/book.png"])
-        top, height = number(BOOK, "TEXT_TOP"), number(BOOK, "TEXT_HEIGHT")
-        width = number(BOOK, "TEXT_WIDTH")
-        for left in (number(BOOK, "LEFT_TEXT"), number(BOOK, "RIGHT_TEXT")):
+        top, height = number(BOOK_LAYOUT, "TEXT_TOP"), number(BOOK_LAYOUT, "TEXT_HEIGHT")
+        width = number(BOOK_LAYOUT, "TEXT_WIDTH")
+        for left in (number(BOOK_LAYOUT, "LEFT_TEXT"), number(BOOK_LAYOUT, "RIGHT_TEXT")):
             paper = book[top:top + height, left:left + width, :3].reshape(-1, 3)
             darkest = min(paper, key=luminance)
             for name, ink in used.items():

@@ -478,6 +478,18 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void handbookBlocksFitThreeLines(GameTestHelper helper) {
+        GameTestChecks.handbookBlocksFitThreeLines(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void handbookNextStepsFollowTheAdvancements(GameTestHelper helper) {
+        GameTestChecks.handbookNextStepsFollowTheAdvancements(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void handbookDoesNotSellTheElderWand(GameTestHelper helper) {
         GameTestChecks.handbookDoesNotSellTheElderWand(helper);
         helper.succeed();

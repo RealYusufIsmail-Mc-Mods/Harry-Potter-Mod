@@ -36,6 +36,7 @@ PREVIEW = ROOT / "build/items"
 # border and size of each nine-slice sprite, as parchment() and slot() draw them
 NINE_SLICE = {"panel": (64, 64, 10), **{name: (48, 30, 6) for name in data.SLOTS}}
 HINT = (draw.HINT_SIZE, draw.HINT_SIZE, draw.HINT_BORDER)
+TABS = ("tab", "tab_chosen")
 
 
 def png(image):
@@ -94,8 +95,9 @@ def files():
         nine_slice(out, f"selector/{name}", draw.panel() if name == "panel" else draw.slot(name), size)
     nine_slice(out, "hint/panel", draw.hint_panel(), HINT)
     out["gui/sprites/handbook/book.png"] = png(draw.open_book())
-    for name in data.ARROWS:
-        out[f"gui/sprites/handbook/{name}.png"] = png(draw.arrow(name))
+    for name in TABS:
+        out[f"gui/sprites/handbook/{name}.png"] = png(draw.bookmark(name))
+    nine_slice(out, "handbook/scroll_thumb", draw.scroll_thumb(), draw.THUMB)
     for name in data.KARMA:
         out[f"gui/karma_{name}.png"] = png(draw.karma(name))
     for name in data.MANA_ROWS:

@@ -20,14 +20,14 @@ Use it together with the shared `mod-kit:mod-content` skill. Paths are under `co
 3. **Look.** Add the spell to `spells/SpellLook.java` and give it a case in `client/effect/SpellEffects.java`. A GameTest fails without a `SpellLook`. Use our own particles, never `ParticleTypes`. See `docs/items.md`.
 4. **Book.** Add `SPELL_BOOK_<NAME>` in `core/init/HarryPotterItemsInit.java` with its glow colour, then add it to `core/init/HarryPotterCreativeTabsInit.java`.
 5. **Art.** In `tools/items/item_data.py`, add a mark to `MARKS`, its colour to `INKS` and a book to `BOOKS`. Run `python3 tools/items/generate.py`, look at `build/items/preview.png`, then run its tests. See `docs/items.md`.
-6. **Data.** Add the book to `HarryPotterItemModelProvider`. In `HarryPotterLanguageProvider`, add the book's name, `spell.harrypottermod.<id>`, `.desc` and `.cast`.
+6. **Data.** Add the book to `HarryPotterItemModelProvider`. In `HarryPotterLanguageProvider`, add the book's name, `spell.harrypottermod.<id>`, `.desc` and `.cast`, and a short `handbook.harrypottermod.about.<id>` for the handbook. It must fit three lines, and a GameTest fails without it.
 7. **Make it obtainable** with a recipe, a trade or loot. 13 books were once creative only because this step was missed. `mod-audit` lists any that still are.
 8. Run `mod-gradle :neoforge:runData` and read the diff.
 9. **Test** what it does to a target, what happens with no target, and the mana it costs. Put the check in `gametest/GameTestChecks` and call it from the test class of all three loaders.
 
 ## Change a spell
 
-Mana cost and cooldown are in the constructor, and damage and range are in the spell class. If the numbers appear in the handbook (`items/WizardsHandbookItem.java`, `commands/HandbookCommand.java`) or a `.desc` line, change those too.
+Mana cost and cooldown are in the constructor, and damage and range are in the spell class. The handbook reads mana and cooldown from the spell. If a number is written in a `handbook.harrypottermod.about.<id>` or `.desc` line, change that too.
 
 ## Needs a client check
 

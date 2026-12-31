@@ -112,7 +112,7 @@ public class HarryPotterAdvancementProvider implements AdvancementProvider.Advan
     private AdvancementHolder save(WizardAdvancement advancement, AdvancementHolder parent, AdvancementType type,
                                    RegistryObject<Item> icon, Map<String, Criterion<?>> criteria) {
         boolean root = parent == null;
-        boolean secret = advancement == WizardAdvancement.KILLING_CURSE;
+        boolean secret = advancement.hidden();
         Advancement.Builder builder = Advancement.Builder.advancement()
                 .display(icon.get(), Component.translatable(advancement.titleKey()),
                         Component.translatable(advancement.descriptionKey()), root ? BACKGROUND : null, type,

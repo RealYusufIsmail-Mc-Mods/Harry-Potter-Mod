@@ -62,7 +62,6 @@ import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.Component;
-import io.github.realyusufismail.harrypotter.items.HandbookPages;
 import io.github.realyusufismail.harrypotter.util.ClientSettings;
 import io.github.realyusufismail.harrypotter.network.OpenHandbookPacket;
 import io.github.realyusufismail.harrypotter.items.WandHint;
@@ -309,6 +308,12 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.OptionalDouble;
 import io.github.realyusufismail.harrypotter.advancements.WizardAdvancement;
 import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
+import io.github.realyusufismail.harrypotter.handbook.HandbookContent;
+import io.github.realyusufismail.harrypotter.handbook.HandbookEntry;
+import io.github.realyusufismail.harrypotter.handbook.HandbookLayout;
+import io.github.realyusufismail.harrypotter.handbook.HandbookStock;
+import io.github.realyusufismail.harrypotter.handbook.HandbookTab;
+import io.github.realyusufismail.harrypotter.handbook.NextSteps;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.DisplayInfo;
@@ -316,7 +321,10 @@ import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.contents.KeybindContents;
 import java.util.EnumSet;
+import java.util.Objects;
 
 public final class GameTestChecks {
     private static final int SPAWN_RADIUS = 6;
@@ -4313,67 +4321,161 @@ public final class GameTestChecks {
     }
 
     public static void handbookCoversContent(GameTestHelper helper) {
-        List<HandbookPages.Chapter> chapters = HandbookPages.chapters();
-        helper.assertValueEqual(chapters.size() - 1, HandbookPages.lastPage(), "last handbook page");
-        List<HandbookPages.Block> blocks = handbookBlocks(chapters);
+        List<HandbookEntry> entries = HandbookContent.entries();
+        Map<String, HandbookEntry> byId = new HashMap<>();
+        entries.forEach(entry -> helper.assertTrue(byId.put(entry.id(), entry) == null, "Two entries " + entry.id()));
+        helper.assertValueEqual(entries.getFirst().id(), HandbookContent.NEXT_STEPS, "first handbook entry");
+        for (HandbookTab tab : HandbookTab.values()) {
+            helper.assertTrue(entries.stream().anyMatch(entry -> entry.tab() == tab), "Nothing under " + tab);
+        }
         for (String spell : SpellRegistry.getAllSpells().keySet()) {
-            helper.assertTrue(blocks.stream().anyMatch(block -> block instanceof HandbookPages.SpellTitle title
-                    && title.spell().equals(spell)), "The handbook has no page for " + spell);
+            helper.assertValueEqual(entries.stream().filter(entry -> spell.equals(entry.spell())).count(), 1L,
+                    "entries for " + spell);
         }
         int shownKinds = 0;
         for (Item item : BuiltInRegistries.ITEM) {
             if (item instanceof WandItem || item instanceof ManaPotionItem) {
                 shownKinds++;
-                handbookLine(helper, blocks, item);
+                helper.assertValueEqual(entries.stream()
+                        .filter(entry -> entry.title().equals(item.getDescription())).count(), 1L,
+                        "entries for " + BuiltInRegistries.ITEM.getKey(item));
             }
         }
         helper.assertTrue(shownKinds > 0, "No wands or potions are registered");
+        for (ShopName shop : WizardProgress.shops()) {
+            HandbookEntry entry = byId.get("shop/" + shop.getSerializedName());
+            helper.assertTrue(entry != null, "No entry for " + shop);
+            long goods = entry.blocks().stream().filter(block -> block instanceof HandbookEntry.Block.Goods).count();
+            if (shop == ShopName.OLLIVANDERS) {
+                helper.assertTrue(goods > 0, "Mr. Ollivander sells nothing");
+                for (HandbookEntry.Block block : entry.blocks()) {
+                    if (block instanceof HandbookEntry.Block.Goods sold) {
+                        helper.assertTrue(HandbookStock.sellLevels(sold.stack().getItem())
+                                .contains(DiagonAlleyStructure.OLLIVANDER_LEVEL),
+                                "Mr. Ollivander never sells " + sold.stack());
+                    }
+                }
+            } else {
+                helper.assertValueEqual(goods, (long) ShopTrades.of(shop).size(), "goods in " + shop);
+            }
+        }
+        helper.assertValueEqual(entries.stream().filter(entry -> entry.id().startsWith("shop/")).count(),
+                (long) WizardProgress.shops().size(), "shop entries");
+        for (HandbookEntry entry : entries) {
+            for (HandbookEntry.Block block : entry.blocks()) {
+                for (String target : handbookTargets(block)) {
+                    helper.assertTrue(byId.containsKey(target), entry.id() + " leads nowhere: " + target);
+                }
+            }
+        }
     }
 
     public static void handbookKeysAreTranslated(GameTestHelper helper) {
         JsonObject lang = readLang();
         List<Component> components = new ArrayList<>();
-        components.add(Component.translatable(HandbookPages.CONTENTS_BUTTON));
-        for (HandbookPages.Block block : handbookBlocks(HandbookPages.chapters())) {
-            switch (block) {
-                case HandbookPages.Heading heading -> components.add(heading.text());
-                case HandbookPages.Text text -> components.add(text.text());
-                case HandbookPages.ItemLine line -> {
-                    components.add(line.name());
-                    components.add(line.detail());
-                }
-                case HandbookPages.Link link -> components.add(link.text());
-                case HandbookPages.SpellTitle title -> {
-                    components.add(title.name());
-                    components.add(title.mana());
-                    components.add(title.cooldown());
-                }
-                default -> {
-                }
-            }
+        for (HandbookTab tab : HandbookTab.values()) {
+            components.add(tab.title());
+        }
+        for (HandbookEntry entry : HandbookContent.entries()) {
+            helper.assertFalse(entry.blocks().isEmpty(), entry.id() + " is empty");
+            helper.assertFalse(handbookWords(lang, entry.title()).isBlank(), entry.id() + " has no title");
+            components.add(entry.title());
+            entry.blocks().forEach(block -> components.addAll(handbookComponents(block)));
+        }
+        for (WizardAdvancement step : WizardAdvancement.values()) {
+            helper.assertTrue(lang.has(step.titleKey()) && lang.has(step.descriptionKey()), "No words for " + step);
         }
         for (String key : List.of("hud.harrypottermod.cast", "hud.harrypottermod.put_out",
                 "hud.harrypottermod.change", "hud.harrypottermod.choose", "hud.harrypottermod.no_spell",
                 "hud.harrypottermod.no_mana", "hud.harrypottermod.cost", "gui.harrypottermod.wand_window",
                 "gui.harrypottermod.wand_window.short", "gui.harrypottermod.wand_window.on",
-                "gui.harrypottermod.wand_window.off")) {
+                "gui.harrypottermod.wand_window.off", "handbook.harrypottermod.known.yes",
+                "handbook.harrypottermod.known.no", "handbook.harrypottermod.fact.known",
+                "handbook.harrypottermod.next.all_done")) {
             helper.assertTrue(lang.has(key), "Missing lang key " + key);
         }
         components.forEach(component -> assertTranslated(helper, lang, component));
     }
 
+    public static void handbookBlocksFitThreeLines(GameTestHelper helper) {
+        JsonObject lang = readLang();
+        List<String> over = new ArrayList<>();
+        int width = HandbookLayout.TEXT_WIDTH;
+        for (HandbookEntry entry : HandbookContent.entries()) {
+            measure(over, entry, handbookWords(lang, entry.title()),
+                    width - HandbookLayout.TITLE_INDENT, true, 2);
+            for (HandbookEntry.Block block : entry.blocks()) {
+                switch (block) {
+                    case HandbookEntry.Block.Text text ->
+                            measure(over, entry, handbookWords(lang, text.text()), width, false);
+                    case HandbookEntry.Block.Fact fact -> {
+                        measure(over, entry, handbookWords(lang, fact.label()), width, false);
+                        measure(over, entry, handbookWords(lang, fact.value()),
+                                width - HandbookLayout.FACT_INDENT, false);
+                    }
+                    case HandbookEntry.Block.Link link -> measure(over, entry, handbookWords(lang, link.name()),
+                            width - HandbookLayout.LINK_INDENT, false);
+                    case HandbookEntry.Block.Goods goods -> {
+                        int across = width - HandbookLayout.GOODS_INDENT;
+                        measure(over, entry, handbookWords(lang, goods.name()), across, false);
+                        measure(over, entry, handbookWords(lang, goods.price()), across, false);
+                    }
+                    case HandbookEntry.Block.Pictures pictures ->
+                            measure(over, entry, handbookWords(lang, pictures.label()), width, false);
+                    case HandbookEntry.Block.Step step -> {
+                        int across = width - HandbookLayout.STEP_INDENT;
+                        measure(over, entry, lang.get(step.advancement().titleKey()).getAsString(), across, true);
+                        measure(over, entry, lang.get(step.advancement().descriptionKey()).getAsString(), across,
+                                false);
+                    }
+                    case HandbookEntry.Block.Known known -> {
+                    }
+                    case HandbookEntry.Block.Showcase showcase -> {
+                    }
+                }
+            }
+        }
+        helper.assertTrue(over.isEmpty(), "Too long: " + String.join("; ", over));
+    }
+
+    public static void handbookNextStepsFollowTheAdvancements(GameTestHelper helper) {
+        List<WizardAdvancement> steps = HandbookContent.entries().getFirst().blocks().stream()
+                .filter(block -> block instanceof HandbookEntry.Block.Step)
+                .map(block -> ((HandbookEntry.Block.Step) block).advancement())
+                .toList();
+        helper.assertValueEqual(steps, List.of(WizardAdvancement.values()), "next steps");
+        for (WizardAdvancement step : steps) {
+            AdvancementHolder holder = helper.getLevel().getServer().getAdvancements().get(step.id());
+            helper.assertTrue(holder != null, "No advancement for " + step);
+            helper.assertValueEqual(step.hidden(), holder.value().display().orElseThrow().isHidden(),
+                    "hidden " + step);
+        }
+        Set<WizardAdvancement> none = EnumSet.noneOf(WizardAdvancement.class);
+        helper.assertValueEqual(NextSteps.next(none), WizardAdvancement.ROOT, "first step");
+        helper.assertFalse(NextSteps.shown(none).contains(WizardAdvancement.KILLING_CURSE), "A secret is shown");
+        helper.assertTrue(NextSteps.shown(EnumSet.of(WizardAdvancement.KILLING_CURSE))
+                .contains(WizardAdvancement.KILLING_CURSE), "A secret found is not shown");
+        helper.assertValueEqual(NextSteps.next(EnumSet.of(WizardAdvancement.ROOT, WizardAdvancement.LUMOS)),
+                WizardAdvancement.FIRST_SPELL, "step after a gap");
+        helper.assertTrue(NextSteps.next(EnumSet.allOf(WizardAdvancement.class)) == null, "A step is left");
+    }
+
     public static void handbookDoesNotSellTheElderWand(GameTestHelper helper) {
         Item elder = HarryPotterItemsInit.ELDER_WAND.get();
-        helper.assertTrue(HandbookPages.sellLevels(elder).isEmpty(), "A wandmaker sells the Elder Wand");
-        List<HandbookPages.Block> blocks = handbookBlocks(HandbookPages.chapters());
+        helper.assertTrue(HandbookStock.sellLevels(elder).isEmpty(), "A wandmaker sells the Elder Wand");
+        List<HandbookEntry> entries = HandbookContent.entries();
+        HandbookEntry wand = entries.stream().filter(entry -> entry.title().equals(elder.getDescription()))
+                .findFirst().orElseThrow();
         List<String> keys = new ArrayList<>();
-        collectKeys(handbookLine(helper, blocks, elder).detail(), keys);
+        wand.blocks().forEach(block -> handbookComponents(block).forEach(component -> collectKeys(component, keys)));
         helper.assertTrue(keys.contains("handbook.harrypottermod.source.creative"),
                 "The Elder Wand is not described as Creative only");
-        helper.assertTrue(keys.stream().noneMatch(key -> key.startsWith("handbook.harrypottermod.source.sold")),
+        helper.assertFalse(keys.contains("handbook.harrypottermod.source.sold"),
                 "The Elder Wand is described as sold");
-        helper.assertTrue(blocks.stream().noneMatch(block -> block instanceof HandbookPages.Icons icons
-                && icons.items().contains(elder)), "The Elder Wand is shown as a trade");
+        helper.assertTrue(entries.stream().flatMap(entry -> entry.blocks().stream())
+                .noneMatch(block -> block instanceof HandbookEntry.Block.Goods goods && goods.stack().is(elder)
+                        || block instanceof HandbookEntry.Block.Pictures pictures && pictures.pictures().stream()
+                        .anyMatch(picture -> picture.stack().is(elder))), "The Elder Wand is shown as a trade");
     }
 
     public static void handbookRecipesMatchTheRecipes(GameTestHelper helper) {
@@ -4382,22 +4484,23 @@ public final class GameTestChecks {
             Item item = entry.get();
             boolean hasRecipe = server.getRecipeManager().getRecipes().stream()
                     .anyMatch(recipe -> recipe.value().getResultItem(server.registryAccess()).is(item));
-            helper.assertValueEqual(HandbookPages.craftable(item), hasRecipe, "craftable " + entry.getId());
+            helper.assertValueEqual(HandbookStock.craftable(item), hasRecipe, "craftable " + entry.getId());
         }
     }
 
     public static void handbookCommandChecksThePage(GameTestHelper helper, ServerPlayer player) {
         var dispatcher = player.server.getCommands().getDispatcher();
         var source = player.createCommandSourceStack();
+        int last = HandbookContent.entries().size() - 1;
         try {
-            dispatcher.execute("handbook " + HandbookPages.lastPage(), source);
+            dispatcher.execute("handbook " + last, source);
         } catch (CommandSyntaxException e) {
-            throw new GameTestAssertException("The last page was refused: " + e.getMessage());
+            throw new GameTestAssertException("The last entry was refused: " + e.getMessage());
         }
-        for (int page : new int[]{HandbookPages.lastPage() + 1, -1}) {
+        for (int page : new int[]{last + 1, -1}) {
             try {
                 dispatcher.execute("handbook " + page, source);
-                throw new GameTestAssertException("Page " + page + " was accepted");
+                throw new GameTestAssertException("Entry " + page + " was accepted");
             } catch (CommandSyntaxException expected) {
             }
         }
@@ -4489,18 +4592,92 @@ public final class GameTestChecks {
                 creative);
     }
 
-    private static List<HandbookPages.Block> handbookBlocks(List<HandbookPages.Chapter> chapters) {
-        return chapters.stream().flatMap(chapter -> chapter.blocks().stream()).toList();
-    }
-
-    private static HandbookPages.ItemLine handbookLine(GameTestHelper helper, List<HandbookPages.Block> blocks,
-                                                       Item item) {
-        for (HandbookPages.Block block : blocks) {
-            if (block instanceof HandbookPages.ItemLine line && line.item() == item) {
-                return line;
+    private static List<String> handbookTargets(HandbookEntry.Block block) {
+        List<String> targets = new ArrayList<>();
+        switch (block) {
+            case HandbookEntry.Block.Fact fact -> targets.add(fact.target());
+            case HandbookEntry.Block.Link link -> targets.add(link.target());
+            case HandbookEntry.Block.Goods goods -> targets.add(goods.target());
+            case HandbookEntry.Block.Step step -> targets.add(step.target());
+            case HandbookEntry.Block.Pictures pictures ->
+                    pictures.pictures().forEach(picture -> targets.add(picture.target()));
+            default -> {
             }
         }
-        throw new GameTestAssertException("The handbook does not show " + BuiltInRegistries.ITEM.getKey(item));
+        targets.removeIf(Objects::isNull);
+        return targets;
+    }
+
+    private static List<Component> handbookComponents(HandbookEntry.Block block) {
+        return switch (block) {
+            case HandbookEntry.Block.Text text -> List.of(text.text());
+            case HandbookEntry.Block.Fact fact -> List.of(fact.label(), fact.value());
+            case HandbookEntry.Block.Link link -> List.of(link.name());
+            case HandbookEntry.Block.Goods goods -> List.of(goods.name(), goods.price());
+            case HandbookEntry.Block.Pictures pictures -> List.of(pictures.label());
+            case HandbookEntry.Block.Step step -> List.of();
+            case HandbookEntry.Block.Known known -> List.of();
+            case HandbookEntry.Block.Showcase showcase -> List.of();
+        };
+    }
+
+    private static String handbookWords(JsonObject lang, Component component) {
+        StringBuilder words = new StringBuilder();
+        if (component.getContents() instanceof TranslatableContents translatable) {
+            String key = translatable.getKey();
+            String[] parts = (lang.has(key) ? lang.get(key).getAsString()
+                    : Language.getInstance().getOrDefault(key)).split("%s", -1);
+            for (int i = 0; i < parts.length; i++) {
+                words.append(parts[i].replace("%%", "%"));
+                if (i < parts.length - 1) {
+                    Object arg = translatable.getArgs()[i];
+                    words.append(arg instanceof Component inner ? handbookWords(lang, inner) : String.valueOf(arg));
+                }
+            }
+        } else if (component.getContents() instanceof KeybindContents) {
+            words.append("Right Button");
+        } else if (component.getContents() instanceof PlainTextContents plain) {
+            words.append(plain.text());
+        }
+        component.getSiblings().forEach(sibling -> words.append(handbookWords(lang, sibling)));
+        return words.toString();
+    }
+
+    private static void measure(List<String> over, HandbookEntry entry, String words, int width, boolean bold) {
+        measure(over, entry, words, width, bold, HandbookLayout.MAX_LINES);
+    }
+
+    private static void measure(List<String> over, HandbookEntry entry, String words, int width, boolean bold,
+                                int most) {
+        int lines = 1;
+        int used = 0;
+        for (String word : words.split(" ")) {
+            int wide = word.chars().map(letter -> letterWidth(letter) + (bold ? 1 : 0)).sum();
+            int with = used == 0 ? wide : used + letterWidth(' ') + (bold ? 1 : 0) + wide;
+            if (with > width && used > 0) {
+                lines++;
+                used = wide;
+            } else {
+                used = with;
+            }
+            if (used > width) {
+                over.add(entry.id() + " has a word wider than the page: " + word);
+            }
+        }
+        if (lines > most) {
+            over.add(entry.id() + " takes " + lines + " lines: " + words);
+        }
+    }
+
+    private static int letterWidth(int letter) {
+        return switch (letter) {
+            case '!', '\'', ',', '.', ':', ';', 'i', '|' -> 2;
+            case 'l', '`' -> 3;
+            case ' ', '"', '(', ')', '*', 'I', '[', ']', 't', '{', '}' -> 4;
+            case '<', '>', 'f', 'k' -> 5;
+            case '@', '~' -> 7;
+            default -> 6;
+        };
     }
 
     private static void collectKeys(Component component, List<String> keys) {

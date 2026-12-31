@@ -67,7 +67,7 @@ In this order:
 - [x] Shop signs with names on them (#86)
 - [ ] Witches and wizards of our own (#87)
 - [x] Advancements that lead you through the mod (#100)
-- [ ] A Wizard's Handbook that is easy to find things in (#101)
+- [x] A Wizard's Handbook that is easy to find things in (#101)
 - [ ] Cleverer people, who notice you, talk and react to magic (#104)
 - [ ] Galleons, Sickles and Knuts (#88), and one trade list (#46)
 - [ ] Gringotts: the marble hall and its goblins (#89)

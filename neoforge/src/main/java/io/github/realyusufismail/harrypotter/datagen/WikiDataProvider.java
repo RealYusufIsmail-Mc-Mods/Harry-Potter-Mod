@@ -20,6 +20,7 @@ import io.github.realyusufismail.harrypotter.events.CommandRegistrationHandler;
 import io.github.realyusufismail.harrypotter.events.ManaRegenHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerTradeHandler;
+import io.github.realyusufismail.harrypotter.handbook.HandbookContent;
 import io.github.realyusufismail.harrypotter.items.ManaPotionItem;
 import io.github.realyusufismail.harrypotter.items.SpellBookItem;
 import io.github.realyusufismail.harrypotter.items.WandItem;
@@ -84,6 +85,7 @@ public class WikiDataProvider implements DataProvider {
         root.add("titles", titles());
         root.add("commands", commands());
         root.add("advancements", advancements());
+        root.addProperty("handbookEntries", HandbookContent.entries().size());
 
         String directory = Objects.requireNonNull(System.getProperty("harrypottermod.wikiData"),
                 "harrypottermod.wikiData is not set");

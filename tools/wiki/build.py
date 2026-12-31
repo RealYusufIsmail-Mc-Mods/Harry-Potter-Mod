@@ -12,7 +12,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build" / "wiki"
 MOD = "harrypottermod"
-JAVA = ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter"
 GENERATED = ROOT / "common/src/generated/resources"
 RESOURCES = ROOT / "common/src/main/resources"
 CURSEFORGE = "https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod"
@@ -57,7 +56,7 @@ COMMANDS = {
     "/duel decline": "Turns the challenge down.",
     "/duel forfeit": "Gives up. The other player wins.",
     "/handbook": "Opens the Wizard's Handbook where you left it.",
-    "/handbook <page>": "Opens the handbook at a chapter or spell, from 0 to {LAST_PAGE}. 0 is the contents.",
+    "/handbook <page>": "Opens the handbook at an entry, from 0 to {LAST_PAGE}. 0 is Next steps.",
     "/karma add <player> <amount>": "Adds to a player's karma. A minus number takes karma away.",
     "/karma get": "Shows your karma, the Unforgivable Curses you have used and your top health.",
     "/karma get <player>": "Shows the same for another player.",
@@ -194,7 +193,6 @@ class Mod:
             sys.exit(f"build.py: command text differs from mod.json: {set(COMMANDS) ^ commands}")
         self.read_versions()
         self.read_street()
-        self.read_java()
 
     def read_versions(self):
         changelog = read(ROOT / "CHANGELOG.md")
@@ -213,11 +211,6 @@ class Mod:
         names = {shop["name"] for shop in self.shops}
         if names != set(SHOPS):
             sys.exit(f"build.py: the shops differ from street.json: {names ^ set(SHOPS)}")
-
-    def read_java(self):
-        self.spell_index_page = int(require(
-            re.search(r"SPELL_INDEX_PAGE\s*=\s*(\d+)", read(JAVA / "items/HandbookPages.java")), "SPELL_INDEX_PAGE"
-        ).group(1))
 
     def name(self, item_id):
         if not item_id.startswith(MOD):
@@ -805,7 +798,7 @@ def recipes_page(mod):
 
 def commands_page(mod):
     words = {
-        "LAST_PAGE": str(mod.spell_index_page + len(mod.spells)),
+        "LAST_PAGE": str(mod.data["handbookEntries"] - 1),
         "KARMA_MIN": str(mod.data["karma"]["min"]),
         "KARMA_MAX": str(mod.data["karma"]["max"]),
     }
