@@ -1753,13 +1753,16 @@ public final class GameTestChecks {
         ServerPlayer tapper = helper.makeMockServerPlayerInLevel();
         assertEarned(helper, wandless, EnumSet.noneOf(WizardAdvancement.class), "before meeting Tom");
 
-        wandless.interactOn(tom, InteractionHand.MAIN_HAND);
-        assertEarned(helper, wandless, EnumSet.of(WizardAdvancement.TOM), "after asking Tom");
-
         helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(tom.tickCount > 0, "Tom has not started moving"))
+                .thenExecute(() -> {
+                    wandless.interactOn(tom, InteractionHand.MAIN_HAND);
+                    assertEarned(helper, wandless, EnumSet.of(WizardAdvancement.TOM), "after asking Tom");
+                })
                 .thenWaitUntil(() -> helper.assertTrue(
                         folded(level, origin, Direction.NORTH, ArchBricksBlock.Cell.CENTRE) > 0,
-                        "Tom has not opened the wall"))
+                        "Tom has not opened the wall: age " + tom.tickCount + ", removed " + tom.getRemovalReason()
+                                + ", at " + tom.position() + ", wall " + tom.yardWall()))
                 .thenExecute(() -> {
                     assertEarned(helper, wandless, EnumSet.of(WizardAdvancement.TOM, WizardAdvancement.OPEN_WALL),
                             "after Tom opened the wall");

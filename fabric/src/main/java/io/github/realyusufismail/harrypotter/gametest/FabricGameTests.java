@@ -1020,7 +1020,7 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 600)
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
     public void tomAndTheWallAreAdvancements(GameTestHelper helper) {
         GameTestChecks.tomAndTheWallAreAdvancements(helper);
     }

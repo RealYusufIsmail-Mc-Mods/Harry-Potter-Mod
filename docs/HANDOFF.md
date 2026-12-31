@@ -16,7 +16,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 Publishing a later version to CurseForge needs a new yes from the user.
 
-Waiting for the user: pasting the text in `docs/curseforge.md` into the CurseForge page, and the checks under "Needs a client check".
+Waiting for the user: the checks under "Needs a client check".
 
 ## Decisions
 
@@ -36,8 +36,6 @@ Waiting for the user: pasting the text in `docs/curseforge.md` into the CurseFor
 | 28 Dec 2026 | Don't use `realyusufismail-core` | Ben 10 is on another Minecraft version, and there is little Java to share |
 
 ## Needs a client check
-
-The advancement tab (#100) was seen in a Fabric client on a 0.1.0 world. NeoForge and Forge: see its PR.
 
 The rest need real players, ears or a real server, so an agent can't do them (#23).
 

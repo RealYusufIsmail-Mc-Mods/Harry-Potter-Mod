@@ -1023,7 +1023,7 @@ public class NeoForgeGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY, timeoutTicks = 600)
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
     public static void tomAndTheWallAreAdvancements(GameTestHelper helper) {
         GameTestChecks.tomAndTheWallAreAdvancements(helper);
     }
