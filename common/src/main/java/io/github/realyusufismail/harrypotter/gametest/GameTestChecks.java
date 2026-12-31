@@ -5405,6 +5405,16 @@ public final class GameTestChecks {
                 .collect(Collectors.toMap(packet -> packet.type().id().getPath(), PacketRegistration::toServer));
         helper.assertValueEqual(goesToTheServer, Map.of("select_spell", true, "lumos", false, "spell_effect", false,
                 "open_handbook", false), "packets and whether they go to the server");
+
+        List<CustomPacketPayload> examples = List.of(new SelectSpellPacket("protego"),
+                new LumosPacket(List.of(UUID.randomUUID())), new OpenHandbookPacket(3),
+                effect(1, "stupefy", List.of(new Vec3(1, 2, 3)), 4, 5));
+        helper.assertValueEqual(examples.stream().map(example -> example.type().id().getPath())
+                .collect(Collectors.toSet()), goesToTheServer.keySet(), "packets with an example here");
+        for (CustomPacketPayload example : examples) {
+            PacketRegistration<CustomPacketPayload> registration = packet(example.type().id());
+            resend(helper, registration.codec(), example);
+        }
     }
 
     public static void packetsReachAModdedClient(GameTestHelper helper, TestClient client) {
