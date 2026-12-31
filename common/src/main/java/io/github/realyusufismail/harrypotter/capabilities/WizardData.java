@@ -11,6 +11,7 @@ public class WizardData {
     private static final String FIRST_JOIN_TAG = "harrypottermod:first_join";
     private static final String HANDBOOK_RECEIVED_TAG = "harrypottermod:received_handbook";
     private static final String WAY_BACK_TAG = "way_back";
+    private static final String STREET_VERSION_TAG = "street_version";
     private static final String LEGACY_ATTACHMENTS_TAG = "neoforge:attachments";
     private static final String LEGACY_PERSISTENT_TAG = "NeoForgeData";
 
@@ -23,6 +24,7 @@ public class WizardData {
     private boolean firstJoinDone;
     private boolean handbookReceived;
     private WayBack wayBack;
+    private int streetVersion = 1;
 
     public static WizardData get(Player player) {
         return ((WizardDataHolder) player).harrypottermod$getWizardData();
@@ -76,6 +78,14 @@ public class WizardData {
         this.wayBack = wayBack;
     }
 
+    public int getStreetVersion() {
+        return streetVersion;
+    }
+
+    public void setStreetVersion(int streetVersion) {
+        this.streetVersion = streetVersion;
+    }
+
     public void saveToPlayerTag(CompoundTag playerTag, HolderLookup.Provider provider) {
         playerTag.put(TAG, save(provider));
     }
@@ -106,6 +116,7 @@ public class WizardData {
         tag.put("wizard_stats", stats.serializeNBT(provider));
         tag.putBoolean("first_join", firstJoinDone);
         tag.putBoolean("received_handbook", handbookReceived);
+        tag.putInt(STREET_VERSION_TAG, streetVersion);
         if (wayBack != null) {
             tag.put(WAY_BACK_TAG, wayBack.save());
         }
@@ -117,6 +128,7 @@ public class WizardData {
         firstJoinDone = tag.getBoolean("first_join");
         handbookReceived = tag.getBoolean("received_handbook");
         wayBack = tag.contains(WAY_BACK_TAG) ? WayBack.load(tag.getCompound(WAY_BACK_TAG)) : null;
+        streetVersion = tag.contains(STREET_VERSION_TAG) ? tag.getInt(STREET_VERSION_TAG) : 1;
     }
 
     private void loadLegacyNeoForge(CompoundTag playerTag, HolderLookup.Provider provider) {

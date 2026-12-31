@@ -63,23 +63,22 @@ COMMANDS = {
 }
 
 SHOPS = {
-    "OllivandersShop": ("Ollivanders", "Three floors, bookshelves, an enchanting table and Mr. Ollivander."),
-    "FlourishAndBlotts": ("Flourish and Blotts", "Bookshelves."),
-    "Apothecary": ("Apothecary", "Brewing stands and cauldrons."),
-    "MagicalMenagerie": ("Magical Menagerie", "Amethyst clusters. There are no animals yet."),
-    "QualityQuidditchSupplies": (
-        "Quality Quidditch Supplies",
-        "Barrels and a chest, with nothing in them. There are no brooms yet.",
-    ),
-    "PotagesCauldronShop": (
-        "Potage's Cauldron Shop",
-        (
-            "Cauldrons, one of them full of lava, and a brewing stand. It has an iron door, "
-            "so it does not open by hand: use Alohomora, a button or a lever."
-        ),
-    ),
-    "MadamMalkins": ("Madam Malkin's Robes for All Occasions", "Blocks of coloured wool."),
-    "EeylopsOwlEmporium": ("Eeylops Owl Emporium", "Hay bales and iron bars. There are no owls yet."),
+    "Potage's Cauldrons": "Cauldrons and copper.",
+    "Eeylops Owls": "Cages and perches. There are no owls yet.",
+    "Flourish & Blotts": "Bookshelves and ladders.",
+    "Madam Malkin's": "Robes in many colours.",
+    "Ollivanders": "Stacks of wand boxes, and Mr. Ollivander.",
+    "Quality Quidditch": "Broom racks. There are no brooms yet.",
+    "Slug & Jiggers": "Shelves of potion ingredients.",
+    "Scribbulus": "Paper, books and black candles.",
+    "Owl Post": "Pigeonholes for the post.",
+    "Apothecary": "Jars and herbs.",
+    "Gambol & Japes": "Bright blocks, cakes and jack o'lanterns.",
+    "Twilfitt's": "Robes on stands, and tall mirrors.",
+    "Fortescue's Ices": "An ice cream counter and small tables.",
+    "Wiseacre's": "Shelves of instruments.",
+    "Magical Menagerie": "Cages. There are no animals yet.",
+    "Obscurus Books": "Bookshelves.",
 }
 
 
@@ -182,6 +181,7 @@ class Mod:
         if set(COMMANDS) != commands:
             sys.exit(f"build.py: command text differs from mod.json: {set(COMMANDS) ^ commands}")
         self.read_versions()
+        self.read_street()
         self.read_java()
 
     def read_versions(self):
@@ -195,11 +195,14 @@ class Mod:
         if self.version not in dict(entries):
             self.version = self.released
 
+    def read_street(self):
+        self.street = load_json(RESOURCES / f"data/{MOD}/alley/street.json")
+        self.shops = self.street["shops"]
+        names = {shop["name"] for shop in self.shops}
+        if names != set(SHOPS):
+            sys.exit(f"build.py: the shops differ from street.json: {names ^ set(SHOPS)}")
+
     def read_java(self):
-        alley = read(JAVA / "worldgen/structures/DiagonAlleyStructure.java")
-        self.shops = re.findall(r"^\s*generate(\w+)\(area, bounds\.(min|max)X\(\)", alley, re.MULTILINE)
-        if {shop for shop, _ in self.shops} != set(SHOPS):
-            sys.exit(f"build.py: the shops differ from the code: {self.shops}")
         self.spell_index_page = int(require(
             re.search(r"SPELL_INDEX_PAGE\s*=\s*(\d+)", read(JAVA / "items/HandbookPages.java")), "SPELL_INDEX_PAGE"
         ).group(1))
@@ -601,9 +604,16 @@ def pub_page():
 
 
 def diagon_page(mod):
-    alley = mod.data["diagonAlley"]
+    low, high = mod.street["bounds"]["min"], mod.street["bounds"]["max"]
+    middle = mod.street["arch"]["cell"][0]
     shops = [
-        [SHOPS[shop][0], "West" if side == "min" else "East", SHOPS[shop][1]] for shop, side in mod.shops
+        [
+            esc(shop["name"]),
+            "West" if shop["door"][0] < middle else "East",
+            "Yes" if shop["upstairs"] else "No",
+            esc(SHOPS[shop["name"]]),
+        ]
+        for shop in mod.shops
     ]
     trades = []
     for level, level_name in LEVELS.items():
@@ -625,18 +635,20 @@ def diagon_page(mod):
         trades.append(table(["Sells", "Price", "Times before restock"], rows, f"Level {level}: {level_name}", "trades"))
     job = " or ".join(title_case_id(b).lower() for b in mod.data["wandmaker"]["jobBlocks"])
     return f"""<h1>Diagon Alley</h1>
-<p>A street of {len(mod.shops)} shops, about {alley['streetLength']} blocks long and {alley['streetWidth']} wide.</p>
+<p>A crooked street of {len(mod.shops)} shops, about {high[2] - low[2] + 1} blocks long and {high[0] - low[0] + 1} wide. Halfway along it opens into a square with a fountain and market stalls. Gringotts, the white bank, stands at the far end.</p>
 <h2 id="find">Finding it</h2>
 <p>There is one Diagon Alley in each world, and it is hidden. Everyone on a server meets in the same street.</p>
 <p>The way in is behind <a href="leaky-cauldron.html#yard">the Leaky Cauldron</a>. Every pub leads to the same street. <code>/diagonalley</code> also takes you there, and it works in old worlds too.</p>
 <p>In older versions the street was built out in the world. If you already have one, it stays, but new ones no longer appear.</p>
+<p>If you visited the hidden street before 0.2.0, the new one takes its place when the world starts. Mr. Ollivander keeps his trades. Dropped items and what was in chests move to the arch. Anything else built there is removed.</p>
 <h2 id="back">Going back</h2>
-<p>Walk through the arch at the end of the street. You come out where you came in. That is the yard of the pub, or the place where you typed the command.</p>
+<p>Walk back through the arch you arrived by. You come out where you came in. That is the yard of the pub, or the place where you typed the command.</p>
 <h2 id="rules">What you can do there</h2>
 <p>Magic protects the street. You cannot break or place blocks, and monsters do not appear. Mr. Ollivander cannot be hurt. Server operators in Creative mode can still build.</p>
 <h2 id="shops">The shops</h2>
-<p>Only Ollivanders has someone who trades. The other shops are there to look at.</p>
-{table(["Shop", "Side", "Inside"], shops, "Shops on the street")}
+<p>Only Ollivanders has someone who trades. The other shops are there to look at. The name boards over the shops are still blank.</p>
+<p>Gringotts' doors are shut, and the way to Knockturn Alley off the square is boarded up.</p>
+{table(["Shop", "Side", "Upstairs", "Inside"], shops, "Shops on the street, from the arch")}
 <h2 id="ollivander">Mr. Ollivander</h2>
 <p>He is a level 5 wandmaker, so he only has master trades: two of the ones in the level 5 table, picked at random.</p>
 <h2 id="wandmaker">Make your own wandmaker</h2>

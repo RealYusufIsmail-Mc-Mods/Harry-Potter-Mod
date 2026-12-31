@@ -26,7 +26,6 @@ import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.AvadaKedavraSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosMaximaSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.SectumsempraSpell;
-import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.commands.CommandSource;
@@ -80,7 +79,6 @@ public class WikiDataProvider implements DataProvider {
         root.add("karma", karma());
         root.add("titles", titles());
         root.add("commands", commands());
-        root.add("diagonAlley", diagonAlley());
 
         String directory = Objects.requireNonNull(System.getProperty("harrypottermod.wikiData"),
                 "harrypottermod.wikiData is not set");
@@ -355,12 +353,5 @@ public class WikiDataProvider implements DataProvider {
             }
         }
         throw new IllegalStateException("Command node " + node.getName() + " needs more than permission level 2");
-    }
-
-    private static JsonObject diagonAlley() {
-        JsonObject json = new JsonObject();
-        json.addProperty("streetLength", DiagonAlleyStructure.DiagonAlleyPiece.STREET_LENGTH);
-        json.addProperty("streetWidth", DiagonAlleyStructure.DiagonAlleyPiece.STREET_WIDTH);
-        return json;
     }
 }

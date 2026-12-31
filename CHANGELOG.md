@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [0.2.0] - Unreleased
+
+### Changed
+- Diagon Alley is rebuilt. It is now a long, crooked street of sixteen shops you can walk into, ten of them with rooms upstairs, with a square, a fountain, market stalls and Gringotts at the far end
+- If you have visited the street before, the new one takes its place when the world starts. Mr. Ollivander keeps his trades, and dropped items and what was in chests move to the arch. Anything else built in the old street is removed
+- The shop name boards are blank for now, and Gringotts and Knockturn Alley are still closed
+
 ## [0.1.0] - 31/12/2026
 
 ### Added
