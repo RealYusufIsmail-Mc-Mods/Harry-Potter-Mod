@@ -62,15 +62,18 @@ public final class WandHintOverlay {
         if (player == null) {
             return;
         }
+        WandHint.of(state(mc, player, isShown())).ifPresent(hint -> draw(graphics, mc.font, hint));
+    }
+
+    static WandHint.State state(Minecraft mc, Player player, boolean enabled) {
         String selected = SelectedSpellHelper.getSelectedSpell(player);
         boolean holdsWand = player.getMainHandItem().getItem() instanceof WandItem
                 || player.getOffhandItem().getItem() instanceof WandItem;
-        WandHint.of(new WandHint.State(isShown(), holdsWand, mc.options.hideGui,
-                        mc.getDebugOverlay().showDebugScreen(), player.isSpectator(),
-                        mc.screen != null && !(mc.screen instanceof ChatScreen), selected,
-                        SpellKnowledgeHelper.knowsSpell(player, selected),
-                        LitPlayers.get().contains(player.getUUID()), ManaHelper.getMana(player), player.isCreative()))
-                .ifPresent(hint -> draw(graphics, mc.font, hint));
+        return new WandHint.State(enabled, holdsWand, mc.options.hideGui,
+                mc.getDebugOverlay().showDebugScreen(), player.isSpectator(),
+                mc.screen != null && !(mc.screen instanceof ChatScreen), selected,
+                SpellKnowledgeHelper.knowsSpell(player, selected),
+                LitPlayers.get().contains(player.getUUID()), ManaHelper.getMana(player), player.isCreative());
     }
 
     private static void draw(GuiGraphics graphics, Font font, WandHint hint) {

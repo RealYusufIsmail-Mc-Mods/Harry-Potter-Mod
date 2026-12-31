@@ -18,6 +18,8 @@ SELECTOR = JAVA / "gui/SpellSelectorScreen.java"
 BOOK = JAVA / "gui/HandbookScreen.java"
 ARCH = JAVA / "blocks/ArchBricksBlock.java"
 HINT = JAVA / "client/gui/WandHintOverlay.java"
+MANA_HUD = JAVA / "client/gui/ManaHudOverlay.java"
+MANA_BAR = JAVA / "capabilities/ManaBar.java"
 # share of a mark's ink that the closest other mark doesn't have. The closest pair measured 0.35
 MARK_DIFFERENCE = 0.3
 # share of pixels that are clearly another colour or brightness. The closest pair of books measured over 0.2
@@ -136,6 +138,10 @@ class ItemArtTest(unittest.TestCase):
                 expected = (arch.SIZE, arch.SIZE * arch.HAZE_FRAMES)
             elif "/karma_" in path:
                 expected = (9, 9)
+            elif path == "gui/mana_bar.png":
+                expected = (61, 9)
+            elif "/mana_" in path:
+                expected = (50, 5)
             elif path == "gui/sprites/handbook/book.png":
                 expected = draw.BOOK_SIZE
             elif "/handbook/" in path:
@@ -217,6 +223,17 @@ class ItemArtTest(unittest.TestCase):
             darkest = min(paper, key=luminance)
             for name, ink in used.items():
                 self.assertGreaterEqual(contrast(ink, darkest), 4.5, f"{name} on the page at {left}")
+
+    def test_mana_fits_inside_its_bar(self):
+        bar = pixels(self.files["gui/mana_bar.png"])
+        self.assertEqual(bar.shape[:2], (number(MANA_HUD, "BAR_HEIGHT"), number(MANA_HUD, "BAR_WIDTH")))
+        x, y = number(MANA_HUD, "FILL_X"), number(MANA_HUD, "FILL_Y")
+        width, height = number(MANA_BAR, "WIDTH"), number(MANA_HUD, "FILL_HEIGHT")
+        inside = bar[y:y + height, x + 1:x + width, :3]
+        for row, ink in zip(inside, data.MANA_ROWS["bar"]):
+            self.assertTrue((row == ink).all())
+        for name in ("fill", "cost"):
+            self.assertEqual(pixels(self.files[f"gui/mana_{name}.png"]).shape[:2], (height, width))
 
     def test_wand_window_text_can_be_read(self):
         used = inks(HINT)

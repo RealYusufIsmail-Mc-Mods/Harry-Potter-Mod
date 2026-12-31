@@ -4,9 +4,9 @@ One row for each version. A new idea goes into a later version, not the one in p
 
 | Version | Status | Name | Scope |
 |---|---|---|---|
-| 0.0.5.1 | Current (2 February 2026) | Spells | 18 spells, spell books, mana, karma, duels, wizard stats, Mr. Ollivander, Diagon Alley |
+| 0.0.5.1 | Released (2 February 2026) | Spells | 18 spells, spell books, mana, karma, duels, wizard stats, Mr. Ollivander, Diagon Alley |
 | 0.0.6 | Skipped | Make it work | Finished, and released as part of 0.1.0. |
-| 0.1.0 | In progress | Wands and light | Fabric, NeoForge and Forge from one codebase, with many fixes. New 3D wands and textures, our own light and spell effects, and a hidden Diagon Alley behind the Leaky Cauldron. Listed below. |
+| 0.1.0 | Current (31 December 2026) | Wands and light | Fabric, NeoForge and Forge from one codebase, with many fixes. New 3D wands and textures, our own light and spell effects, and a hidden Diagon Alley behind the Leaky Cauldron. Listed below. |
 | 0.2.0 | Planned | Learn the magic | A survival path to every spell, and a wand that chooses you, listed below. |
 | 0.3.0 | Planned | To be chosen | One of: houses, creatures, potion brewing, Floo Powder, Hogsmeade |
 
@@ -54,8 +54,9 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 - [x] The Leaky Cauldron in villages (#66)
 - [x] The brick wall that opens onto one hidden Diagon Alley (#67)
 - [x] The repo is public (#27)
-- [ ] Before release: client check (#23), and the CurseForge page text (#24)
-- [ ] Release (#41)
+- [x] A neat mana bar (#81, #82)
+- [x] Before release: client check (#23), and the CurseForge page text (#24)
+- [x] Release (#41)
 
 ## 0.2.0: learn the magic
 

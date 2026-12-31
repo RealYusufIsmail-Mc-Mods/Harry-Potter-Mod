@@ -473,6 +473,12 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void manaBarKeepsItsSizeAndPlace(GameTestHelper helper) {
+        GameTestChecks.manaBarKeepsItsSizeAndPlace(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void wandHintShowsTheRightRows(GameTestHelper helper) {
         GameTestChecks.wandHintShowsTheRightRows(helper);
         helper.succeed();

@@ -467,6 +467,12 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void manaBarKeepsItsSizeAndPlace(GameTestHelper helper) {
+        GameTestChecks.manaBarKeepsItsSizeAndPlace(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void wandHintShowsTheRightRows(GameTestHelper helper) {
         GameTestChecks.wandHintShowsTheRightRows(helper);
         helper.succeed();

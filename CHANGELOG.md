@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
-## [0.1.0] - Unreleased
+## [0.1.0] - 31/12/2026
 
 ### Added
 - Fabric and Forge versions, next to NeoForge
@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The shops in Diagon Alley are named after shops from the books
 - Wandmakers wear a long green coat and carry a tape measure. Before, they were bright pink because their clothes were missing
 - Mr. Ollivander stays in his shop
+- A new mana bar: one slim bar above your food with the number beside it. The pale part is what your spell will cost, and the number turns red when you can't afford it
 - Diagon Alley no longer appears out in the plains. A street you already have stays where it is
 - `/diagonalley` takes you to the hidden street, in old worlds too. The arch there takes you back to where you were
 - Your selected spell and starter kit now survive death

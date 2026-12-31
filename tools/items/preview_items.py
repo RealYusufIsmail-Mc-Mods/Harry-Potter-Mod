@@ -117,9 +117,17 @@ def sheets(written, folder):
     items(written).save(folder / "items.png")
     marks(written).save(folder / "marks.png")
     selector(written).save(folder / "selector.png")
-    karma = Image.new("RGBA", (3 * 100, 100), DARK)
+    karma = Image.new("RGBA", (6 * 100, 100), DARK)
     for i, name in enumerate(data.KARMA):
         karma.alpha_composite(scaled(picture(written, f"gui/karma_{name}.png"), 72), (i * 100 + 14, 14))
+    for name, x, y in (("bar", 0, 0), ("fill", 8, 2), ("cost", 8, 2)):
+        image = picture(written, f"gui/mana_{name}.png")
+        if name == "fill":
+            image = image.crop((0, 0, 30, 5))
+        elif name == "cost":
+            image, x = image.crop((30, 0, 38, 5)), x + 30
+        karma.alpha_composite(image.resize((image.width * 4, image.height * 4), Image.NEAREST),
+                              (314 + x * 4, 32 + y * 4))
     karma.save(folder / "karma.png")
     everything = Image.new("RGBA", (2100, 2800), (90, 90, 96, 255))
     y = 0
