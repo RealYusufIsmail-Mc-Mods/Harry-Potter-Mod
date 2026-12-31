@@ -41,6 +41,18 @@ The generator also owns `textures/particle/<name>_<frame>.png` and `assets/harry
 
 A new spell needs a mark, an ink colour and, if it has a book, a book entry.
 
+## The arch bricks
+
+`arch.py` writes what the brick wall behind the Leaky Cauldron looks like while it opens:
+
+| File, under `common/src/main/resources/assets/harrypottermod/` | What it is |
+|---|---|
+| `textures/block/arch_haze.png` and `.mcmeta` | The warm haze behind an open cell, 8 frames of 16x16 that tile |
+| `models/block/arch_bricks/<shape>_<folded>.json` | What is left of a brick at folding stage 1 to 3, with the haze behind it |
+| `blockstates/arch_bricks.json` | A model for every state. Closed cells and the right brick use `minecraft:block/bricks` |
+
+The models face north and the block state file turns them. A cell's name says which way its brick folds: the sides to their own side, the middle column up, the top corners into the corner. The names must match `ArchBricksBlock.Cell`.
+
 ## Particles
 
 - The shapes are text drawings in `PARTICLES` in `item_data.py`. `draw.py` draws `glow` and `burst` itself.

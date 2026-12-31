@@ -118,7 +118,8 @@ class PubTest(unittest.TestCase):
 
     def test_every_block_state_is_complete_and_valid(self):
         for entry in self.data["palette"]:
-            name = entry["Name"].removeprefix("minecraft:")
+            namespace, name = entry["Name"].split(":")
+            self.assertEqual(namespace, "harrypottermod" if name in blocks.MOD_BLOCKS else "minecraft", name)
             allowed = blocks.TABLE[name]["properties"]
             properties = entry.get("Properties", {})
             self.assertEqual(set(properties), set(allowed), name)
@@ -164,7 +165,7 @@ class PubTest(unittest.TestCase):
         self.assertGreaterEqual(len(xs), 5)
         self.assertGreaterEqual(len(ys), 4)
         for pos in pub.YARD_WALL:
-            self.assertEqual(self.name(pos), "bricks", pos)
+            self.assertEqual(self.name(pos), "arch_bricks" if pos in (*pub.ARCH, pub.KEY) else "bricks", pos)
         floor = ys[0] - 1
         for x in xs[1:-1]:
             self.assertIn(self.name((x, floor, pub.YARD_WALL_Z - 1)), blocks.FULL)
@@ -172,6 +173,26 @@ class PubTest(unittest.TestCase):
                 self.assertEqual(self.name((x, y, pub.YARD_WALL_Z - 1)) in ("air", "composter"), True, (x, y))
         self.assertEqual([pos for pos in self.grid if pos[2] > pub.YARD_WALL_Z], [])
         self.assertIn(pub.YARD_WALL_CENTRE, pub.YARD_WALL)
+
+    def test_the_arch_and_the_right_brick(self):
+        placed = {pos: block for pos, block in self.grid.items() if block.name == "arch_bricks"}
+        self.assertEqual(set(placed), {*pub.ARCH, pub.KEY})
+        self.assertEqual(len(placed), 10)
+        self.assertEqual({(block.get("facing"), block.get("folded")) for block in placed.values()}, {("north", "0")})
+        self.assertEqual({x for x, _, _ in pub.ARCH}, {5, 6, 7})
+        self.assertEqual({y for _, y, _ in pub.ARCH}, {2, 3, 4})
+        self.assertEqual(sorted(block.get("cell") for block in placed.values()),
+                         sorted(cell for cell in blocks.ARCH_CELLS if cell != "key_left"))
+        x, y, z = pub.BIN
+        self.assertEqual(self.name(pub.BIN), "composter")
+        self.assertEqual(pub.KEY, (x + 2, y + 3, z + 1), "three up and two across from the bin")
+        self.assertEqual(placed[pub.KEY].get("cell"), "key_right")
+        for (x, y, _), cell in pub.ARCH.items():
+            if cell != "centre":
+                row, side = cell.split("_")
+                self.assertEqual({5: "right", 6: "middle", 7: "left"}[x], side, cell)
+                self.assertEqual({2: "bottom", 3: "middle", 4: "top"}[y], row, cell)
+        self.assertEqual(tuple(k - t for k, t in zip(pub.KEY, pub.TOM)), (1, 3, 10), "Tom.KEY_FROM_BAR")
 
     def test_no_place_inside_is_dark(self):
         light = blocks.light_map(self.placed, pub.SIZE)

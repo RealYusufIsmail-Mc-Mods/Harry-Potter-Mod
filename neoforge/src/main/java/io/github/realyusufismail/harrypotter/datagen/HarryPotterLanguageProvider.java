@@ -127,13 +127,16 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("dialogue.harrypottermod.tom.says", "%s: \"%s\"");
         add("dialogue.harrypottermod.tom.welcome", "Come in, come in. Mind the step, it has had more falls than I have.");
         add("dialogue.harrypottermod.tom.welcome_back", "Back again? Good. The soup is still hot, more or less.");
-        add("dialogue.harrypottermod.tom.wall", "That brick wall out in the yard hides something. When the time is right, I can show you.");
+        add("dialogue.harrypottermod.tom.wall", "Diagon Alley is behind my yard wall. Find the bin, count three bricks up and two across, and tap that one with your wand.");
+        add("dialogue.harrypottermod.tom.open", "No wand yet? Then come out to the yard. I'll open the wall for you.");
+        add("dialogue.harrypottermod.tom.broken", "Someone has broken my yard wall. I'm afraid it won't open any more.");
         add("dialogue.harrypottermod.tom.no_wand", "No wand? Two sticks under an ender pearl make a simple one. A wandmaker sells them too.");
         add("dialogue.harrypottermod.tom.no_spells", "A wand wants more than a light on its tip. Find a spell book. A wandmaker sells a few.");
         add("dialogue.harrypottermod.tom.spells", "You know a trick or two. Sneak and use your wand to pick the right one before you need it.");
 
         // Structures
         add("structure.harrypottermod.diagon_alley", "Diagon Alley");
+        add("block.harrypottermod.arch_bricks", "Bricks");
 
         add("biome.harrypottermod.diagon_alley", "Diagon Alley");
         add("command.harrypottermod.diagonalley.welcome", "Welcome to Diagon Alley!");

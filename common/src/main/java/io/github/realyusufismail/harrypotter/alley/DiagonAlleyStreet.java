@@ -1,5 +1,7 @@
 package io.github.realyusufismail.harrypotter.alley;
 
+import io.github.realyusufismail.harrypotter.blocks.ArchBricksBlock;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure.DiagonAlleyPiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +14,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+
+import java.util.Arrays;
 
 final class DiagonAlleyStreet {
     private static final int WALL_HEIGHT = 6;
@@ -62,7 +66,12 @@ final class DiagonAlleyStreet {
         int half = DiagonAlley.ARCH_WIDTH / 2;
         BlockPos.betweenClosed(arch.offset(-half - 1, -1, -1), arch.offset(half + 1, DiagonAlley.ARCH_HEIGHT, -1))
                 .forEach(pos -> level.setBlock(pos, Blocks.BRICKS.defaultBlockState(), FLAGS));
-        BlockPos.betweenClosed(arch.offset(-half, 0, 0), arch.offset(half, DiagonAlley.ARCH_HEIGHT - 1, 0))
-                .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS));
+        ArchBricksBlock bricks = HarryPotterBlocksInit.ARCH_BRICKS.get();
+        Arrays.stream(ArchBricksBlock.Cell.values()).filter(cell -> !cell.isKey())
+                .forEach(cell -> level.setBlock(ArchBricksBlock.cellPos(arch, DiagonAlley.ARCH_FACING, cell),
+                        bricks.defaultBlockState()
+                                .setValue(ArchBricksBlock.FACING, DiagonAlley.ARCH_FACING)
+                                .setValue(ArchBricksBlock.CELL, cell)
+                                .setValue(ArchBricksBlock.FOLDED, ArchBricksBlock.OPEN), FLAGS));
     }
 }

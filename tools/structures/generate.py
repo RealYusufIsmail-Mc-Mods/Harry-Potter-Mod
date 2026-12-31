@@ -37,11 +37,12 @@ def states(report):
                                     "default": default.get("properties", {})}
     blocks.TABLE.clear()
     blocks.TABLE.update(full)
+    blocks.TABLE.update(blocks.MOD_BLOCKS)
     plan = pub.build()
     used = {state.name for state in plan.blocks.values()}
     used |= {data["final_state"].split("[")[0].split(":")[1] for data in plan.block_nbt.values()
              if "final_state" in data}
-    return {name: full[name] for name in sorted(used)}
+    return {name: full[name] for name in sorted(used - set(blocks.MOD_BLOCKS))}
 
 
 def main():

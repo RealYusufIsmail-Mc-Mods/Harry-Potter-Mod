@@ -1,5 +1,14 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import io.github.realyusufismail.harrypotter.blocks.ArchBricksBlock;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.storage.ChunkSerializer;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -270,6 +279,9 @@ public final class GameTestChecks {
     private static final int SPAWN_RADIUS = 6;
     private static final int VILLAGES = 100;
     private static final int ALLEY_RADIUS = 4;
+    private static final BlockPos ARCH_AT = new BlockPos(4, 2, 5);
+    private static final ResourceLocation PUB_TEMPLATE =
+            ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "village/leaky_cauldron");
 
     private GameTestChecks() {
     }
@@ -290,6 +302,7 @@ public final class GameTestChecks {
 
     public static void registeredContent(GameTestHelper helper) {
         assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 29);
+        assertRegistered(helper, BuiltInRegistries.BLOCK, HarryPotterBlocksInit.BLOCKS, 1);
         assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 3);
         assertRegistered(helper, BuiltInRegistries.SOUND_EVENT, HarryPotterSounds.SOUND_EVENTS, 13);
         assertRegistered(helper, BuiltInRegistries.CREATIVE_MODE_TAB, HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS, 1);
@@ -559,6 +572,8 @@ public final class GameTestChecks {
         Set<BlockPos> bricks = new HashSet<>();
         template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.BRICKS)
                 .forEach(info -> bricks.add(info.pos()));
+        template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), arch())
+                .forEach(info -> bricks.add(info.pos()));
         BlockPos.betweenClosed(1, 2, 16, 11, 5, 16).forEach(pos ->
                 helper.assertTrue(bricks.contains(pos), "The yard wall has no brick at " + pos.toShortString()));
 
@@ -577,6 +592,7 @@ public final class GameTestChecks {
             helper.assertTrue(tom.position().distanceTo(expected) < 0.01, "Tom is at " + tom.position());
             helper.assertTrue(GlobalPos.of(level.dimension(), tom.blockPosition()).equals(tom.getHome()),
                     "Tom's home is " + tom.getHome());
+            helper.assertTrue(tom.yardWall() != null, "Tom cannot find his yard wall");
 
             CompoundTag saved = new CompoundTag();
             tom.save(saved);
@@ -588,6 +604,381 @@ public final class GameTestChecks {
             BlockPos.betweenClosedStream(placed).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(),
                     Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         }
+    }
+
+    public static void archOpensFromTheRightBrickAndClosesAgain(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        ServerPlayer player = traveller(helper);
+        WizardData data = aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "stupefy");
+        int mana = data.getMana().getMana();
+
+        helper.assertTrue(click(player, level, key, Direction.NORTH).consumesAction(),
+                "The click goes on to cast a spell");
+        helper.assertValueEqual(data.getMana().getMana(), mana, "mana after tapping the wall");
+
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> helper.assertTrue(
+                        folded(level, origin, Direction.NORTH, ArchBricksBlock.Cell.TOP_RIGHT)
+                                > folded(level, origin, Direction.NORTH, ArchBricksBlock.Cell.BOTTOM_LEFT),
+                        "The cells did not open one after another from the right brick"))
+                .thenExecuteAfter(35, () -> assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN,
+                        "after two seconds"))
+                .thenExecuteAfter(150, () -> assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN,
+                        "before ten seconds are over"))
+                .thenExecuteAfter(90, () -> {
+                    assertArch(helper, origin, Direction.NORTH, 0, "after it closed");
+                    helper.assertValueEqual(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED), 0,
+                            "the right brick's timer");
+                })
+                .thenSucceed();
+    }
+
+    public static void archStaysOpenLongerWhenTappedAgain(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        ServerPlayer player = wandHolder(helper);
+        click(player, level, key, Direction.NORTH);
+
+        helper.startSequence()
+                .thenExecuteAfter(150, () -> click(player, level, key, Direction.NORTH))
+                .thenExecuteAfter(150, () -> assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN,
+                        "after it was tapped again"))
+                .thenExecuteAfter(200, () -> assertArch(helper, origin, Direction.NORTH, 0, "in the end"))
+                .thenSucceed();
+    }
+
+    public static void onlyTheRightBrickWithAWandOpensTheArch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        ServerPlayer player = wandHolder(helper);
+
+        for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+            if (!cell.isKey()) {
+                BlockPos pos = ArchBricksBlock.cellPos(origin, Direction.NORTH, cell);
+                helper.assertFalse(click(player, level, pos, Direction.NORTH).consumesAction(),
+                        "A wrong brick took the click: " + cell);
+                helper.assertValueEqual(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED), 0,
+                        "the timer after tapping " + cell);
+            }
+        }
+        for (Item item : List.of(Items.AIR, Items.STICK)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+            helper.assertFalse(click(player, level, key, Direction.NORTH).consumesAction(), item + " took the click");
+            helper.assertValueEqual(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED), 0,
+                    "the timer after tapping with " + item);
+        }
+
+        player.gameMode.changeGameModeForPlayer(GameType.ADVENTURE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Blocks.TORCH));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        helper.assertTrue(click(player, level, key, Direction.NORTH).consumesAction(),
+                "A wand in the other hand did not count");
+        helper.assertTrue(level.getBlockState(key.north()).isAir(), "The tap also placed a torch");
+        drive(level, origin, Direction.NORTH, ArchBricksBlock.OPEN);
+        assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN, "with a wand in the other hand");
+    }
+
+    public static void openArchIsSaved(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        click(wandHolder(helper), level, key, Direction.NORTH);
+
+        helper.runAfterDelay(40, () -> {
+            assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN, "before saving");
+            for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+                if (cell == ArchBricksBlock.Cell.KEY_LEFT) {
+                    continue;
+                }
+                BlockPos pos = ArchBricksBlock.cellPos(origin, Direction.NORTH, cell);
+                helper.assertValueEqual(reloaded(level, pos).getBlockState(pos), level.getBlockState(pos),
+                        "the saved " + cell);
+            }
+            LevelChunk loaded = reloaded(level, key);
+            helper.assertTrue(loaded.getBlockTicks().hasScheduledTick(key, arch()),
+                    "A wall saved while open would never close");
+            helper.succeed();
+        });
+    }
+
+    public static void archWaitsForAPlayerInside(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        click(wandHolder(helper), level, key, Direction.NORTH);
+        drive(level, origin, Direction.NORTH, ArchBricksBlock.OPEN);
+
+        ServerPlayer inside = traveller(helper);
+        inside.moveTo(Vec3.atBottomCenterOf(origin));
+        level.addNewPlayer(inside);
+        try {
+            for (int i = 0; i < 40; i++) {
+                level.getBlockState(key).tick(level, key, level.getRandom());
+            }
+            assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN, "with a player in it");
+        } finally {
+            sendAway(inside);
+        }
+        drive(level, origin, Direction.NORTH, 0);
+        assertArch(helper, origin, Direction.NORTH, 0, "after the player left");
+    }
+
+    public static void onlyPlayersPassAnOpenArch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        click(wandHolder(helper), level, key, Direction.NORTH);
+        drive(level, origin, Direction.NORTH, ArchBricksBlock.OPEN);
+        Vec3 start = Vec3.atBottomCenterOf(origin.north());
+        Vec3 ahead = new Vec3(0, 0, 1.5);
+
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, ARCH_AT.north());
+        ItemEntity item = new ItemEntity(level, start.x, start.y, start.z, new ItemStack(Items.DIAMOND));
+        level.addFreshEntity(item);
+        for (Entity entity : List.of(pig, item)) {
+            entity.moveTo(start.x, start.y, start.z);
+            entity.move(MoverType.SELF, ahead);
+            helper.assertTrue(entity.getBoundingBox().maxZ <= origin.getZ() + 0.001,
+                    entity.getType().toShortString() + " went into the open arch");
+            entity.discard();
+        }
+
+        ServerPlayer player = traveller(helper);
+        player.moveTo(start);
+        player.move(MoverType.SELF, ahead);
+        helper.assertTrue(player.getBoundingBox().maxZ > origin.getZ() + 0.5, "A player cannot walk into the arch");
+
+        for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+            if (!cell.isKey()) {
+                BlockPos pos = ArchBricksBlock.cellPos(origin, Direction.NORTH, cell);
+                level.setBlock(pos, level.getBlockState(pos).setValue(ArchBricksBlock.FOLDED, 2),
+                        Block.UPDATE_CLIENTS);
+            }
+        }
+        player.moveTo(start);
+        player.move(MoverType.SELF, ahead);
+        helper.assertTrue(player.getBoundingBox().maxZ <= origin.getZ() + 0.001,
+                "A player walked into a half open cell");
+    }
+
+    public static void archLeadsToDiagonAlleyAndBackInEveryRotation(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        StructureTemplate template = level.getStructureManager().get(PUB_TEMPLATE).orElseThrow();
+        BlockPos corner = level.getSharedSpawnPos().offset(8, 0, -6).atY(240);
+        BlockPos street = ArchBricksBlock.cellPos(DiagonAlley.ARCH, DiagonAlley.ARCH_FACING,
+                ArchBricksBlock.Cell.CENTRE);
+
+        for (Rotation rotation : Rotation.values()) {
+            VillagePubs.PUB.place(level.getStructureManager(), level, level.structureManager(),
+                    level.getChunkSource().getGenerator(), corner, corner, rotation, BoundingBox.infinite(),
+                    level.getRandom(), LiquidSettings.APPLY_WATERLOGGING, false);
+            BoundingBox placed = template.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), corner);
+            List<Tom> toms = level.getEntitiesOfClass(Tom.class, AABB.of(placed));
+            ServerPlayer player = wandHolder(helper);
+            try {
+                BlockPos key = toms.get(0).yardWall();
+                helper.assertTrue(key != null, "Tom has no yard wall with " + rotation);
+                BlockState state = level.getBlockState(key);
+                Direction facing = state.getValue(ArchBricksBlock.FACING);
+                helper.assertValueEqual(facing, rotation.rotate(Direction.NORTH), "facing with " + rotation);
+                BlockPos origin = ArchBricksBlock.origin(key, state);
+                Vec3 yard = ArchBricksBlock.inFront(origin, facing);
+                player.moveTo(yard);
+
+                click(player, level, key, facing);
+                drive(level, origin, facing, ArchBricksBlock.OPEN);
+                walk(player, facing.getOpposite(), 1.6);
+                helper.assertTrue(DiagonAlley.isInside(player), "Not in Diagon Alley with " + rotation);
+                assertNear(helper, player.position(), DiagonAlley.ARRIVAL, "on arriving");
+                helper.assertValueEqual(WizardData.get(player).getWayBack(),
+                        new WayBack(level.dimension(), yard, facing.toYRot()), "way back with " + rotation);
+                player.hasChangedDimension();
+                player.baseTick();
+                helper.assertTrue(DiagonAlley.isInside(player), "The player bounced back");
+
+                BlockState open = alley.getBlockState(street);
+                player.gameMode.destroyBlock(street);
+                helper.assertValueEqual(alley.getBlockState(street), open, "the street arch after hitting it");
+                walk(player, DiagonAlley.ARCH_FACING.getOpposite(), 2.0);
+                helper.assertTrue(player.level() == level, "Still in Diagon Alley with " + rotation);
+                assertNear(helper, player.position(), yard, "back in the yard with " + rotation);
+                helper.assertValueEqual(Direction.fromYRot(player.getYRot()), facing, "looking at the pub");
+                settle(player);
+                helper.assertTrue(player.level() == level, "The player bounced into Diagon Alley again");
+            } finally {
+                sendAway(player);
+                toms.forEach(tom -> removeToms(helper, tom.blockPosition()));
+                BlockPos.betweenClosedStream(placed).forEach(pos -> level.setBlock(pos,
+                        Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+            }
+        }
+    }
+
+    public static void brokenArchDoesNotWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        BlockState cell = level.getBlockState(origin);
+        ServerPlayer player = wandHolder(helper);
+        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+        helper.assertValueEqual(cell.getSoundType(), Blocks.BRICKS.defaultBlockState().getSoundType(), "sound");
+        helper.assertValueEqual(cell.getDestroySpeed(level, origin),
+                Blocks.BRICKS.defaultBlockState().getDestroySpeed(level, origin), "hardness");
+        helper.assertTrue(pickaxe.isCorrectToolForDrops(cell)
+                && pickaxe.getDestroySpeed(cell) > 1, "A pickaxe is not the tool for the arch bricks");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        player.gameMode.destroyBlock(origin);
+        List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(1));
+        helper.assertValueEqual(drops.stream().map(drop -> drop.getItem().getItem()).toList(),
+                List.of(Items.BRICKS), "drops");
+        drops.forEach(Entity::discard);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        click(player, level, key, Direction.NORTH);
+        helper.assertValueEqual(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED), 0, "a broken wall's timer");
+
+        buildArch(level, origin, Direction.NORTH);
+        click(player, level, key, Direction.NORTH);
+        drive(level, origin, Direction.NORTH, ArchBricksBlock.OPEN);
+        level.destroyBlock(key, false);
+        helper.runAfterDelay(5, () -> {
+            assertArch(helper, origin, Direction.NORTH, 0, "without its right brick");
+            helper.succeed();
+        });
+    }
+
+    public static void pubArchTurnsWithThePub(GameTestHelper helper) {
+        StructureTemplate template = helper.getLevel().getStructureManager().get(PUB_TEMPLATE).orElseThrow();
+        List<StructureTemplate.StructureBlockInfo> blocks =
+                template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), arch());
+        helper.assertValueEqual(blocks.size(), 10, "arch bricks in the pub");
+
+        for (Mirror mirror : Mirror.values()) {
+            for (Rotation rotation : Rotation.values()) {
+                String turned = mirror + " and " + rotation;
+                Direction facing = rotation.rotate(mirror.mirror(Direction.NORTH));
+                Set<BlockPos> origins = new HashSet<>();
+                Set<ArchBricksBlock.Cell> cells = new HashSet<>();
+                BlockPos key = null;
+                for (StructureTemplate.StructureBlockInfo info : blocks) {
+                    BlockPos pos = StructureTemplate.transform(info.pos(), mirror, rotation, BlockPos.ZERO);
+                    BlockState state = info.state().mirror(mirror).rotate(rotation);
+                    helper.assertValueEqual(state.getValue(ArchBricksBlock.FACING), facing, "facing with " + turned);
+                    helper.assertValueEqual(state.getValue(ArchBricksBlock.FOLDED), 0, "folded with " + turned);
+                    origins.add(ArchBricksBlock.origin(pos, state));
+                    cells.add(state.getValue(ArchBricksBlock.CELL));
+                    if (state.getValue(ArchBricksBlock.CELL).isKey()) {
+                        key = pos;
+                    }
+                }
+                helper.assertValueEqual(origins.size(), 1, "places the cells agree on with " + turned);
+                helper.assertValueEqual(cells.size(), 10, "different cells with " + turned);
+                BlockPos bar = StructureTemplate.transform(new BlockPos(3, 2, 6), mirror, rotation, BlockPos.ZERO);
+                helper.assertValueEqual(key, bar.offset(StructureTemplate.transform(Tom.KEY_FROM_BAR, mirror,
+                        rotation, BlockPos.ZERO)), "the right brick as Tom counts it, with " + turned);
+            }
+        }
+    }
+
+    public static void archHasAModelForEveryState(GameTestHelper helper) {
+        JsonObject variants = readAsset("blockstates/arch_bricks.json").getAsJsonObject("variants");
+        List<BlockState> states = arch().getStateDefinition().getPossibleStates();
+        helper.assertValueEqual(states.size(), 176, "states");
+        for (BlockState state : states) {
+            String name = "cell=" + state.getValue(ArchBricksBlock.CELL).getSerializedName() + ",facing="
+                    + state.getValue(ArchBricksBlock.FACING).getName() + ",folded="
+                    + state.getValue(ArchBricksBlock.FOLDED);
+            helper.assertTrue(variants.has(name), "No model for " + name);
+            String model = variants.getAsJsonObject(name).get("model").getAsString();
+            if (model.startsWith(HarryPotterMod.MODID + ":")) {
+                assertAsset(helper, "models/" + model.substring(model.indexOf(':') + 1) + ".json");
+            }
+        }
+        assertAsset(helper, "textures/block/arch_haze.png");
+    }
+
+    public static void tomOpensTheWallWithoutAWand(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 60, 0));
+        keepLoaded(level, new ChunkPos(corner), 3);
+        VillagePubs.PUB.place(level.getStructureManager(), level, level.structureManager(),
+                level.getChunkSource().getGenerator(), corner, corner, Rotation.NONE, BoundingBox.infinite(),
+                level.getRandom(), LiquidSettings.APPLY_WATERLOGGING, false);
+        BoundingBox placed = level.getStructureManager().get(PUB_TEMPLATE).orElseThrow()
+                .getBoundingBox(new StructurePlaceSettings(), corner);
+        Tom tom = level.getEntitiesOfClass(Tom.class, AABB.of(placed)).get(0);
+        BlockPos home = tom.getHome().pos();
+        BlockPos key = tom.yardWall();
+        helper.assertTrue(key != null, "Tom has no yard wall");
+        BlockPos origin = ArchBricksBlock.origin(key, level.getBlockState(key));
+        Vec3 front = ArchBricksBlock.inFront(origin, Direction.NORTH);
+        new Listener(level).interactOn(tom, InteractionHand.MAIN_HAND);
+        long asked = level.getGameTime();
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED) > 0,
+                        "Tom has not tapped the wall"))
+                .thenExecute(() -> {
+                    helper.assertTrue(level.getGameTime() - asked < 200, "Tom did not get to the yard in time");
+                    assertNear(helper, tom.position(), front, 2.0, "Tom when he tapped the wall");
+                })
+                .thenExecuteAfter(40, () -> assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN,
+                        "after Tom tapped"))
+                .thenWaitUntil(() -> assertNear(helper, tom.position(), Vec3.atBottomCenterOf(home), 2.0,
+                        "Tom after opening the wall"))
+                .thenExecute(() -> {
+                    removeToms(helper, home);
+                    BlockPos.betweenClosedStream(placed).forEach(pos -> level.setBlock(pos,
+                            Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+                })
+                .thenSucceed();
+    }
+
+    public static void tomOpensTheWallWhenHeCannotGetThere(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(1, 44, 1));
+        BlockPos origin = buildYard(helper, home);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            level.setBlockAndUpdate(home.relative(side), Blocks.BARRIER.defaultBlockState());
+            level.setBlockAndUpdate(home.relative(side).above(), Blocks.BARRIER.defaultBlockState());
+        }
+        Tom tom = spawnTom(helper, new BlockPos(1, 44, 1));
+        new Listener(level).interactOn(tom, InteractionHand.MAIN_HAND);
+
+        helper.startSequence()
+                .thenExecuteAfter(150, () -> assertArch(helper, origin, Direction.NORTH, 0, "before ten seconds"))
+                .thenExecuteAfter(100, () -> {
+                    assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN, "after ten seconds");
+                    assertNear(helper, tom.position(), Vec3.atBottomCenterOf(home), 2.0, "boxed in Tom");
+                    removeToms(helper, home);
+                })
+                .thenSucceed();
+    }
+
+    public static void tomStaysOnHisFloor(GameTestHelper helper) {
+        layFloor(helper);
+        BlockPos shelf = helper.absolutePos(new BlockPos(3, 2, 2));
+        helper.getLevel().setBlockAndUpdate(shelf, Blocks.STONE.defaultBlockState());
+        Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
+        BlockPos home = tom.getHome().pos();
+        double[] highest = {home.getY()};
+        helper.assertTrue(tom.getWalkTargetValue(shelf.above()) < tom.getWalkTargetValue(home),
+                "Tom likes a shelf as much as his floor");
+        helper.onEachTick(() -> {
+            tom.getNavigation().moveTo(shelf.getX() + 0.5, shelf.getY() + 1, shelf.getZ() + 0.5, 0.5);
+            highest[0] = Math.max(highest[0], tom.getY());
+        });
+        helper.runAfterDelay(60, () -> {
+            removeToms(helper, home);
+            helper.assertTrue(highest[0] < home.getY() + 0.6, "Tom climbed to " + (highest[0] - home.getY()));
+            helper.succeed();
+        });
     }
 
     public static void tomComesBackAfterDying(GameTestHelper helper) {
@@ -714,13 +1105,14 @@ public final class GameTestChecks {
     }
 
     public static void tomGivesHints(GameTestHelper helper) {
-        layFloor(helper);
-        Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
-        BlockPos home = tom.getHome().pos();
-        Listener player = new Listener(helper.getLevel());
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(1, 20, 1));
+        BlockPos origin = buildYard(helper, home);
+        Tom tom = spawnTom(helper, new BlockPos(1, 20, 1));
+        Listener player = new Listener(level);
         JsonObject lang = readLang();
 
-        assertTomSays(helper, lang, player, tom, "welcome", "wall", "no_wand");
+        assertTomSays(helper, lang, player, tom, "welcome", "open", "no_wand");
         assertTomSays(helper, lang, player, tom);
 
         player.getInventory().add(new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
@@ -730,7 +1122,8 @@ public final class GameTestChecks {
 
         WizardData.get(player).getSpellKnowledge().learnSpell("protego");
         helper.runAfterDelay(65, () -> {
-            assertTomSays(helper, lang, player, tom, "welcome_back", "wall", "spells");
+            level.setBlockAndUpdate(origin, Blocks.AIR.defaultBlockState());
+            assertTomSays(helper, lang, player, tom, "welcome_back", "broken", "spells");
             PlayerLogoutHandler.onPlayerLogout(player);
             removeToms(helper, home);
             helper.succeed();
@@ -1292,7 +1685,10 @@ public final class GameTestChecks {
             for (int y = 0; y < 5; y++) {
                 BlockPos pos = arch.offset(x, y, 0);
                 boolean opening = Math.abs(x) <= 1 && y < 3;
-                helper.assertTrue(alley.getBlockState(pos).is(opening ? Blocks.AIR : Blocks.BRICKS),
+                BlockState state = alley.getBlockState(pos);
+                helper.assertTrue(opening ? state.is(arch()) && ArchBricksBlock.isOpen(state)
+                                && state.getValue(ArchBricksBlock.FACING) == DiagonAlley.ARCH_FACING
+                                && ArchBricksBlock.origin(pos, state).equals(arch) : state.is(Blocks.BRICKS),
                         "The arrival wall is wrong at " + pos.toShortString());
                 if (opening) {
                     helper.assertTrue(alley.getBlockState(pos.north()).is(Blocks.BRICKS),
@@ -3043,6 +3439,98 @@ public final class GameTestChecks {
                 && house.getElement() == VillagePubs.PUB).count();
     }
 
+    private static ArchBricksBlock arch() {
+        return HarryPotterBlocksInit.ARCH_BRICKS.get();
+    }
+
+    private static BlockPos buildArch(ServerLevel level, BlockPos origin, Direction facing) {
+        Direction across = facing.getClockWise();
+        for (int side = -3; side <= 3; side++) {
+            for (int up = -1; up <= 4; up++) {
+                BlockPos wall = origin.relative(across, side).above(up);
+                level.setBlock(wall, Blocks.BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+                for (int out = 1; out <= 3; out++) {
+                    level.setBlock(wall.relative(facing, out), (up < 0 ? Blocks.STONE : Blocks.AIR)
+                            .defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+            if (cell != ArchBricksBlock.Cell.KEY_LEFT) {
+                level.setBlock(ArchBricksBlock.cellPos(origin, facing, cell), arch().defaultBlockState()
+                        .setValue(ArchBricksBlock.FACING, facing)
+                        .setValue(ArchBricksBlock.CELL, cell), Block.UPDATE_CLIENTS);
+            }
+        }
+        return ArchBricksBlock.cellPos(origin, facing, ArchBricksBlock.Cell.KEY_RIGHT);
+    }
+
+    private static BlockPos buildYard(GameTestHelper helper, BlockPos home) {
+        ServerLevel level = helper.getLevel();
+        keepLoaded(level, new ChunkPos(home), 2);
+        BlockPos key = home.offset(Tom.KEY_FROM_BAR);
+        BlockPos origin = key.relative(Direction.EAST, 2).below(3);
+        BlockPos.betweenClosed(home.offset(-1, -1, -1), home.offset(6, -1, 10))
+                .forEach(pos -> level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS));
+        BlockPos.betweenClosed(home.offset(-1, 0, -1), home.offset(6, 3, 6))
+                .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        buildArch(level, origin, Direction.NORTH);
+        return origin;
+    }
+
+    private static int folded(ServerLevel level, BlockPos origin, Direction facing, ArchBricksBlock.Cell cell) {
+        BlockState state = level.getBlockState(ArchBricksBlock.cellPos(origin, facing, cell));
+        return state.is(arch()) ? state.getValue(ArchBricksBlock.FOLDED) : -1;
+    }
+
+    private static boolean isArch(ServerLevel level, BlockPos origin, Direction facing, int folded) {
+        return Arrays.stream(ArchBricksBlock.Cell.values()).filter(cell -> !cell.isKey())
+                .allMatch(cell -> folded(level, origin, facing, cell) == folded);
+    }
+
+    private static void assertArch(GameTestHelper helper, BlockPos origin, Direction facing, int folded,
+                                   String when) {
+        for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+            if (!cell.isKey()) {
+                helper.assertValueEqual(folded(helper.getLevel(), origin, facing, cell), folded, cell + " " + when);
+            }
+        }
+    }
+
+    private static void drive(ServerLevel level, BlockPos origin, Direction facing, int folded) {
+        BlockPos key = ArchBricksBlock.cellPos(origin, facing, ArchBricksBlock.Cell.KEY_RIGHT);
+        for (int i = 0; i < 40 && !isArch(level, origin, facing, folded); i++) {
+            level.getBlockState(key).tick(level, key, level.getRandom());
+        }
+    }
+
+    private static ServerPlayer wandHolder(GameTestHelper helper) {
+        ServerPlayer player = traveller(helper);
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        return player;
+    }
+
+    private static void walk(ServerPlayer player, Direction direction, double distance) {
+        player.move(MoverType.SELF, Vec3.atLowerCornerOf(direction.getNormal()).scale(distance));
+        player.baseTick();
+    }
+
+    private static void settle(ServerPlayer player) {
+        player.hasChangedDimension();
+        for (int i = 0; i < 20; i++) {
+            player.baseTick();
+        }
+    }
+
+    private static LevelChunk reloaded(ServerLevel level, BlockPos pos) {
+        ChunkPos chunk = new ChunkPos(pos);
+        CompoundTag saved = ChunkSerializer.write(level, level.getChunkAt(pos));
+        ProtoChunk loaded = ChunkSerializer.read(level, level.getPoiManager(),
+                new RegionStorageInfo("gametest", level.dimension(), "chunk"), chunk, saved);
+        return ((ImposterProtoChunk) loaded).getWrapped();
+    }
+
     private static Tom spawnTom(GameTestHelper helper, BlockPos pos) {
         Tom tom = helper.spawn(HarryPotterEntities.TOM.get(), pos);
         tom.setHome(GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(pos)));
@@ -4336,6 +4824,10 @@ public final class GameTestChecks {
 
     private static void disconnect(ServerPlayer player) {
         player.connection.disconnect(Component.literal("leaving"));
+    }
+
+    private static void assertNear(GameTestHelper helper, Vec3 actual, Vec3 expected, double reach, String when) {
+        helper.assertTrue(actual.distanceTo(expected) < reach, when + ": " + actual + " is not near " + expected);
     }
 
     private static void assertNear(GameTestHelper helper, Vec3 actual, Vec3 expected, String when) {

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Write the flat item textures, spell marks, selector slots, karma icons, particles and Tom's skin, and preview sheets.
+"""Write the flat item textures, spell marks, selector slots, karma icons, particles, Tom's skin, the arch bricks, and
+preview sheets.
 
 purpose: the art is data in item_data.py. Edit that or draw.py, not the files this writes.
 inputs:  none. Needs numpy and Pillow.
-output:  textures and particle definitions in common, and build/items/preview.png and tom.png
+output:  textures, particle definitions, block models and one block state file in common, and build/items/preview.png
+         and tom.png
 example: python3 tools/items/generate.py
 """
 
@@ -16,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "wands"))
 
+import arch
 import draw
 import item_data as data
 import preview_items
@@ -59,6 +62,13 @@ def particle_types():
     return out
 
 
+def block_files():
+    """The arch bricks' block state and models, as bytes by their path under the assets."""
+    out = {"blockstates/arch_bricks.json": arch.block_states()}
+    out.update({f"models/block/{name}.json": model for name, model in arch.models().items()})
+    return {path: (json.dumps(content, indent=2) + "\n").encode() for path, content in out.items()}
+
+
 def files():
     """Every file the generator owns, as bytes by its path under textures/."""
     out = {}
@@ -81,6 +91,8 @@ def files():
     for name, frames in particle_frames().items():
         for i, image in enumerate(frames):
             out[f"particle/{name}_{i}.png"] = png(image)
+    out["block/arch_haze.png"] = png(arch.haze())
+    out["block/arch_haze.png.mcmeta"] = (json.dumps(arch.animation(), indent=2) + "\n").encode()
     return out
 
 
@@ -94,10 +106,15 @@ def main():
     (ASSETS / "particles").mkdir(parents=True, exist_ok=True)
     for path, content in types.items():
         (ASSETS / "particles" / path).write_bytes(content)
+    blocks = block_files()
+    for path, content in blocks.items():
+        target = ASSETS / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
     PREVIEW.mkdir(parents=True, exist_ok=True)
     preview_items.sheets(written, PREVIEW)
     tom.sheet(tom.draw()).save(PREVIEW / "tom.png")
-    print(f"{len(written) + len(types)} files, preview in {PREVIEW}")
+    print(f"{len(written) + len(types) + len(blocks)} files, preview in {PREVIEW}")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,13 @@ TOM_YAW = -90.0
 YARD_WALL_Z = 16
 YARD_WALL = [(x, y, YARD_WALL_Z) for x in range(1, 12) for y in range(2, 6)]
 YARD_WALL_CENTRE = (6, 2, YARD_WALL_Z)
+# the wall faces north. Its left is high x, seen from the yard
+ARCH = {(x, y, YARD_WALL_Z): f"{row}_{side}" for x, side in ((7, "left"), (6, "middle"), (5, "right"))
+        for y, row in ((2, "bottom"), (3, "middle"), (4, "top"))}
+ARCH[6, 3, YARD_WALL_Z] = "centre"
+# three up and two across from the bin
+KEY = (4, 5, YARD_WALL_Z)
+BIN = (2, 2, 15)
 
 
 def chance(x, y, z, salt=""):
@@ -341,10 +348,12 @@ def yard(plan):
     plan.box(span(1, 11), 1, YARD_WALL_Z, "bricks")
     for x, y, z in YARD_WALL:
         plan.put(x, y, z, "bricks")
+    for pos, cell in {**ARCH, KEY: "key_right"}.items():
+        plan.put(*pos, f"arch_bricks[cell={cell},facing=north]")
     for x, z in ((1, 12), (11, 14)):
         plan.put(x, 4, z, "bricks")
         plan.put(x, 5, z, "lantern")
-    plan.put(2, 2, 15, "composter")
+    plan.put(*BIN, "composter")
     plan.box(span(5, 7), 4, 11, "dark_oak_slab")
     plan.put(5, 3, 11, "lantern[hanging=true]")
 
@@ -387,7 +396,8 @@ def template():
         state = plan.blocks[pos]
         if state not in numbers:
             numbers[state] = len(palette)
-            entry = {"Name": f"minecraft:{state.name}"}
+            namespace = blocks.MOD if state.name in blocks.MOD_BLOCKS else "minecraft"
+            entry = {"Name": f"{namespace}:{state.name}"}
             if state.properties:
                 entry["Properties"] = dict(state.properties)
             palette.append(entry)

@@ -1,6 +1,7 @@
 """Block states, how they join up, what stops a player, and what lets light through.
 
 block_states.json holds the properties of the blocks the pub uses, taken from the data report of Minecraft 1.21.1.
+The mod's own blocks are in MOD_BLOCKS and have to match their Java classes.
 """
 
 import json
@@ -8,7 +9,14 @@ from pathlib import Path
 from typing import NamedTuple
 
 STATES = Path(__file__).resolve().parent / "block_states.json"
+MOD = "harrypottermod"
+ARCH_CELLS = ["bottom_left", "bottom_middle", "bottom_right", "middle_left", "centre", "middle_right", "top_left",
+              "top_middle", "top_right", "key_left", "key_right"]
+MOD_BLOCKS = {"arch_bricks": {"properties": {"cell": ARCH_CELLS, "facing": ["north", "south", "west", "east"],
+                                             "folded": ["0", "1", "2", "3"]},
+                              "default": {"cell": "bottom_middle", "facing": "north", "folded": "0"}}}
 TABLE = json.loads(STATES.read_text(encoding="utf-8")) if STATES.exists() else {}
+TABLE.update(MOD_BLOCKS)
 STEPS = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
 OPPOSITE = {"north": "south", "south": "north", "west": "east", "east": "west"}
 LEFT = {"north": "west", "west": "south", "south": "east", "east": "north"}
@@ -73,7 +81,7 @@ def is_door(block):
     return block.name.endswith("_door")
 
 
-FULL = {"andesite", "bricks", "coarse_dirt", "cobblestone", "cracked_stone_bricks", "dark_oak_log",
+FULL = {"andesite", "arch_bricks", "bricks", "coarse_dirt", "cobblestone", "cracked_stone_bricks", "dark_oak_log",
         "dark_oak_planks", "deepslate_bricks", "deepslate_tiles", "diorite", "dirt", "gravel",
         "mossy_cobblestone", "mud_bricks", "mushroom_stem", "smooth_stone", "spruce_planks", "stone_bricks",
         "stripped_dark_oak_log", "stripped_spruce_log"}

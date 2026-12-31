@@ -822,6 +822,77 @@ public class NeoForgeGameTests {
         GameTestChecks.tomStaysPut(helper, player(helper));
     }
 
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void archOpensFromTheRightBrickAndClosesAgain(GameTestHelper helper) {
+        GameTestChecks.archOpensFromTheRightBrickAndClosesAgain(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void archStaysOpenLongerWhenTappedAgain(GameTestHelper helper) {
+        GameTestChecks.archStaysOpenLongerWhenTappedAgain(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void onlyTheRightBrickWithAWandOpensTheArch(GameTestHelper helper) {
+        GameTestChecks.onlyTheRightBrickWithAWandOpensTheArch(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void openArchIsSaved(GameTestHelper helper) {
+        GameTestChecks.openArchIsSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void archWaitsForAPlayerInside(GameTestHelper helper) {
+        GameTestChecks.archWaitsForAPlayerInside(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void onlyPlayersPassAnOpenArch(GameTestHelper helper) {
+        GameTestChecks.onlyPlayersPassAnOpenArch(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void archLeadsToDiagonAlleyAndBackInEveryRotation(GameTestHelper helper) {
+        GameTestChecks.archLeadsToDiagonAlleyAndBackInEveryRotation(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void brokenArchDoesNotWork(GameTestHelper helper) {
+        GameTestChecks.brokenArchDoesNotWork(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void pubArchTurnsWithThePub(GameTestHelper helper) {
+        GameTestChecks.pubArchTurnsWithThePub(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void archHasAModelForEveryState(GameTestHelper helper) {
+        GameTestChecks.archHasAModelForEveryState(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void tomOpensTheWallWithoutAWand(GameTestHelper helper) {
+        GameTestChecks.tomOpensTheWallWithoutAWand(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void tomOpensTheWallWhenHeCannotGetThere(GameTestHelper helper) {
+        GameTestChecks.tomOpensTheWallWhenHeCannotGetThere(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomStaysOnHisFloor(GameTestHelper helper) {
+        GameTestChecks.tomStaysOnHisFloor(helper);
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

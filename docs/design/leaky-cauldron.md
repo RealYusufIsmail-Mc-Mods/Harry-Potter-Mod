@@ -1,6 +1,6 @@
 # The Leaky Cauldron
 
-A shabby London pub in a village (#66). One design for every kind of village. Tom the barman runs it, and the brick wall at the back of its yard is where #67 puts the way to Diagon Alley.
+A shabby London pub in a village (#66). One design for every kind of village. Tom the barman runs it, and the brick wall at the back of its yard is the way to Diagon Alley (#67).
 
 ## The building
 
@@ -11,7 +11,7 @@ A shabby London pub in a village (#66). One design for every kind of village. To
 - Old brick and mud brick below, dirty plaster and dark oak above, a stone floor.
 - Inside: the bar with casks behind it, a fireplace with a cauldron over it, four tables, candles and a few lanterns.
 - Stairs at the back to two bed nooks.
-- A walled, bare yard with a bin. Its far wall is plain `bricks`, 11 wide and 4 high, with nothing behind it.
+- A walled, bare yard with a bin. Its far wall is brick, 11 wide and 4 high, with nothing behind it, and it folds open into an arch.
 
 The casks are logs, not barrels, because a barrel is a job site.
 
@@ -33,12 +33,40 @@ Bald, lined and toothless, in a dirty white shirt, brown waistcoat and apron. Hi
 The template saves him as `harrypottermod:tom` behind the bar, with no home. The game calls `finalizeSpawn` once it has put him in place, and that block becomes his home.
 
 - He stays within a few blocks of home, looks at players and can't be traded with, led, put in a boat or taken through a portal.
+- He stays on his floor. He doesn't jump once he is level with it, and doesn't stroll to anywhere higher, so he keeps off the stairs.
 - More than 24 blocks from home, or in another dimension, he goes back.
 - When he is removed for good (death, `/kill`, discarded), `TomReturns` saves his home and a time. He is back a minute later, once that chunk is loaded and ticking. Unloading a chunk or saving doesn't count.
 - One pub has one Tom. A second one whose home is within 8 blocks leaves.
 - Zombies and raiders go for him as they do for any villager.
 
-Right click and he welcomes you, says the yard wall hides something, and gives a hint: how to get a wand, how to learn a spell past Lumos and Nox, or how to switch spells.
+Right click and he welcomes you, tells you about the yard wall, and gives a hint: how to get a wand, how to learn a spell past Lumos and Nox, or how to switch spells. About the wall he says one of three things:
+
+| | He says | Then |
+|---|---|---|
+| You have a wand | Which brick to tap: three up and two across from the bin | Nothing |
+| You have no wand anywhere in your inventory | To come out to the yard | He goes out of the back door, opens the wall and walks back to the bar |
+| The arch or the right brick has been broken | That the wall won't open any more | Nothing |
+
+If he isn't in front of the wall after 10 seconds, it opens anyway. If he isn't back 10 seconds after that, he is put back. He forgets the errand if the world is closed in the middle of it. He finds the wall from his home, so it works whichever way the pub was turned.
+
+## The arch
+
+The arch and the right brick are `harrypottermod:arch_bricks`. It looks, sounds and breaks like `bricks` and drops them. It has no item, so a broken one can't be put back. The other bricks in the wall are vanilla.
+
+| Property | Values | Meaning |
+|---|---|---|
+| `facing` | 4 directions | The side people tap and walk in from |
+| `cell` | 9 places in the arch, 3 wide and 3 high, and `key_left` or `key_right` | Which brick this is. The pub uses `key_left`, the right brick on your left as you face the wall |
+| `folded` | 0 to 3 | An arch brick goes from closed (0) to open (3). The right brick never folds: 1 and 2 are its timer |
+
+- Tap the right brick with a wand in either hand. The nine cells fold away one after another, starting nearest that brick, with a stone sound and brick dust.
+- It stays open for 10 seconds, then closes the same way. A tap while it is open gives at least 10 seconds more. It never closes on a player.
+- Only the right brick keeps time, with scheduled block ticks, so it carries on after a restart.
+- Sneaking and using a wand opens the spell selector instead.
+- An open cell shows a warm haze and gives light. Only players can walk into it. Everything else finds it solid.
+- A player who walks in from the pub side goes to Diagon Alley, with the spot in front of this arch saved as the way back. In the Alley the arch is always open and leads back.
+
+The block is `blocks/ArchBricksBlock`. `tools/items/arch.py` draws the haze and the models (`docs/items.md`).
 
 ## Template coordinates
 
@@ -52,6 +80,9 @@ x runs across the front, y up, and z from the street to the back. The front face
 | Tom's feet, facing east | 3, 2, 6 |
 | Yard floor blocks | x 2 to 10, y 1, z 11 to 15 |
 | Yard wall | x 1 to 11, y 2 to 5, z 16 |
+| Arch | x 5 to 7, y 2 to 4, z 16 |
+| Right brick | 4, 5, 16 |
+| Bin | 2, 2, 15 |
 | Middle of the yard wall at floor level | 6, 2, 16 |
 
 ## How it joins a village
@@ -73,7 +104,7 @@ The first command writes the template and draws pictures in `build/structures`: 
 
 A block the pub hasn't used before needs its properties in `block_states.json`. Make the data report of Minecraft 1.21.1 (`net.minecraft.data.Main --reports`) and run `generate.py --states <report>/reports/blocks.json`.
 
-The tests check the size, the jigsaw, Tom, the yard wall, the block states, that nothing floats, that the walls and roof have no holes, that no place inside is dark, that no fire is next to wood, the job sites and beds, and that a player can walk from the street to the yard and up to both beds.
+The tests check the size, the jigsaw, Tom, the yard wall, the arch and the right brick, the block states, that nothing floats, that the walls and roof have no holes, that no place inside is dark, that no fire is next to wood, the job sites and beds, and that a player can walk from the street to the yard and up to both beds.
 
 ## In villages
 
