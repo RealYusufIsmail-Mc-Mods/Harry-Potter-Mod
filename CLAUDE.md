@@ -35,7 +35,7 @@ forge/     entry point, event forwarding, packets, GameTest class
 buildSrc/  shared Gradle setup
 wiki/      player wiki sources, built by tools/wiki (see docs/wiki.md)
 tools/wands/ writes the 3D wand models, textures and wiki/icons (see docs/wands.md)
-tools/structures/ writes the Leaky Cauldron template (see docs/design/leaky-cauldron.md)
+tools/structures/ writes the Leaky Cauldron and Diagon Alley templates (see docs/design/leaky-cauldron.md)
 tools/items/ writes the flat item textures, spell marks, selector and karma icons (see docs/items.md)
 tools/sounds/ makes our own spell sounds
 tools/logo/  draws the logo from the Phoenix Wand
@@ -56,7 +56,7 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `client`, `gui` | HUD, renderers and the spell selector screen |
 | `client/effect` | What each spell looks like (`SpellEffects`), and the particles and beams it uses |
 | `alley` | The one hidden Diagon Alley: its dimension, the way in and back, and what protects it |
-| `worldgen` | The Diagon Alley street, built in code. Its structure is only kept for old worlds. `VillagePubs` adds the Leaky Cauldron to village street ends |
+| `worldgen` | The first Diagon Alley street, built in code and only kept for old worlds. `VillagePubs` adds the Leaky Cauldron to village street ends |
 | `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. `client/WandLight` draws it |
 | `gametest` | `GameTestChecks`, run by all three loaders |
 
@@ -87,7 +87,7 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
 - Avada Kedavra deals magic damage and doesn't call `kill()`.
 - The Leaky Cauldron only appears in new chunks, so test it in a new world.
-- Diagon Alley is its own dimension, built the first time someone goes in. A street that is already built is never built again, so a new design also needs a way to replace it (#47).
+- Diagon Alley is its own dimension, built the first time someone goes in. The street comes from `tools/structures/alley.py`; after changing it, run `generate.py`. Raise `DiagonAlley.BUILD_VERSION` once for each release that changes the street, or worlds that have one keep it.
 - `Alley*Mixin` guards the street. A new way to change blocks or hurt Mr. Ollivander needs a check there.
 - Tom must never be lost. If he is removed, `TomReturns` brings him back to his bar.
 - `CHANGELOG.md` describes some features that nothing calls yet. Check the code before relying on it.

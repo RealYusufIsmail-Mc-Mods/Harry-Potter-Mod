@@ -7,8 +7,9 @@ One row for each version. A new idea goes into a later version, not the one in p
 | 0.0.5.1 | Released (2 February 2026) | Spells | 18 spells, spell books, mana, karma, duels, wizard stats, Mr. Ollivander, Diagon Alley |
 | 0.0.6 | Skipped | Make it work | Finished, and released as part of 0.1.0. |
 | 0.1.0 | Current (31 December 2026) | Wands and light | Fabric, NeoForge and Forge from one codebase, with many fixes. New 3D wands and textures, our own light and spell effects, and a hidden Diagon Alley behind the Leaky Cauldron. Listed below. |
-| 0.2.0 | Planned | Learn the magic | A survival path to every spell, and a wand that chooses you, listed below. |
-| 0.3.0 | Planned | To be chosen | One of: houses, creatures, potion brewing, Floo Powder, Hogsmeade |
+| 0.2.0 | In progress | Diagon Alley | The street rebuilt to look like the films, with shops you can go into, witches and wizards, wizard money, Gringotts and its vaults, and Knockturn Alley. Listed below. |
+| 0.3.0 | Planned | Learn the magic | A survival path to every spell, and a wand that chooses you, listed below. |
+| 0.4.0 | Planned | Owls and brooms | Owls, brooms you can fly, and magical creatures, listed below. |
 
 Every item is a GitHub issue, grouped by milestone. The issue holds the details, so this page only gives the order.
 
@@ -58,21 +59,35 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 - [x] Before release: client check (#23), and the CurseForge page text (#24)
 - [x] Release (#41)
 
-## 0.2.0: learn the magic
+## 0.2.0: Diagon Alley
 
-- [ ] First: Diagon Alley rebuilt to look like the films (#47)
-- [ ] The wand chooses you (#42), wood and core matter (#43), loyalty and the Elder Wand (#44)
-- [ ] Every spell book and potion in survival (#45), and one trade list (#46)
-- [ ] Mana while walking (#56)
-- [ ] Spells act as they do in the books (#48)
+In this order:
+
+- [x] A wide, crooked street of tall shops, each with rooms inside (#47)
+- [ ] Shop signs with names on them (#86)
+- [ ] Witches and wizards of our own (#87)
+- [ ] Galleons, Sickles and Knuts (#88), and one trade list (#46)
+- [ ] Gringotts: the marble hall and its goblins (#89)
+- [ ] Gringotts: a cart ride down to the vaults (#90)
+- [ ] Knockturn Alley (#91)
 - [ ] Lore notes updated after the HBO season ends on 7 February 2027 (#49)
 
-## 0.3.0
+## 0.3.0: learn the magic
 
-- [ ] Choose the theme (#50)
+- [ ] The wand chooses you (#42), wood and core matter (#43), loyalty and the Elder Wand (#44)
+- [ ] Every spell book and potion in survival (#45)
+- [ ] Mana while walking (#56)
+- [ ] Spells act as they do in the books (#48)
+
+## 0.4.0: owls and brooms
+
+- [ ] Owls you can buy, keep and send (#92)
+- [ ] Brooms you can fly (#93)
+- [ ] Magical creatures (#94)
 
 ## Ideas without a version
 
+- Houses, potion brewing, Floo Powder and Hogsmeade
 - Hogwarts
 - Quidditch
 - Boss fights and dimensions

@@ -85,10 +85,6 @@
       "permissionLevel": 0
     }
   ],
-  "diagonAlley": {
-    "streetLength": 80,
-    "streetWidth": 50
-  },
   "items": [
     {
       "id": "harrypottermod:apprentice_wand",

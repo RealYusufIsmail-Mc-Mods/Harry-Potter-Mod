@@ -13,7 +13,7 @@ The latest release is 0.1.0, on [CurseForge](https://www.curseforge.com/minecraf
 - **Mana** that refills over time, and potions that restore it
 - **Karma** that drops when you use dark magic
 - **Duels** with other players
-- **Diagon Alley**, a hidden street of eight shops behind the Leaky Cauldron, and Mr. Ollivander, who sells wands
+- **Diagon Alley**, a hidden street of sixteen shops behind the Leaky Cauldron, and Mr. Ollivander, who sells wands
 
 ## How to play
 

@@ -287,13 +287,43 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void diagonAlleyIsBuiltOnce(GameTestHelper helper) {
         GameTestChecks.diagonAlleyIsBuiltOnce(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyMatchesItsStreetFile(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyMatchesItsStreetFile(helper);
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyReplacesTheOldStreet(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyReplacesTheOldStreet(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyMovesAPlayerWhoLoggedOutInTheOldStreet(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyMovesAPlayerWhoLoggedOutInTheOldStreet(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyStays", timeoutTicks = 1200)
+    public void diagonAlleyStaysAsBuilt(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStaysAsBuilt(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyUnload", timeoutTicks = 1200)
+    public void diagonAlleyFindsMrOllivanderInAnUnloadedChunk(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyFindsMrOllivanderInAnUnloadedChunk(helper);
     }
 
     @GameTest(template = EMPTY)
     public void diagonAlleyIsBuiltAgainAfterAHalfBuild(GameTestHelper helper) {
         GameTestChecks.diagonAlleyIsBuiltAgainAfterAHalfBuild(helper);
-        helper.succeed();
     }
 
     @GameTest(template = EMPTY)
@@ -375,7 +405,6 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
         GameTestChecks.diagonAlleyKeepsMrOllivanderInHisShop(helper);
-        helper.succeed();
     }
 
     @GameTest(template = EMPTY)

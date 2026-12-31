@@ -1,5 +1,13 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.gametest.framework.GameTestSequence;
+import io.github.realyusufismail.harrypotter.alley.AlleyLayout;
 import io.github.realyusufismail.harrypotter.blocks.ArchBricksBlock;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import net.minecraft.world.entity.MoverType;
@@ -283,7 +291,6 @@ import net.minecraft.world.phys.AABB;
 public final class GameTestChecks {
     private static final int SPAWN_RADIUS = 6;
     private static final int VILLAGES = 100;
-    private static final int ALLEY_RADIUS = 4;
     private static final BlockPos ARCH_AT = new BlockPos(4, 2, 5);
     private static final ResourceLocation PUB_TEMPLATE =
             ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "village/leaky_cauldron");
@@ -296,7 +303,8 @@ public final class GameTestChecks {
         keepLoaded(level, new ChunkPos(level.getSharedSpawnPos()), SPAWN_RADIUS);
         ServerLevel alley = level.getServer().getLevel(DiagonAlley.LEVEL);
         if (alley != null) {
-            keepLoaded(alley, new ChunkPos(DiagonAlley.CENTRE), ALLEY_RADIUS);
+            MinecraftServer server = level.getServer();
+            keepLoaded(alley, DiagonAlley.middleChunk(server), DiagonAlley.chunkRadius(server));
         }
     }
 
@@ -774,10 +782,11 @@ public final class GameTestChecks {
     public static void archLeadsToDiagonAlleyAndBackInEveryRotation(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerLevel alley = alley(helper);
-        rebuild(alley);
+        DiagonAlley.build(alley);
+        AlleyLayout layout = layout(alley);
         StructureTemplate template = level.getStructureManager().get(PUB_TEMPLATE).orElseThrow();
         BlockPos corner = level.getSharedSpawnPos().offset(8, 0, -6).atY(240);
-        BlockPos street = ArchBricksBlock.cellPos(DiagonAlley.ARCH, DiagonAlley.ARCH_FACING,
+        BlockPos street = ArchBricksBlock.cellPos(layout.arch().cell(), layout.arch().facing(),
                 ArchBricksBlock.Cell.CENTRE);
 
         for (Rotation rotation : Rotation.values()) {
@@ -801,7 +810,7 @@ public final class GameTestChecks {
                 drive(level, origin, facing, ArchBricksBlock.OPEN);
                 walk(player, facing.getOpposite(), 1.6);
                 helper.assertTrue(DiagonAlley.isInside(player), "Not in Diagon Alley with " + rotation);
-                assertNear(helper, player.position(), DiagonAlley.ARRIVAL, "on arriving");
+                assertNear(helper, player.position(), layout.arrivalSpot(), "on arriving");
                 helper.assertValueEqual(WizardData.get(player).getWayBack(),
                         new WayBack(level.dimension(), yard, facing.toYRot()), "way back with " + rotation);
                 player.hasChangedDimension();
@@ -811,7 +820,7 @@ public final class GameTestChecks {
                 BlockState open = alley.getBlockState(street);
                 player.gameMode.destroyBlock(street);
                 helper.assertValueEqual(alley.getBlockState(street), open, "the street arch after hitting it");
-                walk(player, DiagonAlley.ARCH_FACING.getOpposite(), 2.0);
+                walk(player, layout.arch().facing().getOpposite(), 2.0);
                 helper.assertTrue(player.level() == level, "Still in Diagon Alley with " + rotation);
                 assertNear(helper, player.position(), yard, "back in the yard with " + rotation);
                 helper.assertValueEqual(Direction.fromYRot(player.getYRot()), facing, "looking at the pub");
@@ -1655,88 +1664,317 @@ public final class GameTestChecks {
 
     public static void diagonAlleyIsBuiltOnce(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        DiagonAlleySite.of(alley).setBuiltVersion(0);
-        ServerPlayer first = traveller(helper);
-        ServerPlayer second = traveller(helper);
+        onceTheStreetIsLoaded(helper, alley).thenExecute(() -> {
+            DiagonAlleySite.of(alley).setBuiltVersion(0);
+            ServerPlayer first = traveller(helper);
+            ServerPlayer second = traveller(helper);
 
-        helper.assertTrue(DiagonAlley.enter(first, WayBack.of(first)), "The first player could not go in");
-        helper.assertTrue(DiagonAlley.enter(second, WayBack.of(second)), "The second player could not go in");
+            helper.assertTrue(DiagonAlley.enter(first, WayBack.of(first)), "The first player could not go in");
+            helper.assertTrue(DiagonAlley.enter(second, WayBack.of(second)), "The second player could not go in");
 
-        helper.assertTrue(DiagonAlley.isInside(first) && DiagonAlley.isInside(second), "A player did not arrive");
-        helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
-        assertOneOllivander(helper, alley);
+            helper.assertTrue(DiagonAlley.isInside(first) && DiagonAlley.isInside(second), "A player did not arrive");
+            helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION,
+                    "built version");
+            assertOneOllivander(helper, alley);
+            assertStreetAsDesigned(helper, alley);
+            helper.assertFalse(alley.noBlockCollision(null, first.getBoundingBox().move(0, -0.5, 0)),
+                    "The first player arrived over nothing");
+
+            BlockPos mark = new BlockPos(0, 70, 0);
+            alley.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
+            DiagonAlley.build(alley);
+            helper.assertTrue(alley.getBlockState(mark).is(Blocks.GOLD_BLOCK), "The street was built twice");
+
+            alley.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
+            sendAway(first, second);
+        }).thenSucceed();
+    }
+
+    public static void diagonAlleyMatchesItsStreetFile(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        AlleyLayout layout = layout(alley);
         assertStreetAsDesigned(helper, alley);
-        helper.assertFalse(alley.noBlockCollision(null, first.getBoundingBox().move(0, -0.5, 0)),
-                "The first player arrived over nothing");
 
-        BlockPos mark = new BlockPos(0, 70, 0);
-        alley.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
-        DiagonAlley.build(alley);
-        helper.assertTrue(alley.getBlockState(mark).is(Blocks.GOLD_BLOCK), "The street was built twice");
-
-        alley.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
-        sendAway(first, second);
+        helper.assertFalse(layout.shops().isEmpty(), "There are no shops");
+        for (AlleyLayout.Shop shop : layout.shops()) {
+            helper.assertTrue(alley.getBlockState(shop.door()).getBlock() instanceof DoorBlock
+                            && alley.getBlockState(shop.door().above()).getBlock() instanceof DoorBlock,
+                    shop.name() + " has no door");
+            BlockPos keeper = shop.counter().cell();
+            helper.assertTrue(isOpenSpace(alley, keeper) && isOpenSpace(alley, keeper.above()),
+                    "No room behind the counter of " + shop.name());
+            helper.assertFalse(isOpenSpace(alley, keeper.relative(shop.counter().facing())),
+                    shop.name() + " has no counter");
+        }
+        BoundingBox box = layout.ollivander().box();
+        BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())
+                .forEach(pos -> helper.assertTrue(isOpenSpace(alley, pos),
+                        "Mr. Ollivander's place is blocked at " + pos.toShortString()));
+        helper.assertFalse(isOpenSpace(alley, layout.arrival().below()), "Players arrive over nothing");
     }
 
     public static void diagonAlleyIsBuiltAgainAfterAHalfBuild(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
-        Map<BlockPos, BlockState> finished = streetBlocks(alley);
+        onceTheStreetIsLoaded(helper, alley).thenExecute(() -> {
+            rebuild(alley);
+            List<BlockState> finished = streetBlocks(alley);
+            AlleyLayout layout = layout(alley);
+            BoundingBox bounds = layout.bounds();
+            DiagonAlleySite site = DiagonAlleySite.of(alley);
 
-        DiagonAlleySite.of(alley).setBuiltVersion(0);
-        BlockPos.betweenClosed(1, 59, -41, 25, 84, 40)
-                .forEach(pos -> alley.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS
-                        | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
-        alley.setBlockAndUpdate(new BlockPos(0, 70, 0), Blocks.GOLD_BLOCK.defaultBlockState());
-        Villager stray = EntityType.VILLAGER.create(alley);
-        stray.moveTo(0.5, 65, 0.5, 0, 0);
-        alley.addFreshEntity(stray);
-        alley.addFreshEntity(new ItemEntity(alley, 0.5, 65, 0.5, new ItemStack(Items.DIAMOND)));
+            site.setBuiltVersion(1);
+            boolean crashed = false;
+            try {
+                DiagonAlley.build(alley, () -> {
+                    throw new Crash();
+                });
+            } catch (Crash e) {
+                crashed = true;
+            }
+            helper.assertTrue(crashed, "The build did not stop before the mark");
+            helper.assertValueEqual(site.builtVersion(), 1, "built version after a crash");
 
+            BlockPos.betweenClosed(bounds.minX(), bounds.minY(), (bounds.minZ() + bounds.maxZ()) / 2,
+                    bounds.maxX(), bounds.maxY(), bounds.maxZ())
+                    .forEach(pos -> alley.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS
+                            | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
+            alley.setBlockAndUpdate(new BlockPos(0, 70, 0), Blocks.GOLD_BLOCK.defaultBlockState());
+            ItemEntity diamond = new ItemEntity(alley, 0.5, 65, 0.5, new ItemStack(Items.DIAMOND));
+            alley.addFreshEntity(diamond);
+
+            DiagonAlley.replaceOldStreet(alley.getServer());
+
+            helper.assertTrue(streetBlocks(alley).equals(finished), "The street differs after a half finished build");
+            helper.assertValueEqual(site.builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
+            helper.assertTrue(!diamond.isRemoved() && diamond.position().distanceTo(layout.arrivalSpot()) < 0.5,
+                    "An item was not moved to the arch: " + diamond.position());
+            assertOneOllivander(helper, alley);
+            diamond.discard();
+
+            BlockPos floor = layout.arrival().below();
+            BlockPos built = new BlockPos(0, 75, 0);
+            alley.setBlock(floor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            alley.setBlockAndUpdate(built, Blocks.GOLD_BLOCK.defaultBlockState());
+            DiagonAlley.build(alley);
+            helper.assertTrue(alley.getBlockState(floor).isAir() && alley.getBlockState(built).is(Blocks.GOLD_BLOCK),
+                    "A street marked as built was built again");
+            rebuild(alley);
+        }).thenSucceed();
+    }
+
+    public static void diagonAlleyReplacesTheOldStreet(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        onceTheStreetIsLoaded(helper, alley).thenExecute(() -> {
+            AlleyLayout layout = layout(alley);
+            DiagonAlleySite site = DiagonAlleySite.of(alley);
+            ServerPlayer player = traveller(helper);
+            DiagonAlley.enter(player, WayBack.of(player));
+
+            site.setBuiltVersion(0);
+            DiagonAlley.replaceOldStreet(server);
+            helper.assertValueEqual(site.builtVersion(), 0, "built version of a street nobody has been in");
+
+            var old = DiagonAlleyStructure.DiagonAlleyPiece.hidden(new BlockPos(0, 64, 0), DiagonAlley.OLLIVANDER);
+            old.postProcess(alley, alley.structureManager(), alley.getChunkSource().getGenerator(),
+                    RandomSource.create(0), old.getBoundingBox(), new ChunkPos(0, 0), new BlockPos(0, 64, 0));
+            BlockPos oldBarrier = new BlockPos(25, 84, 0);
+            alley.setBlockAndUpdate(oldBarrier, Blocks.BARRIER.defaultBlockState());
+            BlockPos chest = new BlockPos(-22, 65, -34);
+            alley.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+            ((ChestBlockEntity) alley.getBlockEntity(chest)).setItem(0, new ItemStack(Items.EMERALD));
+            BlockPos shulker = chest.above(2);
+            alley.setBlockAndUpdate(shulker, Blocks.SHULKER_BOX.defaultBlockState());
+            ((ShulkerBoxBlockEntity) alley.getBlockEntity(shulker)).setItem(0, new ItemStack(Items.NETHER_STAR));
+            ItemEntity diamond = new ItemEntity(alley, 20.5, 65, -35.5, new ItemStack(Items.DIAMOND));
+            alley.addFreshEntity(diamond);
+            Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+            Component name = ollivander.getCustomName();
+            int xp = ollivander.getVillagerXp();
+            ollivander.setVillagerXp(77);
+            ollivander.setCustomName(Component.literal("Garrick"));
+            MerchantOffers offers = ollivander.getOffers();
+            ItemStack firstOffer = offers.get(0).getResult().copy();
+            BlockPos oldShop = old.ollivanderPos();
+            ollivander.teleportTo(oldShop.getX() + 0.5, oldShop.getY(), oldShop.getZ() + 0.5);
+            player.moveTo(0.5, 65, -37.5);
+
+            site.setBuiltVersion(1);
+            DiagonAlley.replaceOldStreet(server);
+
+            helper.assertValueEqual(site.builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
+            assertStreetAsDesigned(helper, alley);
+            BlockPos.betweenClosed(-25, 59, -41, 25, 84, layout.bounds().minZ() - 2)
+                    .forEach(pos -> helper.assertTrue(alley.getBlockState(pos).isAir(),
+                            "The old street is left at " + pos.toShortString()));
+            helper.assertTrue(alley.getBlockState(oldBarrier).isAir(), "An old edge is left");
+            assertNear(helper, player.position(), layout.arrivalSpot(), "for a player inside");
+            assertOneOllivander(helper, alley);
+            helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) == ollivander, "Mr. Ollivander was replaced");
+            assertAtHome(helper, ollivander);
+            helper.assertValueEqual(ollivander.getVillagerXp(), 77, "his experience");
+            helper.assertValueEqual(ollivander.getCustomName().getString(), "Garrick", "his name");
+            helper.assertTrue(ItemStack.matches(ollivander.getOffers().get(0).getResult(), firstOffer),
+                    "His trades changed");
+            helper.assertTrue(!diamond.isRemoved() && diamond.position().distanceTo(layout.arrivalSpot()) < 0.5,
+                    "A dropped item was not moved to the arch: " + diamond.position());
+            List<ItemEntity> emeralds = alley.getEntitiesOfClass(ItemEntity.class,
+                    AABB.ofSize(layout.arrivalSpot(), 1, 1, 1), item -> item.getItem().is(Items.EMERALD));
+            helper.assertFalse(emeralds.isEmpty(), "What was in a chest is gone");
+            List<ItemEntity> boxes = alley.getEntitiesOfClass(ItemEntity.class,
+                    AABB.ofSize(layout.arrivalSpot(), 1, 1, 1), item -> item.getItem().is(Items.SHULKER_BOX));
+            helper.assertValueEqual(boxes.size(), 1, "shulker boxes at the arch");
+            helper.assertTrue(boxes.get(0).getItem().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                    .copyOne().is(Items.NETHER_STAR), "What was in a shulker box is gone");
+
+            BlockPos mark = new BlockPos(0, 70, 0);
+            alley.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
+            DiagonAlley.replaceOldStreet(server);
+            helper.assertTrue(alley.getBlockState(mark).is(Blocks.GOLD_BLOCK), "The new street was replaced");
+
+            alley.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
+            diamond.discard();
+            emeralds.forEach(Entity::discard);
+            boxes.forEach(Entity::discard);
+            ollivander.setVillagerXp(xp);
+            ollivander.setCustomName(name);
+            sendAway(player);
+        }).thenSucceed();
+    }
+
+    public static void diagonAlleyMovesAPlayerWhoLoggedOutInTheOldStreet(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
         DiagonAlley.build(alley);
+        Vec3 arrival = layout(alley).arrivalSpot();
+        ServerPlayer player = traveller(helper);
+        DiagonAlley.enter(player, WayBack.of(player));
+        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+                "street of a player who went in");
 
-        helper.assertTrue(streetBlocks(alley).equals(finished), "The street differs after a half finished build");
-        assertOneOllivander(helper, alley);
-        helper.assertTrue(alley.getEntitiesOfClass(ItemEntity.class, streetArea()).isEmpty(),
-                "Things from the first try were left behind");
-        helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
+        player.moveTo(0.5, 65, -37.5);
+        CompoundTag old = player.saveWithoutId(new CompoundTag());
+        old.getCompound(HarryPotterMod.MODID).remove("street_version");
+        player.load(old);
+        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), 1, "street of an old save");
 
-        BlockPos floor = BlockPos.containing(DiagonAlley.ARRIVAL).below();
-        BlockPos built = new BlockPos(0, 75, 0);
-        alley.setBlock(floor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        alley.setBlockAndUpdate(built, Blocks.GOLD_BLOCK.defaultBlockState());
-        DiagonAlley.build(alley);
-        helper.assertTrue(alley.getBlockState(floor).isAir() && alley.getBlockState(built).is(Blocks.GOLD_BLOCK),
-                "A street marked as built was built again");
-        rebuild(alley);
+        PlayerJoinHandler.onPlayerLogin(player);
+        assertNear(helper, player.position(), arrival, "after logging out in the old street");
+
+        Pig mount = new Pig(EntityType.PIG, alley);
+        mount.moveTo(0.5, 65, 5.5);
+        alley.addFreshEntity(mount);
+        player.moveTo(0.5, 65, 5.5);
+        player.startRiding(mount, true);
+        PlayerTickHandler.onPlayerTick(player);
+        assertNear(helper, player.position(), arrival, "after logging out on a mount");
+        assertNear(helper, mount.position(), arrival, "for the mount");
+        mount.discard();
+
+        ServerPlayer loaded = traveller(helper);
+        ServerPlayer respawned = traveller(helper);
+        loaded.load(player.saveWithoutId(new CompoundTag()));
+        respawned.restoreFrom(player, false);
+        helper.assertValueEqual(WizardData.get(loaded).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+                "saved street");
+        helper.assertValueEqual(WizardData.get(respawned).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+                "street after death");
+
+        player.moveTo(0.5, 65, 0.5);
+        PlayerJoinHandler.onPlayerLogin(player);
+        assertNear(helper, player.position(), new Vec3(0.5, 65, 0.5), "after logging out in this street");
+
+        WizardData.get(player).setStreetVersion(1);
+        PlayerTickHandler.onPlayerTick(player);
+        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+                "street of a player standing in it");
+        sendAway(player);
+    }
+
+    public static void diagonAlleyStaysAsBuilt(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        ChunkPos middle = DiagonAlley.middleChunk(alley.getServer());
+        int radius = DiagonAlley.chunkRadius(alley.getServer()) + 2;
+        onceTheStreetIsLoaded(helper, alley)
+                .thenExecute(() -> {
+                    keepLoaded(alley, middle, radius);
+                    rebuild(alley);
+                })
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    assertStreetAsDesigned(helper, alley);
+                    alley.getChunkSource().removeRegionTicket(TicketType.START, middle, radius, Unit.INSTANCE);
+                })
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(GameTestHelper helper) {
+        AlleyLayout street = layout(helper.getLevel());
+        helper.assertTrue(AlleyLayout.of(ResourceManager.Empty.INSTANCE) == street, "The street was forgotten");
+        helper.assertTrue(layout(helper.getLevel()).equals(street), "The street was not read again");
+        helper.succeed();
+    }
+
+    public static void diagonAlleyFindsMrOllivanderInAnUnloadedChunk(GameTestHelper helper) {
+        keepSpawnLoaded(helper.getLevel());
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        ChunkPos middle = DiagonAlley.middleChunk(server);
+        int radius = DiagonAlley.chunkRadius(server);
+        ChunkPos shop = new ChunkPos(layout(alley).ollivander().cell());
+        onceTheStreetIsLoaded(helper, alley)
+                .thenExecute(() -> {
+                    ((Villager) alley.getEntity(DiagonAlley.OLLIVANDER)).setVillagerXp(77);
+                    alley.getChunkSource().removeRegionTicket(TicketType.START, middle, radius, Unit.INSTANCE);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(!alley.areEntitiesLoaded(shop.toLong())
+                        && alley.getEntity(DiagonAlley.OLLIVANDER) == null, "His chunk is still loaded"))
+                .thenExecute(() -> {
+                    DiagonAlleySite.of(alley).setBuiltVersion(1);
+                    DiagonAlley.replaceOldStreet(server);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null
+                        && !DiagonAlleySite.of(alley).isSortingStrays(), "He did not come back"))
+                .thenExecute(() -> {
+                    Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+                    helper.assertValueEqual(ollivander.getVillagerXp(), 77, "his experience");
+                    assertOneOllivander(helper, alley);
+                    helper.assertTrue(AABB.of(layout(alley).ollivander().box()).contains(ollivander.position()),
+                            "Mr. Ollivander is not in his shop: " + ollivander.position());
+                    ollivander.setVillagerXp(0);
+                    keepLoaded(alley, middle, radius);
+                })
+                .thenSucceed();
     }
 
     public static void diagonAlleyHasAnArchWallAndClosedEdges(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
         rebuild(alley);
-        BlockPos arch = DiagonAlley.ARCH;
+        AlleyLayout layout = layout(alley);
+        BlockPos arch = layout.arch().cell();
+        Direction facing = layout.arch().facing();
 
         for (int x = -5; x <= 5; x++) {
             for (int y = 0; y < 5; y++) {
-                BlockPos pos = arch.offset(x, y, 0);
+                BlockPos pos = arch.relative(facing.getClockWise(), x).above(y);
                 boolean opening = Math.abs(x) <= 1 && y < 3;
                 BlockState state = alley.getBlockState(pos);
                 helper.assertTrue(opening ? state.is(arch()) && ArchBricksBlock.isOpen(state)
-                                && state.getValue(ArchBricksBlock.FACING) == DiagonAlley.ARCH_FACING
-                                && ArchBricksBlock.origin(pos, state).equals(arch) : state.is(Blocks.BRICKS),
+                                && state.getValue(ArchBricksBlock.FACING) == facing
+                                && ArchBricksBlock.origin(pos, state).equals(arch) : !isOpenSpace(alley, pos),
                         "The arrival wall is wrong at " + pos.toShortString());
                 if (opening) {
-                    helper.assertTrue(alley.getBlockState(pos.north()).is(Blocks.BRICKS),
+                    helper.assertFalse(isOpenSpace(alley, pos.relative(facing.getOpposite())),
                             "The opening leads out of the street at " + pos.toShortString());
                 }
             }
         }
-        BlockPos.betweenClosed(-25, 65, -40, 25, 84, 40).forEach(pos -> {
-            boolean edge = Math.abs(pos.getX()) == 25 || Math.abs(pos.getZ()) == 40;
-            boolean opening = Math.abs(pos.getX()) <= 1 && pos.getY() < 68 && pos.getZ() == -40;
-            if (edge && !opening) {
-                helper.assertFalse(alley.getBlockState(pos).getCollisionShape(alley, pos).isEmpty(),
-                        "A gap in the edge at " + pos.toShortString());
+        BoundingBox bounds = layout.bounds();
+        BlockPos.betweenClosed(bounds.minX() - 1, bounds.minY() + 1, bounds.minZ() - 1,
+                bounds.maxX() + 1, bounds.maxY() + 4, bounds.maxZ() + 1).forEach(pos -> {
+            if (pos.getX() < bounds.minX() || pos.getX() > bounds.maxX()
+                    || pos.getZ() < bounds.minZ() || pos.getZ() > bounds.maxZ()) {
+                helper.assertFalse(isOpenSpace(alley, pos), "A gap in the edge at " + pos.toShortString());
             }
         });
     }
@@ -1769,10 +2007,14 @@ public final class GameTestChecks {
         }
         DimensionDataStorage first = savedData(helper, folder);
         DiagonAlleySite.of(first).setBuiltVersion(7);
+        DiagonAlleySite.of(first).setSortingStrays(true);
         first.save();
 
-        helper.succeedWhen(() -> helper.assertValueEqual(
-                DiagonAlleySite.of(savedData(helper, folder)).builtVersion(), 7, "built version read back"));
+        helper.succeedWhen(() -> {
+            DiagonAlleySite read = DiagonAlleySite.of(savedData(helper, folder));
+            helper.assertValueEqual(read.builtVersion(), 7, "built version read back");
+            helper.assertTrue(read.isSortingStrays(), "The note to move entities was not saved");
+        });
     }
 
     public static void diagonAlleyTakesYouBackWhereYouWere(GameTestHelper helper) {
@@ -1784,7 +2026,7 @@ public final class GameTestChecks {
         helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
 
         helper.assertTrue(DiagonAlley.isInside(player), "The player did not arrive");
-        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 0.01, "Not at the arch");
+        helper.assertTrue(player.position().distanceTo(layout(alley(helper)).arrivalSpot()) < 0.01, "Not at the arch");
         helper.assertValueEqual(player.getYRot(), 0F, "direction on arrival");
 
         player.fallDistance = 30;
@@ -1869,7 +2111,7 @@ public final class GameTestChecks {
 
         PlayerTickHandler.onPlayerTick(player);
 
-        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 0.01, "Not put back at the arch");
+        helper.assertTrue(player.position().distanceTo(layout(alley(helper)).arrivalSpot()) < 0.01, "Not put back at the arch");
         helper.assertValueEqual(player.fallDistance, 0F, "fall distance");
         helper.assertValueEqual(player.getHealth(), health, "health");
         helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION,
@@ -1884,7 +2126,7 @@ public final class GameTestChecks {
 
     public static void diagonAlleyHasNoBedsRaidsWeatherOrSpawns(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
+        DiagonAlley.build(alley);
         helper.assertFalse(alley.dimensionType().hasRaids(), "Raids can start");
         helper.assertTrue(alley.dimensionType().hasFixedTime(), "Time passes");
         helper.assertValueEqual(alley.dimensionType().fixedTime().orElse(-1), 10500L, "time of day");
@@ -2038,7 +2280,7 @@ public final class GameTestChecks {
 
     public static void diagonAlleyHasItsOwnBorder(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
+        DiagonAlley.build(alley);
         WorldBorder border = helper.getLevel().getServer().overworld().getWorldBorder();
         WorldBorder.Settings before = border.createSettings();
         ServerPlayer player = traveller(helper);
@@ -2049,10 +2291,10 @@ public final class GameTestChecks {
             helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
             helper.assertTrue(alley.getWorldBorder().getDistanceToBorder(player) > 1000,
                     "The street is " + alley.getWorldBorder().getDistanceToBorder(player) + " inside the border");
-            helper.assertTrue(alley.mayInteract(player, BlockPos.containing(DiagonAlley.ARRIVAL)),
+            helper.assertTrue(alley.mayInteract(player, layout(alley).arrival()),
                     "The border stops the player using things");
             border.applySettings(border.createSettings());
-            helper.assertTrue(alley.getWorldBorder().isWithinBounds(DiagonAlley.ARRIVAL),
+            helper.assertTrue(alley.getWorldBorder().isWithinBounds(layout(alley).arrivalSpot()),
                     "Loading the border again moved it in the street");
         } finally {
             border.applySettings(before);
@@ -2460,13 +2702,30 @@ public final class GameTestChecks {
 
     public static void diagonAlleyKeepsMrOllivander(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
-        List<String> broken = new ArrayList<>();
         ServerPlayer player = visitor(helper);
+        onceTheStreetIsLoaded(helper, alley)
+                .thenExecute(() -> assertMrOllivanderCannotBeLost(helper, alley, player))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    Entity there = alley.getEntity(DiagonAlley.OLLIVANDER);
+                    if (there != null) {
+                        there.discard();
+                    }
+                    DiagonAlley.enter(player, WayBack.of(player));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null,
+                        "Going in did not bring him back"))
+                .thenExecute(() -> sendAway(player))
+                .thenSucceed();
+    }
+
+    private static void assertMrOllivanderCannotBeLost(GameTestHelper helper, ServerLevel alley,
+                                                       ServerPlayer player) {
+        List<String> broken = new ArrayList<>();
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
-        helper.assertTrue(ollivander != null, "There is no Mr. Ollivander");
-        Vec3 home = ollivander.position();
+        Vec3 home = Vec3.atBottomCenterOf(layout(alley).ollivander().cell());
+        ollivander.teleportTo(home.x, home.y, home.z);
         float health = ollivander.getHealth();
         player.moveTo(home.x, home.y, home.z - 2);
         player.lookAt(EntityAnchorArgument.Anchor.EYES, ollivander.getBoundingBox().getCenter());
@@ -2541,44 +2800,36 @@ public final class GameTestChecks {
         PlayerJoinHandler.onPlayerLogin(player);
         DiagonAlley.tick(alley.getServer());
         assertOneOllivander(helper, alley);
-
-        helper.startSequence()
-                .thenIdle(5)
-                .thenExecute(() -> {
-                    Entity there = alley.getEntity(DiagonAlley.OLLIVANDER);
-                    if (there != null) {
-                        there.discard();
-                    }
-                    DiagonAlley.enter(player, WayBack.of(player));
-                })
-                .thenWaitUntil(() -> helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null,
-                        "Going in did not bring him back"))
-                .thenExecute(() -> sendAway(player))
-                .thenSucceed();
     }
 
     public static void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
         ServerPlayer player = visitor(helper);
-        Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
-        helper.assertTrue(ollivander != null, "There is no Mr. Ollivander");
-        Vec3 home = ollivander.position();
-        Brain<Villager> brain = ollivander.getBrain();
+        onceTheStreetIsLoaded(helper, alley).thenExecute(() -> {
+            Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+            Vec3 home = Vec3.atBottomCenterOf(layout(alley).ollivander().cell());
+            ollivander.teleportTo(home.x, home.y, home.z);
+            Brain<Villager> brain = ollivander.getBrain();
 
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(-1, 0, -3), 0.5F, 1));
-        DiagonAlley.tick(alley.getServer());
-        helper.assertTrue(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can't walk about in his shop");
+            brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(0, 0, -3), 0.5F, 1));
+            DiagonAlley.tick(alley.getServer());
+            helper.assertTrue(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can't walk about in his shop");
 
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(0, 0, -7), 0.5F, 1));
-        DiagonAlley.tick(alley.getServer());
-        helper.assertFalse(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can walk out to the street");
+            brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(0, 0, -7), 0.5F, 1));
+            DiagonAlley.tick(alley.getServer());
+            helper.assertFalse(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can walk out to the street");
 
-        ollivander.teleportTo(home.x + 6, home.y, home.z + 6);
-        DiagonAlley.tick(alley.getServer());
-        helper.assertTrue(ollivander.position().distanceTo(home) < 0.5, "He stayed out in the street");
-        assertOneOllivander(helper, alley);
-        sendAway(player);
+            ollivander.teleportTo(home.x + 6, home.y, home.z + 6);
+            DiagonAlley.tick(alley.getServer());
+            assertAtHome(helper, ollivander);
+            assertOneOllivander(helper, alley);
+
+            MerchantOffer offer = ollivander.getOffers().get(0);
+            offer.increaseUses();
+            DiagonAlley.tick(alley.getServer());
+            helper.assertValueEqual(offer.getUses(), 0, "uses of a trade after restocking");
+            sendAway(player);
+        }).thenSucceed();
     }
 
     public static void wandmakersHaveClothes(GameTestHelper helper) {
@@ -2594,13 +2845,13 @@ public final class GameTestChecks {
         rebuild(alley);
         ServerPlayer player = visitor(helper);
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
-        BlockPos arrival = BlockPos.containing(DiagonAlley.ARRIVAL);
+        BlockPos arrival = layout(alley).arrival();
 
         alley.setBlock(arrival.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         player.moveTo(0.5, 20, 0.5);
         PlayerTickHandler.onPlayerTick(player);
         helper.assertTrue(DiagonAlley.isInside(player), "Sent away with a safe spot close by");
-        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 6, "Not put near the arch");
+        helper.assertTrue(player.position().distanceTo(layout(alley).arrivalSpot()) < 6, "Not put near the arch");
         assertStandsSafely(helper, player);
 
         BlockPos.betweenClosed(arrival.offset(-7, -15, -7), arrival.offset(7, 8, 7))
@@ -2788,37 +3039,71 @@ public final class GameTestChecks {
     }
 
     private static void rebuild(ServerLevel alley) {
+        alley.getEntities((Entity) null, AABB.of(layout(alley).bounds()).inflate(16),
+                        entity -> !(entity instanceof Player) && !DiagonAlley.OLLIVANDER.equals(entity.getUUID()))
+                .forEach(Entity::discard);
         DiagonAlleySite.of(alley).setBuiltVersion(0);
         DiagonAlley.build(alley);
     }
 
-    private static AABB streetArea() {
-        return new AABB(-26, 40, -42, 26, 90, 41);
+    private static AlleyLayout layout(ServerLevel level) {
+        return AlleyLayout.of(level.getServer());
     }
 
-    private static Map<BlockPos, BlockState> streetBlocks(ServerLevel alley) {
-        Map<BlockPos, BlockState> blocks = new HashMap<>();
-        BlockPos.betweenClosed(-25, 59, -41, 25, 84, 40)
-                .forEach(pos -> blocks.put(pos.immutable(), alley.getBlockState(pos)));
-        return blocks;
-    }
-
-    private static void assertStreetAsDesigned(GameTestHelper helper, ServerLevel alley) {
-        var street = DiagonAlleyStructure.DiagonAlleyPiece.hidden(DiagonAlley.CENTRE, DiagonAlley.OLLIVANDER);
-        AlleyBlocks designed = new AlleyBlocks();
-        designed.place(helper, street, street.getBoundingBox(), 1);
-        designed.blocks.forEach((pos, state) -> {
-            if (Math.abs(pos.getX()) < 25 && Math.abs(pos.getZ()) < 40) {
-                helper.assertTrue(alley.getBlockState(pos).is(state.getBlock()), "The street has "
-                        + alley.getBlockState(pos) + " instead of " + state + " at " + pos.toShortString());
-            }
+    private static GameTestSequence onceTheStreetIsLoaded(GameTestHelper helper, ServerLevel alley) {
+        DiagonAlley.build(alley);
+        DiagonAlley.expectOllivander(alley);
+        MinecraftServer server = alley.getServer();
+        return helper.startSequence().thenWaitUntil(() -> {
+            ChunkPos.rangeClosed(DiagonAlley.middleChunk(server), DiagonAlley.chunkRadius(server))
+                    .forEach(chunk -> helper.assertTrue(alley.areEntitiesLoaded(chunk.toLong()),
+                            "The street is not loaded at " + chunk));
+            helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null, "There is no Mr. Ollivander");
         });
     }
 
+    private static List<BlockState> streetBlocks(ServerLevel alley) {
+        return BlockPos.betweenClosedStream(layout(alley).bounds().inflatedBy(1))
+                .map(alley::getBlockState)
+                .toList();
+    }
+
+    private static boolean isOpenSpace(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
+    private static void assertStreetAsDesigned(GameTestHelper helper, ServerLevel alley) {
+        HolderGetter<Block> blocks = alley.registryAccess().lookupOrThrow(Registries.BLOCK);
+        for (AlleyLayout.Template part : layout(alley).templates()) {
+            CompoundTag template = alley.getStructureManager().get(part.id()).orElseThrow().save(new CompoundTag());
+            ListTag palette = template.getList("palette", Tag.TAG_COMPOUND);
+            ListTag placed = template.getList("blocks", Tag.TAG_COMPOUND);
+            helper.assertFalse(placed.isEmpty(), part.id() + " is empty");
+            for (int i = 0; i < placed.size(); i++) {
+                CompoundTag block = placed.getCompound(i);
+                ListTag at = block.getList("pos", Tag.TAG_INT);
+                BlockPos pos = part.pos().offset(at.getInt(0), at.getInt(1), at.getInt(2));
+                BlockState expected = NbtUtils.readBlockState(blocks, palette.getCompound(block.getInt("state")));
+                BlockState actual = alley.getBlockState(pos);
+                helper.assertTrue(actual == expected || actual.is(arch()) && expected.isAir(),
+                        "The street has " + actual + " instead of " + expected + " at " + pos.toShortString());
+            }
+        }
+    }
+
     private static void assertOneOllivander(GameTestHelper helper, ServerLevel alley) {
-        List<Villager> villagers = alley.getEntitiesOfClass(Villager.class, streetArea());
+        List<? extends Villager> villagers = alley.getEntities(EntityType.VILLAGER, villager -> true);
         helper.assertValueEqual(villagers.size(), 1, "villagers in Diagon Alley");
         helper.assertTrue(villagers.get(0).getUUID().equals(DiagonAlley.OLLIVANDER), "He is not Mr. Ollivander");
+    }
+
+    private static void assertAtHome(GameTestHelper helper, Villager ollivander) {
+        AlleyLayout layout = layout((ServerLevel) ollivander.level());
+        helper.assertTrue(ollivander.position().distanceTo(Vec3.atBottomCenterOf(layout.ollivander().cell())) < 0.5,
+                "Mr. Ollivander is not in his shop: " + ollivander.position());
+    }
+
+    private static final class Crash extends RuntimeException {
     }
 
     private static ServerPlayer traveller(GameTestHelper helper) {

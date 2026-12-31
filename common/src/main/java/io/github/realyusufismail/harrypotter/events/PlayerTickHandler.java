@@ -8,7 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class PlayerTickHandler {
     public static void onPlayerTick(ServerPlayer player) {
+        DiagonAlley.settleIn(player);
         DiagonAlley.catchFall(player);
+        DiagonAlley.rememberStreet(player);
         ManaRegenHandler.regenerate(player);
         SpellAfterEffects.countKills(player);
         WizardData.get(player).getSync().sendChanges(player, payload -> PacketHandler.sendToPlayer(payload, player));

@@ -11,7 +11,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.2.0 starts with Diagon Alley rebuilt to look like the films (#47). The user finds the street depressing. Show them a picture of the design before building all of it.
+1. 0.2.0 is Diagon Alley. The street is done (#47); shop signs are next (#86), then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
@@ -22,6 +22,7 @@ Waiting for the user: pasting the text in `docs/curseforge.md` into the CurseFor
 
 | Date | Decision | Why |
 |---|---|---|
+| 31 Dec 2026 | 0.2.0 is Diagon Alley with Gringotts, vaults, money, our own people and Knockturn Alley. The survival path moves to 0.3.0, and owls, brooms and creatures are 0.4.0 | The user asked for it |
 | 30 Dec 2026 | Apache License 2.0 for everything in the repo, and the repo goes public only after that (#24, #27) | The user asked for it |
 | 30 Dec 2026 | Leaky Cauldron pubs in villages lead to one hidden Diagon Alley (#66, #67), in 0.1.0 | The user left the choice to us, and said yes to 0.1.0. It is how the books do it, and players on a server meet there |
 | 30 Dec 2026 | Skip 0.0.6 and make one full release at 0.1.0 | The user asked for it |
@@ -44,6 +45,14 @@ These need real players, ears or a real server, so an agent can't do them (#23).
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 31 December 2026: a new Diagon Alley (#47)
+
+- `tools/structures/alley.py` holds the street as data and writes ten templates and `data/harrypottermod/alley/street.json`. `AlleyLayout` reads that file, so Java holds no positions. Run `generate.py` after a change, and never edit what it writes.
+- A 0.1.0 street is replaced when the server starts. For the next new design, raise `DiagonAlley.BUILD_VERSION`. Each player keeps the version they last stood in, so someone who logged out in an old street goes to the arch.
+- Mr. Ollivander is moved, never made again. He has no job block now, so `DiagonAlley.tick` restocks him with the game's own limits.
+- Nothing in the lowest layer may be able to fall: gravel in the road fell out in the game while every test passed. `diagonAlleyStaysAsBuilt` now lets time pass.
+- The name boards and the Gringotts panel are blank until #86. The bank and Knockturn Alley are shut until #89 and #91.
 
 ### 31 December 2026: a new mana bar, and a real 0.0.5.1 world (#81, #82, #23)
 
