@@ -194,7 +194,7 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("handbook.harrypottermod.choose.window", "The window top left shows the spell you chose.");
         add("handbook.harrypottermod.mana.title", "Mana");
         add("handbook.harrypottermod.mana.cost", "Casting a spell costs mana.");
-        add("handbook.harrypottermod.mana.drops", "The drops above your hotbar show how much is left.");
+        add("handbook.harrypottermod.mana.bar", "The bar above your food shows how much is left.");
         add("handbook.harrypottermod.mana.amount", "%s mana");
         add("handbook.harrypottermod.mana.per_second", "%s a second");
         add("handbook.harrypottermod.mana.slower", "Comes back slower");

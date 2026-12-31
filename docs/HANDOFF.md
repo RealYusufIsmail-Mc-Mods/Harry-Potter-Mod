@@ -39,17 +39,17 @@ Waiting for the user: the checks under "Needs a client check".
 
 The rest need real players, ears or a real server, so an agent can't do them (#23).
 
-### 31 December 2026: the handbook with tabs (#101)
-
-- The `handbook` package holds the content, so a server and the GameTests can load it. `HandbookScreen` and `HandbookEntryView` in `gui` draw it. Every block of text must fit three lines, and a new spell needs `handbook.harrypottermod.about.<id>`.
-- Pictures on Fabric at GUI scales 2 to 4 and 320x240. Not seen: NeoForge and Forge. Not heard: the narrator.
-
 - A finished jar on a real server, on each loader. That means accepting the Minecraft EULA. The GameTests only run the development setup.
 - Two real players: a duel ended by a death and by leaving, and each seeing the other's Lumos and spell light, also after joining late.
 - How wand power feels in play: the Basic Wand halves spells and the Elder Wand triples them.
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 31 December 2026: the handbook with tabs (#101)
+
+- The `handbook` package holds the content, so a server and the GameTests can load it. `HandbookScreen` and `HandbookEntryView` in `gui` draw it. Every block of text must fit three lines, and a new spell needs `handbook.harrypottermod.about.<id>`.
+- Pictures on Fabric at GUI scales 2 to 4 and 320x240. Not seen: NeoForge and Forge. Not heard: the narrator.
 
 ### 31 December 2026: advancements (#100)
 
@@ -112,6 +112,6 @@ The rest need real players, ears or a real server, so an agent can't do them (#2
 
 ### 30 December 2026: handbook, wand window, textures, lore and coloured light (#69, #70, #33, #40, #39)
 
-- The handbook was rebuilt in #101, below. `tools/items` draws the flat textures (`docs/items.md`).
+- The handbook was rebuilt in #101, above. `tools/items` draws the flat textures (`docs/items.md`).
 - Nobody sells the Elder Wand. The lore changes were not seen in game.
 - `client/WandTint` colours the light in its own shader pass, off with Sodium and Iris. Left as it is: water, glass and most particles aren't coloured. Not checked: other graphics cards, the Nether and the End.

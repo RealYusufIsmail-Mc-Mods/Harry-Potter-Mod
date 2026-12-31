@@ -84,7 +84,7 @@ public final class HandbookContent {
 
         entries.add(start("start/mana", "mana", HarryPotterItemsInit.MINOR_MANA_POTION.get(), List.of(
                 text("mana.cost"),
-                text("mana.drops"),
+                text("mana.bar"),
                 fact("hold", of("mana.amount", ManaCapability.DEFAULT_MAX_MANA)),
                 fact("still", of("mana.per_second",
                         perSecond(ManaRegenHandler.BASE_REGEN_RATE + ManaRegenHandler.STANDING_BONUS))),

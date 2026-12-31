@@ -116,6 +116,8 @@ public class HandbookScreen extends Screen implements ClientAdvancements.Listene
     }
 
     private void show() {
+        String before = entry == null ? null : entry.id();
+        int row = entryScroll.first();
         List<HandbookEntry> tab = new ArrayList<>(entries.values().stream()
                 .filter(each -> each.tab() == openTab)
                 .toList());
@@ -138,6 +140,10 @@ public class HandbookScreen extends Screen implements ClientAdvancements.Listene
                 HandbookLayout.TEXT_WIDTH - HandbookLayout.TITLE_INDENT);
         bodyTop = HandbookLayout.TEXT_TOP + Math.max(ROW, heading.size() * 10) + 6;
         build();
+        if (entry.id().equals(before)) {
+            entryScroll.to(row);
+            return;
+        }
         entryScroll.to(0);
         if (view.visible(0, bodyHeight()).size() <= view.revealed()) {
             entryScroll.to(view.revealed() - 1);
@@ -432,6 +438,15 @@ public class HandbookScreen extends Screen implements ClientAdvancements.Listene
     @Override
     public void onAdvancementsCleared() {
         done.clear();
+        if (view != null) {
+            build();
+        }
+    }
+
+    private void forget(AdvancementNode node) {
+        if (done.removeIf(step -> step.id().equals(node.holder().id())) && view != null) {
+            build();
+        }
     }
 
     @Override
@@ -444,6 +459,7 @@ public class HandbookScreen extends Screen implements ClientAdvancements.Listene
 
     @Override
     public void onRemoveAdvancementRoot(AdvancementNode node) {
+        forget(node);
     }
 
     @Override
@@ -452,6 +468,7 @@ public class HandbookScreen extends Screen implements ClientAdvancements.Listene
 
     @Override
     public void onRemoveAdvancementTask(AdvancementNode node) {
+        forget(node);
     }
 
     private static ResourceLocation sprite(String path) {

@@ -4348,6 +4348,13 @@ public final class GameTestChecks {
             long goods = entry.blocks().stream().filter(block -> block instanceof HandbookEntry.Block.Goods).count();
             if (shop == ShopName.OLLIVANDERS) {
                 helper.assertTrue(goods > 0, "Mr. Ollivander sells nothing");
+                for (HandbookEntry.Block block : entry.blocks()) {
+                    if (block instanceof HandbookEntry.Block.Goods sold) {
+                        helper.assertTrue(HandbookStock.sellLevels(sold.stack().getItem())
+                                .contains(DiagonAlleyStructure.OLLIVANDER_LEVEL),
+                                "Mr. Ollivander never sells " + sold.stack());
+                    }
+                }
             } else {
                 helper.assertValueEqual(goods, (long) ShopTrades.of(shop).size(), "goods in " + shop);
             }
