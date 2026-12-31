@@ -51,3 +51,8 @@ tasks.named('runGameTestServer') {
         world.get().asFile.deleteDir()
     }
 }
+
+dependencies {
+    implementation "io.github.realyusufismail:yusufcore-neoforge-${minecraft_version}:${core_version}"
+    jarJar "io.github.realyusufismail:yusufcore-neoforge-${minecraft_version}:${core_version}"
+}

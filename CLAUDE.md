@@ -19,6 +19,7 @@ If `mod-gradle` isn't found, the plugin isn't installed. Follow the once per com
 | Forge | 52.1.24 |
 | Java | 21 |
 | Mappings | Mojang + Parchment 2024.11.17 (Forge: Mojang only) |
+| Shared core | `yusufcore`, at `core_version` and `core_commit` in `gradle.properties`, packed inside every jar |
 | Build | Gradle 9.8.1, ModDevGradle 2.0.137, Loom 1.17, ForgeGradle 7 |
 | Default branch | `1.21.1`. `main` only changes at a release |
 
@@ -38,6 +39,7 @@ tools/wands/ writes the 3D wand models, textures and wiki/icons (see docs/wands.
 tools/structures/ writes the Leaky Cauldron and Diagon Alley templates (see docs/design/leaky-cauldron.md)
 tools/items/ writes the flat item textures, spell marks, selector and karma icons (see docs/items.md)
 tools/sounds/ makes our own spell sounds
+tools/core/  gets the shared core (`RealYusufIsmail-Core`) and publishes it for this build
 tools/logo/  draws the logo from the Phoenix Wand
 tools/page/  draws the CurseForge page's pictures (see docs/curseforge.md)
 ```
@@ -59,10 +61,12 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `client/effect` | What each spell looks like (`SpellEffects`), and the particles and beams it uses |
 | `alley` | The one hidden Diagon Alley: its dimension, the way in and back, and what protects it |
 | `worldgen` | The first Diagon Alley street, built in code and only kept for old worlds. `VillagePubs` adds the Leaky Cauldron to village street ends |
-| `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. `client/WandLight` draws it |
+| `light` | This mod's light styles and colours, the wand tips and who has Lumos on. The core draws the light, and `client/WandLight` adds it (`docs/design/lighting.md`) |
 | `gametest` | `GameTestChecks`, run by all three loaders |
 
 ## Build and verify
+
+Once in each checkout, and again when `core_commit` changes, run `tools/core/get.sh`. It builds the shared core from that commit into `tools/core/build/repo`, the only place Gradle takes it from. The core is not on Maven Central yet.
 
 ```bash
 mod-gradle build                  # the three jars, in <loader>/build/libs

@@ -34,6 +34,9 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
+      - name: Get the shared core
+        uses: ./.github/actions/core
+
       - name: Build with Gradle
         run: ./gradlew build
 
@@ -80,6 +83,9 @@ jobs:
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
+
+      - name: Get the shared core
+        uses: ./.github/actions/core
 
       - name: Run GameTests
         shell: bash

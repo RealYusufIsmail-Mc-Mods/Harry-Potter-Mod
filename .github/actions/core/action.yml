@@ -1,0 +1,22 @@
+name: Shared core
+description: Gets the shared core at core_commit, from the cache when it has been built before
+
+runs:
+  using: composite
+  steps:
+    - name: Read the pinned commit
+      id: core
+      shell: bash
+      run: echo "commit=$(sed -n 's/^core_commit=//p' gradle.properties)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache the shared core
+      uses: actions/cache@v4
+      with:
+        path: tools/core/build/repo
+        key: core-${{ runner.os }}-${{ steps.core.outputs.commit }}
+
+    - name: Build the shared core
+      shell: bash
+      env:
+        CORE_TRIES: 5
+      run: bash tools/core/get.sh

@@ -11,6 +11,7 @@ public final class HarryPotterClient {
     }
 
     public static void init() {
+        WandLight.init();
         ClientAccess.showSpellEffect = packet -> {
             WandLight.cast(packet);
             SpellEffects.show(packet);

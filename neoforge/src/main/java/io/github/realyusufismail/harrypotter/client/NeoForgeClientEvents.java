@@ -11,12 +11,14 @@ import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
 import io.github.realyusufismail.harrypotter.client.renderer.TomRenderer;
 import io.github.realyusufismail.harrypotter.client.renderer.WizardRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
-import io.github.realyusufismail.harrypotter.light.LightStyle;
+import io.github.realyusufismail.harrypotter.light.LitPlayers;
+import io.github.realyusufismail.harrypotter.light.SpellLights;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -26,6 +28,11 @@ public class NeoForgeClientEvents {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         HarryPotterClient.init();
+    }
+
+    @SubscribeEvent
+    public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
+        LitPlayers.clear();
     }
 
     @SubscribeEvent
@@ -40,9 +47,9 @@ public class NeoForgeClientEvents {
         event.registerEntityRenderer(HarryPotterEntities.TOM.get(), TomRenderer::new);
         event.registerEntityRenderer(HarryPotterEntities.WIZARD.get(), WizardRenderer::new);
         event.registerEntityRenderer(HarryPotterEntities.AVADA_KEDAVRA.get(),
-                context -> new LightOrbRenderer<>(context, LightStyle.KILLING_CURSE, 0.8f));
+                context -> new LightOrbRenderer<>(context, SpellLights.KILLING_CURSE, 0.8f));
         event.registerEntityRenderer(HarryPotterEntities.LUMOS_MAXIMA.get(),
-                context -> new LightOrbRenderer<>(context, LightStyle.MAXIMA, 1.6f));
+                context -> new LightOrbRenderer<>(context, SpellLights.MAXIMA, 1.6f));
     }
 
     @SubscribeEvent

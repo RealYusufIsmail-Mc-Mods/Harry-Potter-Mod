@@ -35,7 +35,7 @@ processResources {
 def curseForge = [
         neoforge: [loader: 'NeoForge', jarTask: 'jar', requires: []],
         fabric  : [loader: 'Fabric', jarTask: 'remapJar', requires: ['fabric-api']],
-        forge   : [loader: 'Forge', jarTask: 'jar', requires: []],
+        forge   : [loader: 'Forge', jarTask: 'jarJar', requires: []],
 ][project.name]
 
 def curseForgeChangelog = providers.fileContents(rootProject.layout.projectDirectory.file('CHANGELOG.md')).asText

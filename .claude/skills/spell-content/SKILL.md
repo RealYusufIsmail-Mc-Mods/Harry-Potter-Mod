@@ -16,7 +16,7 @@ Use it together with the shared `mod-kit:mod-content` skill. Paths are under `co
    - Before breaking or placing a block, check `level.mayInteract(player, pos)`.
    - Dark spells change karma through `KarmaHelper`.
 2. **Register it** in `spells/SpellRegistry.java`, in the matching group.
-   - Unless `castLight()` is `NONE`, give it its own colour in `light/LightStyle.colourOf`. A GameTest fails without one.
+   - Unless `castLight()` is `NONE`, give it its own colour in `light/SpellLights.colourOf`. A GameTest fails without one.
 3. **Look.** Add the spell to `spells/SpellLook.java` and give it a case in `client/effect/SpellEffects.java`. A GameTest fails without a `SpellLook`. Use our own particles, never `ParticleTypes`. See `docs/items.md`.
 4. **Book.** Add `SPELL_BOOK_<NAME>` in `core/init/HarryPotterItemsInit.java` with its glow colour, then add it to `core/init/HarryPotterCreativeTabsInit.java`.
 5. **Art.** In `tools/items/item_data.py`, add a mark to `MARKS`, its colour to `INKS` and a book to `BOOKS`. Run `python3 tools/items/generate.py`, look at `build/items/preview.png`, then run its tests. See `docs/items.md`.

@@ -13,7 +13,22 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version)
 }
 
+def coreRepo = rootProject.layout.projectDirectory.dir('tools/core/build/repo')
+def builtCore = providers.fileContents(coreRepo.file('commit')).asText.getOrElse('').trim()
+if (builtCore != core_commit) {
+    throw new GradleException("The shared core at ${core_commit} is missing. Run tools/core/get.sh")
+}
+
 repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'YusufCore'
+                url = coreRepo.asFile.toURI()
+            }
+        }
+        filter { includeModuleByRegex('io\\.github\\.realyusufismail', 'yusufcore-.*') }
+    }
     exclusiveContent {
         forRepositories(
                 maven {
@@ -51,6 +66,7 @@ processResources {
             'forge_loader_version_range'  : forge_loader_version_range,
             'fabric_version'              : fabric_version,
             'fabric_loader_version'       : fabric_loader_version,
+            'core_version'                : core_version,
             'mod_id'                      : mod_id,
             'mod_name'                    : mod_name,
             'mod_license'                 : mod_license,

@@ -5,14 +5,14 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 ## Now (31 December 2026)
 
 - 0.2.0 is out: uploaded to CurseForge for Fabric, NeoForge and Forge, and tagged `v1.21.1-0.2.0`. CurseForge approves new files itself, which can take a while.
-- Work is paused. The user wants to wait for the shared core (`RealYusufIsmail-Core`), so don't start anything new until they say it is ready.
+- Moving onto the shared core (#109), in three PRs: build setup and light (done on `core-move`), then registration and packets, then player data.
 - Everything left to do is a GitHub issue, in the milestones Wiki, 0.3.0, 0.4.0 and 0.5.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
 - The repo is public (#27), and the player wiki is online (#29, `docs/wiki.md`).
 - The user hasn't played 0.1.0 or 0.2.0. They have seen pictures of the Phoenix Wand, the new art, Lumos and the mana bar.
 
 ## Next
 
-1. When the core is ready, move this mod onto it. Then 0.3.0, in the order in `docs/design/roadmap.md`, starting with Mr. Ollivander becoming one of our own people (#87). The selector's hover box (#95) fits in anywhere.
+1. Finish #109. Then 0.3.0, in the order in `docs/design/roadmap.md`, starting with Mr. Ollivander becoming one of our own people (#87). The selector's hover box (#95) fits in anywhere.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
@@ -47,6 +47,13 @@ The rest need real players, ears or a real server, so an agent can't do them (#2
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 31 December 2026: build setup and light on the core (#109, part 1)
+
+- `tools/core/get.sh` builds the core at `core_commit`; run it before Gradle. CI does it in `.github/actions/core`, cached by commit.
+- Every jar carries the core. On Forge the `jarJar` task makes the released jar, and `-slim` is the one without the core.
+- The light engine, its mixins and shaders are deleted. `client/WandLight` and `light/SpellLights` use the core's `ClientLights`.
+- Checked: 171 GameTests on each loader, and a muted client on each loader.
 
 ### 31 December 2026: the handbook with tabs (#101)
 

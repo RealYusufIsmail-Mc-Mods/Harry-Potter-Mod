@@ -532,83 +532,6 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
-    public void lightStopsAtAWall(GameTestHelper helper) {
-        GameTestChecks.lightStopsAtAWall(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightDoesNotSqueezeBetweenEdges(GameTestHelper helper) {
-        GameTestChecks.lightDoesNotSqueezeBetweenEdges(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightFollowsVanillaBlocks(GameTestHelper helper) {
-        GameTestChecks.lightFollowsVanillaBlocks(helper);
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightWeakensWithDistance(GameTestHelper helper) {
-        GameTestChecks.lightWeakensWithDistance(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightFadesInAndOut(GameTestHelper helper) {
-        GameTestChecks.lightFadesInAndOut(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void unmovedLightDoesNoWork(GameTestHelper helper) {
-        GameTestChecks.unmovedLightDoesNoWork(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void movedLightFloodsOnlyInANewBlock(GameTestHelper helper) {
-        GameTestChecks.movedLightFloodsOnlyInANewBlock(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void changedBlockUpdatesNearbyLights(GameTestHelper helper) {
-        GameTestChecks.changedBlockUpdatesNearbyLights(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void loadedChunkUpdatesNearbyLights(GameTestHelper helper) {
-        GameTestChecks.loadedChunkUpdatesNearbyLights(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightCanBeStartedAgain(GameTestHelper helper) {
-        GameTestChecks.lightCanBeStartedAgain(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
-        GameTestChecks.lightStaysOnTheNearSideOfAWall(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightReportsTheSectionsThatChanged(GameTestHelper helper) {
-        GameTestChecks.lightReportsTheSectionsThatChanged(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
-        GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
     public void lumosSolemBurnsUndeadInSight(GameTestHelper helper) {
         GameTestChecks.lumosSolemBurnsUndeadInSight(helper, player(helper));
         helper.succeed();
@@ -687,56 +610,14 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
-    public void movingLightsKeepToTheLimit(GameTestHelper helper) {
-        GameTestChecks.movingLightsKeepToTheLimit(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void boltFliesToItsTarget(GameTestHelper helper) {
-        GameTestChecks.boltFliesToItsTarget(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
     public void lightSpellsHaveTheirOwnColours(GameTestHelper helper) {
         GameTestChecks.lightSpellsHaveTheirOwnColours(helper);
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
-    public void colouredLightStaysOffWithOtherRenderers(GameTestHelper helper) {
-        GameTestChecks.colouredLightStaysOffWithOtherRenderers(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void lightAtlasKeepsEachFieldInItsSlot(GameTestHelper helper) {
-        GameTestChecks.lightAtlasKeepsEachFieldInItsSlot(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void wandTintWeighsTheLights(GameTestHelper helper) {
-        GameTestChecks.wandTintWeighsTheLights(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void wandTintFollowsAMover(GameTestHelper helper) {
-        GameTestChecks.wandTintFollowsAMover(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void stoppedLightLosesItsTint(GameTestHelper helper) {
-        GameTestChecks.stoppedLightLosesItsTint(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public void onlySmoothLumosFlickers(GameTestHelper helper) {
-        GameTestChecks.onlySmoothLumosFlickers(helper);
+    public void spellLightsKeepTheirNumbers(GameTestHelper helper) {
+        GameTestChecks.spellLightsKeepTheirNumbers(helper);
         helper.succeed();
     }
 
@@ -818,8 +699,8 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
-    public void wandLightSettingIsKept(GameTestHelper helper) {
-        GameTestChecks.wandLightSettingIsKept(helper);
+    public void oldWandLightSettingIsRead(GameTestHelper helper) {
+        GameTestChecks.oldWandLightSettingIsRead(helper);
         helper.succeed();
     }
 

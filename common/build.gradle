@@ -13,6 +13,7 @@ neoForge {
 
 dependencies {
     compileOnly 'org.spongepowered:mixin:0.8.5'
+    compileOnly "io.github.realyusufismail:yusufcore-common-${minecraft_version}:${core_version}"
 }
 
 configurations {

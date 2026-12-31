@@ -32,11 +32,6 @@
     "TradeTriggerMixin",
     "WorldDimensionsMixin"
   ],
-  "client": [
-    "client.ClientLevelMixin",
-    "client.EntityRendererMixin",
-    "client.LevelRendererMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
   }

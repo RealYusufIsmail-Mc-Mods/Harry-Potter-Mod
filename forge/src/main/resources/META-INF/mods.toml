@@ -25,3 +25,10 @@ mandatory=true
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="yusufcore"
+mandatory=true
+versionRange="[${core_version},)"
+ordering="AFTER"
+side="BOTH"

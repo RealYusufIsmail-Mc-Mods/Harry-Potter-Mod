@@ -4,7 +4,7 @@ import io.github.realyusufismail.harrypotter.client.WandLight;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterParticles;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
 import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
-import io.github.realyusufismail.harrypotter.light.LightStyle;
+import io.github.realyusufismail.harrypotter.light.SpellLights;
 import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.SpellLook;
@@ -61,7 +61,7 @@ public final class SpellEffects {
             case CAST -> SpellLook.of(packet.id())
                     .ifPresent(look -> cast(level, (Player) source, look, packet));
             case IMPACT -> killingImpact(level, (AvadaKedavraEntity) source, packet.end().orElseThrow());
-            case LEARN -> swirl(level, (Player) source, LightStyle.colourOf(packet.id()), HarryPotterParticles.RUNE);
+            case LEARN -> swirl(level, (Player) source, SpellLights.colourOf(packet.id()), HarryPotterParticles.RUNE);
             case MANA -> swirl(level, (Player) source, MANA_BLUE, HarryPotterParticles.DROP);
         }
     }
@@ -78,7 +78,7 @@ public final class SpellEffects {
     }
 
     private static void cast(ClientLevel level, Player caster, SpellLook look, SpellEffectPacket packet) {
-        int colour = LightStyle.colourOf(look.spellId());
+        int colour = SpellLights.colourOf(look.spellId());
         Brush brush = new Brush(level, colour, MOST_PARTICLES);
         Vec3 end = packet.end().orElse(null);
         Vec3 tip = wandTip(level, caster, end);
@@ -275,7 +275,7 @@ public final class SpellEffects {
     }
 
     private static void killingTrail(ClientLevel level, AvadaKedavraEntity ball) {
-        Brush brush = new Brush(level, LightStyle.colourOf(SpellLook.AVADA_KEDAVRA.spellId()), MOST_TRAIL_PARTICLES);
+        Brush brush = new Brush(level, SpellLights.colourOf(SpellLook.AVADA_KEDAVRA.spellId()), MOST_TRAIL_PARTICLES);
         Vec3 now = ball.struckAt().orElseGet(() -> ball.position().add(0, ball.getBbHeight() / 2, 0));
         Vec3 was = new Vec3(ball.xo, ball.yo + ball.getBbHeight() / 2, ball.zo);
         Vec3 seen = clearOfEyes(was, now);
@@ -291,7 +291,7 @@ public final class SpellEffects {
     }
 
     private static void killingImpact(ClientLevel level, AvadaKedavraEntity ball, Vec3 point) {
-        Brush brush = new Brush(level, LightStyle.colourOf(SpellLook.AVADA_KEDAVRA.spellId()), MOST_PARTICLES);
+        Brush brush = new Brush(level, SpellLights.colourOf(SpellLook.AVADA_KEDAVRA.spellId()), MOST_PARTICLES);
         Vec3 motion = ball.getDeltaMovement();
         Vec3 front = motion.lengthSqr() == 0 ? point : point.subtract(motion.normalize().scale(0.6));
         if (ball.struckAt().isEmpty()) {
@@ -327,7 +327,7 @@ public final class SpellEffects {
     }
 
     private static void maximaTrail(ClientLevel level, Entity ball) {
-        Brush brush = new Brush(level, LightStyle.colourOf(SpellLook.LUMOS_MAXIMA.spellId()), MOST_TRAIL_PARTICLES);
+        Brush brush = new Brush(level, SpellLights.colourOf(SpellLook.LUMOS_MAXIMA.spellId()), MOST_TRAIL_PARTICLES);
         Vec3 now = ball.position().add(0, ball.getBbHeight() / 2, 0);
         if (ball.getDeltaMovement().lengthSqr() > 0.001) {
             Vec3 was = clearOfEyes(new Vec3(ball.xo, ball.yo + ball.getBbHeight() / 2, ball.zo), now);

@@ -7,7 +7,7 @@ import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.items.WandHint;
 import io.github.realyusufismail.harrypotter.items.WandItem;
 import io.github.realyusufismail.harrypotter.light.LitPlayers;
-import io.github.realyusufismail.harrypotter.util.ClientSettings;
+import io.github.realyusufismail.harrypotter.util.WandSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -41,14 +41,14 @@ public final class WandHintOverlay {
 
     public static boolean isShown() {
         if (shown == null) {
-            shown = ClientSettings.loadWandWindow(settings());
+            shown = WandSettings.loadWandWindow(settings());
         }
         return shown;
     }
 
     public static void toggle() {
         shown = !isShown();
-        ClientSettings.saveWandWindow(settings(), shown);
+        WandSettings.saveWandWindow(settings(), shown);
     }
 
     private static Path settings() {
