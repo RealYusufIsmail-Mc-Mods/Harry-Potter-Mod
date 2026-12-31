@@ -1,6 +1,6 @@
 # Harry Potter Mod
 
-A magic mod for Minecraft: wands, 20 spells learned from spell books, mana, karma, duels and a Diagon Alley structure. Published on CurseForge as project 1426384 (`harrypotter-mod`), so item ids and saved player data must keep working.
+A magic mod for Minecraft: wands, 20 spells learned from spell books, mana, karma, duels, the Leaky Cauldron and a hidden Diagon Alley. Published on CurseForge as project 1426384 (`harrypotter-mod`), so item ids and saved player data must keep working.
 
 It runs on Fabric, NeoForge and Forge from one codebase, laid out like Ben 10.
 
@@ -50,12 +50,13 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `spells`, `spells/impl` | `Spell`, `SpellRegistry`, and one class for each spell |
 | `capabilities` | Player data: `WizardData` holds mana, karma, known spells, selected spell, stats and the starter kit flags. A helper for each |
 | `mixin` | Stores `WizardData` on the player, saves it and copies it on respawn. Keeps a village to one pub |
-| `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, and `ManaCrystalBlock`, which is not registered |
+| `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, Tom, `ArchBricksBlock` (the wall that opens), and `ManaCrystalBlock`, which is not registered |
 | `network` | The packets, and `WizardSync`, which sends changed player data to the client |
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `client`, `gui` | HUD, renderers and the spell selector screen |
 | `client/effect` | What each spell looks like (`SpellEffects`), and the particles and beams it uses |
-| `worldgen` | Diagon Alley, built in code. `VillagePubs` adds the Leaky Cauldron to village street ends |
+| `alley` | The one hidden Diagon Alley: its dimension, the way in and back, and what protects it |
+| `worldgen` | The Diagon Alley street, built in code. Its structure is only kept for old worlds. `VillagePubs` adds the Leaky Cauldron to village street ends |
 | `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. `client/WandLight` draws it |
 | `gametest` | `GameTestChecks`, run by all three loaders |
 
@@ -85,7 +86,9 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
 - Avada Kedavra deals magic damage and doesn't call `kill()`.
-- Diagon Alley and the Leaky Cauldron only appear in new chunks, so test them in a new world.
+- The Leaky Cauldron only appears in new chunks, so test it in a new world.
+- Diagon Alley is its own dimension, built the first time someone goes in. When the street changes, raise `DiagonAlley.BUILD_VERSION`.
+- `Alley*Mixin` guards the street. A new way to change blocks or hurt Mr. Ollivander needs a check there.
 - Tom must never be lost. If he is removed, `TomReturns` brings him back to his bar.
 - `CHANGELOG.md` describes some features that nothing calls yet. Check the code before relying on it.
 

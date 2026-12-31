@@ -13,7 +13,7 @@ A Minecraft mod that adds wands, spells and a piece of the wizarding world. For 
 - **Mana** that refills over time, and potions that restore it
 - **Karma** that drops when you use dark magic
 - **Duels** with other players
-- **Diagon Alley**, a street of eight shops found in plains, and Mr. Ollivander, who sells wands
+- **Diagon Alley**, a hidden street of eight shops behind the Leaky Cauldron, and Mr. Ollivander, who sells wands
 
 ## How to play
 
@@ -32,9 +32,9 @@ You start with a Basic Wand, a Wizard's Handbook, and the Lumos and Nox spells.
 | `/handbook` | Opens the guide book |
 | `/wizardstats` | Shows your stats |
 | `/duel <player>` | Challenges someone to a duel |
-| `/diagonalley` | Takes you to the nearest Diagon Alley |
+| `/diagonalley` | Takes you to Diagon Alley |
 
-Diagon Alley only appears in newly explored areas, so start a new world to find it.
+The Leaky Cauldron is a pub in about half of all new villages. In its yard, right-click the brick three up and two across from the bin with a wand, and the wall opens. The pub only appears in newly explored areas. `/diagonalley` works everywhere.
 
 The light from Lumos works with [Sodium](https://modrinth.com/mod/sodium), [Iris](https://modrinth.com/mod/iris) and shader packs on Fabric and NeoForge. On NeoForge, Sodium 0.8.15 needs NeoForge 21.1.262 or newer.
 

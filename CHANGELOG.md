@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Learning a spell and drinking a mana potion show a swirl
 - While you hold a wand, a small window shows your spell, its mana cost and the keys to use. Turn it off in the spell selector
 - The Leaky Cauldron, a pub at the end of a street in about half of all new villages, with Tom the landlord behind the bar. He gives you hints
+- One hidden Diagon Alley for the whole world. In the yard of any Leaky Cauldron, use a wand on the brick three up and two across from the bin, and the wall folds open. If you have no wand, Tom opens it for you
+- Magic protects the street: nobody can break it, monsters stay out, and Mr. Ollivander can't be hurt
 - `/karma get` shows an icon for good, neutral or evil
 
 ### Changed
@@ -32,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Elder Wand is no longer for sale. If you own one, you keep it
 - The Basic, Apprentice and Master Wands have real wand cores instead of woods
 - The shops in Diagon Alley are named after shops from the books
+- Diagon Alley no longer appears out in the plains. A street you already have stays where it is
+- `/diagonalley` takes you to the hidden street, in old worlds too. The arch there takes you back to where you were
 - Your selected spell and starter kit now survive death
 - Mana, karma and spells are saved in a new format. Worlds from 0.0.5.1 are converted when you join. Back up your world first: going back to 0.0.5.1 afterwards loses that progress
 - Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand
@@ -48,7 +52,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The killing curse is a green bolt of light instead of a missing texture
 - The spell list scrolls, so you can reach every spell you know
 - Dedicated servers no longer crash while loading the mod
-- Diagon Alley is built once instead of once for every chunk it touches, so exploring near it no longer stutters
 - Every world can have a Mr. Ollivander. Before, making a second world in one session could leave the street without him
 - Duels end when someone dies or leaves, and count as a win and a loss
 - `/wizardstats` counts the spells you cast and your magic kills, and shows the kills
@@ -67,7 +70,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Petrificus Totalus no longer launches its target into the air
 - Items lifted by Wingardium Leviosa come back down
 - Expelliarmus takes the item in the main hand and leaves a raised shield alone. The item can't be picked up for 2 seconds
-- `/diagonalley` puts you on the street instead of deep underground
 
 ## [0.0.5.1] - 02/02/2026
 

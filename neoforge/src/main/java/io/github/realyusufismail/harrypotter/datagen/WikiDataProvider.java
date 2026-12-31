@@ -359,9 +359,6 @@ public class WikiDataProvider implements DataProvider {
 
     private static JsonObject diagonAlley() {
         JsonObject json = new JsonObject();
-        json.addProperty("minGroundHeight", DiagonAlleyStructure.MIN_GROUND_HEIGHT);
-        json.addProperty("maxGroundHeight", DiagonAlleyStructure.MAX_GROUND_HEIGHT);
-        json.addProperty("maxHeightDifference", DiagonAlleyStructure.MAX_HEIGHT_DIFFERENCE);
         json.addProperty("streetLength", DiagonAlleyStructure.DiagonAlleyPiece.STREET_LENGTH);
         json.addProperty("streetWidth", DiagonAlleyStructure.DiagonAlleyPiece.STREET_WIDTH);
         return json;

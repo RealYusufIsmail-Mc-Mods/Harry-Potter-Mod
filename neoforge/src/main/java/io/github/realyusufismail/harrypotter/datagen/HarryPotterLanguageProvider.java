@@ -206,10 +206,10 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("handbook.harrypottermod.pub.where", "About half of all villages have this old pub. Look at the ends of the streets for red bricks and a cauldron over the door.");
         add("handbook.harrypottermod.pub.new", "It only appears in villages nobody has visited yet, and never in abandoned ones.");
         add("handbook.harrypottermod.pub.tom", "Tom, the landlord, stands at the bar. Use him to hear a hint. If he dies, he is back after a minute or so.");
-        add("handbook.harrypottermod.pub.yard", "The back door leads to a small yard with a brick wall.");
+        add("handbook.harrypottermod.pub.yard", "The brick wall in the yard hides the way to Diagon Alley. Use a wand on the brick three up and two across from the bin. If you have no wand, use Tom and he will open it.");
         add("handbook.harrypottermod.diagon.title", "Diagon Alley");
-        add("handbook.harrypottermod.diagon.where", "A street of shops found in plains and sunflower plains. It only appears in land nobody has visited yet.");
-        add("handbook.harrypottermod.diagon.command", "Type /diagonalley to go to the nearest one.");
+        add("handbook.harrypottermod.diagon.where", "A hidden street of shops. Every Leaky Cauldron leads to it, through the wall in the yard. The arch at the end of the street takes you back.");
+        add("handbook.harrypottermod.diagon.command", "You can also type /diagonalley to go there.");
         add("handbook.harrypottermod.diagon.ollivander", "Mr. Ollivander waits in his wand shop. The other shops have no shopkeeper yet.");
         add("handbook.harrypottermod.spells.title", "Spells");
         add("handbook.harrypottermod.spell.mana", "Mana: %s");

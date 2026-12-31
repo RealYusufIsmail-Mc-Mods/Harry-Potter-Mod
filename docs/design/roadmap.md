@@ -52,7 +52,7 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 - [x] The handbook opens as a real book (#69).
 - [x] A window shows the spell and controls while you hold a wand (#70).
 - [x] The Leaky Cauldron in villages (#66)
-- [ ] The brick wall that opens onto one hidden Diagon Alley (#67)
+- [x] The brick wall that opens onto one hidden Diagon Alley (#67)
 - [x] The repo is public (#27)
 - [ ] Before release: client check (#23), and the CurseForge page text (#24)
 - [ ] Release (#41)

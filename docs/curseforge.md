@@ -81,7 +81,10 @@ You start with a wand, the Wizard's Handbook, and two spells: Lumos and Nox. Lea
 - **Mana** that refills over time, and potions that restore it
 - **Karma** that drops when you use dark magic
 - **Duels** with other players
-- **Diagon Alley**, a street of shops, and Mr. Ollivander, who sells wands
+- **The Leaky Cauldron**, a pub in about half of all new villages, with Tom behind the bar
+- **Diagon Alley**, a hidden street of shops where Mr. Ollivander sells wands
+
+**How to find Diagon Alley:** go to the yard behind a Leaky Cauldron. Right-click the brick three up and two across from the bin with a wand, and the wall opens. If you have no wand, ask Tom. You can also type `/diagonalley`.
 
 **How to cast:** right-click with a wand. Shift + right-click to choose a spell.
 
