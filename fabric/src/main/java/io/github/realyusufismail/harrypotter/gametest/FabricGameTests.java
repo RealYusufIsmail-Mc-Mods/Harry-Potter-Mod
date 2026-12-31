@@ -969,4 +969,89 @@ public class FabricGameTests implements FabricGameTest {
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }
+
+    @GameTest(template = EMPTY)
+    public void shopkeeperRestocksTwiceADay(GameTestHelper helper) {
+        GameTestChecks.shopkeeperRestocksTwiceADay(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void shopGoodsNeverPayForThemselves(GameTestHelper helper) {
+        GameTestChecks.shopGoodsNeverPayForThemselves(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyKeepers", timeoutTicks = 600)
+    public void diagonAlleyHasAShopkeeperBehindEveryCounter(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasAShopkeeperBehindEveryCounter(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyKeeperReload", timeoutTicks = 1200)
+    public void diagonAlleyKeepsItsShopkeepersThroughAReload(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsShopkeepersThroughAReload(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyLostKeeper", timeoutTicks = 800)
+    public void diagonAlleyBringsBackALostShopkeeper(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyBringsBackALostShopkeeper(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyKeeperTrade", timeoutTicks = 600)
+    public void diagonAlleyKeepsItsPeopleSafeAndTrading(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsPeopleSafeAndTrading(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyShoppers", timeoutTicks = 2400)
+    public void diagonAlleyFillsWithShoppers(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyFillsWithShoppers(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyDoors", timeoutTicks = 4000)
+    public void shopperWalksFromDoorToDoor(GameTestHelper helper) {
+        GameTestChecks.shopperWalksFromDoorToDoor(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyPaths", timeoutTicks = 600)
+    public void diagonAlleyCanBeWalkedByItsPeople(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyCanBeWalkedByItsPeople(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleySpeed", timeoutTicks = 2000)
+    public void diagonAlleyPeopleAreCheapToRun(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyPeopleAreCheapToRun(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyReplacedKeepers", timeoutTicks = 800)
+    public void diagonAlleyGivesAReplacedStreetShopkeepers(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGivesAReplacedStreetShopkeepers(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleySpells", timeoutTicks = 600)
+    public void diagonAlleyKeepsItsPeopleFromSpells(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsPeopleFromSpells(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyStrayKeeper", timeoutTicks = 600)
+    public void diagonAlleyGivesAStrayKeeperItsShopBack(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGivesAStrayKeeperItsShopBack(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyShutDoors", timeoutTicks = 600)
+    public void diagonAlleyShutsItsDoorsForAVisit(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyShutsItsDoorsForAVisit(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyArrival", timeoutTicks = 600)
+    public void diagonAlleyIsAlreadyBusyWhenSomeoneArrives(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsAlreadyBusyWhenSomeoneArrives(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleySharedDoor", timeoutTicks = 800)
+    public void shoppersShareADoor(GameTestHelper helper) {
+        GameTestChecks.shoppersShareADoor(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void shopkeeperTakesItsGoodsFromTheTable(GameTestHelper helper) {
+        GameTestChecks.shopkeeperTakesItsGoodsFromTheTable(helper);
+    }
 }

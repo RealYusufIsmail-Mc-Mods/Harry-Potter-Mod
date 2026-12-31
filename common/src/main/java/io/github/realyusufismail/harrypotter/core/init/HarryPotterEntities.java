@@ -4,6 +4,7 @@ import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
 import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.entities.Tom;
+import io.github.realyusufismail.harrypotter.entities.Wizard;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 
@@ -43,6 +44,14 @@ public class HarryPotterEntities {
                             .eyeHeight(1.62f)
                             .clientTrackingRange(10)
                             .build("tom"));
+
+    public static final RegistryObject<EntityType<Wizard>> WIZARD =
+            ENTITY_TYPES.register("wizard",
+                    () -> EntityType.Builder.<Wizard>of(Wizard::new, MobCategory.MISC)
+                            .sized(0.6f, 1.95f)
+                            .eyeHeight(1.62f)
+                            .clientTrackingRange(10)
+                            .build("wizard"));
 
     public static void init() {
     }

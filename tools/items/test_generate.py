@@ -12,6 +12,7 @@ import arch
 import draw
 import item_data as data
 import tom
+import wizard
 
 JAVA = generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter"
 SELECTOR = JAVA / "gui/SpellSelectorScreen.java"
@@ -105,6 +106,56 @@ class ItemArtTest(unittest.TestCase):
             left, top, width, height = tom.faces(tom.MODEL["head"])["front"]
             self.assertEqual(clothes[top:top + height, left:left + width, 3].max(), 0, f"{kind} face")
 
+    def test_the_wizard_skins_are_drawn_for_the_java_model(self):
+        source = (generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter/client/model"
+                  / "WizardModel.java").read_text()
+        java, parts = {}, {}
+        for part, mirrored, parent, name, numbers in re.findall(
+                r'(?:PartDefinition (\w+) = )?add(Mirrored)?\((\w+), "(\w+)", ([^;]*)\);', source):
+            u, v, x, y, z, w, h, d, px, py, pz, turn, inflate = [float(n.rstrip("F")) for n in numbers.split(", ")]
+            if parent in parts:
+                px, py, pz = (a + b for a, b in zip((px, py, pz), java[parts[parent]][3]))
+            java[name] = ((u, v), (x, y, z), (w, h, d), (px, py, pz), turn, inflate, bool(mirrored))
+            if part:
+                parts[part] = name
+        self.assertEqual(java, wizard.MODEL)
+        size = tuple(int(n) for n in re.search(r"LayerDefinition\.create\(mesh, (\d+), (\d+)\)", source).groups())
+        self.assertEqual(size, (wizard.WIDTH, wizard.HEIGHT))
+
+    def test_no_two_parts_of_the_wizard_share_a_texel(self):
+        owner = {}
+        for name, part in wizard.MODEL.items():
+            for left, top, width, height in tom.faces(part).values():
+                for texel in itertools.product(range(left, left + width), range(top, top + height)):
+                    self.assertTrue(texel[0] < wizard.WIDTH and texel[1] < wizard.HEIGHT, name)
+                    self.assertEqual(owner.setdefault(texel, part[0]), part[0], name)
+
+    def test_every_look_is_dressed(self):
+        entity = (generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter/entities"
+                  / "Wizard.java")
+        self.assertEqual(int(number(entity, "LOOKS")), len(wizard.LOOKS))
+        self.assertGreaterEqual(len(wizard.LOOKS), 8)
+        skins = [pixels(self.files[f"entity/wizard/{look}.png"]) for look in range(len(wizard.LOOKS))]
+        self.assertEqual(len({skin.tobytes() for skin in skins}), len(skins))
+
+        def drawn(skin, part):
+            return [bool(skin[top:top + height, left:left + width, 3].all())
+                    for left, top, width, height in tom.faces(wizard.MODEL[part]).values()]
+
+        for who, skin in zip(wizard.LOOKS, skins):
+            for part in ("head", "nose", "body", "waist", "skirt", "hem", "right_arm", "right_cuff", "right_leg"):
+                self.assertTrue(all(drawn(skin, part)), part)
+            self.assertNotEqual(who["hat"] is None, not who["hood"])
+            for part in ("brim", "crown", "peak"):
+                self.assertEqual(all(drawn(skin, part)), who["hat"] is not None, part)
+            self.assertEqual(all(drawn(skin, "tip")), who["hat"] == "straight")
+            self.assertEqual(all(drawn(skin, "bent_tip")), who["hat"] == "bent")
+        self.assertEqual({who["hat"] for who in wizard.LOOKS}, {"straight", "bent", None})
+        self.assertGreaterEqual(len({who["skin"] for who in wizard.LOOKS}), 5)
+        self.assertGreaterEqual(len({who["robe"] for who in wizard.LOOKS}), 8)
+        for trait in ("beard", "spectacles", "hood", "old"):
+            self.assertGreaterEqual(sum(bool(who[trait]) for who in wizard.LOOKS), 2, trait)
+
     def test_particle_definitions_list_their_frames(self):
         types = generate.particle_types()
         self.assertEqual({f"{name}.json" for name in [*data.PARTICLES, "glow", "burst"]}, set(types))
@@ -129,6 +180,8 @@ class ItemArtTest(unittest.TestCase):
                 expected = (32, 32)
             elif "/spell/" in path:
                 expected = (16, 16)
+            elif path.startswith("entity/wizard/"):
+                expected = (wizard.WIDTH, wizard.HEIGHT)
             elif path.startswith("entity/"):
                 expected = (64, 64)
             elif path.startswith("particle/"):

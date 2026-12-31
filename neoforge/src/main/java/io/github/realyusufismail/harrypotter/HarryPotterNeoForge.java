@@ -3,6 +3,7 @@ package io.github.realyusufismail.harrypotter;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.datagen.DataGenerators;
 import io.github.realyusufismail.harrypotter.entities.Tom;
+import io.github.realyusufismail.harrypotter.entities.Wizard;
 import io.github.realyusufismail.harrypotter.network.NeoForgePackets;
 import io.github.realyusufismail.harrypotter.platform.NeoForgeRegistrationFactory;
 import net.neoforged.bus.api.IEventBus;
@@ -15,8 +16,10 @@ public class HarryPotterNeoForge {
         HarryPotterMod.init();
         NeoForgeRegistrationFactory.register(modBus);
         modBus.addListener(NeoForgePackets::register);
-        modBus.addListener((EntityAttributeCreationEvent event) ->
-                event.put(HarryPotterEntities.TOM.get(), Tom.createAttributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent event) -> {
+            event.put(HarryPotterEntities.TOM.get(), Tom.createAttributes().build());
+            event.put(HarryPotterEntities.WIZARD.get(), Wizard.createAttributes().build());
+        });
         modBus.addListener(DataGenerators::gatherData);
     }
 }

@@ -124,6 +124,22 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         // Villager Profession
         add("entity.minecraft.villager.harrypottermod.wandmaker", "Wandmaker");
         add("entity.harrypottermod.tom", "Tom");
+        add("entity.harrypottermod.wizard", "Witch or Wizard");
+        add("entity.harrypottermod.wizard.potages_cauldrons", "Potage's Cauldrons shopkeeper");
+        add("entity.harrypottermod.wizard.eeylops_owls", "Eeylops Owls shopkeeper");
+        add("entity.harrypottermod.wizard.flourish_and_blotts", "Flourish & Blotts shopkeeper");
+        add("entity.harrypottermod.wizard.madam_malkins", "Madam Malkin");
+        add("entity.harrypottermod.wizard.quality_quidditch", "Quality Quidditch shopkeeper");
+        add("entity.harrypottermod.wizard.slug_and_jiggers", "Slug & Jiggers shopkeeper");
+        add("entity.harrypottermod.wizard.scribbulus", "Scribbulus shopkeeper");
+        add("entity.harrypottermod.wizard.owl_post", "Owl Post shopkeeper");
+        add("entity.harrypottermod.wizard.apothecary", "Apothecary shopkeeper");
+        add("entity.harrypottermod.wizard.gambol_and_japes", "Gambol & Japes shopkeeper");
+        add("entity.harrypottermod.wizard.twilfitts", "Twilfitt's shopkeeper");
+        add("entity.harrypottermod.wizard.fortescues_ices", "Florean Fortescue");
+        add("entity.harrypottermod.wizard.wiseacres", "Wiseacre's shopkeeper");
+        add("entity.harrypottermod.wizard.magical_menagerie", "Magical Menagerie shopkeeper");
+        add("entity.harrypottermod.wizard.obscurus_books", "Obscurus Books shopkeeper");
         add("dialogue.harrypottermod.tom.says", "%s: \"%s\"");
         add("dialogue.harrypottermod.tom.welcome", "Come in, come in. Mind the step, it has had more falls than I have.");
         add("dialogue.harrypottermod.tom.welcome_back", "Back again? Good. The soup is still hot, more or less.");

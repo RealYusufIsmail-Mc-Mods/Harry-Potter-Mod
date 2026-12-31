@@ -11,7 +11,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.2.0 is Diagon Alley. The street (#47) and the shop signs (#86) are done; our own witches and wizards are next (#87), then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere.
+1. 0.2.0 is Diagon Alley. The street (#47) and the shop signs (#86) are done. Of our own witches and wizards (#87), the shopkeepers and shoppers are built and Mr. Ollivander is next, then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
@@ -45,6 +45,15 @@ These need real players, ears or a real server, so an agent can't do them (#23).
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 31 December 2026: shopkeepers and shoppers (#87, part A)
+
+- `entities/Wizard` is a shopkeeper (saved, fixed UUID for its shop) or a shopper (never saved). `alley/Shopkeepers` and `alley/AlleyCrowd` (18 shoppers) run them.
+- Goods and prices live in `villager/ShopTrades`. A keeper saves only uses, keyed by item, so a new price reaches old worlds. A test stops any good, or thing made from goods, paying for itself with a fully discounted villager.
+- A missing keeper is only made once both ends of its counter have their entities loaded.
+- `tools/items/wizard.py` draws the looks for `client/model/WizardModel`; change both together. Run `tools/items` with the newest Pillow and restore textures that only differ in compression.
+- A test that loads the street wider must let it go with `letTheStreetGo`.
+- Seen in a client on each loader on a 0.1.0 world: 15 keepers, 17 or 18 shoppers, and Mr. Ollivander, also after reopening.
 
 ### 31 December 2026: a new Diagon Alley (#47)
 
@@ -115,18 +124,3 @@ These need real players, ears or a real server, so an agent can't do them (#23).
 - An independent review is closed. Left as it is: water, glass and most particles aren't coloured.
 - Checked: 83 GameTests on each loader, `build`, and pictures from a real client on each loader, also with Sodium and Iris on Fabric and NeoForge. 90 frames a second with 8 lights, against 160 to 170 without.
 - Not checked: other graphics cards than this Mac's, the Nether and the End.
-
-### 30 December 2026: light from spells, Lumos Maxima and Solem (#38, #62)
-
-- `light/MovingLights` holds every light and draws the 16 nearest. Stupefy and Expelliarmus send `SpellLightPacket`, because they have no projectile. Avada Kedavra and the Maxima ball are followed as entities.
-- Two film spells, each with a book you can craft. Solem leaves players and tamed horses alone.
-- Also fixed: seven silent sounds (Minecraft events were named as files), the missing killing curse texture, and a spell list that ran off the screen (#62).
-- An independent review is closed. Left as it is: with more than 16 lights the furthest can pop on and off, and lights that aren't drawn still use about 200 KB each.
-- Checked: 76 GameTests on each loader, `build`, `runData`, the wiki links, and pictures from a real client on each loader. 233 frames a second with 8 players casting, against 253 without light.
-
-### 30 December 2026: Lumos and Nox make real light (#35)
-
-- The server keeps the list of lit players and sends all of it in `LumosPacket`, on every change and to anyone who joins. The client draws the light through mixins in `LevelRenderer` and `EntityRenderer`.
-- Holding right click no longer switches Lumos on and off. The spell selector has a Wand light button: Smooth, Fast or Off.
-- An independent review is closed. Left as it is: the packet holds at most 1,024 lit players, and only the 16 nearest are drawn.
-- Checked in a real client on each loader. Fabric also went through the Nether, a death and rejoining. Not checked: two real players.

@@ -1,12 +1,16 @@
 package io.github.realyusufismail.harrypotter.alley;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.entities.Wizard;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class DiagonAlleySite extends SavedData {
     public static final String NAME = HarryPotterMod.MODID + "_diagon_alley";
@@ -15,9 +19,12 @@ public class DiagonAlleySite extends SavedData {
     private static final SavedData.Factory<DiagonAlleySite> FACTORY = new SavedData.Factory<>(DiagonAlleySite::new,
             DiagonAlleySite::load, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
+    private final Set<Wizard> crowd = new LinkedHashSet<>();
     private int builtVersion;
     private boolean lookingForOllivander;
     private boolean sortingStrays;
+    private boolean peopled;
+    private boolean doorsShut;
 
     public static DiagonAlleySite of(ServerLevel level) {
         return of(level.getDataStorage());
@@ -25,6 +32,26 @@ public class DiagonAlleySite extends SavedData {
 
     public static DiagonAlleySite of(DimensionDataStorage storage) {
         return storage.computeIfAbsent(FACTORY, NAME);
+    }
+
+    public boolean areDoorsShut() {
+        return doorsShut;
+    }
+
+    public void setDoorsShut(boolean doorsShut) {
+        this.doorsShut = doorsShut;
+    }
+
+    public boolean isPeopled() {
+        return peopled;
+    }
+
+    public void setPeopled(boolean peopled) {
+        this.peopled = peopled;
+    }
+
+    public Set<Wizard> crowd() {
+        return crowd;
     }
 
     public boolean isLookingForOllivander() {

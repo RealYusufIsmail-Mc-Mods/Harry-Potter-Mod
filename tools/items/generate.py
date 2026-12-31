@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Write the flat item textures, spell marks, selector slots, karma icons, mana bar, particles, Tom's skin,
-the wandmaker's clothes, the arch bricks, and preview sheets.
+"""Write the flat item textures, spell marks, selector slots, karma icons, mana bar, particles, Tom's skin, the
+witches and wizards, the wandmaker's clothes, the arch bricks, and preview sheets.
 
 purpose: the art is data in item_data.py. Edit that or draw.py, not the files this writes.
 inputs:  none. Needs numpy and Pillow.
 output:  textures, particle definitions, block models and one block state file in common, and build/items/preview.png
-         tom.png and wandmaker.png
+         tom.png, wizards.png and wandmaker.png
 example: python3 tools/items/generate.py
 """
 
@@ -26,6 +26,7 @@ import item_data as data
 import preview_items
 import tom
 import wandmaker
+import wizard
 
 MOD = "harrypottermod"
 ASSETS = ROOT / "common/src/main/resources/assets" / MOD
@@ -83,6 +84,8 @@ def files():
         out[f"item/{name}.png"] = png(draw.potion(name))
     out["item/wizards_handbook.png"] = png(draw.handbook())
     out["entity/tom.png"] = png(tom.draw())
+    for look in range(len(wizard.LOOKS)):
+        out[f"entity/wizard/{look}.png"] = png(wizard.draw(look))
     for kind in ("villager", "zombie_villager"):
         clothes = f"entity/{kind}/profession/wandmaker.png"
         out[clothes] = png(wandmaker.draw(zombie=kind == "zombie_villager"))
@@ -123,6 +126,7 @@ def main():
     PREVIEW.mkdir(parents=True, exist_ok=True)
     preview_items.sheets(written, PREVIEW)
     tom.sheet(tom.draw()).save(PREVIEW / "tom.png")
+    wizard.sheet().save(PREVIEW / "wizards.png")
     tom.sheet(Image.alpha_composite(tom.draw(), wandmaker.draw())).save(PREVIEW / "wandmaker.png")
     print(f"{len(written) + len(types) + len(blocks)} files, preview in {PREVIEW}")
 

@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
+import io.github.realyusufismail.harrypotter.blocks.ShopName;
+import io.github.realyusufismail.harrypotter.villager.ShopTrades;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
@@ -74,6 +76,7 @@ public class WikiDataProvider implements DataProvider {
         root.add("potions", potions());
         root.add("trades", trades());
         root.add("wandmaker", wandmaker());
+        root.add("shops", shops());
         root.add("starter", starter());
         root.add("mana", mana());
         root.add("karma", karma());
@@ -225,6 +228,28 @@ public class WikiDataProvider implements DataProvider {
         JsonArray array = new JsonArray();
         trades.forEach(array::add);
         return array;
+    }
+
+    private static JsonObject shops() {
+        JsonObject json = new JsonObject();
+        for (ShopName shop : ShopName.values()) {
+            JsonArray offers = new JsonArray();
+            for (ShopTrades.Goods goods : ShopTrades.of(shop)) {
+                MerchantOffer offer = goods.offer();
+                JsonObject trade = new JsonObject();
+                trade.add("cost", stack(offer.getBaseCostA()));
+                trade.add("result", stack(offer.getResult()));
+                if (goods.colour() != null) {
+                    trade.addProperty("colour", goods.colour().getSerializedName());
+                }
+                trade.addProperty("maxUses", offer.getMaxUses());
+                offers.add(trade);
+            }
+            if (!offers.isEmpty()) {
+                json.add(shop.getSerializedName(), offers);
+            }
+        }
+        return json;
     }
 
     private static JsonObject stack(ItemStack stack) {

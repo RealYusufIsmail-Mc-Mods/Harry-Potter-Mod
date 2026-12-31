@@ -235,6 +235,23 @@ class AlleyTest(unittest.TestCase):
                        if not (low[0] < x < high[0] and 65 <= y < high[1] and low[2] < z < high[2])]
             self.assertEqual(outside, [])
 
+    def test_people_have_somewhere_to_walk(self):
+        lane = self.data["lane"]
+        self.assertEqual([z for _, _, z in lane], sorted(z for _, _, z in lane))
+        self.assertLessEqual(max(b[2] - a[2] for a, b in zip(lane, lane[1:])), 6)
+        fountain = {(x, z) for x in range(-3, 4) for z in range(alley.SQUARE_MIDDLE - 3, alley.SQUARE_MIDDLE + 4)}
+        stops = [*lane, *self.data["entrances"], *(shop["window"] for shop in self.data["shops"])]
+        for stop in stops:
+            x, y, z = stop
+            self.assertTrue(self.reached(stop), stop)
+            self.assertEqual([self.name((x, y, z)), self.name((x, y + 1, z))], ["air", "air"], stop)
+            self.assertNotIn((x, z), fountain, stop)
+            self.assertGreaterEqual(abs(x - alley.ARRIVAL[0]) + abs(z - alley.ARRIVAL[2]), 3, stop)
+        for shop in self.data["shops"]:
+            step = add(shop["door"], blocks.STEPS[shop["counter"]["facing"]])
+            self.assertTrue(self.reached(step), shop["name"])
+            self.assertTrue(inside(shop["window"], {"min": [-14, 65, -19], "max": [14, 65, 92]}), shop["name"])
+
     def test_the_bank_hall_is_an_empty_lit_room_behind_closed_doors(self):
         low, high = self.data["bank_hall"]["min"], self.data["bank_hall"]["max"]
         self.assertTrue(all(b - a + 1 >= size for a, b, size in zip(low, high, (21, 12, 24))))

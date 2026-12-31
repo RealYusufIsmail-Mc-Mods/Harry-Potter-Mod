@@ -11,8 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public class AlleyLivingEntityMixin {
     @Inject(method = "canBeAffected", at = @At("HEAD"), cancellable = true)
-    private void harrypottermod$noEffectsOnOllivander(MobEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
-        if (AlleyProtection.isOllivander((LivingEntity) (Object) this)) {
+    private void harrypottermod$noEffectsOnItsPeople(MobEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
+        if (AlleyProtection.isPerson((LivingEntity) (Object) this)) {
             cir.setReturnValue(false);
         }
     }

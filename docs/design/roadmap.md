@@ -66,6 +66,7 @@ In this order:
 - [x] A wide, crooked street of tall shops, each with rooms inside (#47)
 - [x] Shop signs with names on them (#86)
 - [ ] Witches and wizards of our own (#87)
+- [ ] Advancements that lead you through the mod (#100), and a Wizard's Handbook that is easy to find things in (#101)
 - [ ] Galleons, Sickles and Knuts (#88), and one trade list (#46)
 - [ ] Gringotts: the marble hall and its goblins (#89)
 - [ ] Gringotts: a cart ride down to the vaults (#90)
