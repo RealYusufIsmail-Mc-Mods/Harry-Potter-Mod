@@ -8,6 +8,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.Containers;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
@@ -84,7 +85,8 @@ final class DiagonAlleyStreet {
                         .forEach(pos -> {
                             BlockState state = level.getBlockState(pos);
                             if (state.getBlock() instanceof ShulkerBoxBlock) {
-                                Block.dropResources(state, level, pos, level.getBlockEntity(pos));
+                                Block.getDrops(state, level, pos, level.getBlockEntity(pos)).forEach(drop ->
+                                        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), drop));
                             }
                             if (!state.isAir()) {
                                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
