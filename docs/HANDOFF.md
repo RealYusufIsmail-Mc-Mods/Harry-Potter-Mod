@@ -5,14 +5,15 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 ## Now (31 December 2026)
 
 - 0.2.0 is out: uploaded to CurseForge for Fabric, NeoForge and Forge, and tagged `v1.21.1-0.2.0`. CurseForge approves new files itself, which can take a while.
-- Moving onto the shared core (#109), in three PRs: build setup and light (merged, #110), player data (`core-player-data`), and registration, packets and cooldowns (`core-platform`).
+- The mod runs on the shared core (`yusufcore`) for light, registration, packets, player data and cooldowns (#110, #111, #112). Each jar carries it. `core_commit` in `gradle.properties` pins it until it is on Maven Central, so run `tools/core/get.sh` once in a new checkout.
+- Worlds from 0.2.0 and older are converted when a player joins. Going back to 0.2.0 afterwards loses their magic progress.
 - Everything left to do is a GitHub issue, in the milestones Wiki, 0.3.0, 0.4.0 and 0.5.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
 - The repo is public (#27), and the player wiki is online (#29, `docs/wiki.md`).
 - The user hasn't played 0.1.0 or 0.2.0. They have seen pictures of the Phoenix Wand, the new art, Lumos and the mana bar.
 
 ## Next
 
-1. Finish #109. Then 0.3.0, in the order in `docs/design/roadmap.md`, starting with Mr. Ollivander becoming one of our own people (#87). The selector's hover box (#95) fits in anywhere.
+1. Finish the checks left on #109: join a server with the finished jars on each loader, try a 0.2.0 client on NeoForge and Forge, and look at the Forge crash with `--quickPlaySingleplayer`. Then 0.3.0, in the order in `docs/design/roadmap.md`, starting with Mr. Ollivander becoming one of our own people (#87). The selector's hover box (#95) fits in anywhere.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
