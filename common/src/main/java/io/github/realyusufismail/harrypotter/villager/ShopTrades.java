@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.villager;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import io.github.realyusufismail.harrypotter.blocks.ShopName;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -105,7 +106,7 @@ public final class ShopTrades {
                     sell(Items.AMETHYST_SHARD, 2, 3, SOME));
             case MAGICAL_MENAGERIE -> List.of(
                     sell(Items.LEAD, 1, 4, SOME),
-                    sell(Items.BONE, 4, 1, SOME),
+                    sell(Items.BONE, 1, 3, SOME),
                     sell(Items.CARROT, 3, 1, PLENTY),
                     sell(Items.COD_BUCKET, 1, 6, FEW),
                     sell(Items.TROPICAL_FISH_BUCKET, 1, 8, FEW),
@@ -133,6 +134,11 @@ public final class ShopTrades {
     }
 
     public record Goods(Item item, int count, int price, int maxUses, @Nullable DyeColor colour) {
+        public String key() {
+            String id = BuiltInRegistries.ITEM.getKey(item).toString();
+            return colour == null ? id : id + "#" + colour.getName();
+        }
+
         public ItemStack stack() {
             ItemStack stack = new ItemStack(item, count);
             if (colour != null) {

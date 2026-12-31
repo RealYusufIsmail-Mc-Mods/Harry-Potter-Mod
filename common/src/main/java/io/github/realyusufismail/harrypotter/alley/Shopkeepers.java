@@ -1,11 +1,11 @@
 package io.github.realyusufismail.harrypotter.alley;
 
+import net.minecraft.world.entity.Entity;
 import io.github.realyusufismail.harrypotter.blocks.ShopName;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.entities.Wizard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
@@ -39,8 +39,11 @@ public final class Shopkeepers {
 
     public static void tick(ServerLevel alley) {
         for (AlleyLayout.Shop shop : shops(AlleyLayout.of(alley.getServer()))) {
-            if (alley.getEntity(uuid(shop.id())) == null && isReady(alley, shop)) {
+            Entity there = alley.getEntity(uuid(shop.id()));
+            if (there == null && isReady(alley, shop)) {
                 comeBack(alley, shop);
+            } else if (there instanceof Wizard keeper && (!keeper.isShopkeeper() || keeper.getShop() != shop.id())) {
+                keeper.keepShop(shop.id());
             }
         }
     }
@@ -79,17 +82,18 @@ public final class Shopkeepers {
     public static int look(ShopName shop) {
         return switch (shop) {
             case MADAM_MALKINS -> 11;
-            case FORTESCUES_ICES -> 10;
-            case POTAGES_CAULDRONS, APOTHECARY -> 6;
-            case EEYLOPS_OWLS, MAGICAL_MENAGERIE -> 7;
-            case FLOURISH_AND_BLOTTS, GAMBOL_AND_JAPES -> 3;
+            case FORTESCUES_ICES, MAGICAL_MENAGERIE -> 10;
+            case POTAGES_CAULDRONS -> 6;
+            case APOTHECARY, OBSCURUS_BOOKS -> 2;
+            case EEYLOPS_OWLS -> 7;
+            case FLOURISH_AND_BLOTTS -> 3;
+            case GAMBOL_AND_JAPES -> 8;
             case QUALITY_QUIDDITCH -> 5;
             case SLUG_AND_JIGGERS -> 9;
             case SCRIBBULUS -> 0;
             case OWL_POST -> 8;
             case TWILFITTS -> 1;
             case WISEACRES -> 4;
-            case OBSCURUS_BOOKS -> 2;
             case OLLIVANDERS, GRINGOTTS_TOP, GRINGOTTS_MIDDLE, GRINGOTTS_BOTTOM -> 0;
         };
     }
@@ -121,8 +125,6 @@ public final class Shopkeepers {
         Vec3 home = Vec3.atBottomCenterOf(shop.counter().cell());
         keeper.setUUID(uuid(name));
         keeper.keepShop(name);
-        keeper.setLook(look(name));
-        keeper.setCustomName(Component.translatable("entity.harrypottermod.wizard." + name.getSerializedName()));
         keeper.moveTo(home.x, home.y, home.z, shop.counter().facing().toYRot(), 0);
         keeper.faceTheCustomers(shop.counter().facing().toYRot());
         alley.addFreshEntity(keeper);

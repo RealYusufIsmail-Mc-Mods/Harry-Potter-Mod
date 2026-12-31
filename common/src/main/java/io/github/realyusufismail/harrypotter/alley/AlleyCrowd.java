@@ -1,5 +1,8 @@
 package io.github.realyusufismail.harrypotter.alley;
 
+import net.minecraft.Util;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.entities.ShoppingGoal;
 import io.github.realyusufismail.harrypotter.entities.Wizard;
@@ -16,10 +19,9 @@ import java.util.List;
 import java.util.Set;
 
 public final class AlleyCrowd {
-    public static final int LIMIT = 10;
-    private static final int NEAR = 40;
+    public static final int LIMIT = 18;
     private static final int STROLL = 30;
-    private static final double TOO_CLOSE = 3;
+    private static final double IN_SIGHT = 12;
 
     private AlleyCrowd() {
     }
@@ -29,6 +31,9 @@ public final class AlleyCrowd {
         Set<Wizard> crowd = DiagonAlleySite.of(alley).crowd();
         crowd.addAll(alley.getEntities(HarryPotterEntities.WIZARD.get(), wizard -> !wizard.isShopkeeper()));
         List<ServerPlayer> players = alley.players();
+        if (players.isEmpty()) {
+            DiagonAlleySite.of(alley).setPeopled(false);
+        }
         for (Wizard shopper : List.copyOf(crowd)) {
             if (players.isEmpty() || !alley.isPositionEntityTicking(shopper.blockPosition())
                     || !layout.bounds().isInside(shopper.blockPosition())) {
@@ -39,36 +44,77 @@ public final class AlleyCrowd {
     }
 
     public static void sendOneMore(ServerLevel alley) {
-        AlleyLayout layout = AlleyLayout.of(alley.getServer());
-        Set<Wizard> crowd = DiagonAlleySite.of(alley).crowd();
-        List<ServerPlayer> players = alley.players();
-        if (players.isEmpty() || crowd.size() >= LIMIT) {
+        if (alley.players().isEmpty()) {
             return;
         }
-        RandomSource random = alley.getRandom();
-        ServerPlayer near = players.get(random.nextInt(players.size()));
-        List<AlleyLayout.Shop> shops = shopsNear(layout, near.getZ(), NEAR);
-        AlleyLayout.Shop from = random.nextInt(5) == 0 ? null : shops.get(random.nextInt(shops.size()));
-        List<ShoppingGoal.Stop> route = route(layout, random, from);
-        BlockPos start = from == null
-                ? layout.entrances().get(random.nextInt(layout.entrances().size()))
-                : from.door();
-        Vec3 spot = Vec3.atBottomCenterOf(start);
-        if (!alley.isPositionEntityTicking(start) || !alley.areEntitiesLoaded(ChunkPos.asLong(start))
-                || alley.hasNearbyAlivePlayer(spot.x, spot.y, spot.z, TOO_CLOSE)) {
+        AlleyLayout layout = AlleyLayout.of(alley.getServer());
+        DiagonAlleySite site = DiagonAlleySite.of(alley);
+        if (site.isPeopled()) {
+            sendOut(alley, layout, site.crowd());
             return;
+        }
+        shutDoors(alley, layout);
+        boolean sent = false;
+        while (sendOut(alley, layout, site.crowd())) {
+            sent = true;
+        }
+        site.setPeopled(sent);
+    }
+
+    private static boolean sendOut(ServerLevel alley, AlleyLayout layout, Set<Wizard> crowd) {
+        if (crowd.size() >= LIMIT) {
+            return false;
+        }
+        RandomSource random = alley.getRandom();
+        AlleyLayout.Shop from = null;
+        BlockPos start = layout.entrances().get(random.nextInt(layout.entrances().size()));
+        if (random.nextInt(5) != 0 || !isFree(alley, crowd, start)) {
+            List<AlleyLayout.Shop> free = new ArrayList<>(layout.shops().stream()
+                    .filter(shop -> isFree(alley, crowd, shop.door()))
+                    .toList());
+            Util.shuffle(free, random);
+            from = free.stream()
+                    .max(Comparator.comparingDouble(shop -> roomAt(crowd, shop.door())))
+                    .orElse(null);
+            if (from == null) {
+                return false;
+            }
+            start = from.door();
         }
         Wizard shopper = HarryPotterEntities.WIZARD.get().create(alley);
         if (shopper == null) {
-            return;
+            return false;
         }
+        Vec3 spot = Vec3.atBottomCenterOf(start);
         shopper.setLook(random.nextInt(Wizard.LOOKS));
         float yaw = from == null ? layout.arrivalYaw() : from.counter().facing().toYRot();
         shopper.moveTo(spot.x, spot.y, spot.z, yaw, 0);
         shopper.faceTheCustomers(yaw);
-        shopper.route().addAll(route);
-        if (alley.addFreshEntity(shopper)) {
-            crowd.add(shopper);
+        shopper.route().addAll(route(layout, random, from));
+        return alley.addFreshEntity(shopper) && crowd.add(shopper);
+    }
+
+    private static boolean isFree(ServerLevel alley, Set<Wizard> crowd, BlockPos start) {
+        Vec3 spot = Vec3.atBottomCenterOf(start);
+        return alley.isPositionEntityTicking(start) && alley.areEntitiesLoaded(ChunkPos.asLong(start))
+                && !alley.hasNearbyAlivePlayer(spot.x, spot.y, spot.z, IN_SIGHT) && roomAt(crowd, start) > 1.5;
+    }
+
+    private static double roomAt(Set<Wizard> crowd, BlockPos pos) {
+        return crowd.stream()
+                .mapToDouble(shopper -> shopper.position().distanceTo(Vec3.atBottomCenterOf(pos)))
+                .min()
+                .orElse(Double.MAX_VALUE);
+    }
+
+    private static void shutDoors(ServerLevel alley, AlleyLayout layout) {
+        for (AlleyLayout.Shop shop : layout.shops()) {
+            if (alley.isLoaded(shop.door())) {
+                BlockState state = alley.getBlockState(shop.door());
+                if (state.getBlock() instanceof DoorBlock door) {
+                    door.setOpen(null, alley, state, shop.door(), false);
+                }
+            }
         }
     }
 

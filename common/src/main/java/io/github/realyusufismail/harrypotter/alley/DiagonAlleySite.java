@@ -23,6 +23,7 @@ public class DiagonAlleySite extends SavedData {
     private int builtVersion;
     private boolean lookingForOllivander;
     private boolean sortingStrays;
+    private boolean peopled;
 
     public static DiagonAlleySite of(ServerLevel level) {
         return of(level.getDataStorage());
@@ -30,6 +31,14 @@ public class DiagonAlleySite extends SavedData {
 
     public static DiagonAlleySite of(DimensionDataStorage storage) {
         return storage.computeIfAbsent(FACTORY, NAME);
+    }
+
+    public boolean isPeopled() {
+        return peopled;
+    }
+
+    public void setPeopled(boolean peopled) {
+        this.peopled = peopled;
     }
 
     public Set<Wizard> crowd() {

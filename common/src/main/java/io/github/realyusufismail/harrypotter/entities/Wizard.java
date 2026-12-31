@@ -1,5 +1,8 @@
 package io.github.realyusufismail.harrypotter.entities;
 
+import java.util.List;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.network.chat.Component;
 import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import io.github.realyusufismail.harrypotter.alley.Shopkeepers;
 import io.github.realyusufismail.harrypotter.blocks.ShopName;
@@ -20,7 +23,6 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -41,7 +43,6 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-import net.minecraft.world.level.portal.DimensionTransition;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -65,6 +66,7 @@ public class Wizard extends AbstractVillager {
     private int restocks;
     private long restockDay;
     private long lastRestock;
+    private CompoundTag uses = new CompoundTag();
 
     public Wizard(EntityType<? extends Wizard> type, Level level) {
         super(type, level);
@@ -120,6 +122,12 @@ public class Wizard extends AbstractVillager {
         entityData.set(KEEPER, true);
         offers = null;
         setPersistenceRequired();
+        dressFor(shop);
+    }
+
+    private void dressFor(ShopName shop) {
+        setLook(Shopkeepers.look(shop));
+        setCustomName(Component.translatable("entity.harrypottermod.wizard." + shop.getSerializedName()));
     }
 
     public int getLook() {
@@ -140,9 +148,11 @@ public class Wizard extends AbstractVillager {
     }
 
     void closeDoor() {
-        if (openedDoor != null) {
-            swingDoor(openedDoor, false);
-            openedDoor = null;
+        BlockPos door = openedDoor;
+        openedDoor = null;
+        if (door != null && level().getEntitiesOfClass(Wizard.class, new AABB(door).inflate(2),
+                other -> other != this && door.equals(other.openedDoor)).isEmpty()) {
+            swingDoor(door, false);
         }
     }
 
@@ -209,7 +219,13 @@ public class Wizard extends AbstractVillager {
     @Override
     protected void updateTrades() {
         if (shop != null) {
-            ShopTrades.of(shop).forEach(goods -> getOffers().add(goods.offer()));
+            for (ShopTrades.Goods goods : ShopTrades.of(shop)) {
+                MerchantOffer offer = goods.offer();
+                for (int sold = uses.getInt(goods.key()); sold > 0 && !offer.isOutOfStock(); sold--) {
+                    offer.increaseUses();
+                }
+                getOffers().add(offer);
+            }
         }
     }
 
@@ -251,25 +267,8 @@ public class Wizard extends AbstractVillager {
     }
 
     @Override
-    public boolean startRiding(Entity vehicle, boolean force) {
-        return !AlleyProtection.covers(level()) && super.startRiding(vehicle, force);
-    }
-
-    @Override
     public boolean canUsePortal(boolean allowPassengers) {
         return false;
-    }
-
-    @Override
-    public Entity changeDimension(DimensionTransition transition) {
-        return AlleyProtection.covers(level()) ? null : super.changeDimension(transition);
-    }
-
-    @Override
-    public boolean teleportTo(ServerLevel level, double x, double y, double z, Set<RelativeMovement> relative,
-                              float yRot, float xRot) {
-        return (level == level() || !AlleyProtection.covers(level()))
-                && super.teleportTo(level, x, y, z, relative, yRot, xRot);
     }
 
     @Override
@@ -300,6 +299,8 @@ public class Wizard extends AbstractVillager {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.remove("Offers");
+        tag.put("Uses", soldSoFar());
         tag.putString("Role", isShopkeeper() ? "shopkeeper" : "shopper");
         tag.putInt("Look", getLook());
         if (shop != null) {
@@ -321,9 +322,26 @@ public class Wizard extends AbstractVillager {
             }
         }
         entityData.set(KEEPER, "shopkeeper".equals(tag.getString("Role")));
+        uses = tag.getCompound("Uses");
+        offers = null;
+        if (shop != null && isShopkeeper()) {
+            dressFor(shop);
+        }
         restocks = tag.getInt("Restocks");
         restockDay = tag.getLong("RestockDay");
         lastRestock = tag.getLong("LastRestock");
+    }
+
+    private CompoundTag soldSoFar() {
+        if (shop == null) {
+            return uses;
+        }
+        CompoundTag sold = new CompoundTag();
+        List<ShopTrades.Goods> goods = ShopTrades.of(shop);
+        for (int i = 0; i < Math.min(goods.size(), getOffers().size()); i++) {
+            sold.putInt(goods.get(i).key(), getOffers().get(i).getUses());
+        }
+        return sold;
     }
 
     private static final class StreetNodes extends WalkNodeEvaluator {

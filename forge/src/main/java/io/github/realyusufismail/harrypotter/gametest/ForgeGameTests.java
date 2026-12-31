@@ -1041,4 +1041,34 @@ public class ForgeGameTests {
     public static void diagonAlleyGivesAReplacedStreetShopkeepers(GameTestHelper helper) {
         GameTestChecks.diagonAlleyGivesAReplacedStreetShopkeepers(helper);
     }
+
+    @GameTest(template = EMPTY, batch = "alleySpells", timeoutTicks = 600)
+    public static void diagonAlleyKeepsItsPeopleFromSpells(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsPeopleFromSpells(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyStrayKeeper", timeoutTicks = 600)
+    public static void diagonAlleyGivesAStrayKeeperItsShopBack(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGivesAStrayKeeperItsShopBack(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyShutDoors", timeoutTicks = 600)
+    public static void diagonAlleyShutsItsDoorsForAVisit(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyShutsItsDoorsForAVisit(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyArrival", timeoutTicks = 600)
+    public static void diagonAlleyIsAlreadyBusyWhenSomeoneArrives(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsAlreadyBusyWhenSomeoneArrives(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleySharedDoor", timeoutTicks = 800)
+    public static void shoppersShareADoor(GameTestHelper helper) {
+        GameTestChecks.shoppersShareADoor(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void shopkeeperTakesItsGoodsFromTheTable(GameTestHelper helper) {
+        GameTestChecks.shopkeeperTakesItsGoodsFromTheTable(helper);
+    }
 }

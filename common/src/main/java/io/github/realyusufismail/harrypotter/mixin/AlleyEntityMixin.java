@@ -23,27 +23,27 @@ public class AlleyEntityMixin {
     }
 
     @Inject(method = "startRiding(Lnet/minecraft/world/entity/Entity;Z)Z", at = @At("HEAD"), cancellable = true)
-    private void harrypottermod$ollivanderDoesNotRide(Entity vehicle, boolean force,
+    private void harrypottermod$itsPeopleDoNotRide(Entity vehicle, boolean force,
                                                       CallbackInfoReturnable<Boolean> cir) {
-        if (AlleyProtection.isOllivander((Entity) (Object) this)) {
+        if (AlleyProtection.isPerson((Entity) (Object) this)) {
             cir.setReturnValue(false);
         }
     }
 
     @Inject(method = "changeDimension", at = @At("HEAD"), cancellable = true)
-    private void harrypottermod$ollivanderStays(DimensionTransition transition, CallbackInfoReturnable<Entity> cir) {
-        if (AlleyProtection.isOllivander((Entity) (Object) this)) {
+    private void harrypottermod$itsPeopleStay(DimensionTransition transition, CallbackInfoReturnable<Entity> cir) {
+        if (AlleyProtection.isPerson((Entity) (Object) this)) {
             cir.setReturnValue(null);
         }
     }
 
     @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z",
             at = @At("HEAD"), cancellable = true)
-    private void harrypottermod$ollivanderIsNotSentAway(ServerLevel level, double x, double y, double z,
+    private void harrypottermod$itsPeopleAreNotSentAway(ServerLevel level, double x, double y, double z,
                                                         Set<RelativeMovement> relative, float yRot, float xRot,
                                                         CallbackInfoReturnable<Boolean> cir) {
         Entity entity = (Entity) (Object) this;
-        if (level != entity.level() && AlleyProtection.isOllivander(entity)) {
+        if (level != entity.level() && AlleyProtection.isPerson(entity)) {
             cir.setReturnValue(false);
         }
     }

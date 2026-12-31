@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Diagon Alley has people. Fifteen shops have a shopkeeper behind the counter who sells their goods for emeralds, and restocks up to twice a day
 - Witches and wizards in robes and pointed hats come out of the shops and through the arch, walk the street, look in the windows and go in again. They are only there while a player is
+- Spells and weapons can't hurt or set alight anyone who works or shops in Diagon Alley
 
 ### Changed
 - Diagon Alley is rebuilt. It is now a long, crooked street of sixteen shops you can walk into, ten of them with rooms upstairs, with a square, a fountain, market stalls and Gringotts at the far end

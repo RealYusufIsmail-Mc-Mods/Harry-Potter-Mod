@@ -669,12 +669,12 @@
       },
       {
         "cost": {
-          "count": 1,
+          "count": 3,
           "item": "minecraft:emerald"
         },
         "maxUses": 8,
         "result": {
-          "count": 4,
+          "count": 1,
           "item": "minecraft:bone"
         }
       },
