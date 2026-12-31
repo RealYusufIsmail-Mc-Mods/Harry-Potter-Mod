@@ -287,13 +287,49 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void diagonAlleyIsBuiltOnce(GameTestHelper helper) {
         GameTestChecks.diagonAlleyIsBuiltOnce(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyMatchesItsStreetFile(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyMatchesItsStreetFile(helper);
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyNamesItsShops(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyNamesItsShops(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyReplacesTheOldStreet(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyReplacesTheOldStreet(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyMovesAPlayerWhoLoggedOutInTheOldStreet(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyMovesAPlayerWhoLoggedOutInTheOldStreet(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyStays", timeoutTicks = 1200)
+    public void diagonAlleyStaysAsBuilt(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStaysAsBuilt(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyUnload", timeoutTicks = 1200)
+    public void diagonAlleyFindsMrOllivanderInAnUnloadedChunk(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyFindsMrOllivanderInAnUnloadedChunk(helper);
     }
 
     @GameTest(template = EMPTY)
     public void diagonAlleyIsBuiltAgainAfterAHalfBuild(GameTestHelper helper) {
         GameTestChecks.diagonAlleyIsBuiltAgainAfterAHalfBuild(helper);
-        helper.succeed();
     }
 
     @GameTest(template = EMPTY)
@@ -375,7 +411,6 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
         GameTestChecks.diagonAlleyKeepsMrOllivanderInHisShop(helper);
-        helper.succeed();
     }
 
     @GameTest(template = EMPTY)
@@ -439,6 +474,18 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void handbookKeysAreTranslated(GameTestHelper helper) {
         GameTestChecks.handbookKeysAreTranslated(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void handbookBlocksFitThreeLines(GameTestHelper helper) {
+        GameTestChecks.handbookBlocksFitThreeLines(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void handbookNextStepsFollowTheAdvancements(GameTestHelper helper) {
+        GameTestChecks.handbookNextStepsFollowTheAdvancements(helper);
         helper.succeed();
     }
 
@@ -910,6 +957,12 @@ public class FabricGameTests implements FabricGameTest {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY)
+    public void shopBlocksHaveAModelForEveryState(GameTestHelper helper) {
+        GameTestChecks.shopBlocksHaveAModelForEveryState(helper);
+        helper.succeed();
+    }
+
     @GameTest(template = EMPTY, timeoutTicks = 600)
     public void tomOpensTheWallWithoutAWand(GameTestHelper helper) {
         GameTestChecks.tomOpensTheWallWithoutAWand(helper);
@@ -925,7 +978,157 @@ public class FabricGameTests implements FabricGameTest {
         GameTestChecks.tomStaysOnHisFloor(helper);
     }
 
+    @GameTest(template = EMPTY)
+    public void advancementsHaveTextAndIcons(GameTestHelper helper) {
+        GameTestChecks.advancementsHaveTextAndIcons(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void advancementsComeFromTheSpellThatWorked(GameTestHelper helper) {
+        GameTestChecks.advancementsComeFromTheSpellThatWorked(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void failedSpellsEarnNothing(GameTestHelper helper) {
+        GameTestChecks.failedSpellsEarnNothing(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void advancementsForLearningSpells(GameTestHelper helper) {
+        GameTestChecks.advancementsForLearningSpells(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void savedSpellsCountWhenJoining(GameTestHelper helper) {
+        GameTestChecks.savedSpellsCountWhenJoining(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void winningADuelIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.winningADuelIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void advancementsForTheHandbookAndWands(GameTestHelper helper) {
+        GameTestChecks.advancementsForTheHandbookAndWands(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void shoppingIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.shoppingIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void theLeakyCauldronIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.theLeakyCauldronIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public void tomAndTheWallAreAdvancements(GameTestHelper helper) {
+        GameTestChecks.tomAndTheWallAreAdvancements(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void arrivingInDiagonAlleyIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.arrivingInDiagonAlleyIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
+    }
+
+    @GameTest(template = EMPTY)
+    public void shopkeeperRestocksTwiceADay(GameTestHelper helper) {
+        GameTestChecks.shopkeeperRestocksTwiceADay(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void shopGoodsNeverPayForThemselves(GameTestHelper helper) {
+        GameTestChecks.shopGoodsNeverPayForThemselves(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyKeepers", timeoutTicks = 600)
+    public void diagonAlleyHasAShopkeeperBehindEveryCounter(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasAShopkeeperBehindEveryCounter(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyKeeperReload", timeoutTicks = 1200)
+    public void diagonAlleyKeepsItsShopkeepersThroughAReload(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsShopkeepersThroughAReload(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyLostKeeper", timeoutTicks = 800)
+    public void diagonAlleyBringsBackALostShopkeeper(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyBringsBackALostShopkeeper(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyKeeperTrade", timeoutTicks = 600)
+    public void diagonAlleyKeepsItsPeopleSafeAndTrading(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsPeopleSafeAndTrading(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyShoppers", timeoutTicks = 2400)
+    public void diagonAlleyFillsWithShoppers(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyFillsWithShoppers(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyDoors", timeoutTicks = 4000)
+    public void shopperWalksFromDoorToDoor(GameTestHelper helper) {
+        GameTestChecks.shopperWalksFromDoorToDoor(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyPaths", timeoutTicks = 600)
+    public void diagonAlleyCanBeWalkedByItsPeople(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyCanBeWalkedByItsPeople(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleySpeed", timeoutTicks = 2000)
+    public void diagonAlleyPeopleAreCheapToRun(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyPeopleAreCheapToRun(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyReplacedKeepers", timeoutTicks = 800)
+    public void diagonAlleyGivesAReplacedStreetShopkeepers(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGivesAReplacedStreetShopkeepers(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleySpells", timeoutTicks = 600)
+    public void diagonAlleyKeepsItsPeopleFromSpells(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsPeopleFromSpells(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyStrayKeeper", timeoutTicks = 600)
+    public void diagonAlleyGivesAStrayKeeperItsShopBack(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGivesAStrayKeeperItsShopBack(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyShutDoors", timeoutTicks = 600)
+    public void diagonAlleyShutsItsDoorsForAVisit(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyShutsItsDoorsForAVisit(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleyArrival", timeoutTicks = 600)
+    public void diagonAlleyIsAlreadyBusyWhenSomeoneArrives(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsAlreadyBusyWhenSomeoneArrives(helper);
+    }
+
+    @GameTest(template = EMPTY, batch = "alleySharedDoor", timeoutTicks = 800)
+    public void shoppersShareADoor(GameTestHelper helper) {
+        GameTestChecks.shoppersShareADoor(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void shopkeeperTakesItsGoodsFromTheTable(GameTestHelper helper) {
+        GameTestChecks.shopkeeperTakesItsGoodsFromTheTable(helper);
     }
 }

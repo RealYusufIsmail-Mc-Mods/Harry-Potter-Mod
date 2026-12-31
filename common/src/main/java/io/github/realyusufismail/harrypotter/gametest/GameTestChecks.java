@@ -1,6 +1,16 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.gametest.framework.GameTestSequence;
+import io.github.realyusufismail.harrypotter.alley.AlleyLayout;
 import io.github.realyusufismail.harrypotter.blocks.ArchBricksBlock;
+import io.github.realyusufismail.harrypotter.blocks.ShopSignBlock;
+import io.github.realyusufismail.harrypotter.blocks.ShopBoardBlock;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.Pig;
@@ -52,7 +62,6 @@ import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.Component;
-import io.github.realyusufismail.harrypotter.items.HandbookPages;
 import io.github.realyusufismail.harrypotter.util.ClientSettings;
 import io.github.realyusufismail.harrypotter.network.OpenHandbookPacket;
 import io.github.realyusufismail.harrypotter.items.WandHint;
@@ -174,6 +183,7 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
@@ -187,6 +197,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
@@ -232,6 +243,10 @@ import org.joml.Quaternionf;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.stream.Collectors;
+import java.util.Locale;
+import java.io.Reader;
+import net.minecraft.world.level.block.state.properties.Property;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
@@ -279,11 +294,41 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.phys.AABB;
+import io.github.realyusufismail.harrypotter.alley.AlleyCrowd;
+import io.github.realyusufismail.harrypotter.alley.Shopkeepers;
+import io.github.realyusufismail.harrypotter.entities.ShoppingGoal;
+import io.github.realyusufismail.harrypotter.entities.Wizard;
+import io.github.realyusufismail.harrypotter.villager.ShopTrades;
+import net.minecraft.world.inventory.MerchantMenu;
+import java.util.LinkedHashSet;
+import io.github.realyusufismail.harrypotter.blocks.ShopName;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import java.util.OptionalDouble;
+import io.github.realyusufismail.harrypotter.advancements.WizardAdvancement;
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
+import io.github.realyusufismail.harrypotter.handbook.HandbookContent;
+import io.github.realyusufismail.harrypotter.handbook.HandbookEntry;
+import io.github.realyusufismail.harrypotter.handbook.HandbookLayout;
+import io.github.realyusufismail.harrypotter.handbook.HandbookStock;
+import io.github.realyusufismail.harrypotter.handbook.HandbookTab;
+import io.github.realyusufismail.harrypotter.handbook.NextSteps;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.server.ServerAdvancementManager;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.contents.KeybindContents;
+import java.util.EnumSet;
+import java.util.Objects;
 
 public final class GameTestChecks {
     private static final int SPAWN_RADIUS = 6;
     private static final int VILLAGES = 100;
-    private static final int ALLEY_RADIUS = 4;
     private static final BlockPos ARCH_AT = new BlockPos(4, 2, 5);
     private static final ResourceLocation PUB_TEMPLATE =
             ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "village/leaky_cauldron");
@@ -296,7 +341,8 @@ public final class GameTestChecks {
         keepLoaded(level, new ChunkPos(level.getSharedSpawnPos()), SPAWN_RADIUS);
         ServerLevel alley = level.getServer().getLevel(DiagonAlley.LEVEL);
         if (alley != null) {
-            keepLoaded(alley, new ChunkPos(DiagonAlley.CENTRE), ALLEY_RADIUS);
+            MinecraftServer server = level.getServer();
+            keepLoaded(alley, DiagonAlley.middleChunk(server), DiagonAlley.chunkRadius(server));
         }
     }
 
@@ -305,10 +351,18 @@ public final class GameTestChecks {
         ChunkPos.rangeClosed(centre, radius).forEach(chunk -> level.getChunk(chunk.x, chunk.z));
     }
 
+    private static void letTheStreetGo(ServerLevel level) {
+        ChunkPos middle = DiagonAlley.middleChunk(level.getServer());
+        int radius = DiagonAlley.chunkRadius(level.getServer());
+        for (int extra : new int[]{0, 2}) {
+            level.getChunkSource().removeRegionTicket(TicketType.START, middle, radius + extra, Unit.INSTANCE);
+        }
+    }
+
     public static void registeredContent(GameTestHelper helper) {
         assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 29);
-        assertRegistered(helper, BuiltInRegistries.BLOCK, HarryPotterBlocksInit.BLOCKS, 1);
-        assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 3);
+        assertRegistered(helper, BuiltInRegistries.BLOCK, HarryPotterBlocksInit.BLOCKS, 3);
+        assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 4);
         assertRegistered(helper, BuiltInRegistries.SOUND_EVENT, HarryPotterSounds.SOUND_EVENTS, 13);
         assertRegistered(helper, BuiltInRegistries.CREATIVE_MODE_TAB, HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS, 1);
         assertRegistered(helper, BuiltInRegistries.VILLAGER_PROFESSION, HarryPotterVillagers.VILLAGER_PROFESSIONS, 1);
@@ -774,10 +828,11 @@ public final class GameTestChecks {
     public static void archLeadsToDiagonAlleyAndBackInEveryRotation(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerLevel alley = alley(helper);
-        rebuild(alley);
+        DiagonAlley.build(alley);
+        AlleyLayout layout = layout(alley);
         StructureTemplate template = level.getStructureManager().get(PUB_TEMPLATE).orElseThrow();
         BlockPos corner = level.getSharedSpawnPos().offset(8, 0, -6).atY(240);
-        BlockPos street = ArchBricksBlock.cellPos(DiagonAlley.ARCH, DiagonAlley.ARCH_FACING,
+        BlockPos street = ArchBricksBlock.cellPos(layout.arch().cell(), layout.arch().facing(),
                 ArchBricksBlock.Cell.CENTRE);
 
         for (Rotation rotation : Rotation.values()) {
@@ -801,7 +856,7 @@ public final class GameTestChecks {
                 drive(level, origin, facing, ArchBricksBlock.OPEN);
                 walk(player, facing.getOpposite(), 1.6);
                 helper.assertTrue(DiagonAlley.isInside(player), "Not in Diagon Alley with " + rotation);
-                assertNear(helper, player.position(), DiagonAlley.ARRIVAL, "on arriving");
+                assertNear(helper, player.position(), layout.arrivalSpot(), "on arriving");
                 helper.assertValueEqual(WizardData.get(player).getWayBack(),
                         new WayBack(level.dimension(), yard, facing.toYRot()), "way back with " + rotation);
                 player.hasChangedDimension();
@@ -811,7 +866,7 @@ public final class GameTestChecks {
                 BlockState open = alley.getBlockState(street);
                 player.gameMode.destroyBlock(street);
                 helper.assertValueEqual(alley.getBlockState(street), open, "the street arch after hitting it");
-                walk(player, DiagonAlley.ARCH_FACING.getOpposite(), 2.0);
+                walk(player, layout.arch().facing().getOpposite(), 2.0);
                 helper.assertTrue(player.level() == level, "Still in Diagon Alley with " + rotation);
                 assertNear(helper, player.position(), yard, "back in the yard with " + rotation);
                 helper.assertValueEqual(Direction.fromYRot(player.getYRot()), facing, "looking at the pub");
@@ -907,6 +962,37 @@ public final class GameTestChecks {
             }
         }
         assertAsset(helper, "textures/block/arch_haze.png");
+    }
+
+    public static void shopBlocksHaveAModelForEveryState(GameTestHelper helper) {
+        assertModelForEveryState(helper, HarryPotterBlocksInit.SHOP_BOARD.get(), "shop_board", 4 * 19 * 13);
+        assertModelForEveryState(helper, HarryPotterBlocksInit.SHOP_SIGN.get(), "shop_sign", 4 * 16);
+    }
+
+    private static void assertModelForEveryState(GameTestHelper helper, Block block, String name, int count) {
+        JsonObject variants = readAsset("blockstates/" + name + ".json").getAsJsonObject("variants");
+        List<BlockState> states = block.getStateDefinition().getPossibleStates();
+        helper.assertValueEqual(states.size(), count, "states of " + name);
+        for (BlockState state : states) {
+            String key = state.getValues().entrySet().stream()
+                    .map(entry -> entry.getKey().getName() + "=" + valueName(entry.getKey(), entry.getValue()))
+                    .sorted()
+                    .collect(Collectors.joining(","));
+            helper.assertTrue(variants.has(key), "No model for " + name + " " + key);
+            String model = variants.getAsJsonObject(key).get("model").getAsString();
+            String path = "models/" + model.substring(model.indexOf(':') + 1) + ".json";
+            for (var texture : readAsset(path).getAsJsonObject("textures").entrySet()) {
+                String id = texture.getValue().getAsString();
+                if (id.startsWith(HarryPotterMod.MODID + ":")) {
+                    assertAsset(helper, "textures/" + id.substring(id.indexOf(':') + 1) + ".png");
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Comparable<T>> String valueName(Property<T> property, Comparable<?> value) {
+        return property.getName((T) value);
     }
 
     public static void tomOpensTheWallWithoutAWand(GameTestHelper helper) {
@@ -1413,6 +1499,389 @@ public final class GameTestChecks {
         helper.assertValueEqual(sent.size(), 3, "packets after the first try could not be sent");
     }
 
+    public static void advancementsHaveTextAndIcons(GameTestHelper helper) {
+        ServerAdvancementManager manager = helper.getLevel().getServer().getAdvancements();
+        JsonObject lang = readLang();
+        List<ResourceLocation> before = new ArrayList<>();
+        for (WizardAdvancement advancement : WizardAdvancement.values()) {
+            AdvancementHolder holder = advancement(helper, advancement);
+            ResourceLocation id = holder.id();
+            DisplayInfo display = holder.value().display().orElse(null);
+            helper.assertTrue(display != null, id + " is not shown");
+            helper.assertValueEqual(BuiltInRegistries.ITEM.getKey(display.getIcon().getItem()).getNamespace(),
+                    HarryPotterMod.MODID, "namespace of the icon of " + id);
+            helper.assertValueEqual(display.getTitle(),
+                    (Component) Component.translatable(advancement.titleKey()), "title of " + id);
+            helper.assertValueEqual(display.getDescription(),
+                    (Component) Component.translatable(advancement.descriptionKey()), "description of " + id);
+            helper.assertTrue(lang.has(advancement.titleKey()) && lang.has(advancement.descriptionKey()),
+                    id + " has no words");
+            int words = lang.get(advancement.titleKey()).getAsString().split(" ").length;
+            helper.assertTrue(words >= 2 && words <= 5, id + " has a title of " + words + " words");
+            boolean root = advancement == WizardAdvancement.ROOT;
+            helper.assertValueEqual(holder.value().parent().isEmpty(), root, id + " starting the tree");
+            helper.assertValueEqual(display.getBackground().isPresent(), root, id + " having the background");
+            holder.value().parent().ifPresent(parent -> helper.assertTrue(before.contains(parent),
+                    id + " comes before its parent in the list"));
+            helper.assertValueEqual(display.isHidden(), advancement == WizardAdvancement.KILLING_CURSE,
+                    id + " being hidden");
+            boolean rewarded = display.getType() != AdvancementType.TASK
+                    && advancement != WizardAdvancement.KILLING_CURSE;
+            helper.assertValueEqual(holder.value().rewards().experience() > 0, rewarded, id + " giving experience");
+            before.add(id);
+        }
+        helper.assertValueEqual((int) manager.getAllAdvancements().stream()
+                .filter(holder -> holder.id().getNamespace().equals(HarryPotterMod.MODID)
+                        && holder.id().getPath().startsWith("wizard/"))
+                .count(), before.size(), "advancements in the tab");
+    }
+
+    public static void advancementsComeFromTheSpellThatWorked(GameTestHelper helper) {
+        for (Spell spell : List.of(SpellRegistry.LUMOS, SpellRegistry.NOX, SpellRegistry.ACCIO,
+                SpellRegistry.STUPEFY, SpellRegistry.LUMOS_SOLEM, SpellRegistry.AVADA_KEDAVRA)) {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), spell.getName());
+            Husk target = spawnTarget(helper);
+            ItemEntity item = dropItem(helper);
+            useWand(helper, player);
+
+            EnumSet<WizardAdvancement> expected = EnumSet.of(WizardAdvancement.FIRST_SPELL);
+            if (spell == SpellRegistry.LUMOS) {
+                expected.add(WizardAdvancement.LUMOS);
+            } else if (spell == SpellRegistry.ACCIO) {
+                expected.add(WizardAdvancement.ACCIO);
+            } else if (spell == SpellRegistry.STUPEFY) {
+                expected.add(WizardAdvancement.STUPEFY);
+            } else if (spell == SpellRegistry.LUMOS_SOLEM) {
+                expected.add(WizardAdvancement.LUMOS_SOLEM);
+            } else if (spell == SpellRegistry.AVADA_KEDAVRA) {
+                expected.add(WizardAdvancement.KILLING_CURSE);
+            }
+            assertEarned(helper, player, expected, "after casting " + spell.getName());
+
+            helper.getLevel().getEntitiesOfClass(AvadaKedavraEntity.class, player.getBoundingBox().inflate(4))
+                    .forEach(Entity::discard);
+            target.discard();
+            item.discard();
+            leave(player);
+        }
+    }
+
+    public static void failedSpellsEarnNothing(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        EnumSet<WizardAdvancement> nothing = EnumSet.noneOf(WizardAdvancement.class);
+        for (String spell : List.of("accio", "stupefy")) {
+            aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), spell);
+            player.moveTo(player.getX(), player.getY() + 60, player.getZ());
+            useWand(helper, player);
+            assertEarned(helper, player, nothing, "after " + spell + " found nothing");
+        }
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos").getSpellKnowledge().forgetSpell("lumos");
+        useWand(helper, player);
+        assertEarned(helper, player, nothing, "after a spell that was not learned");
+
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_solem");
+        player.moveTo(player.getX(), player.getY() + 60, player.getZ());
+        useWand(helper, player);
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.FIRST_SPELL),
+                "after Lumos Solem with no undead near");
+        Mob piglin = helper.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN, new BlockPos(1, 2, 1));
+        piglin.moveTo(player.getX() + 1, player.getY(), player.getZ());
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_solem");
+        useWand(helper, player);
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.FIRST_SPELL),
+                "after Lumos Solem on something that cannot burn");
+        piglin.discard();
+        leave(player);
+
+        ServerPlayer watcher = helper.makeMockServerPlayerInLevel();
+        watcher.setGameMode(GameType.SPECTATOR);
+        WizardProgress.spellCast(watcher, "lumos");
+        WizardProgress.moment(watcher, WizardProgress.WON_DUEL);
+        SpellKnowledgeHelper.learnSpell(watcher, "accio");
+        SpellKnowledgeHelper.learnSpell(watcher, "stupefy");
+        SpellKnowledgeHelper.learnSpell(watcher, "protego");
+        SpellKnowledgeHelper.learnSpell(watcher, "incendio");
+        SpellKnowledgeHelper.learnSpell(watcher, "episkey");
+        assertEarned(helper, watcher, nothing, "as a spectator");
+        leave(watcher);
+    }
+
+    public static void advancementsForLearningSpells(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SpellKnowledgeCapability known = knownOnly(player, "lumos", "nox");
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get()));
+        useWand(helper, player);
+        EnumSet<WizardAdvancement> expected = EnumSet.of(WizardAdvancement.SPELL_BOOK);
+        assertEarned(helper, player, expected, "after reading a spell book");
+
+        SpellKnowledgeHelper.learnSpell(player, "stupefy");
+        assertEarned(helper, player, expected, "knowing 4 spells");
+        MinecraftServer server = player.server;
+        server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2),
+                "spell learn protego");
+        helper.assertValueEqual(known.getKnownSpells().size(), 5, "spells known");
+        expected.add(WizardAdvancement.FIVE_SPELLS);
+        assertEarned(helper, player, expected, "after learning a fifth spell by command");
+        leave(player);
+    }
+
+    public static void savedSpellsCountWhenJoining(GameTestHelper helper) {
+        for (int spells : new int[]{4, 5}) {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            SpellKnowledgeCapability known = knownOnly(player, "lumos", "nox", "accio", "stupefy");
+            if (spells == 5) {
+                known.learnSpell("protego");
+            }
+            EnumSet<WizardAdvancement> expected = EnumSet.noneOf(WizardAdvancement.class);
+            assertEarned(helper, player, expected, "before joining");
+
+            PlayerJoinHandler.onPlayerLogin(player);
+            look(player);
+
+            if (spells == 5) {
+                expected.add(WizardAdvancement.FIVE_SPELLS);
+            }
+            assertEarned(helper, player, expected, "after joining with " + spells + " saved spells");
+            leave(player);
+        }
+    }
+
+    public static void winningADuelIsAnAdvancement(GameTestHelper helper) {
+        ServerPlayer winner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer loser = helper.makeMockServerPlayerInLevel();
+        WizardStatsHelper.startDuel(winner, loser);
+
+        loser.die(loser.damageSources().magic());
+
+        assertEarned(helper, winner, EnumSet.of(WizardAdvancement.DUEL), "after winning");
+        assertEarned(helper, loser, EnumSet.noneOf(WizardAdvancement.class), "after losing");
+        leave(winner);
+        leave(loser);
+    }
+
+    public static void advancementsForTheHandbookAndWands(GameTestHelper helper) {
+        ServerPlayer player = traveller(helper);
+        player.initInventoryMenu();
+        helper.assertFalse(earned(player, helper, WizardAdvancement.ROOT), "The tab started with no handbook");
+
+        holdAlso(player, HarryPotterItemsInit.WIZARDS_HANDBOOK.get());
+        helper.assertTrue(earned(player, helper, WizardAdvancement.ROOT), "The handbook did not start the tab");
+        holdAlso(player, HarryPotterItemsInit.BASIC_WAND.get());
+        assertEarned(helper, player, EnumSet.noneOf(WizardAdvancement.class), "with the Basic Wand");
+        holdAlso(player, HarryPotterItemsInit.PHOENIX_WAND.get());
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.SECOND_WAND), "with a Phoenix Feather Wand");
+        holdAlso(player, HarryPotterItemsInit.DRAGON_WAND.get());
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.SECOND_WAND, WizardAdvancement.STRONG_WAND),
+                "with a Dragon Heartstring Wand");
+    }
+
+    public static void shoppingIsAnAdvancement(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        EnumSet<WizardAdvancement> expected = EnumSet.noneOf(WizardAdvancement.class);
+        Wizard scribbulus = keeperOf(helper, ShopName.SCRIBBULUS);
+        helper.getLevel().addFreshEntity(scribbulus);
+        player.moveTo(scribbulus.position());
+        player.interactOn(scribbulus, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.containerMenu instanceof MerchantMenu, "The keeper does not trade");
+        MerchantMenu menu = (MerchantMenu) player.containerMenu;
+        menu.getSlot(0).set(new ItemStack(Items.EMERALD, 64));
+        helper.assertFalse(menu.quickMoveStack(player, 2).isEmpty(), "Nothing could be bought");
+        player.closeContainer();
+        scribbulus.discard();
+        helper.assertValueEqual(shopsBoughtIn(helper, player), Set.of("scribbulus"), "shops after buying at one");
+
+        for (int i = 0; i < 5; i++) {
+            buy(player, scribbulus);
+        }
+        assertEarned(helper, player, expected, "after buying 5 times at one shop");
+
+        Wizard shopper = HarryPotterEntities.WIZARD.get().create(helper.getLevel());
+        buy(player, shopper);
+        buy(player, shopVillager(helper, UUID.randomUUID()));
+        helper.assertValueEqual(shopsBoughtIn(helper, player), Set.of("scribbulus"),
+                "shops after buying from a shopper and a villager");
+
+        buy(player, shopVillager(helper, DiagonAlley.OLLIVANDER));
+        expected.add(WizardAdvancement.OLLIVANDER);
+        assertEarned(helper, player, expected, "after buying from Mr. Ollivander");
+
+        List<ShopName> others = new ArrayList<>(WizardProgress.shops());
+        others.removeAll(List.of(ShopName.SCRIBBULUS, ShopName.OLLIVANDERS));
+        helper.assertValueEqual(others.size(), 14, "other shops");
+        for (int i = 0; i < others.size(); i++) {
+            assertEarned(helper, player, expected, "after buying in " + (i + 2) + " shops");
+            buy(player, keeperOf(helper, others.get(i)));
+            if (i + 3 >= 5) {
+                expected.add(WizardAdvancement.FIVE_SHOPS);
+            }
+        }
+        expected.add(WizardAdvancement.EVERY_SHOP);
+        assertEarned(helper, player, expected, "after buying in every shop");
+        leave(player);
+    }
+
+    public static void theLeakyCauldronIsAnAdvancement(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 90, 0));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        EnumSet<WizardAdvancement> expected = EnumSet.noneOf(WizardAdvancement.class);
+        Structure village = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                .getOrThrow(BuiltinStructures.VILLAGE_PLAINS);
+        StructurePoolElement house = StructurePoolElement.single("minecraft:village/plains/houses/plains_small_house_1")
+                .apply(StructureTemplatePool.Projection.RIGID);
+
+        BoundingBox inHouse = buildInVillage(level, village, house, corner);
+        player.moveTo(Vec3.atBottomCenterOf(inHouse.getCenter()));
+        look(player);
+        assertEarned(helper, player, expected, "in a village house");
+
+        BoundingBox inPub = buildInVillage(level, village, VillagePubs.PUB, corner);
+        player.moveTo(Vec3.atBottomCenterOf(inPub.getCenter().atY(inPub.maxY() + 1)));
+        look(player);
+        assertEarned(helper, player, expected, "above the Leaky Cauldron");
+
+        player.moveTo(Vec3.atBottomCenterOf(inPub.getCenter()));
+        look(player);
+        expected.add(WizardAdvancement.LEAKY_CAULDRON);
+        assertEarned(helper, player, expected, "in a saved and loaded Leaky Cauldron");
+
+        level.getChunk(inPub.getCenter()).setStartForStructure(village, StructureStart.INVALID_START);
+        leave(player);
+    }
+
+    public static void tomAndTheWallAreAdvancements(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(1, 74, 1));
+        BlockPos origin = buildYard(helper, home);
+        Tom tom = spawnTom(helper, new BlockPos(1, 74, 1));
+        ServerPlayer wandless = helper.makeMockServerPlayerInLevel();
+        wandless.getInventory().clearContent();
+        ServerPlayer tapper = helper.makeMockServerPlayerInLevel();
+        assertEarned(helper, wandless, EnumSet.noneOf(WizardAdvancement.class), "before meeting Tom");
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(tom.tickCount > 0, "Tom has not started moving"))
+                .thenExecute(() -> {
+                    wandless.interactOn(tom, InteractionHand.MAIN_HAND);
+                    assertEarned(helper, wandless, EnumSet.of(WizardAdvancement.TOM), "after asking Tom");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(
+                        folded(level, origin, Direction.NORTH, ArchBricksBlock.Cell.CENTRE) > 0,
+                        "Tom has not opened the wall: age " + tom.tickCount + ", removed " + tom.getRemovalReason()
+                                + ", at " + tom.position() + ", wall " + tom.yardWall()))
+                .thenExecute(() -> {
+                    assertEarned(helper, wandless, EnumSet.of(WizardAdvancement.TOM, WizardAdvancement.OPEN_WALL),
+                            "after Tom opened the wall");
+                    assertEarned(helper, tapper, EnumSet.noneOf(WizardAdvancement.class), "without asking Tom");
+                    tapper.setGameMode(GameType.SURVIVAL);
+                    tapper.setItemInHand(InteractionHand.MAIN_HAND,
+                            new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+                    BlockPos key = ArchBricksBlock.cellPos(origin, Direction.NORTH, ArchBricksBlock.Cell.KEY_RIGHT);
+                    tapper.gameMode.useItemOn(tapper, level, tapper.getMainHandItem(), InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(key), Direction.NORTH, key, false));
+                    assertEarned(helper, tapper, EnumSet.of(WizardAdvancement.OPEN_WALL), "after tapping the wall");
+                    removeToms(helper, home);
+                    leave(wandless);
+                    leave(tapper);
+                })
+                .thenSucceed();
+    }
+
+    public static void arrivingInDiagonAlleyIsAnAdvancement(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        assertEarned(helper, player, EnumSet.noneOf(WizardAdvancement.class), "before going");
+
+        player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "diagonalley");
+
+        boolean arrived = DiagonAlley.isInside(player);
+        leave(player);
+        helper.assertTrue(arrived, "/diagonalley did not take the player there");
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.DIAGON_ALLEY), "after arriving");
+    }
+
+    private static AdvancementHolder advancement(GameTestHelper helper, WizardAdvancement advancement) {
+        AdvancementHolder holder = helper.getLevel().getServer().getAdvancements().get(advancement.id());
+        if (holder == null) {
+            throw new GameTestAssertException(advancement.id() + " did not load");
+        }
+        return holder;
+    }
+
+    private static boolean earned(ServerPlayer player, GameTestHelper helper, WizardAdvancement advancement) {
+        return player.getAdvancements().getOrStartProgress(advancement(helper, advancement)).isDone();
+    }
+
+    private static void assertEarned(GameTestHelper helper, ServerPlayer player,
+                                     Set<WizardAdvancement> expected, String when) {
+        EnumSet<WizardAdvancement> done = EnumSet.allOf(WizardAdvancement.class);
+        done.removeIf(advancement -> advancement == WizardAdvancement.ROOT || !earned(player, helper, advancement));
+        helper.assertValueEqual(done.toString(), expected.toString(), "advancements " + when);
+    }
+
+    private static SpellKnowledgeCapability knownOnly(ServerPlayer player, String... spells) {
+        SpellKnowledgeCapability known = WizardData.get(player).getSpellKnowledge();
+        known.clearSpells();
+        for (String spell : spells) {
+            known.learnSpell(spell);
+        }
+        return known;
+    }
+
+    private static void holdAlso(ServerPlayer player, Item item) {
+        player.getInventory().add(new ItemStack(item));
+        player.inventoryMenu.broadcastChanges();
+    }
+
+    private static Wizard keeperOf(GameTestHelper helper, ShopName shop) {
+        Wizard keeper = HarryPotterEntities.WIZARD.get().create(helper.getLevel());
+        keeper.keepShop(shop);
+        Vec3 spot = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
+        keeper.moveTo(spot.x, spot.y, spot.z, 0, 0);
+        return keeper;
+    }
+
+    private static Villager shopVillager(GameTestHelper helper, UUID id) {
+        Villager villager = EntityType.VILLAGER.create(helper.getLevel());
+        villager.setUUID(id);
+        Vec3 spot = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
+        villager.moveTo(spot.x, spot.y, spot.z, 0, 0);
+        return villager;
+    }
+
+    private static void buy(ServerPlayer player, AbstractVillager seller) {
+        seller.setTradingPlayer(player);
+        seller.notifyTrade(new MerchantOffer(new ItemCost(Items.EMERALD), new ItemStack(Items.PAPER), 16, 0, 0));
+        seller.setTradingPlayer(null);
+    }
+
+    private static Set<String> shopsBoughtIn(GameTestHelper helper, ServerPlayer player) {
+        AdvancementHolder everyShop = advancement(helper, WizardAdvancement.EVERY_SHOP);
+        Set<String> shops = new HashSet<>();
+        player.getAdvancements().getOrStartProgress(everyShop).getCompletedCriteria().forEach(shops::add);
+        return shops;
+    }
+
+    private static BoundingBox buildInVillage(ServerLevel level, Structure village, StructurePoolElement element,
+                                              BlockPos corner) {
+        BoundingBox box = element.getBoundingBox(level.getStructureManager(), corner, Rotation.NONE);
+        ChunkPos chunk = new ChunkPos(box.getCenter());
+        StructurePieceSerializationContext context = StructurePieceSerializationContext.fromLevel(level);
+        CompoundTag saved = new StructureStart(village, chunk, 0, new PiecesContainer(List.of(
+                new PoolElementStructurePiece(level.getStructureManager(), element, corner, 0, Rotation.NONE, box,
+                        LiquidSettings.APPLY_WATERLOGGING)))).createTag(context, chunk);
+        level.getChunk(chunk.x, chunk.z)
+                .setStartForStructure(village, StructureStart.loadStaticStart(context, saved, level.getSeed()));
+        level.getChunk(chunk.x, chunk.z).addReferenceForStructure(village, chunk.toLong());
+        return box;
+    }
+
+    private static void look(ServerPlayer player) {
+        player.tickCount = 20;
+        PlayerTickHandler.onPlayerTick(player);
+    }
+
     public static void beatingTheOpponentEndsTheDuel(GameTestHelper helper) {
         ServerPlayer winner = helper.makeMockServerPlayerInLevel();
         ServerPlayer loser = helper.makeMockServerPlayerInLevel();
@@ -1655,88 +2124,381 @@ public final class GameTestChecks {
 
     public static void diagonAlleyIsBuiltOnce(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        DiagonAlleySite.of(alley).setBuiltVersion(0);
-        ServerPlayer first = traveller(helper);
-        ServerPlayer second = traveller(helper);
+        onceTheStreetIsLoaded(helper, alley).thenExecute(() -> {
+            DiagonAlleySite.of(alley).setBuiltVersion(0);
+            ServerPlayer first = traveller(helper);
+            ServerPlayer second = traveller(helper);
 
-        helper.assertTrue(DiagonAlley.enter(first, WayBack.of(first)), "The first player could not go in");
-        helper.assertTrue(DiagonAlley.enter(second, WayBack.of(second)), "The second player could not go in");
+            helper.assertTrue(DiagonAlley.enter(first, WayBack.of(first)), "The first player could not go in");
+            helper.assertTrue(DiagonAlley.enter(second, WayBack.of(second)), "The second player could not go in");
 
-        helper.assertTrue(DiagonAlley.isInside(first) && DiagonAlley.isInside(second), "A player did not arrive");
-        helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
-        assertOneOllivander(helper, alley);
+            helper.assertTrue(DiagonAlley.isInside(first) && DiagonAlley.isInside(second), "A player did not arrive");
+            helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION,
+                    "built version");
+            assertOneOllivander(helper, alley);
+            assertStreetAsDesigned(helper, alley);
+            helper.assertFalse(alley.noBlockCollision(null, first.getBoundingBox().move(0, -0.5, 0)),
+                    "The first player arrived over nothing");
+
+            BlockPos mark = new BlockPos(0, 70, 0);
+            alley.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
+            DiagonAlley.build(alley);
+            helper.assertTrue(alley.getBlockState(mark).is(Blocks.GOLD_BLOCK), "The street was built twice");
+
+            alley.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
+            sendAway(first, second);
+        }).thenSucceed();
+    }
+
+    public static void diagonAlleyMatchesItsStreetFile(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        AlleyLayout layout = layout(alley);
         assertStreetAsDesigned(helper, alley);
-        helper.assertFalse(alley.noBlockCollision(null, first.getBoundingBox().move(0, -0.5, 0)),
-                "The first player arrived over nothing");
 
-        BlockPos mark = new BlockPos(0, 70, 0);
-        alley.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
-        DiagonAlley.build(alley);
-        helper.assertTrue(alley.getBlockState(mark).is(Blocks.GOLD_BLOCK), "The street was built twice");
-
-        alley.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
-        sendAway(first, second);
+        helper.assertFalse(layout.shops().isEmpty(), "There are no shops");
+        for (AlleyLayout.Shop shop : layout.shops()) {
+            helper.assertTrue(alley.getBlockState(shop.door()).getBlock() instanceof DoorBlock
+                            && alley.getBlockState(shop.door().above()).getBlock() instanceof DoorBlock,
+                    shop.name() + " has no door");
+            BlockPos keeper = shop.counter().cell();
+            helper.assertTrue(isOpenSpace(alley, keeper) && isOpenSpace(alley, keeper.above()),
+                    "No room behind the counter of " + shop.name());
+            helper.assertFalse(isOpenSpace(alley, keeper.relative(shop.counter().facing())),
+                    shop.name() + " has no counter");
+        }
+        BoundingBox box = layout.ollivander().box();
+        BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())
+                .forEach(pos -> helper.assertTrue(isOpenSpace(alley, pos),
+                        "Mr. Ollivander's place is blocked at " + pos.toShortString()));
+        helper.assertFalse(isOpenSpace(alley, layout.arrival().below()), "Players arrive over nothing");
     }
 
     public static void diagonAlleyIsBuiltAgainAfterAHalfBuild(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
-        Map<BlockPos, BlockState> finished = streetBlocks(alley);
+        onceTheStreetIsLoaded(helper, alley).thenExecute(() -> {
+            rebuild(alley);
+            List<BlockState> finished = streetBlocks(alley);
+            AlleyLayout layout = layout(alley);
+            BoundingBox bounds = layout.bounds();
+            DiagonAlleySite site = DiagonAlleySite.of(alley);
 
-        DiagonAlleySite.of(alley).setBuiltVersion(0);
-        BlockPos.betweenClosed(1, 59, -41, 25, 84, 40)
-                .forEach(pos -> alley.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS
-                        | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
-        alley.setBlockAndUpdate(new BlockPos(0, 70, 0), Blocks.GOLD_BLOCK.defaultBlockState());
-        Villager stray = EntityType.VILLAGER.create(alley);
-        stray.moveTo(0.5, 65, 0.5, 0, 0);
-        alley.addFreshEntity(stray);
-        alley.addFreshEntity(new ItemEntity(alley, 0.5, 65, 0.5, new ItemStack(Items.DIAMOND)));
+            site.setBuiltVersion(1);
+            boolean crashed = false;
+            try {
+                DiagonAlley.build(alley, () -> {
+                    throw new Crash();
+                });
+            } catch (Crash e) {
+                crashed = true;
+            }
+            helper.assertTrue(crashed, "The build did not stop before the mark");
+            helper.assertValueEqual(site.builtVersion(), 1, "built version after a crash");
 
+            BlockPos.betweenClosed(bounds.minX(), bounds.minY(), (bounds.minZ() + bounds.maxZ()) / 2,
+                    bounds.maxX(), bounds.maxY(), bounds.maxZ())
+                    .forEach(pos -> alley.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS
+                            | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
+            alley.setBlockAndUpdate(new BlockPos(0, 70, 0), Blocks.GOLD_BLOCK.defaultBlockState());
+            ItemEntity diamond = new ItemEntity(alley, 0.5, 65, 0.5, new ItemStack(Items.DIAMOND));
+            alley.addFreshEntity(diamond);
+
+            DiagonAlley.replaceOldStreet(alley.getServer());
+
+            helper.assertTrue(streetBlocks(alley).equals(finished), "The street differs after a half finished build");
+            helper.assertValueEqual(site.builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
+            helper.assertTrue(!diamond.isRemoved() && diamond.position().distanceTo(layout.arrivalSpot()) < 0.5,
+                    "An item was not moved to the arch: " + diamond.position());
+            assertOneOllivander(helper, alley);
+            diamond.discard();
+
+            BlockPos floor = layout.arrival().below();
+            BlockPos built = new BlockPos(0, 75, 0);
+            alley.setBlock(floor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            alley.setBlockAndUpdate(built, Blocks.GOLD_BLOCK.defaultBlockState());
+            DiagonAlley.build(alley);
+            helper.assertTrue(alley.getBlockState(floor).isAir() && alley.getBlockState(built).is(Blocks.GOLD_BLOCK),
+                    "A street marked as built was built again");
+            rebuild(alley);
+        }).thenSucceed();
+    }
+
+    public static void diagonAlleyReplacesTheOldStreet(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        onceTheStreetIsLoaded(helper, alley).thenExecute(() -> {
+            AlleyLayout layout = layout(alley);
+            DiagonAlleySite site = DiagonAlleySite.of(alley);
+            ServerPlayer player = traveller(helper);
+            DiagonAlley.enter(player, WayBack.of(player));
+
+            site.setBuiltVersion(0);
+            DiagonAlley.replaceOldStreet(server);
+            helper.assertValueEqual(site.builtVersion(), 0, "built version of a street nobody has been in");
+
+            var old = DiagonAlleyStructure.DiagonAlleyPiece.hidden(new BlockPos(0, 64, 0), DiagonAlley.OLLIVANDER);
+            old.postProcess(alley, alley.structureManager(), alley.getChunkSource().getGenerator(),
+                    RandomSource.create(0), old.getBoundingBox(), new ChunkPos(0, 0), new BlockPos(0, 64, 0));
+            BlockPos oldBarrier = new BlockPos(25, 84, 0);
+            alley.setBlockAndUpdate(oldBarrier, Blocks.BARRIER.defaultBlockState());
+            BlockPos chest = new BlockPos(-22, 65, -34);
+            alley.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+            ((ChestBlockEntity) alley.getBlockEntity(chest)).setItem(0, new ItemStack(Items.EMERALD));
+            BlockPos shulker = chest.above(2);
+            alley.setBlockAndUpdate(shulker, Blocks.SHULKER_BOX.defaultBlockState());
+            ((ShulkerBoxBlockEntity) alley.getBlockEntity(shulker)).setItem(0, new ItemStack(Items.NETHER_STAR));
+            ItemEntity diamond = new ItemEntity(alley, 20.5, 65, -35.5, new ItemStack(Items.DIAMOND));
+            alley.addFreshEntity(diamond);
+            Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+            Component name = ollivander.getCustomName();
+            int xp = ollivander.getVillagerXp();
+            ollivander.setVillagerXp(77);
+            ollivander.setCustomName(Component.literal("Garrick"));
+            MerchantOffers offers = ollivander.getOffers();
+            ItemStack firstOffer = offers.get(0).getResult().copy();
+            BlockPos oldShop = old.ollivanderPos();
+            ollivander.teleportTo(oldShop.getX() + 0.5, oldShop.getY(), oldShop.getZ() + 0.5);
+            player.moveTo(0.5, 65, -37.5);
+
+            site.setBuiltVersion(1);
+            DiagonAlley.replaceOldStreet(server);
+
+            helper.assertValueEqual(site.builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
+            assertStreetAsDesigned(helper, alley);
+            BlockPos.betweenClosed(-25, 59, -41, 25, 84, layout.bounds().minZ() - 2)
+                    .forEach(pos -> helper.assertTrue(alley.getBlockState(pos).isAir(),
+                            "The old street is left at " + pos.toShortString()));
+            helper.assertTrue(alley.getBlockState(oldBarrier).isAir(), "An old edge is left");
+            assertNear(helper, player.position(), layout.arrivalSpot(), "for a player inside");
+            assertOneOllivander(helper, alley);
+            helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) == ollivander, "Mr. Ollivander was replaced");
+            assertAtHome(helper, ollivander);
+            helper.assertValueEqual(ollivander.getVillagerXp(), 77, "his experience");
+            helper.assertValueEqual(ollivander.getCustomName().getString(), "Garrick", "his name");
+            helper.assertTrue(ItemStack.matches(ollivander.getOffers().get(0).getResult(), firstOffer),
+                    "His trades changed");
+            helper.assertTrue(!diamond.isRemoved() && diamond.position().distanceTo(layout.arrivalSpot()) < 0.5,
+                    "A dropped item was not moved to the arch: " + diamond.position());
+            List<ItemEntity> emeralds = alley.getEntitiesOfClass(ItemEntity.class,
+                    AABB.ofSize(layout.arrivalSpot(), 1, 1, 1), item -> item.getItem().is(Items.EMERALD));
+            helper.assertFalse(emeralds.isEmpty(), "What was in a chest is gone");
+            List<ItemEntity> boxes = alley.getEntitiesOfClass(ItemEntity.class,
+                    AABB.ofSize(layout.arrivalSpot(), 1, 1, 1), item -> item.getItem().is(Items.SHULKER_BOX));
+            helper.assertValueEqual(boxes.size(), 1, "shulker boxes at the arch");
+            helper.assertTrue(boxes.get(0).getItem().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                    .copyOne().is(Items.NETHER_STAR), "What was in a shulker box is gone");
+
+            BlockPos mark = new BlockPos(0, 70, 0);
+            alley.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
+            DiagonAlley.replaceOldStreet(server);
+            helper.assertTrue(alley.getBlockState(mark).is(Blocks.GOLD_BLOCK), "The new street was replaced");
+
+            alley.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
+            diamond.discard();
+            emeralds.forEach(Entity::discard);
+            boxes.forEach(Entity::discard);
+            ollivander.setVillagerXp(xp);
+            ollivander.setCustomName(name);
+            sendAway(player);
+        }).thenSucceed();
+    }
+
+    public static void diagonAlleyMovesAPlayerWhoLoggedOutInTheOldStreet(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
         DiagonAlley.build(alley);
+        Vec3 arrival = layout(alley).arrivalSpot();
+        ServerPlayer player = traveller(helper);
+        DiagonAlley.enter(player, WayBack.of(player));
+        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+                "street of a player who went in");
 
-        helper.assertTrue(streetBlocks(alley).equals(finished), "The street differs after a half finished build");
-        assertOneOllivander(helper, alley);
-        helper.assertTrue(alley.getEntitiesOfClass(ItemEntity.class, streetArea()).isEmpty(),
-                "Things from the first try were left behind");
-        helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
+        player.moveTo(0.5, 65, -37.5);
+        CompoundTag old = player.saveWithoutId(new CompoundTag());
+        old.getCompound(HarryPotterMod.MODID).remove("street_version");
+        player.load(old);
+        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), 1, "street of an old save");
 
-        BlockPos floor = BlockPos.containing(DiagonAlley.ARRIVAL).below();
-        BlockPos built = new BlockPos(0, 75, 0);
-        alley.setBlock(floor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        alley.setBlockAndUpdate(built, Blocks.GOLD_BLOCK.defaultBlockState());
-        DiagonAlley.build(alley);
-        helper.assertTrue(alley.getBlockState(floor).isAir() && alley.getBlockState(built).is(Blocks.GOLD_BLOCK),
-                "A street marked as built was built again");
+        PlayerJoinHandler.onPlayerLogin(player);
+        assertNear(helper, player.position(), arrival, "after logging out in the old street");
+
+        Pig mount = new Pig(EntityType.PIG, alley);
+        mount.moveTo(0.5, 65, 5.5);
+        alley.addFreshEntity(mount);
+        player.moveTo(0.5, 65, 5.5);
+        player.startRiding(mount, true);
+        PlayerTickHandler.onPlayerTick(player);
+        assertNear(helper, player.position(), arrival, "after logging out on a mount");
+        assertNear(helper, mount.position(), arrival, "for the mount");
+        mount.discard();
+
+        ServerPlayer loaded = traveller(helper);
+        ServerPlayer respawned = traveller(helper);
+        loaded.load(player.saveWithoutId(new CompoundTag()));
+        respawned.restoreFrom(player, false);
+        helper.assertValueEqual(WizardData.get(loaded).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+                "saved street");
+        helper.assertValueEqual(WizardData.get(respawned).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+                "street after death");
+
+        player.moveTo(0.5, 65, 0.5);
+        PlayerJoinHandler.onPlayerLogin(player);
+        assertNear(helper, player.position(), new Vec3(0.5, 65, 0.5), "after logging out in this street");
+
+        WizardData.get(player).setStreetVersion(1);
+        PlayerTickHandler.onPlayerTick(player);
+        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+                "street of a player standing in it");
+        sendAway(player);
+    }
+
+    public static void diagonAlleyNamesItsShops(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
         rebuild(alley);
+        JsonObject street = streetFile(alley);
+
+        JsonArray shops = street.getAsJsonArray("shops");
+        helper.assertValueEqual(shops.size(), 16, "shops");
+        for (JsonElement entry : shops) {
+            JsonObject shop = entry.getAsJsonObject();
+            String name = shop.get("name").getAsString();
+            String slug = name.toLowerCase(Locale.ROOT).replace("'", "").replace("&", "and").replace(' ', '_');
+            JsonObject board = shop.getAsJsonObject("board");
+            Direction facing = Direction.byName(board.get("facing").getAsString());
+            assertBoard(helper, alley, board.getAsJsonArray("cells"), facing, slug);
+            BlockState sign = alley.getBlockState(cellOf(shop.getAsJsonArray("sign")));
+            helper.assertTrue(sign.is(HarryPotterBlocksInit.SHOP_SIGN.get())
+                    && sign.getValue(ShopSignBlock.FACING) == facing
+                    && sign.getValue(ShopSignBlock.SHOP).getSerializedName().equals(slug), name + " has " + sign);
+        }
+
+        JsonObject panel = street.getAsJsonObject("bank_panel");
+        Direction facing = Direction.byName(panel.get("facing").getAsString());
+        JsonArray cells = panel.getAsJsonArray("cells");
+        helper.assertValueEqual(cells.size(), 27, "cells of the bank panel");
+        List<String> rows = List.of("gringotts_top", "gringotts_middle", "gringotts_bottom");
+        for (int row = 0; row < rows.size(); row++) {
+            JsonArray line = new JsonArray();
+            for (int part = 0; part < 9; part++) {
+                line.add(cells.get(row * 9 + part));
+            }
+            assertBoard(helper, alley, line, facing, rows.get(row));
+            helper.assertValueEqual(cellOf(line.get(0).getAsJsonArray()).getY(),
+                    cellOf(cells.get(0).getAsJsonArray()).getY() - row, "height of " + rows.get(row));
+        }
+    }
+
+    private static void assertBoard(GameTestHelper helper, ServerLevel alley, JsonArray cells, Direction facing,
+                                    String slug) {
+        BlockPos first = cellOf(cells.get(0).getAsJsonArray());
+        for (int part = 0; part < cells.size(); part++) {
+            BlockPos pos = cellOf(cells.get(part).getAsJsonArray());
+            helper.assertValueEqual(pos, first.relative(facing.getCounterClockWise(), part),
+                    "part " + part + " of " + slug);
+            BlockState state = alley.getBlockState(pos);
+            helper.assertTrue(state.is(HarryPotterBlocksInit.SHOP_BOARD.get())
+                    && state.getValue(ShopBoardBlock.FACING) == facing
+                    && state.getValue(ShopBoardBlock.PART) == part
+                    && state.getValue(ShopBoardBlock.SHOP).getSerializedName().equals(slug),
+                    "Part " + part + " of " + slug + " is " + state);
+        }
+    }
+
+    private static BlockPos cellOf(JsonArray cell) {
+        return new BlockPos(cell.get(0).getAsInt(), cell.get(1).getAsInt(), cell.get(2).getAsInt());
+    }
+
+    private static JsonObject streetFile(ServerLevel level) {
+        try (Reader reader = level.getServer().getResourceManager().openAsReader(AlleyLayout.FILE)) {
+            return GsonHelper.parse(reader);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public static void diagonAlleyStaysAsBuilt(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        ChunkPos middle = DiagonAlley.middleChunk(alley.getServer());
+        int radius = DiagonAlley.chunkRadius(alley.getServer()) + 2;
+        onceTheStreetIsLoaded(helper, alley)
+                .thenExecute(() -> {
+                    keepLoaded(alley, middle, radius);
+                    rebuild(alley);
+                })
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    assertStreetAsDesigned(helper, alley);
+                    alley.getChunkSource().removeRegionTicket(TicketType.START, middle, radius, Unit.INSTANCE);
+                })
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(GameTestHelper helper) {
+        AlleyLayout street = layout(helper.getLevel());
+        helper.assertTrue(AlleyLayout.of(ResourceManager.Empty.INSTANCE) == street, "The street was forgotten");
+        helper.assertTrue(layout(helper.getLevel()).equals(street), "The street was not read again");
+        helper.succeed();
+    }
+
+    public static void diagonAlleyFindsMrOllivanderInAnUnloadedChunk(GameTestHelper helper) {
+        keepSpawnLoaded(helper.getLevel());
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        ChunkPos middle = DiagonAlley.middleChunk(server);
+        int radius = DiagonAlley.chunkRadius(server);
+        ChunkPos shop = new ChunkPos(layout(alley).ollivander().cell());
+        onceTheStreetIsLoaded(helper, alley)
+                .thenExecute(() -> {
+                    ((Villager) alley.getEntity(DiagonAlley.OLLIVANDER)).setVillagerXp(77);
+                    letTheStreetGo(alley);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(!alley.areEntitiesLoaded(shop.toLong())
+                        && alley.getEntity(DiagonAlley.OLLIVANDER) == null, "His chunk is still loaded"))
+                .thenExecute(() -> {
+                    DiagonAlleySite.of(alley).setBuiltVersion(1);
+                    DiagonAlley.replaceOldStreet(server);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null
+                        && !DiagonAlleySite.of(alley).isSortingStrays(), "He did not come back"))
+                .thenExecute(() -> {
+                    Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+                    helper.assertValueEqual(ollivander.getVillagerXp(), 77, "his experience");
+                    assertOneOllivander(helper, alley);
+                    helper.assertTrue(AABB.of(layout(alley).ollivander().box()).contains(ollivander.position()),
+                            "Mr. Ollivander is not in his shop: " + ollivander.position());
+                    ollivander.setVillagerXp(0);
+                    keepLoaded(alley, middle, radius);
+                })
+                .thenSucceed();
     }
 
     public static void diagonAlleyHasAnArchWallAndClosedEdges(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
         rebuild(alley);
-        BlockPos arch = DiagonAlley.ARCH;
+        AlleyLayout layout = layout(alley);
+        BlockPos arch = layout.arch().cell();
+        Direction facing = layout.arch().facing();
 
         for (int x = -5; x <= 5; x++) {
             for (int y = 0; y < 5; y++) {
-                BlockPos pos = arch.offset(x, y, 0);
+                BlockPos pos = arch.relative(facing.getClockWise(), x).above(y);
                 boolean opening = Math.abs(x) <= 1 && y < 3;
                 BlockState state = alley.getBlockState(pos);
                 helper.assertTrue(opening ? state.is(arch()) && ArchBricksBlock.isOpen(state)
-                                && state.getValue(ArchBricksBlock.FACING) == DiagonAlley.ARCH_FACING
-                                && ArchBricksBlock.origin(pos, state).equals(arch) : state.is(Blocks.BRICKS),
+                                && state.getValue(ArchBricksBlock.FACING) == facing
+                                && ArchBricksBlock.origin(pos, state).equals(arch) : !isOpenSpace(alley, pos),
                         "The arrival wall is wrong at " + pos.toShortString());
                 if (opening) {
-                    helper.assertTrue(alley.getBlockState(pos.north()).is(Blocks.BRICKS),
+                    helper.assertFalse(isOpenSpace(alley, pos.relative(facing.getOpposite())),
                             "The opening leads out of the street at " + pos.toShortString());
                 }
             }
         }
-        BlockPos.betweenClosed(-25, 65, -40, 25, 84, 40).forEach(pos -> {
-            boolean edge = Math.abs(pos.getX()) == 25 || Math.abs(pos.getZ()) == 40;
-            boolean opening = Math.abs(pos.getX()) <= 1 && pos.getY() < 68 && pos.getZ() == -40;
-            if (edge && !opening) {
-                helper.assertFalse(alley.getBlockState(pos).getCollisionShape(alley, pos).isEmpty(),
-                        "A gap in the edge at " + pos.toShortString());
+        BoundingBox bounds = layout.bounds();
+        BlockPos.betweenClosed(bounds.minX() - 1, bounds.minY() + 1, bounds.minZ() - 1,
+                bounds.maxX() + 1, bounds.maxY() + 4, bounds.maxZ() + 1).forEach(pos -> {
+            if (pos.getX() < bounds.minX() || pos.getX() > bounds.maxX()
+                    || pos.getZ() < bounds.minZ() || pos.getZ() > bounds.maxZ()) {
+                helper.assertFalse(isOpenSpace(alley, pos), "A gap in the edge at " + pos.toShortString());
             }
         });
     }
@@ -1769,10 +2531,14 @@ public final class GameTestChecks {
         }
         DimensionDataStorage first = savedData(helper, folder);
         DiagonAlleySite.of(first).setBuiltVersion(7);
+        DiagonAlleySite.of(first).setSortingStrays(true);
         first.save();
 
-        helper.succeedWhen(() -> helper.assertValueEqual(
-                DiagonAlleySite.of(savedData(helper, folder)).builtVersion(), 7, "built version read back"));
+        helper.succeedWhen(() -> {
+            DiagonAlleySite read = DiagonAlleySite.of(savedData(helper, folder));
+            helper.assertValueEqual(read.builtVersion(), 7, "built version read back");
+            helper.assertTrue(read.isSortingStrays(), "The note to move entities was not saved");
+        });
     }
 
     public static void diagonAlleyTakesYouBackWhereYouWere(GameTestHelper helper) {
@@ -1784,7 +2550,7 @@ public final class GameTestChecks {
         helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
 
         helper.assertTrue(DiagonAlley.isInside(player), "The player did not arrive");
-        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 0.01, "Not at the arch");
+        helper.assertTrue(player.position().distanceTo(layout(alley(helper)).arrivalSpot()) < 0.01, "Not at the arch");
         helper.assertValueEqual(player.getYRot(), 0F, "direction on arrival");
 
         player.fallDistance = 30;
@@ -1869,7 +2635,7 @@ public final class GameTestChecks {
 
         PlayerTickHandler.onPlayerTick(player);
 
-        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 0.01, "Not put back at the arch");
+        helper.assertTrue(player.position().distanceTo(layout(alley(helper)).arrivalSpot()) < 0.01, "Not put back at the arch");
         helper.assertValueEqual(player.fallDistance, 0F, "fall distance");
         helper.assertValueEqual(player.getHealth(), health, "health");
         helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION,
@@ -1884,7 +2650,7 @@ public final class GameTestChecks {
 
     public static void diagonAlleyHasNoBedsRaidsWeatherOrSpawns(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
+        DiagonAlley.build(alley);
         helper.assertFalse(alley.dimensionType().hasRaids(), "Raids can start");
         helper.assertTrue(alley.dimensionType().hasFixedTime(), "Time passes");
         helper.assertValueEqual(alley.dimensionType().fixedTime().orElse(-1), 10500L, "time of day");
@@ -2038,7 +2804,7 @@ public final class GameTestChecks {
 
     public static void diagonAlleyHasItsOwnBorder(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
+        DiagonAlley.build(alley);
         WorldBorder border = helper.getLevel().getServer().overworld().getWorldBorder();
         WorldBorder.Settings before = border.createSettings();
         ServerPlayer player = traveller(helper);
@@ -2049,10 +2815,10 @@ public final class GameTestChecks {
             helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
             helper.assertTrue(alley.getWorldBorder().getDistanceToBorder(player) > 1000,
                     "The street is " + alley.getWorldBorder().getDistanceToBorder(player) + " inside the border");
-            helper.assertTrue(alley.mayInteract(player, BlockPos.containing(DiagonAlley.ARRIVAL)),
+            helper.assertTrue(alley.mayInteract(player, layout(alley).arrival()),
                     "The border stops the player using things");
             border.applySettings(border.createSettings());
-            helper.assertTrue(alley.getWorldBorder().isWithinBounds(DiagonAlley.ARRIVAL),
+            helper.assertTrue(alley.getWorldBorder().isWithinBounds(layout(alley).arrivalSpot()),
                     "Loading the border again moved it in the street");
         } finally {
             border.applySettings(before);
@@ -2460,13 +3226,30 @@ public final class GameTestChecks {
 
     public static void diagonAlleyKeepsMrOllivander(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
-        List<String> broken = new ArrayList<>();
         ServerPlayer player = visitor(helper);
+        onceTheStreetIsLoaded(helper, alley)
+                .thenExecute(() -> assertMrOllivanderCannotBeLost(helper, alley, player))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    Entity there = alley.getEntity(DiagonAlley.OLLIVANDER);
+                    if (there != null) {
+                        there.discard();
+                    }
+                    DiagonAlley.enter(player, WayBack.of(player));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null,
+                        "Going in did not bring him back"))
+                .thenExecute(() -> sendAway(player))
+                .thenSucceed();
+    }
+
+    private static void assertMrOllivanderCannotBeLost(GameTestHelper helper, ServerLevel alley,
+                                                       ServerPlayer player) {
+        List<String> broken = new ArrayList<>();
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
-        helper.assertTrue(ollivander != null, "There is no Mr. Ollivander");
-        Vec3 home = ollivander.position();
+        Vec3 home = Vec3.atBottomCenterOf(layout(alley).ollivander().cell());
+        ollivander.teleportTo(home.x, home.y, home.z);
         float health = ollivander.getHealth();
         player.moveTo(home.x, home.y, home.z - 2);
         player.lookAt(EntityAnchorArgument.Anchor.EYES, ollivander.getBoundingBox().getCenter());
@@ -2541,44 +3324,36 @@ public final class GameTestChecks {
         PlayerJoinHandler.onPlayerLogin(player);
         DiagonAlley.tick(alley.getServer());
         assertOneOllivander(helper, alley);
-
-        helper.startSequence()
-                .thenIdle(5)
-                .thenExecute(() -> {
-                    Entity there = alley.getEntity(DiagonAlley.OLLIVANDER);
-                    if (there != null) {
-                        there.discard();
-                    }
-                    DiagonAlley.enter(player, WayBack.of(player));
-                })
-                .thenWaitUntil(() -> helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null,
-                        "Going in did not bring him back"))
-                .thenExecute(() -> sendAway(player))
-                .thenSucceed();
     }
 
     public static void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
-        rebuild(alley);
         ServerPlayer player = visitor(helper);
-        Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
-        helper.assertTrue(ollivander != null, "There is no Mr. Ollivander");
-        Vec3 home = ollivander.position();
-        Brain<Villager> brain = ollivander.getBrain();
+        onceTheStreetIsLoaded(helper, alley).thenExecute(() -> {
+            Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+            Vec3 home = Vec3.atBottomCenterOf(layout(alley).ollivander().cell());
+            ollivander.teleportTo(home.x, home.y, home.z);
+            Brain<Villager> brain = ollivander.getBrain();
 
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(-1, 0, -3), 0.5F, 1));
-        DiagonAlley.tick(alley.getServer());
-        helper.assertTrue(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can't walk about in his shop");
+            brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(0, 0, -3), 0.5F, 1));
+            DiagonAlley.tick(alley.getServer());
+            helper.assertTrue(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can't walk about in his shop");
 
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(0, 0, -7), 0.5F, 1));
-        DiagonAlley.tick(alley.getServer());
-        helper.assertFalse(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can walk out to the street");
+            brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(0, 0, -7), 0.5F, 1));
+            DiagonAlley.tick(alley.getServer());
+            helper.assertFalse(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can walk out to the street");
 
-        ollivander.teleportTo(home.x + 6, home.y, home.z + 6);
-        DiagonAlley.tick(alley.getServer());
-        helper.assertTrue(ollivander.position().distanceTo(home) < 0.5, "He stayed out in the street");
-        assertOneOllivander(helper, alley);
-        sendAway(player);
+            ollivander.teleportTo(home.x + 6, home.y, home.z + 6);
+            DiagonAlley.tick(alley.getServer());
+            assertAtHome(helper, ollivander);
+            assertOneOllivander(helper, alley);
+
+            MerchantOffer offer = ollivander.getOffers().get(0);
+            offer.increaseUses();
+            DiagonAlley.tick(alley.getServer());
+            helper.assertValueEqual(offer.getUses(), 0, "uses of a trade after restocking");
+            sendAway(player);
+        }).thenSucceed();
     }
 
     public static void wandmakersHaveClothes(GameTestHelper helper) {
@@ -2594,13 +3369,13 @@ public final class GameTestChecks {
         rebuild(alley);
         ServerPlayer player = visitor(helper);
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
-        BlockPos arrival = BlockPos.containing(DiagonAlley.ARRIVAL);
+        BlockPos arrival = layout(alley).arrival();
 
         alley.setBlock(arrival.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         player.moveTo(0.5, 20, 0.5);
         PlayerTickHandler.onPlayerTick(player);
         helper.assertTrue(DiagonAlley.isInside(player), "Sent away with a safe spot close by");
-        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 6, "Not put near the arch");
+        helper.assertTrue(player.position().distanceTo(layout(alley).arrivalSpot()) < 6, "Not put near the arch");
         assertStandsSafely(helper, player);
 
         BlockPos.betweenClosed(arrival.offset(-7, -15, -7), arrival.offset(7, 8, 7))
@@ -2781,6 +3556,655 @@ public final class GameTestChecks {
                 .anyMatch(entry -> ((CompoundTag) entry).getString("Name").equals(block));
     }
 
+    public static void diagonAlleyHasAShopkeeperBehindEveryCounter(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        onceTheStreetIsPeopled(helper, alley)
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    assertKeepers(helper, alley);
+                    JsonObject lang = readLang();
+                    for (AlleyLayout.Shop shop : Shopkeepers.shops(layout(alley))) {
+                        Wizard keeper = keeper(alley, shop.id());
+                        helper.assertTrue(keeper.getUUID().equals(Shopkeepers.uuid(shop.id())),
+                                shop.name() + " has a keeper of its own making");
+                        helper.assertTrue(keeper.isPersistenceRequired() && keeper.shouldBeSaved(),
+                                "The keeper of " + shop.name() + " would be lost");
+                        helper.assertTrue(lang.has("entity.harrypottermod.wizard." + shop.id().getSerializedName()),
+                                "The keeper of " + shop.name() + " has no name");
+                        List<ShopTrades.Goods> goods = ShopTrades.of(shop.id());
+                        helper.assertValueEqual(keeper.getOffers().size(), goods.size(), "offers at " + shop.name());
+                        for (int i = 0; i < goods.size(); i++) {
+                            MerchantOffer offer = keeper.getOffers().get(i);
+                            helper.assertTrue(ItemStack.matches(offer.getResult(), goods.get(i).stack())
+                                            && offer.getBaseCostA().is(Items.EMERALD)
+                                            && offer.getBaseCostA().getCount() == goods.get(i).price(),
+                                    shop.name() + " does not sell what the table says: " + offer.getResult());
+                        }
+                        helper.assertValueEqual(keeper.getLook(), Shopkeepers.look(shop.id()), "look at " + shop.name());
+                        for (AlleyLayout.Shop other : Shopkeepers.shops(layout(alley))) {
+                            helper.assertTrue(other == shop || !other.door().closerThan(shop.door(), 18)
+                                            || Shopkeepers.look(other.id()) != Shopkeepers.look(shop.id()),
+                                    shop.name() + " and " + other.name() + " next door look the same");
+                        }
+                    }
+                })
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyKeepsItsShopkeepersThroughAReload(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        ChunkPos middle = DiagonAlley.middleChunk(server);
+        int radius = DiagonAlley.chunkRadius(server);
+        Wizard[] before = new Wizard[1];
+        onceTheStreetIsPeopled(helper, alley)
+                .thenExecute(() -> {
+                    Wizard keeper = keeper(alley, ShopName.SCRIBBULUS);
+                    long now = alley.getGameTime();
+                    long day = alley.getDayTime() / 24000;
+                    keeper.getOffers().get(0).increaseUses();
+                    helper.assertTrue(keeper.restockIfDue(now - Wizard.RESTOCK_GAP, day), "No first restock");
+                    keeper.getOffers().get(0).increaseUses();
+                    helper.assertTrue(keeper.restockIfDue(now, day), "No second restock");
+                    keeper.getOffers().get(0).increaseUses();
+                    before[0] = keeper;
+                    letTheStreetGo(alley);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(Shopkeepers.shops(layout(alley)).stream()
+                        .noneMatch(shop -> alley.areEntitiesLoaded(ChunkPos.asLong(shop.counter().cell()))
+                                || alley.getEntity(Shopkeepers.uuid(shop.id())) != null), "The shops are still loaded"))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    helper.assertTrue(alley.getEntities(HarryPotterEntities.WIZARD.get(), wizard -> true).isEmpty(),
+                            "Someone was made for a street that is not loaded");
+                    keepLoaded(alley, middle, radius + 2);
+                })
+                .thenWaitUntil(() -> assertKeepers(helper, alley))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    assertKeepers(helper, alley);
+                    Wizard keeper = keeper(alley, ShopName.SCRIBBULUS);
+                    helper.assertTrue(keeper != before[0], "The keeper was never unloaded");
+                    helper.assertValueEqual(keeper.getOffers().get(0).getUses(), 1, "uses after a reload");
+                    helper.assertFalse(keeper.restockIfDue(alley.getGameTime() + Wizard.RESTOCK_GAP,
+                            alley.getDayTime() / 24000), "A third restock after a reload");
+                })
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyBringsBackALostShopkeeper(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        ServerPlayer[] visitor = new ServerPlayer[1];
+        onceTheStreetIsPeopled(helper, alley)
+                .thenExecute(() -> {
+                    visitor[0] = visitor(helper);
+                    keeper(alley, ShopName.SCRIBBULUS).discard();
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                            "kill " + Shopkeepers.uuid(ShopName.POTAGES_CAULDRONS));
+                    Vec3 away = layout(alley).arrivalSpot();
+                    keeper(alley, ShopName.WISEACRES).teleportTo(away.x, away.y, away.z);
+                })
+                .thenWaitUntil(() -> assertKeepers(helper, alley))
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    assertKeepers(helper, alley);
+                    sendAway(visitor[0]);
+                })
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyKeepsItsPeopleSafeAndTrading(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        onceTheStreetIsPeopled(helper, alley).thenExecute(() -> {
+            ServerPlayer player = visitor(helper);
+            ServerPlayer other = visitor(helper);
+            Wizard keeper = keeper(alley, ShopName.SCRIBBULUS);
+            player.moveTo(keeper.position());
+            other.moveTo(keeper.position());
+            float health = keeper.getHealth();
+            for (DamageSource source : List.of(alley.damageSources().playerAttack(player),
+                    alley.damageSources().mobAttack(EntityType.HUSK.create(alley)), alley.damageSources().magic())) {
+                helper.assertFalse(keeper.hurt(source, 100), "A keeper was hurt by " + source.getMsgId());
+            }
+            helper.assertValueEqual(keeper.getHealth(), health, "the keeper's health");
+            helper.assertFalse(keeper.addEffect(new MobEffectInstance(MobEffects.POISON, 100), player),
+                    "A keeper was poisoned");
+            helper.assertFalse(keeper.startRiding(new Boat(alley, keeper.getX(), keeper.getY(), keeper.getZ()), true),
+                    "A keeper got in a boat");
+            helper.assertTrue(keeper.changeDimension(new DimensionTransition(server.overworld(), Vec3.ZERO,
+                    Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING)) == null, "A keeper left the alley");
+            helper.assertFalse(keeper.canBeLeashed() || keeper.isPushable(), "A keeper can be led or pushed away");
+            Component name = keeper.getCustomName();
+            ItemStack tag = new ItemStack(Items.NAME_TAG);
+            tag.set(DataComponents.CUSTOM_NAME, Component.literal("Dudley"));
+            player.setItemInHand(InteractionHand.MAIN_HAND, tag);
+            player.interactOn(keeper, InteractionHand.MAIN_HAND);
+            helper.assertValueEqual(keeper.getCustomName(), name, "the keeper's name after a name tag");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.interactOn(keeper, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.containerMenu instanceof MerchantMenu, "The keeper does not trade");
+            other.interactOn(keeper, InteractionHand.MAIN_HAND);
+            helper.assertTrue(other.containerMenu == other.inventoryMenu, "Two people trade with one keeper");
+            MerchantMenu menu = (MerchantMenu) player.containerMenu;
+            menu.getSlot(0).set(new ItemStack(Items.EMERALD, 64));
+            helper.assertFalse(menu.quickMoveStack(player, 2).isEmpty(), "Nothing could be bought");
+            helper.assertTrue(keeper.getOffers().get(0).getUses() > 0, "A sale was not counted");
+            player.closeContainer();
+            helper.assertTrue(keeper.getTradingPlayer() == null, "The keeper is still trading");
+
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                    "kill " + keeper.getUUID());
+            helper.assertFalse(keeper.isAlive(), "/kill does not work on a keeper");
+            keeper.discard();
+            sendAway(player, other);
+        }).thenWaitUntil(() -> assertKeepers(helper, alley)).thenSucceed();
+    }
+
+    public static void shopkeeperRestocksTwiceADay(GameTestHelper helper) {
+        layFloor(helper);
+        Wizard keeper = helper.spawn(HarryPotterEntities.WIZARD.get(), new BlockPos(3, 2, 3));
+        keeper.keepShop(ShopName.SCRIBBULUS);
+        MerchantOffer offer = keeper.getOffers().get(0);
+        helper.assertFalse(keeper.restockIfDue(1000, 0), "Restocked with nothing sold");
+        offer.increaseUses();
+        helper.assertTrue(keeper.restockIfDue(1000, 0), "No first restock");
+        offer.increaseUses();
+        helper.assertFalse(keeper.restockIfDue(999 + Wizard.RESTOCK_GAP, 0), "Restocked again too soon");
+        helper.assertTrue(keeper.restockIfDue(1000 + Wizard.RESTOCK_GAP, 0), "No second restock");
+        offer.increaseUses();
+
+        Wizard loaded = HarryPotterEntities.WIZARD.get().create(helper.getLevel());
+        loaded.load(keeper.saveWithoutId(new CompoundTag()));
+        keeper.discard();
+        helper.assertTrue(loaded.isShopkeeper() && loaded.getShop() == ShopName.SCRIBBULUS,
+                "A keeper forgot who they are");
+        helper.assertValueEqual(loaded.getOffers().get(0).getUses(), 1, "uses that were saved");
+        helper.assertFalse(loaded.restockIfDue(1000 + 2 * Wizard.RESTOCK_GAP, 0), "A third restock in one day");
+        helper.assertTrue(loaded.restockIfDue(1000 + 2 * Wizard.RESTOCK_GAP, 1), "No restock the next day");
+        helper.assertValueEqual(loaded.getOffers().get(0).getUses(), 0, "uses after restocking");
+        helper.succeed();
+    }
+
+    public static void shopGoodsNeverPayForThemselves(GameTestHelper helper) {
+        for (ShopName shop : ShopName.values()) {
+            List<String> keys = ShopTrades.of(shop).stream().map(ShopTrades.Goods::key).toList();
+            helper.assertTrue(Set.copyOf(keys).size() == keys.size(), shop + " sells the same thing twice");
+        }
+        Map<Item, Double> villagersPay = new HashMap<>();
+        for (Int2ObjectMap<VillagerTrades.ItemListing[]> levels : VillagerTrades.TRADES.values()) {
+            for (VillagerTrades.ItemListing[] listings : levels.values()) {
+                for (VillagerTrades.ItemListing listing : listings) {
+                    MerchantOffer offer;
+                    try {
+                        offer = listing.getOffer(null, RandomSource.create(0));
+                    } catch (NullPointerException needsAVillager) {
+                        continue;
+                    }
+                    if (offer != null && offer.getResult().is(Items.EMERALD)) {
+                        int asked = offer.getBaseCostA().getCount();
+                        int curedAndHeroic = Math.max(1, asked - Mth.floor(150 * offer.getPriceMultiplier())
+                                - Math.max(1, (int) (0.55 * asked)));
+                        villagersPay.merge(offer.getBaseCostA().getItem(),
+                                (double) offer.getResult().getCount() / curedAndHeroic, Math::max);
+                    }
+                }
+            }
+        }
+        helper.assertTrue(villagersPay.containsKey(Items.PAPER), "No villager trades were read");
+        Map<Item, Double> cost = new HashMap<>();
+        for (ShopName shop : ShopName.values()) {
+            List<ShopTrades.Goods> goods = ShopTrades.of(shop);
+            if (goods.isEmpty()) {
+                continue;
+            }
+            helper.assertTrue(goods.size() >= 4 && goods.size() <= 6, shop + " has " + goods.size() + " offers");
+            for (ShopTrades.Goods sold : goods) {
+                helper.assertTrue(sold.item() != Items.AIR && sold.item() != Items.EMERALD && !sold.stack().isEmpty()
+                        && sold.stack().getCount() == sold.count(), shop + " sells a bad item: " + sold);
+                helper.assertTrue(sold.price() >= 1 && sold.price() <= 64 && sold.maxUses() > 0,
+                        shop + " has a bad price: " + sold);
+                cost.merge(sold.item(), (double) sold.price() / sold.count(), Math::min);
+            }
+        }
+        addWhatCanBeMadeFrom(helper.getLevel(), cost);
+        helper.assertTrue(cost.containsKey(Items.BONE_MEAL), "No recipes were read");
+        List<String> broken = new ArrayList<>();
+        cost.forEach((item, emeralds) -> expect(broken, villagersPay.getOrDefault(item, 0.0) <= emeralds + 1.0E-9,
+                "A villager pays " + villagersPay.getOrDefault(item, 0.0) + " for " + item + " that costs " + emeralds));
+        report(helper, broken);
+        helper.succeed();
+    }
+
+    private static void addWhatCanBeMadeFrom(ServerLevel level, Map<Item, Double> cost) {
+        for (int step = 0; step < 8; step++) {
+            for (RecipeHolder<?> holder : level.getRecipeManager().getRecipes()) {
+                Recipe<?> recipe = holder.value();
+                ItemStack result = recipe.getResultItem(level.registryAccess());
+                List<Ingredient> needed = recipe.getIngredients().stream()
+                        .filter(ingredient -> !ingredient.isEmpty())
+                        .toList();
+                List<OptionalDouble> prices = needed.stream()
+                        .map(ingredient -> Arrays.stream(ingredient.getItems())
+                                .map(ItemStack::getItem)
+                                .filter(cost::containsKey)
+                                .mapToDouble(cost::get)
+                                .min())
+                        .toList();
+                if (!result.isEmpty() && !needed.isEmpty() && prices.stream().allMatch(OptionalDouble::isPresent)) {
+                    cost.merge(result.getItem(),
+                            prices.stream().mapToDouble(OptionalDouble::getAsDouble).sum() / result.getCount(),
+                            Math::min);
+                }
+            }
+        }
+    }
+
+    public static void diagonAlleyKeepsItsPeopleFromSpells(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        onceTheStreetIsPeopled(helper, alley).thenExecute(() -> {
+            ServerPlayer player = visitor(helper);
+            Wizard shopper = HarryPotterEntities.WIZARD.get().create(alley);
+            Vec3 open = layout(alley).arrivalSpot();
+            shopper.moveTo(open.x, open.y, open.z, 0, 0);
+            alley.addFreshEntity(shopper);
+            List<String> broken = new ArrayList<>();
+            assertSpellsCannotTouch(helper, broken, player, keeper(alley, ShopName.SCRIBBULUS), "a keeper");
+            assertSpellsCannotTouch(helper, broken, player, shopper, "a shopper");
+            sendAway(player);
+            report(helper, broken);
+        }).thenSucceed();
+    }
+
+    private static void assertSpellsCannotTouch(GameTestHelper helper, List<String> broken, ServerPlayer player,
+                                                Wizard wizard, String who) {
+        ServerLevel alley = (ServerLevel) wizard.level();
+        Vec3 spot = wizard.position();
+        float health = wizard.getHealth();
+        Vec3 front = Vec3.directionFromRotation(0, wizard.getYRot());
+        Vec3 stand = spot.add(front.scale(2));
+        BlockHitResult nothing = BlockHitResult.miss(spot, Direction.UP, BlockPos.containing(spot));
+        player.moveTo(stand.x, stand.y, stand.z);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, wizard.getBoundingBox().getCenter());
+        expect(broken, SpellTargets.findLiving(player, 8, 0.7) != wizard, "A spell can aim at " + who);
+        SpellRegistry.getAllSpells().forEach((id, spell) -> {
+            if (id.equals("avada_kedavra")) {
+                return;
+            }
+            player.moveTo(stand.x, stand.y, stand.z);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, wizard.getBoundingBox().getCenter());
+            spell.cast(player, alley, nothing, 1);
+            Vec3 pushed = wizard.getDeltaMovement();
+            expect(broken, wizard.getHealth() == health && wizard.getRemainingFireTicks() <= 0
+                            && wizard.getActiveEffects().isEmpty() && wizard.position().equals(spot)
+                            && pushed.horizontalDistance() < 0.01 && pushed.y < 0.01,
+                    id + " touched " + who);
+            wizard.clearFire();
+            wizard.removeAllEffects();
+            wizard.setDeltaMovement(Vec3.ZERO);
+            wizard.setPos(spot);
+            wizard.setHealth(health);
+        });
+        AvadaKedavraEntity curse = new AvadaKedavraEntity(alley, player);
+        Vec3 start = spot.add(front.scale(0.75));
+        curse.setPos(start.x, spot.y + 1.2, start.z);
+        curse.shoot(-front.x, 0, -front.z, 1, 0);
+        alley.addFreshEntity(curse);
+        for (int i = 0; i < 10 && !curse.isRemoved(); i++) {
+            alley.tickNonPassenger(curse);
+        }
+        helper.assertTrue(curse.struckAt().isPresent(), "The curse did not reach " + who);
+        expect(broken, wizard.isAlive(), "The killing curse killed " + who);
+    }
+
+    public static void shopkeeperTakesItsGoodsFromTheTable(GameTestHelper helper) {
+        layFloor(helper);
+        Wizard keeper = helper.spawn(HarryPotterEntities.WIZARD.get(), new BlockPos(3, 2, 3));
+        keeper.keepShop(ShopName.SCRIBBULUS);
+        keeper.getOffers().get(0).increaseUses();
+        keeper.getOffers().get(0).increaseUses();
+        keeper.getOffers().get(2).increaseUses();
+        CompoundTag saved = keeper.saveWithoutId(new CompoundTag());
+        keeper.discard();
+
+        MerchantOffers old = new MerchantOffers();
+        old.add(new MerchantOffer(new ItemCost(Items.EMERALD, 40), new ItemStack(Items.DIRT), 99, 1, 0));
+        saved.put("Offers", MerchantOffers.CODEC.encodeStart(
+                helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE), old).getOrThrow());
+        saved.getCompound("Uses").remove("minecraft:paper");
+        saved.getCompound("Uses").putInt("minecraft:dirt", 5);
+        saved.putInt("Look", 5);
+        saved.putString("CustomName", "\"Dudley\"");
+        Wizard loaded = HarryPotterEntities.WIZARD.get().create(helper.getLevel());
+        loaded.load(saved);
+
+        List<ShopTrades.Goods> goods = ShopTrades.of(ShopName.SCRIBBULUS);
+        helper.assertValueEqual(loaded.getOffers().size(), goods.size(), "offers after loading");
+        for (int i = 0; i < goods.size(); i++) {
+            MerchantOffer offer = loaded.getOffers().get(i);
+            helper.assertTrue(ItemStack.matches(offer.getResult(), goods.get(i).stack())
+                    && offer.getBaseCostA().getCount() == goods.get(i).price(), "An old offer is left: "
+                    + offer.getResult() + " for " + offer.getBaseCostA());
+            helper.assertValueEqual(offer.getUses(), i == 0 ? 2 : 0, "uses of offer " + i);
+        }
+        helper.assertValueEqual(loaded.getLook(), Shopkeepers.look(ShopName.SCRIBBULUS), "look after loading");
+        helper.assertValueEqual(loaded.getCustomName(),
+                Component.translatable("entity.harrypottermod.wizard.scribbulus"), "name after loading");
+        helper.succeed();
+    }
+
+    public static void diagonAlleyGivesAStrayKeeperItsShopBack(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        Wizard[] stray = new Wizard[2];
+        onceTheStreetIsPeopled(helper, alley)
+                .thenExecute(() -> {
+                    stray[0] = keeper(alley, ShopName.SCRIBBULUS);
+                    stray[1] = keeper(alley, ShopName.OWL_POST);
+                    CompoundTag unknown = stray[0].saveWithoutId(new CompoundTag());
+                    unknown.putString("Shop", "a_shop_that_closed");
+                    stray[0].load(unknown);
+                    CompoundTag missing = stray[1].saveWithoutId(new CompoundTag());
+                    missing.remove("Shop");
+                    stray[1].load(missing);
+                    helper.assertTrue(stray[0].getShop() == null && stray[1].getShop() == null, "They have a shop");
+                })
+                .thenWaitUntil(() -> assertKeepers(helper, alley))
+                .thenExecute(() -> helper.assertTrue(keeper(alley, ShopName.SCRIBBULUS) == stray[0]
+                        && keeper(alley, ShopName.OWL_POST) == stray[1], "A keeper was replaced"))
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyShutsItsDoorsForAVisit(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        onceTheStreetIsPeopled(helper, alley).thenExecute(() -> {
+            AlleyCrowd.tick(alley);
+            List<BlockPos> doors = layout(alley).shops().stream()
+                    .map(AlleyLayout.Shop::door)
+                    .filter(door -> alley.getBlockState(door).getBlock() instanceof DoorBlock)
+                    .toList();
+            helper.assertTrue(doors.size() > 10, "Only " + doors.size() + " shop doors");
+            for (BlockPos door : doors) {
+                BlockState state = alley.getBlockState(door);
+                ((DoorBlock) state.getBlock()).setOpen(null, alley, state, door, true);
+                helper.assertTrue(isOpenDoor(alley, door), "A door could not be opened");
+            }
+            ServerPlayer player = visitor(helper);
+            AlleyCrowd.sendOneMore(alley);
+            helper.assertTrue(doors.stream().noneMatch(door -> isOpenDoor(alley, door)), "A door was left open");
+            sendAway(player);
+        }).thenSucceed();
+    }
+
+    public static void diagonAlleyIsAlreadyBusyWhenSomeoneArrives(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        onceTheStreetIsPeopled(helper, alley).thenExecute(() -> {
+            AlleyCrowd.tick(alley);
+            ServerPlayer player = visitor(helper);
+            Vec3 arrival = layout(alley).arrivalSpot();
+            player.moveTo(arrival.x, arrival.y, arrival.z);
+            AlleyCrowd.sendOneMore(alley);
+            List<? extends Wizard> shoppers = shoppers(alley);
+            helper.assertTrue(shoppers.size() >= 12, "Only " + shoppers.size() + " shoppers when someone arrives");
+            for (Wizard shopper : shoppers) {
+                helper.assertTrue(shopper.distanceTo(player) > 12, "A shopper appeared at " + shopper.position());
+            }
+            double length = shoppers.stream().mapToDouble(Wizard::getZ).max().orElseThrow()
+                    - shoppers.stream().mapToDouble(Wizard::getZ).min().orElseThrow();
+            helper.assertTrue(length > 70, "The shoppers only fill " + length + " blocks of the street");
+            Map<Integer, Long> looks = shoppers.stream()
+                    .collect(Collectors.groupingBy(Wizard::getLook, Collectors.counting()));
+            helper.assertTrue(looks.values().stream().allMatch(same -> same <= 2), "Too many look the same: " + looks);
+            sendAway(player);
+        }).thenSucceed();
+    }
+
+    public static void shoppersShareADoor(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        ServerPlayer[] visitor = new ServerPlayer[1];
+        Wizard[] walkers = new Wizard[2];
+        AlleyLayout.Shop shop = layout(alley).shops().get(3);
+        onceTheStreetIsPeopled(helper, alley)
+                .thenExecute(() -> {
+                    visitor[0] = visitor(helper);
+                    Vec3 watching = Vec3.atBottomCenterOf(shop.doorstep().relative(shop.counter().facing(), 3));
+                    visitor[0].moveTo(watching.x, watching.y, watching.z);
+                    shoppers(alley).forEach(Entity::discard);
+                    walkers[0] = comingOut(alley, shop, Vec3.atBottomCenterOf(shop.door()));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(isOpenDoor(alley, shop.door()), "The door stays shut"))
+                .thenExecute(() -> walkers[1] = comingOut(alley, shop, Vec3.atBottomCenterOf(shop.doorstep())))
+                .thenWaitUntil(() -> helper.assertTrue(walkers[1].route().isEmpty(), "The second is not out"))
+                .thenExecute(() -> {
+                    helper.assertFalse(walkers[0].route().isEmpty(), "The first was out already");
+                    helper.assertTrue(isOpenDoor(alley, shop.door()), "The door was shut on someone coming out");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(walkers[0].route().isEmpty(), "The first is not out"))
+                .thenExecute(() -> {
+                    helper.assertFalse(isOpenDoor(alley, shop.door()), "The door was left open");
+                    sendAway(visitor[0]);
+                })
+                .thenSucceed();
+    }
+
+    private static Wizard comingOut(ServerLevel alley, AlleyLayout.Shop shop, Vec3 from) {
+        Wizard walker = HarryPotterEntities.WIZARD.get().create(alley);
+        walker.moveTo(from);
+        walker.route().add(new ShoppingGoal.Stop(Vec3.atBottomCenterOf(shop.doorstep()), ShoppingGoal.Kind.OUT,
+                shop.door(), 0));
+        alley.addFreshEntity(walker);
+        return walker;
+    }
+
+    private static boolean isOpenDoor(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof DoorBlock && state.getValue(DoorBlock.OPEN);
+    }
+
+    public static void diagonAlleyFillsWithShoppers(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        ServerPlayer[] visitor = new ServerPlayer[1];
+        Map<UUID, Integer> atTheArch = new HashMap<>();
+        boolean[] looked = new boolean[1];
+        onceTheStreetIsPeopled(helper, alley)
+                .thenExecute(() -> visitor[0] = visitor(helper))
+                .thenWaitUntil(() -> helper.assertTrue(shoppers(alley).size() >= 5, "Too few shoppers"))
+                .thenExecuteFor(600, () -> {
+                    AlleyLayout layout = layout(alley);
+                    List<? extends Wizard> shoppers = shoppers(alley);
+                    helper.assertTrue(shoppers.size() <= AlleyCrowd.LIMIT, shoppers.size() + " shoppers");
+                    for (Wizard shopper : shoppers) {
+                        helper.assertTrue(AABB.of(layout.bounds()).contains(shopper.position()),
+                                "A shopper left the street: " + shopper.position());
+                        helper.assertFalse(shopper.shouldBeSaved(), "A shopper would be saved");
+                        helper.assertFalse(shopper.isInWater(), "A shopper is in the water: " + shopper.position());
+                        if (shopper.position().distanceTo(layout.arrivalSpot()) < 1) {
+                            helper.assertTrue(atTheArch.merge(shopper.getUUID(), 1, Integer::sum) < 100,
+                                    "A shopper is standing where people arrive");
+                        }
+                        looked[0] |= layout.shops().stream().anyMatch(shop ->
+                                shopper.position().distanceTo(Vec3.atBottomCenterOf(shop.window())) < 1);
+                    }
+                })
+                .thenExecute(() -> {
+                    helper.assertTrue(looked[0], "Nobody looked in a window");
+                    sendAway(visitor[0]);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(shoppers(alley).isEmpty()
+                        && DiagonAlleySite.of(alley).crowd().isEmpty(), "Shoppers stayed with nobody there"))
+                .thenSucceed();
+    }
+
+    public static void shopperWalksFromDoorToDoor(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        ServerPlayer[] visitor = new ServerPlayer[1];
+        List<Wizard> walkers = new ArrayList<>();
+        List<BlockPos> doors = new ArrayList<>();
+        onceTheStreetIsPeopled(helper, alley)
+                .thenExecute(() -> {
+                    visitor[0] = visitor(helper);
+                    AlleyLayout layout = layout(alley);
+                    RandomSource random = RandomSource.create(7);
+                    for (int i = 0; i < 3; i++) {
+                        AlleyLayout.Shop from = layout.shops().get(3 + i * 4);
+                        List<ShoppingGoal.Stop> route = AlleyCrowd.route(layout, random, from);
+                        Wizard walker = HarryPotterEntities.WIZARD.get().create(alley);
+                        walker.moveTo(Vec3.atBottomCenterOf(from.door()));
+                        walker.route().addAll(route);
+                        helper.assertTrue(alley.addFreshEntity(walker), "A shopper could not be added");
+                        walkers.add(walker);
+                        doors.add(from.door());
+                    }
+                })
+                .thenWaitUntil(() -> helper.assertTrue(doors.stream()
+                        .allMatch(door -> alley.getBlockState(door).getValue(DoorBlock.OPEN)), "The doors stay shut"))
+                .thenWaitUntil(() -> helper.assertTrue(walkers.stream().allMatch(Wizard::isRemoved),
+                        "A shopper is still out"))
+                .thenExecute(() -> {
+                    for (Wizard walker : walkers) {
+                        ShoppingGoal.Stop last = walker.route().peek();
+                        helper.assertTrue(last != null && last.kind() == ShoppingGoal.Kind.IN,
+                                "A shopper gave up at " + walker.position() + " on the way to " + last);
+                    }
+                    for (AlleyLayout.Shop shop : layout(alley).shops()) {
+                        Vec3 door = Vec3.atBottomCenterOf(shop.door());
+                        helper.assertTrue(!isOpenDoor(alley, shop.door()) || shoppers(alley).stream()
+                                        .anyMatch(someone -> someone.position().distanceTo(door) < 2.5),
+                                "The door of " + shop.name() + " was left open");
+                    }
+                    sendAway(visitor[0]);
+                })
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyCanBeWalkedByItsPeople(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        onceTheStreetIsPeopled(helper, alley).thenExecute(() -> {
+            AlleyLayout layout = layout(alley);
+            RandomSource random = RandomSource.create(1);
+            Set<List<BlockPos>> legs = new LinkedHashSet<>();
+            for (int i = 0; i < 400; i++) {
+                int pick = i % (layout.shops().size() + 1);
+                AlleyLayout.Shop from = pick == layout.shops().size() ? null : layout.shops().get(pick);
+                BlockPos at = from == null
+                        ? layout.entrances().get(i % layout.entrances().size())
+                        : from.doorstep();
+                for (ShoppingGoal.Stop stop : AlleyCrowd.route(layout, random, from)) {
+                    if (stop.kind() == ShoppingGoal.Kind.OUT || stop.kind() == ShoppingGoal.Kind.IN) {
+                        continue;
+                    }
+                    BlockPos to = BlockPos.containing(stop.pos());
+                    if (!to.equals(at)) {
+                        legs.add(List.of(at, to));
+                    }
+                    at = to;
+                }
+            }
+            Wizard probe = HarryPotterEntities.WIZARD.get().create(alley);
+            for (List<BlockPos> leg : legs) {
+                probe.moveTo(Vec3.atBottomCenterOf(leg.get(0)));
+                probe.setOnGround(true);
+                var path = probe.getNavigation().createPath(leg.get(1), 0);
+                helper.assertTrue(path != null && path.canReach(),
+                        "No way from " + leg.get(0).toShortString() + " to " + leg.get(1).toShortString());
+            }
+        }).thenSucceed();
+    }
+
+    public static void diagonAlleyPeopleAreCheapToRun(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        ServerPlayer[] visitor = new ServerPlayer[1];
+        long[] spent = new long[2];
+        onceTheStreetIsPeopled(helper, alley)
+                .thenExecute(() -> visitor[0] = visitor(helper))
+                .thenWaitUntil(() -> {
+                    AlleyCrowd.sendOneMore(alley);
+                    helper.assertValueEqual(shoppers(alley).size(), AlleyCrowd.LIMIT, "shoppers");
+                })
+                .thenExecuteFor(400, () -> {
+                    AlleyCrowd.sendOneMore(alley);
+                    List<? extends Wizard> people = alley.getEntities(HarryPotterEntities.WIZARD.get(), w -> true);
+                    long started = System.nanoTime();
+                    people.forEach(alley::tickNonPassenger);
+                    DiagonAlley.tick(server);
+                    spent[0] += System.nanoTime() - started;
+                    spent[1] += people.size();
+                })
+                .thenExecute(() -> {
+                    double millis = spent[0] / 400 / 1_000_000.0;
+                    HarryPotterMod.LOGGER.info("{} witches and wizards cost {} ms a tick", spent[1] / 400.0, millis);
+                    sendAway(visitor[0]);
+                    int expected = 15 + AlleyCrowd.LIMIT;
+                    helper.assertTrue(spent[1] >= 400L * (expected - 3),
+                            "Only " + spent[1] / 400.0 + " of " + expected + " people were measured");
+                    helper.assertTrue(millis < 2, "The people of Diagon Alley cost " + millis + " ms a tick");
+                })
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyGivesAReplacedStreetShopkeepers(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        MinecraftServer server = alley.getServer();
+        onceTheStreetIsPeopled(helper, alley)
+                .thenExecute(() -> {
+                    DiagonAlleySite site = DiagonAlleySite.of(alley);
+                    Wizard keeper = keeper(alley, ShopName.SCRIBBULUS);
+                    site.setBuiltVersion(1);
+                    DiagonAlley.replaceOldStreet(server);
+                    helper.assertTrue(keeper(alley, ShopName.SCRIBBULUS) == keeper, "A keeper was replaced");
+                    assertKeepers(helper, alley);
+
+                    alley.getEntities(HarryPotterEntities.WIZARD.get(), w -> true).forEach(Entity::discard);
+                    site.setBuiltVersion(0);
+                    var old = DiagonAlleyStructure.DiagonAlleyPiece.hidden(new BlockPos(0, 64, 0),
+                            DiagonAlley.OLLIVANDER);
+                    old.postProcess(alley, alley.structureManager(), alley.getChunkSource().getGenerator(),
+                            RandomSource.create(0), old.getBoundingBox(), new ChunkPos(0, 0), new BlockPos(0, 64, 0));
+                    site.setBuiltVersion(1);
+                    DiagonAlley.replaceOldStreet(server);
+                })
+                .thenWaitUntil(() -> assertKeepers(helper, alley))
+                .thenSucceed();
+    }
+
+    private static GameTestSequence onceTheStreetIsPeopled(GameTestHelper helper, ServerLevel alley) {
+        MinecraftServer server = alley.getServer();
+        keepSpawnLoaded(helper.getLevel());
+        return onceTheStreetIsLoaded(helper, alley)
+                .thenExecute(() -> {
+                    keepLoaded(alley, DiagonAlley.middleChunk(server), DiagonAlley.chunkRadius(server) + 2);
+                    rebuild(alley);
+                })
+                .thenWaitUntil(() -> assertKeepers(helper, alley));
+    }
+
+    private static Wizard keeper(ServerLevel alley, ShopName shop) {
+        return keepers(alley, shop).get(0);
+    }
+
+    private static List<? extends Wizard> keepers(ServerLevel alley, ShopName shop) {
+        return alley.getEntities(HarryPotterEntities.WIZARD.get(),
+                wizard -> wizard.isAlive() && wizard.isShopkeeper() && wizard.getShop() == shop);
+    }
+
+    private static List<? extends Wizard> shoppers(ServerLevel alley) {
+        return alley.getEntities(HarryPotterEntities.WIZARD.get(),
+                wizard -> wizard.isAlive() && !wizard.isShopkeeper());
+    }
+
+    private static void assertKeepers(GameTestHelper helper, ServerLevel alley) {
+        helper.assertValueEqual(Shopkeepers.shops(layout(alley)).size(), 15, "shops with a keeper");
+        for (AlleyLayout.Shop shop : layout(alley).shops()) {
+            List<? extends Wizard> keepers = keepers(alley, shop.id());
+            helper.assertValueEqual(keepers.size(), shop.id() == ShopName.OLLIVANDERS ? 0 : 1,
+                    "keepers at " + shop.name());
+            keepers.forEach(keeper -> helper.assertTrue(Shopkeepers.counter(shop).contains(keeper.position()),
+                    "The keeper of " + shop.name() + " is at " + keeper.position()));
+        }
+    }
+
     private static ServerLevel alley(GameTestHelper helper) {
         ServerLevel alley = helper.getLevel().getServer().getLevel(DiagonAlley.LEVEL);
         helper.assertTrue(alley != null, "There is no Diagon Alley dimension");
@@ -2788,37 +4212,71 @@ public final class GameTestChecks {
     }
 
     private static void rebuild(ServerLevel alley) {
+        alley.getEntities((Entity) null, AABB.of(layout(alley).bounds()).inflate(16),
+                        entity -> !(entity instanceof Player) && !DiagonAlley.OLLIVANDER.equals(entity.getUUID()))
+                .forEach(Entity::discard);
         DiagonAlleySite.of(alley).setBuiltVersion(0);
         DiagonAlley.build(alley);
     }
 
-    private static AABB streetArea() {
-        return new AABB(-26, 40, -42, 26, 90, 41);
+    private static AlleyLayout layout(ServerLevel level) {
+        return AlleyLayout.of(level.getServer());
     }
 
-    private static Map<BlockPos, BlockState> streetBlocks(ServerLevel alley) {
-        Map<BlockPos, BlockState> blocks = new HashMap<>();
-        BlockPos.betweenClosed(-25, 59, -41, 25, 84, 40)
-                .forEach(pos -> blocks.put(pos.immutable(), alley.getBlockState(pos)));
-        return blocks;
-    }
-
-    private static void assertStreetAsDesigned(GameTestHelper helper, ServerLevel alley) {
-        var street = DiagonAlleyStructure.DiagonAlleyPiece.hidden(DiagonAlley.CENTRE, DiagonAlley.OLLIVANDER);
-        AlleyBlocks designed = new AlleyBlocks();
-        designed.place(helper, street, street.getBoundingBox(), 1);
-        designed.blocks.forEach((pos, state) -> {
-            if (Math.abs(pos.getX()) < 25 && Math.abs(pos.getZ()) < 40) {
-                helper.assertTrue(alley.getBlockState(pos).is(state.getBlock()), "The street has "
-                        + alley.getBlockState(pos) + " instead of " + state + " at " + pos.toShortString());
-            }
+    private static GameTestSequence onceTheStreetIsLoaded(GameTestHelper helper, ServerLevel alley) {
+        DiagonAlley.build(alley);
+        DiagonAlley.expectOllivander(alley);
+        MinecraftServer server = alley.getServer();
+        return helper.startSequence().thenWaitUntil(() -> {
+            ChunkPos.rangeClosed(DiagonAlley.middleChunk(server), DiagonAlley.chunkRadius(server))
+                    .forEach(chunk -> helper.assertTrue(alley.areEntitiesLoaded(chunk.toLong()),
+                            "The street is not loaded at " + chunk));
+            helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null, "There is no Mr. Ollivander");
         });
     }
 
+    private static List<BlockState> streetBlocks(ServerLevel alley) {
+        return BlockPos.betweenClosedStream(layout(alley).bounds().inflatedBy(1))
+                .map(alley::getBlockState)
+                .toList();
+    }
+
+    private static boolean isOpenSpace(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+    }
+
+    private static void assertStreetAsDesigned(GameTestHelper helper, ServerLevel alley) {
+        HolderGetter<Block> blocks = alley.registryAccess().lookupOrThrow(Registries.BLOCK);
+        for (AlleyLayout.Template part : layout(alley).templates()) {
+            CompoundTag template = alley.getStructureManager().get(part.id()).orElseThrow().save(new CompoundTag());
+            ListTag palette = template.getList("palette", Tag.TAG_COMPOUND);
+            ListTag placed = template.getList("blocks", Tag.TAG_COMPOUND);
+            helper.assertFalse(placed.isEmpty(), part.id() + " is empty");
+            for (int i = 0; i < placed.size(); i++) {
+                CompoundTag block = placed.getCompound(i);
+                ListTag at = block.getList("pos", Tag.TAG_INT);
+                BlockPos pos = part.pos().offset(at.getInt(0), at.getInt(1), at.getInt(2));
+                BlockState expected = NbtUtils.readBlockState(blocks, palette.getCompound(block.getInt("state")));
+                BlockState actual = alley.getBlockState(pos);
+                helper.assertTrue(actual == expected || actual.is(arch()) && expected.isAir(),
+                        "The street has " + actual + " instead of " + expected + " at " + pos.toShortString());
+            }
+        }
+    }
+
     private static void assertOneOllivander(GameTestHelper helper, ServerLevel alley) {
-        List<Villager> villagers = alley.getEntitiesOfClass(Villager.class, streetArea());
+        List<? extends Villager> villagers = alley.getEntities(EntityType.VILLAGER, villager -> true);
         helper.assertValueEqual(villagers.size(), 1, "villagers in Diagon Alley");
         helper.assertTrue(villagers.get(0).getUUID().equals(DiagonAlley.OLLIVANDER), "He is not Mr. Ollivander");
+    }
+
+    private static void assertAtHome(GameTestHelper helper, Villager ollivander) {
+        AlleyLayout layout = layout((ServerLevel) ollivander.level());
+        helper.assertTrue(ollivander.position().distanceTo(Vec3.atBottomCenterOf(layout.ollivander().cell())) < 0.5,
+                "Mr. Ollivander is not in his shop: " + ollivander.position());
+    }
+
+    private static final class Crash extends RuntimeException {
     }
 
     private static ServerPlayer traveller(GameTestHelper helper) {
@@ -2863,67 +4321,161 @@ public final class GameTestChecks {
     }
 
     public static void handbookCoversContent(GameTestHelper helper) {
-        List<HandbookPages.Chapter> chapters = HandbookPages.chapters();
-        helper.assertValueEqual(chapters.size() - 1, HandbookPages.lastPage(), "last handbook page");
-        List<HandbookPages.Block> blocks = handbookBlocks(chapters);
+        List<HandbookEntry> entries = HandbookContent.entries();
+        Map<String, HandbookEntry> byId = new HashMap<>();
+        entries.forEach(entry -> helper.assertTrue(byId.put(entry.id(), entry) == null, "Two entries " + entry.id()));
+        helper.assertValueEqual(entries.getFirst().id(), HandbookContent.NEXT_STEPS, "first handbook entry");
+        for (HandbookTab tab : HandbookTab.values()) {
+            helper.assertTrue(entries.stream().anyMatch(entry -> entry.tab() == tab), "Nothing under " + tab);
+        }
         for (String spell : SpellRegistry.getAllSpells().keySet()) {
-            helper.assertTrue(blocks.stream().anyMatch(block -> block instanceof HandbookPages.SpellTitle title
-                    && title.spell().equals(spell)), "The handbook has no page for " + spell);
+            helper.assertValueEqual(entries.stream().filter(entry -> spell.equals(entry.spell())).count(), 1L,
+                    "entries for " + spell);
         }
         int shownKinds = 0;
         for (Item item : BuiltInRegistries.ITEM) {
             if (item instanceof WandItem || item instanceof ManaPotionItem) {
                 shownKinds++;
-                handbookLine(helper, blocks, item);
+                helper.assertValueEqual(entries.stream()
+                        .filter(entry -> entry.title().equals(item.getDescription())).count(), 1L,
+                        "entries for " + BuiltInRegistries.ITEM.getKey(item));
             }
         }
         helper.assertTrue(shownKinds > 0, "No wands or potions are registered");
+        for (ShopName shop : WizardProgress.shops()) {
+            HandbookEntry entry = byId.get("shop/" + shop.getSerializedName());
+            helper.assertTrue(entry != null, "No entry for " + shop);
+            long goods = entry.blocks().stream().filter(block -> block instanceof HandbookEntry.Block.Goods).count();
+            if (shop == ShopName.OLLIVANDERS) {
+                helper.assertTrue(goods > 0, "Mr. Ollivander sells nothing");
+                for (HandbookEntry.Block block : entry.blocks()) {
+                    if (block instanceof HandbookEntry.Block.Goods sold) {
+                        helper.assertTrue(HandbookStock.sellLevels(sold.stack().getItem())
+                                .contains(DiagonAlleyStructure.OLLIVANDER_LEVEL),
+                                "Mr. Ollivander never sells " + sold.stack());
+                    }
+                }
+            } else {
+                helper.assertValueEqual(goods, (long) ShopTrades.of(shop).size(), "goods in " + shop);
+            }
+        }
+        helper.assertValueEqual(entries.stream().filter(entry -> entry.id().startsWith("shop/")).count(),
+                (long) WizardProgress.shops().size(), "shop entries");
+        for (HandbookEntry entry : entries) {
+            for (HandbookEntry.Block block : entry.blocks()) {
+                for (String target : handbookTargets(block)) {
+                    helper.assertTrue(byId.containsKey(target), entry.id() + " leads nowhere: " + target);
+                }
+            }
+        }
     }
 
     public static void handbookKeysAreTranslated(GameTestHelper helper) {
         JsonObject lang = readLang();
         List<Component> components = new ArrayList<>();
-        components.add(Component.translatable(HandbookPages.CONTENTS_BUTTON));
-        for (HandbookPages.Block block : handbookBlocks(HandbookPages.chapters())) {
-            switch (block) {
-                case HandbookPages.Heading heading -> components.add(heading.text());
-                case HandbookPages.Text text -> components.add(text.text());
-                case HandbookPages.ItemLine line -> {
-                    components.add(line.name());
-                    components.add(line.detail());
-                }
-                case HandbookPages.Link link -> components.add(link.text());
-                case HandbookPages.SpellTitle title -> {
-                    components.add(title.name());
-                    components.add(title.mana());
-                    components.add(title.cooldown());
-                }
-                default -> {
-                }
-            }
+        for (HandbookTab tab : HandbookTab.values()) {
+            components.add(tab.title());
+        }
+        for (HandbookEntry entry : HandbookContent.entries()) {
+            helper.assertFalse(entry.blocks().isEmpty(), entry.id() + " is empty");
+            helper.assertFalse(handbookWords(lang, entry.title()).isBlank(), entry.id() + " has no title");
+            components.add(entry.title());
+            entry.blocks().forEach(block -> components.addAll(handbookComponents(block)));
+        }
+        for (WizardAdvancement step : WizardAdvancement.values()) {
+            helper.assertTrue(lang.has(step.titleKey()) && lang.has(step.descriptionKey()), "No words for " + step);
         }
         for (String key : List.of("hud.harrypottermod.cast", "hud.harrypottermod.put_out",
                 "hud.harrypottermod.change", "hud.harrypottermod.choose", "hud.harrypottermod.no_spell",
                 "hud.harrypottermod.no_mana", "hud.harrypottermod.cost", "gui.harrypottermod.wand_window",
                 "gui.harrypottermod.wand_window.short", "gui.harrypottermod.wand_window.on",
-                "gui.harrypottermod.wand_window.off")) {
+                "gui.harrypottermod.wand_window.off", "handbook.harrypottermod.known.yes",
+                "handbook.harrypottermod.known.no", "handbook.harrypottermod.fact.known",
+                "handbook.harrypottermod.next.all_done")) {
             helper.assertTrue(lang.has(key), "Missing lang key " + key);
         }
         components.forEach(component -> assertTranslated(helper, lang, component));
     }
 
+    public static void handbookBlocksFitThreeLines(GameTestHelper helper) {
+        JsonObject lang = readLang();
+        List<String> over = new ArrayList<>();
+        int width = HandbookLayout.TEXT_WIDTH;
+        for (HandbookEntry entry : HandbookContent.entries()) {
+            measure(over, entry, handbookWords(lang, entry.title()),
+                    width - HandbookLayout.TITLE_INDENT, true, 2);
+            for (HandbookEntry.Block block : entry.blocks()) {
+                switch (block) {
+                    case HandbookEntry.Block.Text text ->
+                            measure(over, entry, handbookWords(lang, text.text()), width, false);
+                    case HandbookEntry.Block.Fact fact -> {
+                        measure(over, entry, handbookWords(lang, fact.label()), width, false);
+                        measure(over, entry, handbookWords(lang, fact.value()),
+                                width - HandbookLayout.FACT_INDENT, false);
+                    }
+                    case HandbookEntry.Block.Link link -> measure(over, entry, handbookWords(lang, link.name()),
+                            width - HandbookLayout.LINK_INDENT, false);
+                    case HandbookEntry.Block.Goods goods -> {
+                        int across = width - HandbookLayout.GOODS_INDENT;
+                        measure(over, entry, handbookWords(lang, goods.name()), across, false);
+                        measure(over, entry, handbookWords(lang, goods.price()), across, false);
+                    }
+                    case HandbookEntry.Block.Pictures pictures ->
+                            measure(over, entry, handbookWords(lang, pictures.label()), width, false);
+                    case HandbookEntry.Block.Step step -> {
+                        int across = width - HandbookLayout.STEP_INDENT;
+                        measure(over, entry, lang.get(step.advancement().titleKey()).getAsString(), across, true);
+                        measure(over, entry, lang.get(step.advancement().descriptionKey()).getAsString(), across,
+                                false);
+                    }
+                    case HandbookEntry.Block.Known known -> {
+                    }
+                    case HandbookEntry.Block.Showcase showcase -> {
+                    }
+                }
+            }
+        }
+        helper.assertTrue(over.isEmpty(), "Too long: " + String.join("; ", over));
+    }
+
+    public static void handbookNextStepsFollowTheAdvancements(GameTestHelper helper) {
+        List<WizardAdvancement> steps = HandbookContent.entries().getFirst().blocks().stream()
+                .filter(block -> block instanceof HandbookEntry.Block.Step)
+                .map(block -> ((HandbookEntry.Block.Step) block).advancement())
+                .toList();
+        helper.assertValueEqual(steps, List.of(WizardAdvancement.values()), "next steps");
+        for (WizardAdvancement step : steps) {
+            AdvancementHolder holder = helper.getLevel().getServer().getAdvancements().get(step.id());
+            helper.assertTrue(holder != null, "No advancement for " + step);
+            helper.assertValueEqual(step.hidden(), holder.value().display().orElseThrow().isHidden(),
+                    "hidden " + step);
+        }
+        Set<WizardAdvancement> none = EnumSet.noneOf(WizardAdvancement.class);
+        helper.assertValueEqual(NextSteps.next(none), WizardAdvancement.ROOT, "first step");
+        helper.assertFalse(NextSteps.shown(none).contains(WizardAdvancement.KILLING_CURSE), "A secret is shown");
+        helper.assertTrue(NextSteps.shown(EnumSet.of(WizardAdvancement.KILLING_CURSE))
+                .contains(WizardAdvancement.KILLING_CURSE), "A secret found is not shown");
+        helper.assertValueEqual(NextSteps.next(EnumSet.of(WizardAdvancement.ROOT, WizardAdvancement.LUMOS)),
+                WizardAdvancement.FIRST_SPELL, "step after a gap");
+        helper.assertTrue(NextSteps.next(EnumSet.allOf(WizardAdvancement.class)) == null, "A step is left");
+    }
+
     public static void handbookDoesNotSellTheElderWand(GameTestHelper helper) {
         Item elder = HarryPotterItemsInit.ELDER_WAND.get();
-        helper.assertTrue(HandbookPages.sellLevels(elder).isEmpty(), "A wandmaker sells the Elder Wand");
-        List<HandbookPages.Block> blocks = handbookBlocks(HandbookPages.chapters());
+        helper.assertTrue(HandbookStock.sellLevels(elder).isEmpty(), "A wandmaker sells the Elder Wand");
+        List<HandbookEntry> entries = HandbookContent.entries();
+        HandbookEntry wand = entries.stream().filter(entry -> entry.title().equals(elder.getDescription()))
+                .findFirst().orElseThrow();
         List<String> keys = new ArrayList<>();
-        collectKeys(handbookLine(helper, blocks, elder).detail(), keys);
+        wand.blocks().forEach(block -> handbookComponents(block).forEach(component -> collectKeys(component, keys)));
         helper.assertTrue(keys.contains("handbook.harrypottermod.source.creative"),
                 "The Elder Wand is not described as Creative only");
-        helper.assertTrue(keys.stream().noneMatch(key -> key.startsWith("handbook.harrypottermod.source.sold")),
+        helper.assertFalse(keys.contains("handbook.harrypottermod.source.sold"),
                 "The Elder Wand is described as sold");
-        helper.assertTrue(blocks.stream().noneMatch(block -> block instanceof HandbookPages.Icons icons
-                && icons.items().contains(elder)), "The Elder Wand is shown as a trade");
+        helper.assertTrue(entries.stream().flatMap(entry -> entry.blocks().stream())
+                .noneMatch(block -> block instanceof HandbookEntry.Block.Goods goods && goods.stack().is(elder)
+                        || block instanceof HandbookEntry.Block.Pictures pictures && pictures.pictures().stream()
+                        .anyMatch(picture -> picture.stack().is(elder))), "The Elder Wand is shown as a trade");
     }
 
     public static void handbookRecipesMatchTheRecipes(GameTestHelper helper) {
@@ -2932,22 +4484,23 @@ public final class GameTestChecks {
             Item item = entry.get();
             boolean hasRecipe = server.getRecipeManager().getRecipes().stream()
                     .anyMatch(recipe -> recipe.value().getResultItem(server.registryAccess()).is(item));
-            helper.assertValueEqual(HandbookPages.craftable(item), hasRecipe, "craftable " + entry.getId());
+            helper.assertValueEqual(HandbookStock.craftable(item), hasRecipe, "craftable " + entry.getId());
         }
     }
 
     public static void handbookCommandChecksThePage(GameTestHelper helper, ServerPlayer player) {
         var dispatcher = player.server.getCommands().getDispatcher();
         var source = player.createCommandSourceStack();
+        int last = HandbookContent.entries().size() - 1;
         try {
-            dispatcher.execute("handbook " + HandbookPages.lastPage(), source);
+            dispatcher.execute("handbook " + last, source);
         } catch (CommandSyntaxException e) {
-            throw new GameTestAssertException("The last page was refused: " + e.getMessage());
+            throw new GameTestAssertException("The last entry was refused: " + e.getMessage());
         }
-        for (int page : new int[]{HandbookPages.lastPage() + 1, -1}) {
+        for (int page : new int[]{last + 1, -1}) {
             try {
                 dispatcher.execute("handbook " + page, source);
-                throw new GameTestAssertException("Page " + page + " was accepted");
+                throw new GameTestAssertException("Entry " + page + " was accepted");
             } catch (CommandSyntaxException expected) {
             }
         }
@@ -3039,18 +4592,92 @@ public final class GameTestChecks {
                 creative);
     }
 
-    private static List<HandbookPages.Block> handbookBlocks(List<HandbookPages.Chapter> chapters) {
-        return chapters.stream().flatMap(chapter -> chapter.blocks().stream()).toList();
-    }
-
-    private static HandbookPages.ItemLine handbookLine(GameTestHelper helper, List<HandbookPages.Block> blocks,
-                                                       Item item) {
-        for (HandbookPages.Block block : blocks) {
-            if (block instanceof HandbookPages.ItemLine line && line.item() == item) {
-                return line;
+    private static List<String> handbookTargets(HandbookEntry.Block block) {
+        List<String> targets = new ArrayList<>();
+        switch (block) {
+            case HandbookEntry.Block.Fact fact -> targets.add(fact.target());
+            case HandbookEntry.Block.Link link -> targets.add(link.target());
+            case HandbookEntry.Block.Goods goods -> targets.add(goods.target());
+            case HandbookEntry.Block.Step step -> targets.add(step.target());
+            case HandbookEntry.Block.Pictures pictures ->
+                    pictures.pictures().forEach(picture -> targets.add(picture.target()));
+            default -> {
             }
         }
-        throw new GameTestAssertException("The handbook does not show " + BuiltInRegistries.ITEM.getKey(item));
+        targets.removeIf(Objects::isNull);
+        return targets;
+    }
+
+    private static List<Component> handbookComponents(HandbookEntry.Block block) {
+        return switch (block) {
+            case HandbookEntry.Block.Text text -> List.of(text.text());
+            case HandbookEntry.Block.Fact fact -> List.of(fact.label(), fact.value());
+            case HandbookEntry.Block.Link link -> List.of(link.name());
+            case HandbookEntry.Block.Goods goods -> List.of(goods.name(), goods.price());
+            case HandbookEntry.Block.Pictures pictures -> List.of(pictures.label());
+            case HandbookEntry.Block.Step step -> List.of();
+            case HandbookEntry.Block.Known known -> List.of();
+            case HandbookEntry.Block.Showcase showcase -> List.of();
+        };
+    }
+
+    private static String handbookWords(JsonObject lang, Component component) {
+        StringBuilder words = new StringBuilder();
+        if (component.getContents() instanceof TranslatableContents translatable) {
+            String key = translatable.getKey();
+            String[] parts = (lang.has(key) ? lang.get(key).getAsString()
+                    : Language.getInstance().getOrDefault(key)).split("%s", -1);
+            for (int i = 0; i < parts.length; i++) {
+                words.append(parts[i].replace("%%", "%"));
+                if (i < parts.length - 1) {
+                    Object arg = translatable.getArgs()[i];
+                    words.append(arg instanceof Component inner ? handbookWords(lang, inner) : String.valueOf(arg));
+                }
+            }
+        } else if (component.getContents() instanceof KeybindContents) {
+            words.append("Right Button");
+        } else if (component.getContents() instanceof PlainTextContents plain) {
+            words.append(plain.text());
+        }
+        component.getSiblings().forEach(sibling -> words.append(handbookWords(lang, sibling)));
+        return words.toString();
+    }
+
+    private static void measure(List<String> over, HandbookEntry entry, String words, int width, boolean bold) {
+        measure(over, entry, words, width, bold, HandbookLayout.MAX_LINES);
+    }
+
+    private static void measure(List<String> over, HandbookEntry entry, String words, int width, boolean bold,
+                                int most) {
+        int lines = 1;
+        int used = 0;
+        for (String word : words.split(" ")) {
+            int wide = word.chars().map(letter -> letterWidth(letter) + (bold ? 1 : 0)).sum();
+            int with = used == 0 ? wide : used + letterWidth(' ') + (bold ? 1 : 0) + wide;
+            if (with > width && used > 0) {
+                lines++;
+                used = wide;
+            } else {
+                used = with;
+            }
+            if (used > width) {
+                over.add(entry.id() + " has a word wider than the page: " + word);
+            }
+        }
+        if (lines > most) {
+            over.add(entry.id() + " takes " + lines + " lines: " + words);
+        }
+    }
+
+    private static int letterWidth(int letter) {
+        return switch (letter) {
+            case '!', '\'', ',', '.', ':', ';', 'i', '|' -> 2;
+            case 'l', '`' -> 3;
+            case ' ', '"', '(', ')', '*', 'I', '[', ']', 't', '{', '}' -> 4;
+            case '<', '>', 'f', 'k' -> 5;
+            case '@', '~' -> 7;
+            default -> 6;
+        };
     }
 
     private static void collectKeys(Component component, List<String> keys) {

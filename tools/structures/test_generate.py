@@ -5,6 +5,8 @@ import blocks
 import generate
 import nbt
 import pub
+import walking
+from walking import reaches
 
 WIDTH, HEIGHT, DEPTH = pub.SIZE
 WOOD = ("oak", "spruce", "stripped", "planks", "log")
@@ -13,7 +15,6 @@ ROOMS = {
     "upstairs": (range(2, 11), range(6, 11), range(1, 10)),
     "yard": (range(2, 11), range(2, 5), range(11, 16)),
 }
-HALF, TALL, STEP, DROP, GRID = 0.3, 1.8, 0.6, 1.0, 0.25
 STREET = (8.5, 1.0, -0.5)
 
 
@@ -36,59 +37,9 @@ def as_placed(grid, extra):
     return out
 
 
-def solids(grid):
-    """The boxes a player bumps into, by cell, with whether each one burns. y 0 and below is ground outside."""
-
-    def at(cell):
-        if cell in grid:
-            block = grid[cell]
-            return [tuple(value / 16 + cell[i % 3] for i, value in enumerate(box)) for box in blocks.boxes(block)], (
-                    block.name == "campfire")
-        if cell[1] <= 0:
-            return [(*cell, cell[0] + 1, cell[1] + 1, cell[2] + 1)], False
-        return [], False
-
-    return at
-
-
-def near(at, x, z, low, high):
-    """Every box that shares space with the player's footprint between two heights."""
-    for cx in range(int((x - HALF) // 1), int((x + HALF) // 1) + 1):
-        for cz in range(int((z - HALF) // 1), int((z + HALF) // 1) + 1):
-            for cy in range(int(low // 1) - 1, int(high // 1) + 1):
-                found, burns = at((cx, cy, cz))
-                for box in found:
-                    if (box[0] < x + HALF - 1e-6 and box[3] > x - HALF + 1e-6 and box[2] < z + HALF - 1e-6
-                            and box[5] > z - HALF + 1e-6 and box[1] < high - 1e-6 and box[4] > low + 1e-6):
-                        yield box, burns
-
-
 def walk(grid, start):
-    """Every place a player can walk to without jumping, as (x, y, z) of the feet."""
-    at = solids(grid)
-    seen = {(start[0], round(start[1], 4), start[2])}
-    queue = deque(seen)
-    while queue:
-        x, y, z = queue.popleft()
-        for dx, dz in ((GRID, 0), (-GRID, 0), (0, GRID), (0, -GRID)):
-            nx, nz = x + dx, z + dz
-            if not (-1 <= nx <= WIDTH + 1 and -1 <= nz <= DEPTH + 1):
-                continue
-            floors = [(box[4], burns) for box, burns in near(at, nx, nz, y - DROP, y + STEP) if box[4] <= y + STEP + 1e-6]
-            if not floors:
-                continue
-            top, burns = max(floors)
-            if burns or any(near(at, nx, nz, top, top + TALL)) or any(near(at, x, z, y, max(y, top) + TALL)):
-                continue
-            place = (nx, round(top, 4), nz)
-            if place not in seen:
-                seen.add(place)
-                queue.append(place)
-    return seen
-
-
-def reaches(places, x, y, z):
-    return any(abs(px - x) <= GRID and abs(pz - z) <= GRID and abs(py - y) < 0.1 for px, py, pz in places)
+    """y 0 and below is ground outside the template."""
+    return walking.walk(grid, start, (-1, WIDTH + 1, -1, DEPTH + 1), ground=0)
 
 
 class PubTest(unittest.TestCase):
@@ -105,7 +56,7 @@ class PubTest(unittest.TestCase):
         self.assertEqual(generate.content()[4:8], b"\0\0\0\0", "the gzip time")
 
     def test_the_written_template_matches_the_data(self):
-        self.assertEqual(nbt.loads(generate.TARGET.read_bytes()), self.data)
+        self.assertEqual(generate.TARGET.read_bytes(), generate.content())
 
     def test_size_is_within_the_limits(self):
         self.assertEqual(self.data["DataVersion"], 3955)

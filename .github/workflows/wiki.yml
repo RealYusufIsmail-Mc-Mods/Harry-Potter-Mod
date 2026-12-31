@@ -9,7 +9,6 @@ on:
       - 'common/src/main/resources/**'
       - 'common/src/generated/resources/**'
       - 'common/src/main/java/io/github/realyusufismail/harrypotter/worldgen/**'
-      - 'common/src/main/java/io/github/realyusufismail/harrypotter/items/HandbookPages.java'
       - 'gradle.properties'
       - 'CHANGELOG.md'
       - 'docs/design/roadmap.md'

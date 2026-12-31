@@ -257,7 +257,7 @@ def turned(points, matrix):
     return (points[:, None, :] * matrix[None]).sum(axis=2)
 
 
-def cast(skin, origins, directions, feet, yaw):
+def cast(skin, origins, directions, feet, yaw, model=MODEL):
     """Where rays in block coordinates meet Tom: the distance to each hit, or infinity, and its colour."""
     texture = np.asarray(skin.convert("RGBA"), float)
     turn = np.radians(180 - yaw)
@@ -268,7 +268,7 @@ def cast(skin, origins, directions, feet, yaw):
     ray = turned(directions, back) * flip
     nearest = np.full(len(origins), np.inf)
     colours = np.zeros((len(origins), 3))
-    for part in MODEL.values():
+    for part in model.values():
         _, corner, size, pivot, angle, inflate, mirrored = part
         c, s = np.cos(angle), np.sin(angle)
         unturn = np.array([[1, 0, 0], [0, c, s], [0, -s, c]])

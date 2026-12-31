@@ -1,0 +1,56 @@
+{
+  "parent": "harrypottermod:wizard/root",
+  "criteria": {
+    "wand": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "harrypottermod:apprentice_wand",
+              "harrypottermod:dragon_wand",
+              "harrypottermod:elder_wand",
+              "harrypottermod:master_wand",
+              "harrypottermod:phoenix_wand",
+              "harrypottermod:unicorn_wand"
+            ]
+          }
+        ],
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.second_wand.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:phoenix_wand"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.second_wand.title"
+    }
+  },
+  "requirements": [
+    [
+      "wand"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

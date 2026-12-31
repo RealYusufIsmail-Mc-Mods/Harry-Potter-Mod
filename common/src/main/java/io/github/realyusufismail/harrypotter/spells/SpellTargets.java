@@ -24,7 +24,7 @@ public final class SpellTargets {
 
         for (T entity : caster.level().getEntitiesOfClass(type, caster.getBoundingBox().inflate(range),
                 entity -> entity != caster && entity.isAlive() && !entity.isSpectator()
-                        && !AlleyProtection.isOllivander(entity)
+                        && !AlleyProtection.isPerson(entity)
                         && !(AlleyProtection.isFixture(entity) && AlleyProtection.stops(caster)))) {
             Vec3 toEntity = entity.getBoundingBox().getCenter().subtract(eyes);
             double distance = toEntity.length();

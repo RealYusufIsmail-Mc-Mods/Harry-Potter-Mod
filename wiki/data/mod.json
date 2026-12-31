@@ -1,4 +1,25 @@
 {
+  "advancements": [
+    "harrypottermod:wizard/root",
+    "harrypottermod:wizard/first_spell",
+    "harrypottermod:wizard/lumos",
+    "harrypottermod:wizard/leaky_cauldron",
+    "harrypottermod:wizard/tom",
+    "harrypottermod:wizard/open_wall",
+    "harrypottermod:wizard/diagon_alley",
+    "harrypottermod:wizard/spell_book",
+    "harrypottermod:wizard/second_wand",
+    "harrypottermod:wizard/ollivander",
+    "harrypottermod:wizard/accio",
+    "harrypottermod:wizard/stupefy",
+    "harrypottermod:wizard/lumos_solem",
+    "harrypottermod:wizard/duel",
+    "harrypottermod:wizard/strong_wand",
+    "harrypottermod:wizard/five_spells",
+    "harrypottermod:wizard/five_shops",
+    "harrypottermod:wizard/every_shop",
+    "harrypottermod:wizard/killing_curse"
+  ],
   "commands": [
     {
       "command": "/diagonalley",
@@ -85,10 +106,7 @@
       "permissionLevel": 0
     }
   ],
-  "diagonAlley": {
-    "streetLength": 80,
-    "streetWidth": 50
-  },
+  "handbookEntries": 61,
   "items": [
     {
       "id": "harrypottermod:apprentice_wand",
@@ -298,6 +316,865 @@
       "manaRestored": 25
     }
   ],
+  "shops": {
+    "apothecary": [
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 8,
+          "item": "minecraft:sugar"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:honey_bottle"
+        }
+      },
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:glistering_melon_slice"
+        }
+      },
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:golden_carrot"
+        }
+      },
+      {
+        "cost": {
+          "count": 8,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:ghast_tear"
+        }
+      }
+    ],
+    "eeylops_owls": [
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 4,
+          "item": "minecraft:feather"
+        }
+      },
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 8,
+          "item": "minecraft:wheat_seeds"
+        }
+      },
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 6,
+          "item": "minecraft:egg"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:lantern"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 6,
+          "item": "minecraft:iron_bars"
+        }
+      }
+    ],
+    "flourish_and_blotts": [
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 2,
+          "item": "minecraft:book"
+        }
+      },
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:writable_book"
+        }
+      },
+      {
+        "cost": {
+          "count": 6,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:bookshelf"
+        }
+      },
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:lectern"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "harrypottermod:wizards_handbook"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 3,
+          "item": "minecraft:candle"
+        }
+      }
+    ],
+    "fortescues_ices": [
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:cake"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 6,
+          "item": "minecraft:cookie"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:pumpkin_pie"
+        }
+      },
+      {
+        "cost": {
+          "count": 5,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:milk_bucket"
+        }
+      }
+    ],
+    "gambol_and_japes": [
+      {
+        "colour": "red",
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 3,
+          "item": "minecraft:firework_rocket"
+        }
+      },
+      {
+        "colour": "lime",
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 3,
+          "item": "minecraft:firework_rocket"
+        }
+      },
+      {
+        "colour": "purple",
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 3,
+          "item": "minecraft:firework_rocket"
+        }
+      },
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 8,
+          "item": "minecraft:snowball"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:fire_charge"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:slime_ball"
+        }
+      }
+    ],
+    "madam_malkins": [
+      {
+        "colour": "black",
+        "cost": {
+          "count": 5,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_chestplate"
+        }
+      },
+      {
+        "colour": "black",
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_leggings"
+        }
+      },
+      {
+        "colour": "black",
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_boots"
+        }
+      },
+      {
+        "colour": "black",
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_helmet"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 4,
+          "item": "minecraft:white_wool"
+        }
+      }
+    ],
+    "magical_menagerie": [
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:lead"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:bone"
+        }
+      },
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 3,
+          "item": "minecraft:carrot"
+        }
+      },
+      {
+        "cost": {
+          "count": 6,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:cod_bucket"
+        }
+      },
+      {
+        "cost": {
+          "count": 8,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:tropical_fish_bucket"
+        }
+      },
+      {
+        "cost": {
+          "count": 16,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:axolotl_bucket"
+        }
+      }
+    ],
+    "obscurus_books": [
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 3,
+          "item": "minecraft:book"
+        }
+      },
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:writable_book"
+        }
+      },
+      {
+        "cost": {
+          "count": 5,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:chiseled_bookshelf"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 6,
+          "item": "minecraft:paper"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 3,
+          "item": "minecraft:candle"
+        }
+      }
+    ],
+    "owl_post": [
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 6,
+          "item": "minecraft:paper"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:item_frame"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:map"
+        }
+      },
+      {
+        "cost": {
+          "count": 16,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:name_tag"
+        }
+      }
+    ],
+    "potages_cauldrons": [
+      {
+        "cost": {
+          "count": 6,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:cauldron"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:bucket"
+        }
+      },
+      {
+        "cost": {
+          "count": 8,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:brewing_stand"
+        }
+      },
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:flower_pot"
+        }
+      }
+    ],
+    "quality_quidditch": [
+      {
+        "colour": "red",
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_helmet"
+        }
+      },
+      {
+        "colour": "red",
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_boots"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:leather"
+        }
+      },
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 8,
+          "item": "minecraft:stick"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:slime_ball"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 4,
+          "item": "minecraft:gold_nugget"
+        }
+      }
+    ],
+    "scribbulus": [
+      {
+        "cost": {
+          "count": 1,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 4,
+          "item": "minecraft:feather"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 2,
+          "item": "minecraft:ink_sac"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 16,
+        "result": {
+          "count": 6,
+          "item": "minecraft:paper"
+        }
+      },
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:writable_book"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:glow_ink_sac"
+        }
+      }
+    ],
+    "slug_and_jiggers": [
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 4,
+          "item": "minecraft:nether_wart"
+        }
+      },
+      {
+        "cost": {
+          "count": 2,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:spider_eye"
+        }
+      },
+      {
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:magma_cream"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:blaze_powder"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 4,
+          "item": "minecraft:glowstone_dust"
+        }
+      }
+    ],
+    "twilfitts": [
+      {
+        "colour": "green",
+        "cost": {
+          "count": 7,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_chestplate"
+        }
+      },
+      {
+        "colour": "green",
+        "cost": {
+          "count": 6,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_leggings"
+        }
+      },
+      {
+        "colour": "blue",
+        "cost": {
+          "count": 7,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_chestplate"
+        }
+      },
+      {
+        "colour": "purple",
+        "cost": {
+          "count": 4,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:leather_boots"
+        }
+      }
+    ],
+    "wiseacres": [
+      {
+        "cost": {
+          "count": 5,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:compass"
+        }
+      },
+      {
+        "cost": {
+          "count": 6,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 1,
+          "item": "minecraft:clock"
+        }
+      },
+      {
+        "cost": {
+          "count": 6,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 3,
+        "result": {
+          "count": 1,
+          "item": "minecraft:spyglass"
+        }
+      },
+      {
+        "cost": {
+          "count": 3,
+          "item": "minecraft:emerald"
+        },
+        "maxUses": 8,
+        "result": {
+          "count": 2,
+          "item": "minecraft:amethyst_shard"
+        }
+      }
+    ]
+  },
   "spells": [
     {
       "type": "charm",

@@ -2,9 +2,10 @@ package io.github.realyusufismail.harrypotter.alley;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.entities.Wizard;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure.DiagonAlleyPiece;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -19,34 +20,25 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 
 public final class DiagonAlley {
     public static final ResourceLocation ID =
             ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "diagon_alley");
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ID);
-    public static final int BUILD_VERSION = 1;
-    public static final BlockPos CENTRE = new BlockPos(0, 64, 0);
-    public static final BlockPos ARCH = CENTRE.offset(0, 1, -DiagonAlleyPiece.STREET_LENGTH / 2);
-    public static final int ARCH_WIDTH = 3;
-    public static final int ARCH_HEIGHT = 3;
-    public static final Direction ARCH_FACING = Direction.SOUTH;
-    public static final Vec3 ARRIVAL = Vec3.atBottomCenterOf(ARCH.relative(ARCH_FACING, 2));
+    public static final int BUILD_VERSION = 2;
     public static final UUID OLLIVANDER =
             UUID.nameUUIDFromBytes((ID + "/ollivander").getBytes(StandardCharsets.UTF_8));
     private static final int FALL_DEPTH = 8;
-    private static final int STREET_RADIUS = 4;
     private static final TicketType<ChunkPos> STREET =
             TicketType.create(ID.toString(), Comparator.comparingLong(ChunkPos::toLong), 100);
-
-    private static BlockPos ollivanderHome;
 
     private DiagonAlley() {
     }
@@ -65,8 +57,13 @@ public final class DiagonAlley {
         if (!isInside(player)) {
             WizardData.get(player).setWayBack(comeBackTo);
         }
-        return travel(player, new DimensionTransition(alley, ARRIVAL, Vec3.ZERO, ARCH_FACING.toYRot(), 0,
-                DimensionTransition.DO_NOTHING));
+        AlleyLayout layout = AlleyLayout.of(player.server);
+        boolean moved = travel(player, new DimensionTransition(alley, layout.arrivalSpot(), Vec3.ZERO,
+                layout.arrivalYaw(), 0, DimensionTransition.DO_NOTHING));
+        if (moved) {
+            rememberStreet(player);
+        }
+        return moved;
     }
 
     public static boolean leave(ServerPlayer player) {
@@ -79,18 +76,73 @@ public final class DiagonAlley {
 
     public static void build(ServerLevel alley, Runnable saveStreet) {
         DiagonAlleySite site = DiagonAlleySite.of(alley);
-        if (site.builtVersion() != 0) {
+        if (site.builtVersion() >= BUILD_VERSION) {
             return;
         }
+        long started = Util.getMillis();
+        AlleyLayout layout = AlleyLayout.of(alley.getServer());
         Entity ticking = AlleyProtection.setTicking(null);
         try {
-            DiagonAlleyStreet.build(alley);
+            DiagonAlleyStreet.build(alley, layout);
         } finally {
             AlleyProtection.setTicking(ticking);
         }
         saveStreet.run();
         site.setBuiltVersion(BUILD_VERSION);
+        site.setSortingStrays(true);
         alley.getDataStorage().save();
+        HarryPotterMod.LOGGER.info("Built Diagon Alley in {} ms", Util.getMillis() - started);
+        List.copyOf(alley.players()).forEach(player -> sendToArrival(player, layout));
+        expectOllivander(alley);
+        settle(alley, layout);
+    }
+
+    public static void replaceOldStreet(MinecraftServer server) {
+        ServerLevel alley = server.getLevel(LEVEL);
+        if (alley != null && DiagonAlleySite.of(alley).builtVersion() > 0) {
+            build(alley);
+        }
+    }
+
+    public static void comeBack(ServerPlayer player) {
+        if (!isInside(player)) {
+            return;
+        }
+        ServerLevel alley = player.serverLevel();
+        build(alley);
+        expectOllivander(alley);
+        if (WizardData.get(player).getStreetVersion() != BUILD_VERSION) {
+            sendToArrival(player, AlleyLayout.of(player.server));
+            WizardData.get(player).setBackInOldStreet(true);
+        }
+    }
+
+    public static void settleIn(ServerPlayer player) {
+        WizardData data = WizardData.get(player);
+        if (data.isBackInOldStreet()) {
+            data.setBackInOldStreet(false);
+            if (isInside(player)) {
+                sendToArrival(player, AlleyLayout.of(player.server));
+            }
+        }
+    }
+
+    public static void rememberStreet(ServerPlayer player) {
+        if (isInside(player)) {
+            WizardData.get(player).setStreetVersion(BUILD_VERSION);
+        }
+    }
+
+    public static ChunkPos middleChunk(MinecraftServer server) {
+        return new ChunkPos(DiagonAlleyStreet.area(AlleyLayout.of(server)).getCenter());
+    }
+
+    public static int chunkRadius(MinecraftServer server) {
+        ChunkPos middle = middleChunk(server);
+        return DiagonAlleyStreet.chunks(DiagonAlleyStreet.area(AlleyLayout.of(server)))
+                .mapToInt(middle::getChessboardDistance)
+                .max()
+                .orElseThrow();
     }
 
     public static void expectOllivander(ServerLevel alley) {
@@ -102,70 +154,133 @@ public final class DiagonAlley {
         if (alley == null) {
             return;
         }
-        if (DiagonAlleySite.of(alley).isLookingForOllivander()) {
-            lookForOllivander(alley);
+        DiagonAlleySite site = DiagonAlleySite.of(alley);
+        if (site.isSortingStrays() || site.isLookingForOllivander()) {
+            ChunkPos middle = middleChunk(server);
+            alley.getChunkSource().addRegionTicket(STREET, middle, chunkRadius(server), middle);
+            settle(alley, AlleyLayout.of(server));
+        }
+        if (site.builtVersion() >= BUILD_VERSION) {
+            peopleTheStreet(alley, server.getTickCount());
         }
         if (alley.getEntity(OLLIVANDER) instanceof Villager ollivander && ollivander.isAlive()) {
-            keepInShop(ollivander);
+            keepInShop(ollivander, AlleyLayout.of(server));
+            if (ollivander.getTradingPlayer() == null && ollivander.shouldRestock()) {
+                ollivander.restock();
+            }
+        }
+    }
+
+    private static void peopleTheStreet(ServerLevel alley, int tick) {
+        if (tick % 10 == 0) {
+            AlleyCrowd.tick(alley);
+        }
+        if (tick % 20 == 0) {
+            Shopkeepers.tick(alley);
+            AlleyCrowd.sendOneMore(alley);
         }
     }
 
     public static void catchFall(ServerPlayer player) {
-        if (!isInside(player) || player.isSpectator() || player.getAbilities().flying
-                || player.getY() >= CENTRE.getY() - FALL_DEPTH) {
+        if (!isInside(player) || player.isSpectator() || player.getAbilities().flying) {
+            return;
+        }
+        AlleyLayout layout = AlleyLayout.of(player.server);
+        if (player.getY() >= layout.bounds().minY() - FALL_DEPTH) {
             return;
         }
         build(player.serverLevel());
-        Vec3 spot = SafeSpot.near(player.serverLevel(), ARRIVAL);
+        Vec3 spot = SafeSpot.near(player.serverLevel(), layout.arrivalSpot());
         if (spot == null) {
             leave(player);
             return;
         }
-        player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, ARCH_FACING.toYRot(), 0);
+        player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, layout.arrivalYaw(), 0);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
     }
 
-    private static void keepInShop(Villager ollivander) {
-        if (ollivanderHome == null) {
-            ollivanderHome = DiagonAlleyPiece.hidden(CENTRE, OLLIVANDER).ollivanderPos();
+    private static void sendToArrival(ServerPlayer player, AlleyLayout layout) {
+        if (player.isSleeping()) {
+            player.stopSleepInBed(true, true);
         }
+        Entity mount = player.getRootVehicle();
+        player.stopRiding();
+        Vec3 arrival = layout.arrivalSpot();
+        if (mount != player) {
+            mount.teleportTo(arrival.x, arrival.y, arrival.z);
+        }
+        player.teleportTo(player.serverLevel(), arrival.x, arrival.y, arrival.z, layout.arrivalYaw(), 0);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        rememberStreet(player);
+    }
+
+    private static void keepInShop(Villager ollivander, AlleyLayout layout) {
+        AABB shop = AABB.of(layout.ollivander().box());
         ollivander.getBrain().getMemory(MemoryModuleType.WALK_TARGET)
-                .filter(walk -> !isInShop(walk.getTarget().currentPosition()))
+                .filter(walk -> !shop.contains(walk.getTarget().currentPosition()))
                 .ifPresent(walk -> {
                     ollivander.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
                     ollivander.getNavigation().stop();
                 });
-        if (!isInShop(ollivander.position())) {
-            ollivander.getNavigation().stop();
-            ollivander.teleportTo(ollivanderHome.getX() + 0.5, ollivanderHome.getY(), ollivanderHome.getZ() + 0.5);
+        if (!shop.contains(ollivander.position())) {
+            sendHome(ollivander, layout);
         }
     }
 
-    private static boolean isInShop(Vec3 pos) {
-        return new AABB(ollivanderHome).inflate(0, 1, 0).expandTowards(-2, 0, -4).expandTowards(1, 0, 1)
-                .contains(pos);
+    private static void sendHome(Villager ollivander, AlleyLayout layout) {
+        Vec3 home = Vec3.atBottomCenterOf(layout.ollivander().cell());
+        float yaw = layout.ollivander().facing().toYRot();
+        ollivander.getNavigation().stop();
+        ollivander.teleportTo(home.x, home.y, home.z);
+        ollivander.setDeltaMovement(Vec3.ZERO);
+        ollivander.resetFallDistance();
+        ollivander.setYRot(yaw);
+        ollivander.setYHeadRot(yaw);
+        ollivander.setYBodyRot(yaw);
     }
 
-    private static void lookForOllivander(ServerLevel alley) {
-        ChunkPos centre = new ChunkPos(CENTRE);
-        alley.getChunkSource().addRegionTicket(STREET, centre, STREET_RADIUS, centre);
+    private static void settle(ServerLevel alley, AlleyLayout layout) {
         DiagonAlleySite site = DiagonAlleySite.of(alley);
-        DiagonAlleyPiece street = DiagonAlleyPiece.hidden(CENTRE, OLLIVANDER);
-        BoundingBox box = street.getBoundingBox();
-        BlockPos home = street.ollivanderPos();
+        boolean loaded = DiagonAlleyStreet.chunks(DiagonAlleyStreet.area(layout))
+                .allMatch(chunk -> alley.areEntitiesLoaded(chunk.toLong()));
+        if (loaded && site.isSortingStrays()) {
+            sortStrays(alley, layout);
+            alley.save(null, true, false);
+            site.setSortingStrays(false);
+        }
+        if (site.isLookingForOllivander()) {
+            lookForOllivander(alley, layout, loaded);
+        }
+    }
+
+    private static void sortStrays(ServerLevel alley, AlleyLayout layout) {
+        Vec3 arrival = layout.arrivalSpot();
+        AABB street = AABB.of(DiagonAlleyStreet.area(layout))
+                .setMinY(alley.getMinBuildHeight())
+                .setMaxY(alley.getMaxBuildHeight());
+        alley.getEntities((Entity) null, street, entity -> !(entity instanceof Player) && !entity.isPassenger()
+                        && !(entity instanceof Wizard) && !OLLIVANDER.equals(entity.getUUID()))
+                .forEach(entity -> {
+                    entity.teleportTo(arrival.x, arrival.y, arrival.z);
+                    entity.setDeltaMovement(Vec3.ZERO);
+                    entity.resetFallDistance();
+                });
+    }
+
+    private static void lookForOllivander(ServerLevel alley, AlleyLayout layout, boolean loaded) {
+        DiagonAlleySite site = DiagonAlleySite.of(alley);
         Entity found = alley.getEntity(OLLIVANDER);
-        if (found != null && found.isAlive()) {
-            if (!AABB.of(box).setMaxY(CENTRE.getY() + DiagonAlleyStreet.BARRIER_HEIGHT).contains(found.position())) {
-                found.teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
-            }
+        if (found instanceof Villager ollivander && ollivander.isAlive()) {
+            keepInShop(ollivander, layout);
             site.setLookingForOllivander(false);
             return;
         }
-        boolean loaded = ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4),
-                        new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4))
-                .allMatch(chunk -> alley.areEntitiesLoaded(chunk.toLong()));
-        if (loaded && DiagonAlleyPiece.addOllivander(alley, home, OLLIVANDER)) {
+        if (loaded && DiagonAlleyPiece.addOllivander(alley, layout.ollivander().cell(), OLLIVANDER)) {
+            if (alley.getEntity(OLLIVANDER) instanceof Villager ollivander) {
+                sendHome(ollivander, layout);
+            }
             site.setLookingForOllivander(false);
         }
     }

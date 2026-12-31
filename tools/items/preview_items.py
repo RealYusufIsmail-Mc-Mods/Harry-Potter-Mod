@@ -94,8 +94,8 @@ def selector(written):
 def handbook(written):
     out = Image.new("RGBA", (640, 260), DARK)
     out.alpha_composite(picture(written, "gui/sprites/handbook/book.png"), (8, 8))
-    for i, name in enumerate(data.ARROWS):
-        out.alpha_composite(picture(written, f"gui/sprites/handbook/{name}.png"), (320 + i * 24, 16))
+    for i, name in enumerate(("tab", "tab_chosen", "scroll_thumb")):
+        out.alpha_composite(picture(written, f"gui/sprites/handbook/{name}.png"), (320 + i * 28, 12))
     panel_image = picture(written, "gui/sprites/hint/panel.png")
     out.alpha_composite(nine_slice(panel_image, 220, 46, 6), (320, 48))
     return out.resize((1280, 520), Image.Resampling.NEAREST)

@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [0.2.0] - 31/12/2026
+
+### Added
+- Nineteen advancements in a tab of their own, from your first spell to buying in every shop in Diagon Alley. Spells you already know count when you next join
+- Diagon Alley has people. Fifteen shops have a shopkeeper behind the counter who sells their goods for emeralds, and restocks up to twice a day
+- Witches and wizards in robes and pointed hats come out of the shops and through the arch, walk the street, look in the windows and go in again. They are only there while a player is
+- Spells and weapons can't hurt or set alight anyone who works or shops in Diagon Alley
+
+### Changed
+- The Wizard's Handbook has tabs down the side, a list on the left and the one you pick on the right. Start here ticks off your next steps, Spells shows which you know, and Places lists every shop with what it sells and its price
+- `/handbook <page>` now opens one entry, such as a spell or a shop, and the numbers are not the old ones
+- Diagon Alley is rebuilt. It is now a long, crooked street of sixteen shops you can walk into, ten of them with rooms upstairs, with a square, a fountain, market stalls and Gringotts at the far end
+- If you have visited the street before, the new one takes its place when the world starts. Mr. Ollivander keeps his trades, and dropped items and what was in chests move to the arch. Anything else built in the old street is removed
+- Every shop has its name on a board over its window and a painted sign hanging below it, and Gringotts has its name over the door
+- Gringotts and Knockturn Alley are still closed
+
 ## [0.1.0] - 31/12/2026
 
 ### Added

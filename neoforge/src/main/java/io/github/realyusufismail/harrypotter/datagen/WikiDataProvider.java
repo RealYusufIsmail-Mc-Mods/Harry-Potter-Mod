@@ -5,6 +5,9 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
+import io.github.realyusufismail.harrypotter.advancements.WizardAdvancement;
+import io.github.realyusufismail.harrypotter.blocks.ShopName;
+import io.github.realyusufismail.harrypotter.villager.ShopTrades;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
@@ -17,6 +20,7 @@ import io.github.realyusufismail.harrypotter.events.CommandRegistrationHandler;
 import io.github.realyusufismail.harrypotter.events.ManaRegenHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.events.VillagerTradeHandler;
+import io.github.realyusufismail.harrypotter.handbook.HandbookContent;
 import io.github.realyusufismail.harrypotter.items.ManaPotionItem;
 import io.github.realyusufismail.harrypotter.items.SpellBookItem;
 import io.github.realyusufismail.harrypotter.items.WandItem;
@@ -26,7 +30,6 @@ import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.AvadaKedavraSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosMaximaSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.SectumsempraSpell;
-import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.commands.CommandSource;
@@ -75,12 +78,14 @@ public class WikiDataProvider implements DataProvider {
         root.add("potions", potions());
         root.add("trades", trades());
         root.add("wandmaker", wandmaker());
+        root.add("shops", shops());
         root.add("starter", starter());
         root.add("mana", mana());
         root.add("karma", karma());
         root.add("titles", titles());
         root.add("commands", commands());
-        root.add("diagonAlley", diagonAlley());
+        root.add("advancements", advancements());
+        root.addProperty("handbookEntries", HandbookContent.entries().size());
 
         String directory = Objects.requireNonNull(System.getProperty("harrypottermod.wikiData"),
                 "harrypottermod.wikiData is not set");
@@ -229,6 +234,28 @@ public class WikiDataProvider implements DataProvider {
         return array;
     }
 
+    private static JsonObject shops() {
+        JsonObject json = new JsonObject();
+        for (ShopName shop : ShopName.values()) {
+            JsonArray offers = new JsonArray();
+            for (ShopTrades.Goods goods : ShopTrades.of(shop)) {
+                MerchantOffer offer = goods.offer();
+                JsonObject trade = new JsonObject();
+                trade.add("cost", stack(offer.getBaseCostA()));
+                trade.add("result", stack(offer.getResult()));
+                if (goods.colour() != null) {
+                    trade.addProperty("colour", goods.colour().getSerializedName());
+                }
+                trade.addProperty("maxUses", offer.getMaxUses());
+                offers.add(trade);
+            }
+            if (!offers.isEmpty()) {
+                json.add(shop.getSerializedName(), offers);
+            }
+        }
+        return json;
+    }
+
     private static JsonObject stack(ItemStack stack) {
         JsonObject json = new JsonObject();
         json.addProperty("item", id(stack.getItem()));
@@ -316,6 +343,14 @@ public class WikiDataProvider implements DataProvider {
         return array;
     }
 
+    private static JsonArray advancements() {
+        JsonArray array = new JsonArray();
+        for (WizardAdvancement advancement : WizardAdvancement.values()) {
+            array.add(advancement.id().toString());
+        }
+        return array;
+    }
+
     private static JsonArray commands() {
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
         CommandRegistrationHandler.register(dispatcher);
@@ -355,12 +390,5 @@ public class WikiDataProvider implements DataProvider {
             }
         }
         throw new IllegalStateException("Command node " + node.getName() + " needs more than permission level 2");
-    }
-
-    private static JsonObject diagonAlley() {
-        JsonObject json = new JsonObject();
-        json.addProperty("streetLength", DiagonAlleyStructure.DiagonAlleyPiece.STREET_LENGTH);
-        json.addProperty("streetWidth", DiagonAlleyStructure.DiagonAlleyPiece.STREET_WIDTH);
-        return json;
     }
 }

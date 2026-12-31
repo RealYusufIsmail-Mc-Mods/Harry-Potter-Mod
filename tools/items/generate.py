@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Write the flat item textures, spell marks, selector slots, karma icons, mana bar, particles, Tom's skin,
-the wandmaker's clothes, the arch bricks, and preview sheets.
+"""Write the flat item textures, spell marks, selector slots, karma icons, mana bar, particles, Tom's skin, the
+witches and wizards, the wandmaker's clothes, the arch bricks, and preview sheets.
 
 purpose: the art is data in item_data.py. Edit that or draw.py, not the files this writes.
 inputs:  none. Needs numpy and Pillow.
 output:  textures, particle definitions, block models and one block state file in common, and build/items/preview.png
-         tom.png and wandmaker.png
+         tom.png, wizards.png and wandmaker.png
 example: python3 tools/items/generate.py
 """
 
@@ -26,6 +26,7 @@ import item_data as data
 import preview_items
 import tom
 import wandmaker
+import wizard
 
 MOD = "harrypottermod"
 ASSETS = ROOT / "common/src/main/resources/assets" / MOD
@@ -35,6 +36,7 @@ PREVIEW = ROOT / "build/items"
 # border and size of each nine-slice sprite, as parchment() and slot() draw them
 NINE_SLICE = {"panel": (64, 64, 10), **{name: (48, 30, 6) for name in data.SLOTS}}
 HINT = (draw.HINT_SIZE, draw.HINT_SIZE, draw.HINT_BORDER)
+TABS = ("tab", "tab_chosen")
 
 
 def png(image):
@@ -83,6 +85,8 @@ def files():
         out[f"item/{name}.png"] = png(draw.potion(name))
     out["item/wizards_handbook.png"] = png(draw.handbook())
     out["entity/tom.png"] = png(tom.draw())
+    for look in range(len(wizard.LOOKS)):
+        out[f"entity/wizard/{look}.png"] = png(wizard.draw(look))
     for kind in ("villager", "zombie_villager"):
         clothes = f"entity/{kind}/profession/wandmaker.png"
         out[clothes] = png(wandmaker.draw(zombie=kind == "zombie_villager"))
@@ -91,8 +95,9 @@ def files():
         nine_slice(out, f"selector/{name}", draw.panel() if name == "panel" else draw.slot(name), size)
     nine_slice(out, "hint/panel", draw.hint_panel(), HINT)
     out["gui/sprites/handbook/book.png"] = png(draw.open_book())
-    for name in data.ARROWS:
-        out[f"gui/sprites/handbook/{name}.png"] = png(draw.arrow(name))
+    for name in TABS:
+        out[f"gui/sprites/handbook/{name}.png"] = png(draw.bookmark(name))
+    nine_slice(out, "handbook/scroll_thumb", draw.scroll_thumb(), draw.THUMB)
     for name in data.KARMA:
         out[f"gui/karma_{name}.png"] = png(draw.karma(name))
     for name in data.MANA_ROWS:
@@ -123,6 +128,7 @@ def main():
     PREVIEW.mkdir(parents=True, exist_ok=True)
     preview_items.sheets(written, PREVIEW)
     tom.sheet(tom.draw()).save(PREVIEW / "tom.png")
+    wizard.sheet().save(PREVIEW / "wizards.png")
     tom.sheet(Image.alpha_composite(tom.draw(), wandmaker.draw())).save(PREVIEW / "wandmaker.png")
     print(f"{len(written) + len(types) + len(blocks)} files, preview in {PREVIEW}")
 

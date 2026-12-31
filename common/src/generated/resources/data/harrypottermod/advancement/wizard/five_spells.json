@@ -1,0 +1,49 @@
+{
+  "parent": "harrypottermod:wizard/spell_book",
+  "criteria": {
+    "known": {
+      "conditions": {
+        "count": 5,
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:spells_known"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.five_spells.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:spell_book_wingardium_leviosa"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.five_spells.title"
+    }
+  },
+  "requirements": [
+    [
+      "known"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

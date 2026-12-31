@@ -12,7 +12,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build" / "wiki"
 MOD = "harrypottermod"
-JAVA = ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter"
 GENERATED = ROOT / "common/src/generated/resources"
 RESOURCES = ROOT / "common/src/main/resources"
 CURSEFORGE = "https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod"
@@ -30,11 +29,23 @@ NAV = [
     ("duels.html", "Duels"),
     ("leaky-cauldron.html", "The Leaky Cauldron"),
     ("diagon-alley.html", "Diagon Alley"),
+    ("advancements.html", "Advancements"),
     ("items.html", "Items"),
     ("recipes.html", "Recipes"),
     ("commands.html", "Commands"),
     ("roadmap.html", "Roadmap"),
 ]
+
+VANILLA_NAMES = {
+    "minecraft:axolotl_bucket": "Bucket of axolotl",
+    "minecraft:cod_bucket": "Bucket of cod",
+    "minecraft:leather_chestplate": "Leather tunic",
+    "minecraft:leather_helmet": "Leather cap",
+    "minecraft:leather_leggings": "Leather trousers",
+    "minecraft:map": "Empty map",
+    "minecraft:tropical_fish_bucket": "Bucket of tropical fish",
+    "minecraft:writable_book": "Book and quill",
+}
 
 LEVELS = {1: "Novice", 2: "Apprentice", 3: "Journeyman", 4: "Expert", 5: "Master"}
 
@@ -45,7 +56,7 @@ COMMANDS = {
     "/duel decline": "Turns the challenge down.",
     "/duel forfeit": "Gives up. The other player wins.",
     "/handbook": "Opens the Wizard's Handbook where you left it.",
-    "/handbook <page>": "Opens the handbook at a chapter or spell, from 0 to {LAST_PAGE}. 0 is the contents.",
+    "/handbook <page>": "Opens the handbook at an entry, from 0 to {LAST_PAGE}. 0 is Next steps.",
     "/karma add <player> <amount>": "Adds to a player's karma. A minus number takes karma away.",
     "/karma get": "Shows your karma, the Unforgivable Curses you have used and your top health.",
     "/karma get <player>": "Shows the same for another player.",
@@ -63,23 +74,22 @@ COMMANDS = {
 }
 
 SHOPS = {
-    "OllivandersShop": ("Ollivanders", "Three floors, bookshelves, an enchanting table and Mr. Ollivander."),
-    "FlourishAndBlotts": ("Flourish and Blotts", "Bookshelves."),
-    "Apothecary": ("Apothecary", "Brewing stands and cauldrons."),
-    "MagicalMenagerie": ("Magical Menagerie", "Amethyst clusters. There are no animals yet."),
-    "QualityQuidditchSupplies": (
-        "Quality Quidditch Supplies",
-        "Barrels and a chest, with nothing in them. There are no brooms yet.",
-    ),
-    "PotagesCauldronShop": (
-        "Potage's Cauldron Shop",
-        (
-            "Cauldrons, one of them full of lava, and a brewing stand. It has an iron door, "
-            "so it does not open by hand: use Alohomora, a button or a lever."
-        ),
-    ),
-    "MadamMalkins": ("Madam Malkin's Robes for All Occasions", "Blocks of coloured wool."),
-    "EeylopsOwlEmporium": ("Eeylops Owl Emporium", "Hay bales and iron bars. There are no owls yet."),
+    "Potage's Cauldrons": "Cauldrons and copper.",
+    "Eeylops Owls": "Cages and perches. There are no owls yet.",
+    "Flourish & Blotts": "Bookshelves and ladders.",
+    "Madam Malkin's": "Robes in many colours.",
+    "Ollivanders": "Stacks of wand boxes, and Mr. Ollivander.",
+    "Quality Quidditch": "Broom racks. There are no brooms yet.",
+    "Slug & Jiggers": "Shelves of potion ingredients.",
+    "Scribbulus": "Paper, books and black candles.",
+    "Owl Post": "Pigeonholes for the post.",
+    "Apothecary": "Jars and herbs.",
+    "Gambol & Japes": "Bright blocks, cakes and jack o'lanterns.",
+    "Twilfitt's": "Robes on stands, and tall mirrors.",
+    "Fortescue's Ices": "An ice cream counter and small tables.",
+    "Wiseacre's": "Shelves of instruments.",
+    "Magical Menagerie": "Cages. There are no animals yet.",
+    "Obscurus Books": "Bookshelves.",
 }
 
 
@@ -182,29 +192,29 @@ class Mod:
         if set(COMMANDS) != commands:
             sys.exit(f"build.py: command text differs from mod.json: {set(COMMANDS) ^ commands}")
         self.read_versions()
-        self.read_java()
+        self.read_street()
 
     def read_versions(self):
         changelog = read(ROOT / "CHANGELOG.md")
         entries = re.findall(r"^## \[([^\]]+)\] - (.+)$", changelog, re.MULTILINE)
-        self.version = self.props["mod_version"]
-        self.unreleased = (self.version, "Unreleased") in entries
         self.released = require(
             next((v for v, date in entries if date[:1].isdigit()), None), "a dated changelog entry"
         )
+        self.version = self.props["mod_version"]
+        self.unreleased = (self.version, "Unreleased") in entries
+        if self.version not in dict(entries):
+            self.version = self.released
 
-    def read_java(self):
-        alley = read(JAVA / "worldgen/structures/DiagonAlleyStructure.java")
-        self.shops = re.findall(r"^\s*generate(\w+)\(area, bounds\.(min|max)X\(\)", alley, re.MULTILINE)
-        if {shop for shop, _ in self.shops} != set(SHOPS):
-            sys.exit(f"build.py: the shops differ from the code: {self.shops}")
-        self.spell_index_page = int(require(
-            re.search(r"SPELL_INDEX_PAGE\s*=\s*(\d+)", read(JAVA / "items/HandbookPages.java")), "SPELL_INDEX_PAGE"
-        ).group(1))
+    def read_street(self):
+        self.street = load_json(RESOURCES / f"data/{MOD}/alley/street.json")
+        self.shops = self.street["shops"]
+        names = {shop["name"] for shop in self.shops}
+        if names != set(SHOPS):
+            sys.exit(f"build.py: the shops differ from street.json: {names ^ set(SHOPS)}")
 
     def name(self, item_id):
         if not item_id.startswith(MOD):
-            return title_case_id(item_id)
+            return VANILLA_NAMES.get(item_id, title_case_id(item_id))
         return self.lang[f"item.{MOD}.{item_id.split(':')[1]}"]
 
     def spell_name(self, spell_id):
@@ -288,7 +298,7 @@ def layout(mod, path, title, body):
     if mod.unreleased:
         banner = (
             f'<p class="version">This wiki is for version {esc(mod.version)}, which is not out yet. '
-            f"The version on CurseForge is older ({esc(mod.released)}, NeoForge only) and differs.</p>"
+            f"The version on CurseForge is older ({esc(mod.released)}) and differs.</p>"
         )
     home = ' aria-current="page"' if path == "index.html" else ""
     page_title = SITE if path == "index.html" else f"{title} | {SITE}"
@@ -387,6 +397,7 @@ def home_page(mod):
         ("duels.html", "Duels", "Fight another player and earn a title."),
         ("leaky-cauldron.html", "The Leaky Cauldron", "The pub in villages, and Tom the landlord."),
         ("diagon-alley.html", "Diagon Alley", "The street, Mr. Ollivander and wandmaker trades."),
+        ("advancements.html", "Advancements", "What to try next, and what it earns you."),
     ]
     links = "".join(f'<li><a href="{href}">{name}</a> {text}</li>' for href, name, text in sections)
     return f"""<h1>{SITE}</h1>
@@ -598,10 +609,21 @@ def pub_page():
 <p>Do not break the arch or that brick. They cannot be put back, and that wall will not open again. You can still use another pub or <code>/diagonalley</code>.</p>"""
 
 
+def slug(name):
+    return name.lower().replace("'", "").replace("&", "and").replace(" ", "_")
+
+
 def diagon_page(mod):
-    alley = mod.data["diagonAlley"]
+    low, high = mod.street["bounds"]["min"], mod.street["bounds"]["max"]
+    middle = mod.street["arch"]["cell"][0]
     shops = [
-        [SHOPS[shop][0], "West" if side == "min" else "East", SHOPS[shop][1]] for shop, side in mod.shops
+        [
+            esc(shop["name"]),
+            "West" if shop["door"][0] < middle else "East",
+            "Yes" if shop["upstairs"] else "No",
+            esc(SHOPS[shop["name"]]),
+        ]
+        for shop in mod.shops
     ]
     trades = []
     for level, level_name in LEVELS.items():
@@ -621,20 +643,45 @@ def diagon_page(mod):
             )
             rows.append([sells, price, str(trade["maxUses"])])
         trades.append(table(["Sells", "Price", "Times before restock"], rows, f"Level {level}: {level_name}", "trades"))
+    counters = []
+    for shop in mod.shops:
+        offers = mod.data["shops"].get(slug(shop["name"]))
+        if offers is None:
+            continue
+        rows = []
+        for offer in offers:
+            result, cost = offer["result"], offer["cost"]
+            what = mod.name(result["item"])
+            if "colour" in offer:
+                what = f"{offer['colour'].replace('_', ' ').capitalize()} {what.lower()}"
+            if result["count"] > 1:
+                what = f"{result['count']} × {what}"
+            price = plural(cost["count"], title_case_id(cost["item"]).lower())
+            rows.append([esc(what), price, str(offer["maxUses"])])
+        keeper = mod.lang[f"entity.{MOD}.wizard.{slug(shop['name'])}"]
+        caption = esc(shop["name"] if keeper.startswith(shop["name"]) else f"{shop['name']}: {keeper}")
+        counters.append(table(["Sells", "Price", "Times before restock"], rows, caption, "trades"))
     job = " or ".join(title_case_id(b).lower() for b in mod.data["wandmaker"]["jobBlocks"])
     return f"""<h1>Diagon Alley</h1>
-<p>A street of {len(mod.shops)} shops, about {alley['streetLength']} blocks long and {alley['streetWidth']} wide.</p>
+<p>A crooked street of {len(mod.shops)} shops, about {high[2] - low[2] + 1} blocks long and {high[0] - low[0] + 1} wide. Halfway along it opens into a square with a fountain and market stalls. Gringotts, the white bank, stands at the far end.</p>
 <h2 id="find">Finding it</h2>
 <p>There is one Diagon Alley in each world, and it is hidden. Everyone on a server meets in the same street.</p>
 <p>The way in is behind <a href="leaky-cauldron.html#yard">the Leaky Cauldron</a>. Every pub leads to the same street. <code>/diagonalley</code> also takes you there, and it works in old worlds too.</p>
 <p>In older versions the street was built out in the world. If you already have one, it stays, but new ones no longer appear.</p>
+<p>If you visited the hidden street before 0.2.0, the new one takes its place when the world starts. Mr. Ollivander keeps his trades. Dropped items and what was in chests move to the arch. Anything else built there is removed.</p>
 <h2 id="back">Going back</h2>
-<p>Walk through the arch at the end of the street. You come out where you came in. That is the yard of the pub, or the place where you typed the command.</p>
+<p>Walk back through the arch you arrived by. You come out where you came in. That is the yard of the pub, or the place where you typed the command.</p>
 <h2 id="rules">What you can do there</h2>
-<p>Magic protects the street. You cannot break or place blocks, and monsters do not appear. Mr. Ollivander cannot be hurt. Server operators in Creative mode can still build.</p>
+<p>Magic protects the street. You cannot break or place blocks, and monsters do not appear. Nobody who works or shops there can be hurt. Server operators in Creative mode can still build.</p>
+<h2 id="people">Witches and wizards</h2>
+<p>Witches and wizards in robes and pointed hats walk the street while you are there. They come out of the shops and from beside the arch, stop to look in windows and go in again through a door.</p>
 <h2 id="shops">The shops</h2>
-<p>Only Ollivanders has someone who trades. The other shops are there to look at.</p>
-{table(["Shop", "Side", "Inside"], shops, "Shops on the street")}
+<p>Every shop has someone behind the counter. Right-click them to trade. Every shop has its name on a board over its window and a painted sign that hangs below it.</p>
+<p>Gringotts' doors are shut, and the way to Knockturn Alley off the square is boarded up.</p>
+{table(["Shop", "Side", "Upstairs", "Inside"], shops, "Shops on the street, from the arch")}
+<h2 id="sells">Who sells what</h2>
+<p>Shopkeepers take emeralds. Like a villager, they restock what has sold out up to twice a day. Mr. Ollivander sells wandmaker trades, below.</p>
+{''.join(counters)}
 <h2 id="ollivander">Mr. Ollivander</h2>
 <p>He is a level 5 wandmaker, so he only has master trades: two of the ones in the level 5 table, picked at random.</p>
 <h2 id="wandmaker">Make your own wandmaker</h2>
@@ -642,6 +689,34 @@ def diagon_page(mod):
 <h2 id="trades">Wandmaker trades</h2>
 <p>Each time a wandmaker reaches a level, it gets two trades picked at random from that level's table. You will not get every trade from one villager.</p>
 {''.join(trades)}"""
+
+
+def advancements_page(mod):
+    advancements = {
+        key: load_json(GENERATED / f"data/{MOD}/advancement/{key.split(':')[1]}.json")
+        for key in mod.data["advancements"]
+    }
+    titles = {key: mod.lang[a["display"]["title"]["translate"]] for key, a in advancements.items()}
+    rows = []
+    for key, advancement in advancements.items():
+        display = advancement["display"]
+        task = mod.lang[display["description"]["translate"]]
+        if display.get("hidden"):
+            task += " (hidden in the game until you earn it)"
+        experience = advancement.get("rewards", {}).get("experience")
+        rows.append(
+            [
+                f'{icon(mod, "", display["icon"]["id"])} {esc(titles[key])}',
+                esc(task),
+                esc(titles[advancement["parent"]]) if "parent" in advancement else "The first one",
+                display.get("frame", "task").capitalize(),
+                f"{experience} experience" if experience else "None",
+            ]
+        )
+    return f"""<h1>Advancements</h1>
+<p>The mod has its own tab of {len(rows)} advancements. Press L in the game to see it. The tab appears once you have the Wizard's Handbook.</p>
+<p>You cannot earn them while spectating. If your world is older than these, the spells you already know count when you next join.</p>
+{table(["Advancement", "What to do", "Comes after", "Kind", "Reward"], rows, "All advancements", "stack")}"""
 
 
 def items_page(mod):
@@ -723,7 +798,7 @@ def recipes_page(mod):
 
 def commands_page(mod):
     words = {
-        "LAST_PAGE": str(mod.spell_index_page + len(mod.spells)),
+        "LAST_PAGE": str(mod.data["handbookEntries"] - 1),
         "KARMA_MIN": str(mod.data["karma"]["min"]),
         "KARMA_MAX": str(mod.data["karma"]["max"]),
     }
@@ -839,6 +914,7 @@ def build():
         "duels.html": ("Duels", duels_page(mod)),
         "leaky-cauldron.html": ("The Leaky Cauldron", pub_page()),
         "diagon-alley.html": ("Diagon Alley", diagon_page(mod)),
+        "advancements.html": ("Advancements", advancements_page(mod)),
         "items.html": ("Items", items_page(mod)),
         "recipes.html": ("Recipes", recipes_page(mod)),
         "commands.html": ("Commands", commands_page(mod)),

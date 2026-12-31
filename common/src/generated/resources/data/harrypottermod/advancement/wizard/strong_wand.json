@@ -1,0 +1,57 @@
+{
+  "parent": "harrypottermod:wizard/second_wand",
+  "criteria": {
+    "wand": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "harrypottermod:dragon_wand",
+              "harrypottermod:elder_wand",
+              "harrypottermod:master_wand"
+            ]
+          }
+        ],
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.strong_wand.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:elder_wand"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.strong_wand.title"
+    }
+  },
+  "requirements": [
+    [
+      "wand"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

@@ -8,6 +8,7 @@ import io.github.realyusufismail.harrypotter.core.init.HarryPotterParticles;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterStructures;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterTriggers;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
@@ -27,6 +28,7 @@ public class HarryPotterMod {
         HarryPotterVillagers.init();
         HarryPotterStructures.init();
         HarryPotterStructurePieces.init();
+        HarryPotterTriggers.init();
         LOGGER.info("Harry Potter Mod initialized successfully!");
     }
 }

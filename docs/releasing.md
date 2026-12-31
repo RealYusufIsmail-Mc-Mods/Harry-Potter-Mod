@@ -1,6 +1,6 @@
 # Releasing a version
 
-The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest version is 0.1.0, with a file for each loader.
+The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest version is 0.2.0, with a file for each loader.
 
 ## Before
 
@@ -24,5 +24,5 @@ The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest vers
 12. Check that the file is on the site. Approval can take a while.
 13. Open the [wiki](https://realyusufismail-mc-mods.github.io/Harry-Potter-Mod/). The note about an unreleased version must be gone, and the links must work.
 14. Give the user the text in `docs/curseforge.md` for the CurseForge page. Only the user can change that page.
-15. Set `mod_version` to the next version, so test builds don't look like the released one.
+15. Set `mod_version` to the next version, so test builds don't look like the released one. Add its heading to `CHANGELOG.md`, with "Unreleased", when the first change goes in.
 16. Add an entry to `docs/HANDOFF.md`.

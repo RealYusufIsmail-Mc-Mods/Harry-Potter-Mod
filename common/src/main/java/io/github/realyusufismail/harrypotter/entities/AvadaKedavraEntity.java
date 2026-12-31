@@ -73,7 +73,7 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
             if (result.getEntity() instanceof LivingEntity target) {
                 // Can't kill the caster
                 if (target != this.getOwner() && !(target instanceof ArmorStand)
-                        && !AlleyProtection.isOllivander(target)) {
+                        && !AlleyProtection.isPerson(target)) {
                     // Death effects first (before entity might be removed)
                     playDeathSound(target);
 

@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.blocks;
 
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.alley.DiagonAlley;
 import io.github.realyusufismail.harrypotter.alley.WayBack;
 import io.github.realyusufismail.harrypotter.items.WandItem;
@@ -144,8 +145,8 @@ public class ArchBricksBlock extends Block implements Portal {
         if (!wand || !state.getValue(CELL).isKey()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        if (level instanceof ServerLevel server) {
-            open(server, pos);
+        if (level instanceof ServerLevel server && open(server, pos)) {
+            WizardProgress.moment(player, WizardProgress.OPENED_WALL);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

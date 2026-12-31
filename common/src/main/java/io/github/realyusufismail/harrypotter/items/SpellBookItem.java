@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.items;
 
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -68,6 +69,9 @@ public class SpellBookItem extends Item {
             player.sendSystemMessage(spell.getDescription());
         }
 
+        if (learned) {
+            WizardProgress.moment(player, WizardProgress.LEARNED_FROM_BOOK);
+        }
         SpellBroadcast.learned(player, spellId);
 
         // Play sound effect

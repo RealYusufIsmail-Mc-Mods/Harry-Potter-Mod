@@ -1,0 +1,45 @@
+{
+  "parent": "harrypottermod:wizard/leaky_cauldron",
+  "criteria": {
+    "opened": {
+      "conditions": {
+        "name": "opened_wall",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.open_wall.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:apprentice_wand"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.open_wall.title"
+    }
+  },
+  "requirements": [
+    [
+      "opened"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

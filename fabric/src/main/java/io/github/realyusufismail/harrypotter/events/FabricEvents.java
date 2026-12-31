@@ -28,6 +28,7 @@ public class FabricEvents {
         ServerTickEvents.END_SERVER_TICK.register(
                 server -> server.getPlayerList().getPlayers().forEach(PlayerTickHandler::onPlayerTick));
         ServerLifecycleEvents.SERVER_STARTING.register(ServerStartingHandler::onServerStarting);
+        ServerLifecycleEvents.SERVER_STARTED.register(ServerStartedHandler::onServerStarted);
         ServerTickEvents.END_SERVER_TICK.register(ServerTickHandler::onServerTick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ServerStopHandler.onServerStopped());
         UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> {

@@ -1,0 +1,45 @@
+{
+  "parent": "harrypottermod:wizard/spell_book",
+  "criteria": {
+    "burned": {
+      "conditions": {
+        "name": "burned_undead",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.lumos_solem.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:spell_book_lumos_solem"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.lumos_solem.title"
+    }
+  },
+  "requirements": [
+    [
+      "burned"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

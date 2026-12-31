@@ -1,0 +1,424 @@
+{
+  "parent": "harrypottermod:wizard/five_shops",
+  "criteria": {
+    "apothecary": {
+      "conditions": {
+        "name": "bought_in_apothecary",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "eeylops_owls": {
+      "conditions": {
+        "name": "bought_in_eeylops_owls",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "flourish_and_blotts": {
+      "conditions": {
+        "name": "bought_in_flourish_and_blotts",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "fortescues_ices": {
+      "conditions": {
+        "name": "bought_in_fortescues_ices",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "gambol_and_japes": {
+      "conditions": {
+        "name": "bought_in_gambol_and_japes",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "madam_malkins": {
+      "conditions": {
+        "name": "bought_in_madam_malkins",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "magical_menagerie": {
+      "conditions": {
+        "name": "bought_in_magical_menagerie",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "obscurus_books": {
+      "conditions": {
+        "name": "bought_in_obscurus_books",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "ollivanders": {
+      "conditions": {
+        "name": "bought_in_ollivanders",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "owl_post": {
+      "conditions": {
+        "name": "bought_in_owl_post",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "potages_cauldrons": {
+      "conditions": {
+        "name": "bought_in_potages_cauldrons",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "quality_quidditch": {
+      "conditions": {
+        "name": "bought_in_quality_quidditch",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "scribbulus": {
+      "conditions": {
+        "name": "bought_in_scribbulus",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "slug_and_jiggers": {
+      "conditions": {
+        "name": "bought_in_slug_and_jiggers",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "twilfitts": {
+      "conditions": {
+        "name": "bought_in_twilfitts",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    },
+    "wiseacres": {
+      "conditions": {
+        "name": "bought_in_wiseacres",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.every_shop.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:master_wand"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.every_shop.title"
+    }
+  },
+  "requirements": [
+    [
+      "potages_cauldrons"
+    ],
+    [
+      "eeylops_owls"
+    ],
+    [
+      "flourish_and_blotts"
+    ],
+    [
+      "madam_malkins"
+    ],
+    [
+      "ollivanders"
+    ],
+    [
+      "quality_quidditch"
+    ],
+    [
+      "slug_and_jiggers"
+    ],
+    [
+      "scribbulus"
+    ],
+    [
+      "owl_post"
+    ],
+    [
+      "apothecary"
+    ],
+    [
+      "gambol_and_japes"
+    ],
+    [
+      "twilfitts"
+    ],
+    [
+      "fortescues_ices"
+    ],
+    [
+      "wiseacres"
+    ],
+    [
+      "magical_menagerie"
+    ],
+    [
+      "obscurus_books"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}
