@@ -41,12 +41,27 @@ public record AlleyLayout(List<Template> templates, BoundingBox bounds, Arch arc
     private static AlleyLayout read;
 
     public static AlleyLayout of(MinecraftServer server) {
-        ResourceManager resources = server.getResourceManager();
+        return of(server.getResourceManager());
+    }
+
+    public static AlleyLayout of(ResourceManager resources) {
         if (resources != readFrom) {
-            read = load(resources);
+            try {
+                read = load(resources);
+            } catch (IllegalStateException e) {
+                if (read == null) {
+                    throw e;
+                }
+                HarryPotterMod.LOGGER.error("Diagon Alley keeps the street it had", e);
+            }
             readFrom = resources;
         }
         return read;
+    }
+
+    public static void forget() {
+        readFrom = null;
+        read = null;
     }
 
     public Vec3 arrivalSpot() {

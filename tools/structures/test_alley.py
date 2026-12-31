@@ -311,6 +311,13 @@ class AlleyTest(unittest.TestCase):
             elif name.endswith("_leaves"):
                 self.assertEqual(block.get("persistent"), "true", pos)
 
+    def test_no_block_can_fall(self):
+        falls = {"gravel", "sand", "red_sand", "suspicious_sand", "suspicious_gravel", "anvil", "chipped_anvil",
+                 "damaged_anvil", "dragon_egg", "scaffolding", "pointed_dripstone"}
+        found = {state.name for state in self.grid.values()
+                 if state.name in falls or state.name.endswith("concrete_powder")}
+        self.assertEqual(found, set())
+
     def test_nothing_floats(self):
         solid = {pos for pos, block in self.grid.items() if block.name != "air"}
         held = {pos for pos in solid if pos[1] == 64}

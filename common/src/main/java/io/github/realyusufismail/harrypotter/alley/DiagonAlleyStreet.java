@@ -10,6 +10,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
@@ -80,7 +82,11 @@ final class DiagonAlleyStreet {
                                 Math.max(box.minZ(), at.getMinBlockZ()), Math.min(box.maxX(), at.getMaxBlockX()),
                                 Math.min(box.maxY(), bottom + 15), Math.min(box.maxZ(), at.getMaxBlockZ()))
                         .forEach(pos -> {
-                            if (!level.getBlockState(pos).isAir()) {
+                            BlockState state = level.getBlockState(pos);
+                            if (state.getBlock() instanceof ShulkerBoxBlock) {
+                                Block.dropResources(state, level, pos, level.getBlockEntity(pos));
+                            }
+                            if (!state.isAir()) {
                                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
                             }
                         });

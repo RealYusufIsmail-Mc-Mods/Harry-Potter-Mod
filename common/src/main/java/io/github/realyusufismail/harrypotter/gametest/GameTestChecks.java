@@ -1,6 +1,9 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.gametest.framework.GameTestSequence;
@@ -1781,6 +1784,9 @@ public final class GameTestChecks {
             BlockPos chest = new BlockPos(-22, 65, -34);
             alley.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
             ((ChestBlockEntity) alley.getBlockEntity(chest)).setItem(0, new ItemStack(Items.EMERALD));
+            BlockPos shulker = chest.above(2);
+            alley.setBlockAndUpdate(shulker, Blocks.SHULKER_BOX.defaultBlockState());
+            ((ShulkerBoxBlockEntity) alley.getBlockEntity(shulker)).setItem(0, new ItemStack(Items.NETHER_STAR));
             ItemEntity diamond = new ItemEntity(alley, 20.5, 65, -35.5, new ItemStack(Items.DIAMOND));
             alley.addFreshEntity(diamond);
             Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
@@ -1816,6 +1822,11 @@ public final class GameTestChecks {
             List<ItemEntity> emeralds = alley.getEntitiesOfClass(ItemEntity.class,
                     AABB.ofSize(layout.arrivalSpot(), 1, 1, 1), item -> item.getItem().is(Items.EMERALD));
             helper.assertFalse(emeralds.isEmpty(), "What was in a chest is gone");
+            List<ItemEntity> boxes = alley.getEntitiesOfClass(ItemEntity.class,
+                    AABB.ofSize(layout.arrivalSpot(), 1, 1, 1), item -> item.getItem().is(Items.SHULKER_BOX));
+            helper.assertValueEqual(boxes.size(), 1, "shulker boxes at the arch");
+            helper.assertTrue(boxes.get(0).getItem().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                    .copyOne().is(Items.NETHER_STAR), "What was in a shulker box is gone");
 
             BlockPos mark = new BlockPos(0, 70, 0);
             alley.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
@@ -1825,6 +1836,7 @@ public final class GameTestChecks {
             alley.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
             diamond.discard();
             emeralds.forEach(Entity::discard);
+            boxes.forEach(Entity::discard);
             ollivander.setVillagerXp(xp);
             ollivander.setCustomName(name);
             sendAway(player);
@@ -1849,6 +1861,16 @@ public final class GameTestChecks {
         PlayerJoinHandler.onPlayerLogin(player);
         assertNear(helper, player.position(), arrival, "after logging out in the old street");
 
+        Pig mount = new Pig(EntityType.PIG, alley);
+        mount.moveTo(0.5, 65, 5.5);
+        alley.addFreshEntity(mount);
+        player.moveTo(0.5, 65, 5.5);
+        player.startRiding(mount, true);
+        PlayerTickHandler.onPlayerTick(player);
+        assertNear(helper, player.position(), arrival, "after logging out on a mount");
+        assertNear(helper, mount.position(), arrival, "for the mount");
+        mount.discard();
+
         ServerPlayer loaded = traveller(helper);
         ServerPlayer respawned = traveller(helper);
         loaded.load(player.saveWithoutId(new CompoundTag()));
@@ -1867,6 +1889,30 @@ public final class GameTestChecks {
         helper.assertValueEqual(WizardData.get(player).getStreetVersion(), DiagonAlley.BUILD_VERSION,
                 "street of a player standing in it");
         sendAway(player);
+    }
+
+    public static void diagonAlleyStaysAsBuilt(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        ChunkPos middle = DiagonAlley.middleChunk(alley.getServer());
+        int radius = DiagonAlley.chunkRadius(alley.getServer()) + 2;
+        onceTheStreetIsLoaded(helper, alley)
+                .thenExecute(() -> {
+                    keepLoaded(alley, middle, radius);
+                    rebuild(alley);
+                })
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    assertStreetAsDesigned(helper, alley);
+                    alley.getChunkSource().removeRegionTicket(TicketType.START, middle, radius, Unit.INSTANCE);
+                })
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(GameTestHelper helper) {
+        AlleyLayout street = layout(helper.getLevel());
+        helper.assertTrue(AlleyLayout.of(ResourceManager.Empty.INSTANCE) == street, "The street was forgotten");
+        helper.assertTrue(layout(helper.getLevel()).equals(street), "The street was not read again");
+        helper.succeed();
     }
 
     public static void diagonAlleyFindsMrOllivanderInAnUnloadedChunk(GameTestHelper helper) {
@@ -1893,7 +1939,8 @@ public final class GameTestChecks {
                     Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
                     helper.assertValueEqual(ollivander.getVillagerXp(), 77, "his experience");
                     assertOneOllivander(helper, alley);
-                    assertAtHome(helper, ollivander);
+                    helper.assertTrue(AABB.of(layout(alley).ollivander().box()).contains(ollivander.position()),
+                            "Mr. Ollivander is not in his shop: " + ollivander.position());
                     ollivander.setVillagerXp(0);
                     keepLoaded(alley, middle, radius);
                 })

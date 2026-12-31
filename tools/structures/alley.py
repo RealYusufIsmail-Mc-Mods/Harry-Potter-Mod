@@ -915,11 +915,11 @@ def paving(town):
             roll = chance(x, z, "paving")
             block = ("cobblestone" if roll < 46 else "andesite" if roll < 62 else "stone" if roll < 70
                      else "mossy_cobblestone" if roll < 82 else "cracked_stone_bricks" if roll < 89
-                     else "stone_bricks" if roll < 94 else "gravel")
+                     else "stone_bricks" if roll < 94 else "tuff")
             if -20 < z < 92 and x - worn in (0, 1) and roll < 68:
-                block = "stone" if roll < 30 else "andesite" if roll < 52 else "gravel"
+                block = "stone" if roll < 30 else "andesite" if roll < 52 else "tuff"
             if x in (west + 1, east - 1) and roll < 55:
-                block = "mossy_cobblestone" if roll < 30 else "gravel"
+                block = "mossy_cobblestone" if roll < 30 else "tuff"
             if z in SQUARE and round(math.hypot(x, z - SQUARE_MIDDLE)) == 5:
                 block = "bricks"
             town.put(x, GROUND, z, block)

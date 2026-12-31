@@ -25,6 +25,7 @@ public class WizardData {
     private boolean handbookReceived;
     private WayBack wayBack;
     private int streetVersion = 1;
+    private boolean backInOldStreet;
 
     public static WizardData get(Player player) {
         return ((WizardDataHolder) player).harrypottermod$getWizardData();
@@ -84,6 +85,14 @@ public class WizardData {
 
     public void setStreetVersion(int streetVersion) {
         this.streetVersion = streetVersion;
+    }
+
+    public boolean isBackInOldStreet() {
+        return backInOldStreet;
+    }
+
+    public void setBackInOldStreet(boolean backInOldStreet) {
+        this.backInOldStreet = backInOldStreet;
     }
 
     public void saveToPlayerTag(CompoundTag playerTag, HolderLookup.Provider provider) {

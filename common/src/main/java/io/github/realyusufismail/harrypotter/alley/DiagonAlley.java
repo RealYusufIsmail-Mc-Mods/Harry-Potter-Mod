@@ -112,6 +112,17 @@ public final class DiagonAlley {
         expectOllivander(alley);
         if (WizardData.get(player).getStreetVersion() != BUILD_VERSION) {
             sendToArrival(player, AlleyLayout.of(player.server));
+            WizardData.get(player).setBackInOldStreet(true);
+        }
+    }
+
+    public static void settleIn(ServerPlayer player) {
+        WizardData data = WizardData.get(player);
+        if (data.isBackInOldStreet()) {
+            data.setBackInOldStreet(false);
+            if (isInside(player)) {
+                sendToArrival(player, AlleyLayout.of(player.server));
+            }
         }
     }
 
@@ -179,8 +190,12 @@ public final class DiagonAlley {
         if (player.isSleeping()) {
             player.stopSleepInBed(true, true);
         }
+        Entity mount = player.getRootVehicle();
         player.stopRiding();
         Vec3 arrival = layout.arrivalSpot();
+        if (mount != player) {
+            mount.teleportTo(arrival.x, arrival.y, arrival.z);
+        }
         player.teleportTo(player.serverLevel(), arrival.x, arrival.y, arrival.z, layout.arrivalYaw(), 0);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
@@ -218,6 +233,7 @@ public final class DiagonAlley {
                 .allMatch(chunk -> alley.areEntitiesLoaded(chunk.toLong()));
         if (loaded && site.isSortingStrays()) {
             sortStrays(alley, layout);
+            alley.save(null, true, false);
             site.setSortingStrays(false);
         }
         if (site.isLookingForOllivander()) {

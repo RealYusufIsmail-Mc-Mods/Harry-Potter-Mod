@@ -308,6 +308,16 @@ public class NeoForgeGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = EMPTY, batch = "alleyStays", timeoutTicks = 1200)
+    public static void diagonAlleyStaysAsBuilt(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStaysAsBuilt(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsItsStreetWhenAReloadBreaksIt(helper);
+    }
+
     @GameTest(template = EMPTY, batch = "alleyUnload", timeoutTicks = 1200)
     public static void diagonAlleyFindsMrOllivanderInAnUnloadedChunk(GameTestHelper helper) {
         GameTestChecks.diagonAlleyFindsMrOllivanderInAnUnloadedChunk(helper);

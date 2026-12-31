@@ -223,6 +223,7 @@
   "stripped_oak_log": {"properties": {"axis": ["x", "y", "z"]}, "default": {"axis": "y"}},
   "stripped_spruce_log": {"properties": {"axis": ["x", "y", "z"]}, "default": {"axis": "y"}},
   "stripped_warped_stem": {"properties": {"axis": ["x", "y", "z"]}, "default": {"axis": "y"}},
+  "tuff": {"properties": {}, "default": {}},
   "warped_door": {"properties": {"facing": ["north", "south", "west", "east"], "half": ["upper", "lower"], "hinge": ["left", "right"], "open": ["true", "false"], "powered": ["true", "false"]}, "default": {"facing": "north", "half": "lower", "hinge": "left", "open": "false", "powered": "false"}},
   "warped_fence": {"properties": {"east": ["true", "false"], "north": ["true", "false"], "south": ["true", "false"], "waterlogged": ["true", "false"], "west": ["true", "false"]}, "default": {"east": "false", "north": "false", "south": "false", "waterlogged": "false", "west": "false"}},
   "warped_planks": {"properties": {}, "default": {}},

@@ -84,7 +84,7 @@ def is_door(block):
 FULL = {"andesite", "arch_bricks", "bricks", "coarse_dirt", "cobblestone", "cracked_stone_bricks", "dark_oak_log",
         "dark_oak_planks", "deepslate_bricks", "deepslate_tiles", "diorite", "dirt", "gravel",
         "mossy_cobblestone", "mud_bricks", "mushroom_stem", "smooth_stone", "spruce_planks", "stone_bricks",
-        "stripped_dark_oak_log", "stripped_spruce_log"}
+        "stripped_dark_oak_log", "stripped_spruce_log", "tuff"}
 COLOURS = ("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan",
            "purple", "blue", "brown", "green", "red", "black")
 WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "cherry", "dark_oak", "mangrove", "warped", "crimson")
