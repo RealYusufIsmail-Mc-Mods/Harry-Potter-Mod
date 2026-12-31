@@ -22,7 +22,8 @@ All under `common/src/main/resources/assets/harrypottermod/textures/`.
 | `gui/sprites/spell/<id>.png` | A 16x16 mark |
 | `gui/sprites/selector/<name>.png` and `.mcmeta` | Nine-slice parchment panel and slots |
 | `gui/sprites/handbook/book.png` | 300x200, the open book |
-| `gui/sprites/handbook/<next/back>.png` and `_hovered` | 18x12 page arrows |
+| `gui/sprites/handbook/tab.png` and `tab_chosen.png` | 24x24 bookmarks down the left edge |
+| `gui/sprites/handbook/scroll_thumb.png` | 4x8 nine-slice, the scroll mark |
 | `gui/sprites/hint/panel.png` and `.mcmeta` | Nine-slice parchment for the wand window |
 | `gui/karma_<good/neutral/evil>.png` | 9x9, used by the font in `assets/harrypottermod/font/karma.json` |
 | `gui/mana_bar.png` | 61x9, the empty mana bar with its drop |
@@ -40,7 +41,7 @@ The generator also owns `textures/particle/<name>_<frame>.png` and `assets/harry
 - A mark is a plain shape, drawn two pixels wide, so it can be read at half size. No two may differ only in colour. The test measures this.
 - A book's leather is a muted form of its spell's colour. Its binding shows the kind of spell: charms have corner patches and ribbons, jinxes a strap, curses iron corners, the unforgivable curse iron bands, Protego an iron rim and Episkey cloth.
 - Selector text must keep 4.5 to 1 contrast. The test reads the colours from `SpellSelectorScreen`.
-- Handbook and wand window text must keep the same contrast. The test reads the inks from `HandbookScreen` and `WandHintOverlay`, and the text area from `HandbookScreen`.
+- Handbook and wand window text must keep the same contrast. The test reads the inks from `HandbookScreen` and `WandHintOverlay`, and the text area from `handbook/HandbookLayout`.
 - The selected row has a heavier frame, corner pieces and a bold name, so it doesn't rely on colour.
 
 A new spell needs a mark, an ink colour and, if it has a book, a book entry.

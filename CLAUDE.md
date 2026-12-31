@@ -54,7 +54,8 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, Tom, `ArchBricksBlock` (the wall that opens), and `ManaCrystalBlock`, which is not registered |
 | `network` | The packets, and `WizardSync`, which sends changed player data to the client |
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
-| `client`, `gui` | HUD, renderers and the spell selector screen |
+| `handbook` | What the Wizard's Handbook says. A server can load it, and `gui/HandbookScreen` draws it |
+| `client`, `gui` | HUD, renderers, the spell selector and the handbook screen |
 | `client/effect` | What each spell looks like (`SpellEffects`), and the particles and beams it uses |
 | `alley` | The one hidden Diagon Alley: its dimension, the way in and back, and what protects it |
 | `worldgen` | The first Diagon Alley street, built in code and only kept for old worlds. `VillagePubs` adds the Leaky Cauldron to village street ends |

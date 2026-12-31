@@ -30,6 +30,10 @@ public enum WizardAdvancement {
         return ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "wizard/" + path());
     }
 
+    public boolean hidden() {
+        return this == KILLING_CURSE;
+    }
+
     public String titleKey() {
         return "advancements." + HarryPotterMod.MODID + "." + path() + ".title";
     }

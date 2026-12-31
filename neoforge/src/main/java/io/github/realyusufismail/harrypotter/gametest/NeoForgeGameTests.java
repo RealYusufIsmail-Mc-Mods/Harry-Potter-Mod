@@ -480,6 +480,18 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void handbookBlocksFitThreeLines(GameTestHelper helper) {
+        GameTestChecks.handbookBlocksFitThreeLines(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookNextStepsFollowTheAdvancements(GameTestHelper helper) {
+        GameTestChecks.handbookNextStepsFollowTheAdvancements(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void handbookDoesNotSellTheElderWand(GameTestHelper helper) {
         GameTestChecks.handbookDoesNotSellTheElderWand(helper);
         helper.succeed();

@@ -12,6 +12,8 @@ SIZE = 32
 IRON = (132, 132, 138)
 BOOK_SIZE = (300, 200)
 PAGE_LEFT, PAGE_TOP, PAGE_BOTTOM = 10, 7, 13
+TAB_SIZE = (24, 24)
+THUMB = (4, 8, 1)
 HINT_SIZE, HINT_BORDER = 32, 6
 
 
@@ -502,17 +504,37 @@ def open_book():
     return canvas.image()
 
 
-def arrow(name):
-    colour = data.ARROWS[name]
-    lines = [line.strip() for line in data.ARROW.strip().splitlines()]
-    canvas = Canvas(len(lines[0]), len(lines))
-    for y, line in enumerate(lines):
-        if "#" not in line:
-            continue
-        for x in range(line.index("#"), line.rindex("#") + 1):
-            at = x if name.startswith("next") else len(line) - 1 - x
-            ink = line[x] == "#"
-            canvas.put(at, y, shade(colour, -0.45) if ink else shade(colour, 0.5 if y < 6 else 0.3))
+def bookmark(name):
+    """A tab that sticks out of the book's left edge. The open one is paler and carries the ribbon."""
+    width, height = TAB_SIZE
+    chosen = name == "tab_chosen"
+    rng = rng_for(name)
+    canvas = Canvas(width, height)
+    mottle = grain(rng, width, height, 7)
+    for y in range(height):
+        for x in range(width):
+            inward = max(0, 4 - min(y, height - 1 - y)) if x < 4 else 0
+            if x < inward - 1:
+                continue
+            depth = min(x - max(0, inward - 1), y, height - 1 - y, width - 1 - x)
+            paper = shade(data.PAGE, (0.08 if chosen else -0.2) + 0.1 * float(mottle[y, x]))
+            if depth == 0:
+                paper = (58, 32, 16)
+            elif depth == 1:
+                paper = shade(paper, -0.25)
+            canvas.put(x, y, paper)
+    if chosen:
+        for y in range(2, height - 2):
+            canvas.put(2, y, data.RIBBON)
+    return canvas.image()
+
+
+def scroll_thumb():
+    width, height, _ = THUMB
+    canvas = Canvas(width, height)
+    canvas.fill(0, 0, width - 1, height - 1, (58, 32, 16))
+    canvas.fill(1, 1, width - 2, height - 2, data.COVER)
+    canvas.fill(1, 1, 1, height - 2, shade(data.COVER, 0.3))
     return canvas.image()
 
 
