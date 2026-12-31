@@ -29,4 +29,4 @@ The builder stops if a spell or command has no text, a placeholder is unknown, o
 
 The wiki is at <https://realyusufismail-mc-mods.github.io/Harry-Potter-Mod/>. `.github/workflows/wiki.yml` builds it and puts it online each time a change to its files reaches `1.21.1`. To do it by hand, run the "Wiki" workflow on GitHub.
 
-It always shows `1.21.1`. While that version isn't released, each page says so at the top. The version heading in `CHANGELOG.md` decides that: "Unreleased" shows the note, and a date removes it.
+It always shows `1.21.1`. While that version isn't released, each page says so at the top. The version heading in `CHANGELOG.md` decides that: "Unreleased" shows the note, and a date removes it. Until the next version has a heading, the wiki stays on the released one.
