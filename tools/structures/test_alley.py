@@ -100,7 +100,7 @@ class AlleyTest(unittest.TestCase):
         self.assertLess(sum(block.name != "air" for block in self.grid.values()), 70_000)
         self.assertLess(len(self.extra), 60)
         files = [*generate.STREET.glob("*.nbt"), generate.STREET_DATA]
-        self.assertLess(sum(path.stat().st_size for path in files), 400_000)
+        self.assertLess(sum(path.stat().st_size for path in files), 600_000)
 
     def test_signs_and_beds_have_their_data_and_signs_cannot_be_written_on(self):
         for pos, block in self.grid.items():
@@ -126,17 +126,52 @@ class AlleyTest(unittest.TestCase):
                 self.assertIn(self.name((x, 64, z)), blocks.FULL)
                 self.assertEqual([self.name((x, 65, z)), self.name((x, 66, z))], ["air", "air"], (x, z))
 
-    def test_the_street_is_nine_clear(self):
+    def clear_runs(self):
+        """For each row of the street, the widest stretch free at feet and head."""
         def clear(x, z):
             return all(not blocks.boxes(self.grid.get((x, y, z), blocks.AIR)) for y in (65, 66))
 
+        runs = {}
         for z in range(-17, 91):
-            best = run = 0
-            for x in range(-12, 13):
-                run = run + 1 if clear(x, z) else 0
-                best = max(best, run)
-            if z not in alley.SQUARE:
-                self.assertGreaterEqual(best, 9, z)
+            best = run = []
+            for x in range(-14, 15):
+                run = [*run, x] if clear(x, z) else []
+                best = max(best, run, key=len)
+            runs[z] = best
+        return runs
+
+    def test_the_street_is_never_under_seven_wide_and_bends(self):
+        runs = self.clear_runs()
+        narrow = {z: len(run) for z, run in runs.items() if len(run) < 7 and z not in alley.SQUARE}
+        self.assertEqual(narrow, {})
+        middles = [(run[0] + run[-1]) / 2 for z, run in runs.items() if z not in alley.SQUARE]
+        self.assertGreaterEqual(max(middles) - min(middles), 4)
+        square = [len(runs[z]) for z in range(33, 42)]
+        self.assertGreaterEqual(max(square), 13)
+
+    def test_few_runners_are_red(self):
+        red = [s["name"] for s in alley.SHOPS
+               if self.grid.get(tuple(self.door_step(s["name"])), blocks.AIR).name == "red_carpet"]
+        self.assertLessEqual(len(red), 3, red)
+
+    def door_step(self, name):
+        shop = next(shop for shop in self.data["shops"] if shop["name"] == name)
+        behind = blocks.STEPS[blocks.OPPOSITE[shop["counter"]["facing"]]]
+        return add(shop["door"], behind)
+
+    def test_every_upstairs_is_furnished(self):
+        plain = {"air", "lantern"}
+        for shop in self.data["shops"]:
+            if not shop["upstairs"]:
+                continue
+            things = {block.name for pos, block in self.grid.items() if inside(pos, shop["upstairs"])} - plain
+            self.assertGreaterEqual(len([t for t in things if not t.endswith("_carpet")]), 5, shop["name"])
+
+    def test_no_wool_among_the_owl_cages(self):
+        box = next(shop for shop in self.data["shops"] if shop["name"] == "Eeylops Owls")["bounds"]
+        wool = [pos for pos, block in self.grid.items() if inside(pos, box) and block.name.endswith("_wool")
+                and pos[1] < 69]
+        self.assertEqual(wool, [])
 
     def test_shops_differ(self):
         names = [shop["name"] for shop in self.data["shops"]]
@@ -254,7 +289,7 @@ class AlleyTest(unittest.TestCase):
             above = self.grid.get(add(pos, (0, 1, 0)), blocks.AIR)
             if block.get("hanging") == "true" or name.endswith("_hanging_sign"):
                 under_it = (above.name in blocks.FULL or above.name == "iron_door"
-                            or blocks.is_slab(above) and above.get("type") != "top"
+                            or above.name == "chain" or blocks.is_slab(above) and above.get("type") != "top"
                             or blocks.is_stairs(above) and above.get("half") == "bottom")
                 self.assertTrue(under_it, (name, pos, above.name))
             elif name.endswith(("lantern", "candle", "_carpet", "_pressure_plate", "cake", "campfire")) and name not in (

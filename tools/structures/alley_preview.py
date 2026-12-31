@@ -19,6 +19,22 @@ GLOWING = ("flame", "lantern_glow", "soul_lantern_glow", "end_rod_glow", "ochre_
            "ochre_froglight_top", "sea_lantern", "jack_o_lantern")
 
 
+def big_lettering(text, back, ink, width, height):
+    """A name several blocks high, in rows of textures from the top left."""
+    small = Image.new("1", (int(ImageFont.load_default(20).getlength(text)) + len(text), 24))
+    draw = ImageDraw.Draw(small)
+    x = 0
+    for letter in text:
+        draw.text((x, 2), letter, fill=1, font=ImageFont.load_default(20))
+        draw.text((x + 1, 2), letter, fill=1, font=ImageFont.load_default(20))
+        x += draw.textlength(letter, font=ImageFont.load_default(20)) + 1
+    letters = small.crop(small.getbbox()).resize((64 * width - 24, 64 * height - 40), Image.Resampling.NEAREST)
+    image = Image.new("RGBA", (64 * width, 64 * height), (*back, 255))
+    image.paste((*ink, 255), (12, 20), letters)
+    whole = np.asarray(image, float)
+    return [whole[64 * j:64 * j + 64, 64 * i:64 * i + 64] for j in range(height) for i in range(width)]
+
+
 def lettering(text, back, ink, width):
     """A name board, one texture for each block of it."""
     image = Image.new("RGBA", (16 * width, 16), (*back, 255))
@@ -28,7 +44,7 @@ def lettering(text, back, ink, width):
     for y in (1, 14):
         draw.line((2, y, 16 * width - 3, y), fill=(*ink, 255))
     draw.fontmode = "1"
-    size = 12 if " " not in text[1:2] else 14
+    size = 12
     while ImageFont.load_default(size).getlength(text) > 16 * width - 8:
         size -= 1
     draw.text((8 * width, 8), text, fill=(*ink, 255), font=ImageFont.load_default(size), anchor="mm")
@@ -103,11 +119,15 @@ class Scene:
 
         for text, (back, ink), cells, facing, sign in town.boards:
             face = preview.FACES.index(facing)
-            for tile, image in enumerate(lettering(text, back, ink, len(cells))):
+            rows = len({cell[1] for cell in cells})
+            images = (big_lettering(text, back, ink, len(cells) // rows, rows) if rows > 1
+                      else lettering(text, back, ink, len(cells)))
+            for tile, image in enumerate(images):
                 name = f"board_{text}_{tile}"
                 self.add(name, image)
                 i = tuple(int(a - b) for a, b in zip(cells[tile], self.low))
-                faces = [preview.material(town.blocks[tuple(cells[tile])].name)] * 6
+                under = town.blocks[tuple(cells[tile])].name
+                faces = [preview.TEXTURES.get(under, (preview.material(under),))[0]] * 6
                 faces[face] = name
                 states[i] = number(name, lambda: [((0, 0, 0, 16, 16, 16), tuple(faces))])
                 opaque[i] = True
@@ -261,10 +281,10 @@ def views(town):
     olli = door["Ollivanders"]
     out = {
         "from-the-arch": ((0.5, 66.62, -23.4), (0.3, 69.3, 10), 74),
-        "half-way": ((-1.0, 66.62, 9), (0.8, 69.6, 40), 76),
+        "half-way": ((3.6, 66.62, 9), (0.4, 69.6, 40), 76),
         "square": ((3.5, 66.62, 27.5), (-4.5, 67.8, 45), 86),
         "gringotts": ((-1.5, 66.62, 73), (0.5, 76, 100), 80),
-        "gringotts-from-square": ((1.5, 66.62, 41), (0.5, 72, 96), 52),
+        "gringotts-from-square": ((5.5, 66.62, 40.5), (0.0, 74, 93), 48),
         "ollivanders": ((olli[0] + 9.5, 66.62, olli[2] - 9), (olli[0], 69.6, olli[2] - 1.5), 68),
         "above": ((-40, 118, -20), (2, 62, 48), 58),
     }

@@ -129,6 +129,12 @@ def parts(block):
     if name.startswith("potted_"):
         plant = {"azalea_bush": "azalea_plant", "cactus": "cactus_side"}.get(name[7:], name[7:])
         return [((5, 0, 5, 11, 6, 11), sides("flower_pot"))] + cross(plant, 5, 16)
+    if name == "chain":
+        return [((7, 0, 7, 9, 16, 9), sides("chain"))]
+    if name == "cobweb":
+        return cross("cobweb")
+    if name.endswith("_button"):
+        return [((5, 0, 6, 11, 2, 10), sides(name[:-7] + "_planks"))]
     if name == "ladder":
         return [(box, sides("ladder")) for box in blocks.boxes(block)]
     if name == "iron_bars":

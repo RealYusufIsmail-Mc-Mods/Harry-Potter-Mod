@@ -98,7 +98,7 @@ FULL |= {"amethyst_block", "bone_block", "bookshelf", "brown_mushroom_block", "c
          "exposed_cut_copper", "gold_block", "granite", "hay_block", "honeycomb_block", "jack_o_lantern", "melon",
          "moss_block", "mossy_stone_bricks", "nether_bricks", "nether_wart_block", "ochre_froglight",
          "oxidized_cut_copper", "polished_andesite", "polished_diorite", "pumpkin", "purpur_block", "purpur_pillar",
-         "quartz_block", "quartz_bricks", "quartz_pillar", "sea_lantern", "smooth_quartz", "warped_wart_block",
+         "quartz_block", "quartz_bricks", "quartz_pillar", "sea_lantern", "smooth_quartz", "stone", "warped_wart_block",
          "weathered_cut_copper"}
 
 
@@ -212,7 +212,9 @@ def boxes(block):
     name = block.name
     if name == "iron_door":
         return [face_slab(OPPOSITE[block.get("facing")], 3)]
-    if name in ("air", "water") or is_door(block) or name.endswith(("_pressure_plate", "_hanging_sign")):
+    if name == "chain":
+        return [(6.5, 0, 6.5, 9.5, 16, 9.5)]
+    if name in ("air", "water", "cobweb") or name.endswith("_button") or is_door(block) or name.endswith(("_pressure_plate", "_hanging_sign")):
         return []
     if name == "ladder":
         return [face_slab(OPPOSITE[block.get("facing")], 3)]
