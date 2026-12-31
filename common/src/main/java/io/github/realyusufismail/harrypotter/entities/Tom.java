@@ -1,9 +1,14 @@
 package io.github.realyusufismail.harrypotter.entities;
 
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.blocks.ArchBricksBlock;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.dialogue.DialogueManager;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -64,6 +69,7 @@ public class Tom extends AbstractVillager {
     private @Nullable BlockPos wallToOpen;
     private boolean goingBack;
     private long errandEnds;
+    private final Set<UUID> waiting = new HashSet<>();
 
     public Tom(EntityType<? extends Tom> type, Level level) {
         super(type, level);
@@ -132,8 +138,12 @@ public class Tom extends AbstractVillager {
 
     private void openTheWall() {
         if (level() instanceof ServerLevel level) {
-            HarryPotterBlocksInit.ARCH_BRICKS.get().open(level, wallToOpen);
+            if (HarryPotterBlocksInit.ARCH_BRICKS.get().open(level, wallToOpen)) {
+                waiting.stream().map(level.getServer().getPlayerList()::getPlayer).filter(Objects::nonNull)
+                        .forEach(player -> WizardProgress.moment(player, WizardProgress.OPENED_WALL));
+            }
         }
+        waiting.clear();
         wallToOpen = null;
         goingBack = true;
         errandEnds = level().getGameTime() + ERRAND_TICKS;
@@ -234,12 +244,16 @@ public class Tom extends AbstractVillager {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer serverPlayer) {
+            WizardProgress.moment(serverPlayer, WizardProgress.MET_TOM);
             BlockPos wall = yardWall();
-            if (DialogueManager.talkToTom(serverPlayer, wall != null) && wall != null && wallToOpen == null
+            if (DialogueManager.talkToTom(serverPlayer, wall != null) && wall != null
                     && !DialogueManager.hasWand(serverPlayer)) {
-                wallToOpen = wall;
-                goingBack = false;
-                errandEnds = level().getGameTime() + ERRAND_TICKS;
+                waiting.add(serverPlayer.getUUID());
+                if (wallToOpen == null) {
+                    wallToOpen = wall;
+                    goingBack = false;
+                    errandEnds = level().getGameTime() + ERRAND_TICKS;
+                }
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
@@ -340,6 +354,7 @@ public class Tom extends AbstractVillager {
         public void tick() {
             BlockState key = wallToOpen == null ? null : level().getBlockState(wallToOpen);
             if (wallToOpen != null && !key.is(HarryPotterBlocksInit.ARCH_BRICKS.get())) {
+                waiting.clear();
                 wallToOpen = null;
                 goingBack = true;
                 errandEnds = level().getGameTime() + ERRAND_TICKS;

@@ -1,0 +1,44 @@
+{
+  "parent": "harrypottermod:wizard/root",
+  "criteria": {
+    "cast": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:spell_cast"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.first_spell.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:basic_wand"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.first_spell.title"
+    }
+  },
+  "requirements": [
+    [
+      "cast"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

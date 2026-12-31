@@ -11,12 +11,12 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.2.0 is Diagon Alley. The street (#47) and the shop signs (#86) are done. Of our own witches and wizards (#87), the shopkeepers and shoppers are built and Mr. Ollivander is next, then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere.
+1. 0.2.0 is Diagon Alley. The street (#47) and the shop signs (#86) are done. Of our own witches and wizards (#87), the shopkeepers and shoppers are built and Mr. Ollivander is next, then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere. The new handbook (#101) reads `WizardAdvancement`.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
 
-Waiting for the user: pasting the text in `docs/curseforge.md` into the CurseForge page, and the checks under "Needs a client check".
+Waiting for the user: the checks under "Needs a client check".
 
 ## Decisions
 
@@ -37,7 +37,7 @@ Waiting for the user: pasting the text in `docs/curseforge.md` into the CurseFor
 
 ## Needs a client check
 
-These need real players, ears or a real server, so an agent can't do them (#23).
+The rest need real players, ears or a real server, so an agent can't do them (#23).
 
 - A finished jar on a real server, on each loader. That means accepting the Minecraft EULA. The GameTests only run the development setup.
 - Two real players: a duel ended by a death and by leaving, and each seeing the other's Lumos and spell light, also after joining late.
@@ -45,6 +45,13 @@ These need real players, ears or a real server, so an agent can't do them (#23).
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 31 December 2026: advancements (#100)
+
+- 19 under `harrypottermod:wizard/`, from `datagen/HarryPotterAdvancementProvider`. `WizardAdvancement` lists the ids in the order to try them.
+- Three triggers (`spell_cast`, `spells_known`, `moment`), fired through `advancements/WizardProgress`. A new way to sell must be known by `Shopkeepers.shopSelling`, Mr. Ollivander's too.
+- A new shop or wand joins by running `runData`. `five_shops` counts the shops granted on `every_shop`, so nothing is saved in `WizardData`.
+- Fake players earn none, so advancement tests use `makeMockServerPlayerInLevel`. On Fabric the join event runs before the inventory listener.
 
 ### 31 December 2026: shopkeepers and shoppers (#87, part A)
 
@@ -88,11 +95,8 @@ These need real players, ears or a real server, so an agent can't do them (#23).
 
 ### 30 December 2026: the other six wands (#32)
 
-- `tools/wands` now makes all seven. `wand_data.py` has fields for curves, twisted stems, thorns, swellings, chips and thread (`docs/wands.md`).
-- `WandTip` has the tip of each wand, so light and spells start there. A generator test compares its numbers with the models.
-- Two names changed to match the wood: Basic Wand and Master Wand. The ids are the same.
+- `tools/wands` makes all seven (`docs/wands.md`). `WandTip` has each tip, and a generator test compares it with the models.
 - Left as it is: while the arm swings in third person, a spell starts at the resting tip.
-- Checked: 103 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures on each loader.
 
 ### 30 December 2026: our own spell effects (#71)
 
@@ -101,26 +105,8 @@ These need real players, ears or a real server, so an agent can't do them (#23).
 - Checked: 103 GameTests on each loader, `build`, `runData`, and pictures on each loader and with Sodium. 85 frames a second with 8 players casting. The new tests made the NeoForge test server hang while stopping (a Minecraft bug); `keepSpawnLoaded` stops that, 10 clean runs.
 - Not checked: two real clients.
 
-### 30 December 2026: a real handbook and a wand window (#69, #70)
+### 30 December 2026: handbook, wand window, textures, lore and coloured light (#69, #70, #33, #40, #39)
 
-- The handbook opens as a book. `HandbookPages` builds the pages from the running code (trades, recipes, mana, karma), and `HandbookScreen` lays them out. `/handbook <page>` opens it through `OpenHandbookPacket`.
-- A window in the top left shows the spell, its cost and the player's own keys. A button in the spell selector turns it off.
-- Checked: 95 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures and clicks in a real client on each loader.
-
-### 30 December 2026: new textures (#33)
-
-- `tools/items` draws the spell books, potions, handbook, spell marks, selector and karma icons (`docs/items.md`). Each spell's mark is on its book and in the selector.
-- The books lost the enchantment glint, because it turned every cover purple in game.
-- Checked: 89 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures from a real client on each loader: books in the hand, in frames and on the ground, clicking a spell, the number keys and the Wand light button.
-
-### 30 December 2026: lore mistakes (#40)
-
-- Nobody sells the Elder Wand, and wandmakers from older worlds drop that offer when you click them. Every wand has a real core. The Diagon Alley shops have names from the books; the names are only in the code and the wiki, because the shops have no signs.
-- Not seen in game.
-
-### 30 December 2026: coloured light (#39)
-
-- `client/WandTint` multiplies the picture by each light's colour in its own shader pass, with no chunk redraws. Every spell that makes a light has a colour in `LightStyle.colourOf`. It is off with Sodium, Iris and similar mods, and plain light stays.
-- An independent review is closed. Left as it is: water, glass and most particles aren't coloured.
-- Checked: 83 GameTests on each loader, `build`, and pictures from a real client on each loader, also with Sodium and Iris on Fabric and NeoForge. 90 frames a second with 8 lights, against 160 to 170 without.
-- Not checked: other graphics cards than this Mac's, the Nether and the End.
+- `HandbookPages` builds the handbook from the running code, and `HandbookScreen` lays it out. `tools/items` draws the flat textures (`docs/items.md`).
+- Nobody sells the Elder Wand. The lore changes were not seen in game.
+- `client/WandTint` colours the light in its own shader pass, off with Sodium and Iris. Left as it is: water, glass and most particles aren't coloured. Not checked: other graphics cards, the Nether and the End.

@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.capabilities;
 
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -43,6 +44,7 @@ public class SpellKnowledgeHelper {
 
         // Learn the spell
         knowledge.learnSpell(spellId);
+        WizardProgress.spellsKnown(player);
 
         // Notify player with fancy message
         player.sendSystemMessage(Component.literal(""));

@@ -1,6 +1,8 @@
 package io.github.realyusufismail.harrypotter.datagen;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.advancements.WizardAdvancement;
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -291,6 +293,46 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("item.harrypottermod.wand.whoosh", "Wand swoosh");
         add("spell.harrypottermod.impact", "Spell impact");
 
+        // Advancements
+        advancement(WizardAdvancement.ROOT, "Your Wizarding World",
+                "Keep your Wizard's Handbook with you");
+        advancement(WizardAdvancement.FIRST_SPELL, "Sparks at Last",
+                "Cast any spell with a wand");
+        advancement(WizardAdvancement.LUMOS, "A Light of Your Own",
+                "Cast Lumos to light your wand tip");
+        advancement(WizardAdvancement.LEAKY_CAULDRON, "A Pub Worth Finding",
+                "Step inside a Leaky Cauldron at the end of a village street");
+        advancement(WizardAdvancement.TOM, "Meet the Landlord",
+                "Talk to Tom at the Leaky Cauldron");
+        advancement(WizardAdvancement.OPEN_WALL, "Tap the Right Brick",
+                "Tap the yard wall with a wand, or have Tom open it");
+        advancement(WizardAdvancement.DIAGON_ALLEY, "The Hidden Street",
+                "Go to Diagon Alley through the wall or with /diagonalley");
+        advancement(WizardAdvancement.SPELL_BOOK, "Read All About It",
+                "Learn a spell from a spell book");
+        advancement(WizardAdvancement.SECOND_WAND, "A Spare Wand",
+                "Get any wand other than the Basic Wand");
+        advancement(WizardAdvancement.OLLIVANDER, "A Wandmaker's Customer",
+                "Buy something from Mr. Ollivander");
+        advancement(WizardAdvancement.ACCIO, "Come Here, You",
+                "Use Accio to pull a dropped item to you");
+        advancement(WizardAdvancement.STUPEFY, "Out Cold",
+                "Stun a creature with Stupefy");
+        advancement(WizardAdvancement.LUMOS_SOLEM, "Sunshine on Demand",
+                "Set an undead creature alight with Lumos Solem");
+        advancement(WizardAdvancement.DUEL, "Last Wizard Standing",
+                "Win a duel against another player with /duel");
+        advancement(WizardAdvancement.STRONG_WAND, "Serious Woodwork",
+                "Get a wand with " + Math.round(WizardProgress.STRONG_WAND_POWER * 100) + "% power or more");
+        advancement(WizardAdvancement.FIVE_SPELLS, "Quick Study",
+                "Know " + WizardProgress.SPELLS_TO_KNOW + " spells");
+        advancement(WizardAdvancement.FIVE_SHOPS, "Out Shopping",
+                "Buy something in " + WizardProgress.SHOPS_IN_A_SPREE + " different shops");
+        advancement(WizardAdvancement.EVERY_SHOP, "Every Last Shop",
+                "Buy something in every shop, Ollivanders too");
+        advancement(WizardAdvancement.KILLING_CURSE, "A Line Crossed",
+                "Cast Avada Kedavra, and pay what it costs");
+
         // Wizard Titles
         add("title.harrypottermod.apprentice_wizard", "Apprentice Wizard");
         add("title.harrypottermod.novice_wizard", "Novice Wizard");
@@ -299,6 +341,11 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("title.harrypottermod.expert_wizard", "Expert Wizard");
         add("title.harrypottermod.master_wizard", "Master Wizard");
         add("title.harrypottermod.legendary_wizard", "Legendary Wizard");
+    }
+
+    private void advancement(WizardAdvancement advancement, String title, String description) {
+        add(advancement.titleKey(), title);
+        add(advancement.descriptionKey(), description);
     }
 }
 

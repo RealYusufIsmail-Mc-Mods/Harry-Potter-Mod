@@ -1,0 +1,49 @@
+{
+  "parent": "harrypottermod:wizard/first_spell",
+  "criteria": {
+    "won": {
+      "conditions": {
+        "name": "won_duel",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.duel.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:dragon_wand"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.duel.title"
+    }
+  },
+  "requirements": [
+    [
+      "won"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

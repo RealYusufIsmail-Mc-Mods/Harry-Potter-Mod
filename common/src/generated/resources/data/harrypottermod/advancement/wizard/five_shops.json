@@ -1,0 +1,49 @@
+{
+  "parent": "harrypottermod:wizard/diagon_alley",
+  "criteria": {
+    "spree": {
+      "conditions": {
+        "name": "shopping_spree",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.five_shops.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:greater_mana_potion"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.five_shops.title"
+    }
+  },
+  "requirements": [
+    [
+      "spree"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

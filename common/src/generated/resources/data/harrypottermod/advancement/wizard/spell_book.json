@@ -1,0 +1,45 @@
+{
+  "parent": "harrypottermod:wizard/first_spell",
+  "criteria": {
+    "read": {
+      "conditions": {
+        "name": "learned_from_book",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.spell_book.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:spell_book_reparo"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.spell_book.title"
+    }
+  },
+  "requirements": [
+    [
+      "read"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -31,6 +31,13 @@ public final class Shopkeepers {
         return layout.shops().stream().filter(shop -> shop.id() != ShopName.OLLIVANDERS).toList();
     }
 
+    public static @Nullable ShopName shopSelling(Entity seller) {
+        if (seller instanceof Wizard keeper && keeper.isShopkeeper()) {
+            return keeper.getShop();
+        }
+        return DiagonAlley.OLLIVANDER.equals(seller.getUUID()) ? ShopName.OLLIVANDERS : null;
+    }
+
     public static AABB counter(AlleyLayout.Shop shop) {
         BlockPos cell = shop.counter().cell();
         Direction along = shop.counter().facing().getClockWise();

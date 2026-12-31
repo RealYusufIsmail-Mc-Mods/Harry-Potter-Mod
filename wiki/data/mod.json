@@ -1,4 +1,25 @@
 {
+  "advancements": [
+    "harrypottermod:wizard/root",
+    "harrypottermod:wizard/first_spell",
+    "harrypottermod:wizard/lumos",
+    "harrypottermod:wizard/leaky_cauldron",
+    "harrypottermod:wizard/tom",
+    "harrypottermod:wizard/open_wall",
+    "harrypottermod:wizard/diagon_alley",
+    "harrypottermod:wizard/spell_book",
+    "harrypottermod:wizard/second_wand",
+    "harrypottermod:wizard/ollivander",
+    "harrypottermod:wizard/accio",
+    "harrypottermod:wizard/stupefy",
+    "harrypottermod:wizard/lumos_solem",
+    "harrypottermod:wizard/duel",
+    "harrypottermod:wizard/strong_wand",
+    "harrypottermod:wizard/five_spells",
+    "harrypottermod:wizard/five_shops",
+    "harrypottermod:wizard/every_shop",
+    "harrypottermod:wizard/killing_curse"
+  ],
   "commands": [
     {
       "command": "/diagonalley",

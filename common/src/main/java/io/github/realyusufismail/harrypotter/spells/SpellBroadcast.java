@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells;
 
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +33,7 @@ public final class SpellBroadcast {
     }
 
     public static void cast(Player caster, Spell spell, List<Vec3> points, Entity target, int ticks) {
+        WizardProgress.spellCast(caster, spell.getName());
         send(caster, new SpellEffectPacket(SpellEffectPacket.Kind.CAST, caster.getId(), spell.getName(), points,
                 id(target), ticks));
     }

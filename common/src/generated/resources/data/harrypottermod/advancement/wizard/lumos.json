@@ -1,0 +1,45 @@
+{
+  "parent": "harrypottermod:wizard/first_spell",
+  "criteria": {
+    "cast": {
+      "conditions": {
+        "name": "lumos",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:spell_cast"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.lumos.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:spell_book_lumos_maxima"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.lumos.title"
+    }
+  },
+  "requirements": [
+    [
+      "cast"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

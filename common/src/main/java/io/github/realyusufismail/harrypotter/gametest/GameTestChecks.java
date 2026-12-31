@@ -198,6 +198,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
@@ -306,6 +307,16 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.OptionalDouble;
+import io.github.realyusufismail.harrypotter.advancements.WizardAdvancement;
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.advancements.DisplayInfo;
+import net.minecraft.server.ServerAdvancementManager;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import java.util.EnumSet;
 
 public final class GameTestChecks {
     private static final int SPAWN_RADIUS = 6;
@@ -1478,6 +1489,389 @@ public final class GameTestChecks {
         List<CustomPacketPayload> sent = new ArrayList<>();
         sync.sendChanges(player, sent::add);
         helper.assertValueEqual(sent.size(), 3, "packets after the first try could not be sent");
+    }
+
+    public static void advancementsHaveTextAndIcons(GameTestHelper helper) {
+        ServerAdvancementManager manager = helper.getLevel().getServer().getAdvancements();
+        JsonObject lang = readLang();
+        List<ResourceLocation> before = new ArrayList<>();
+        for (WizardAdvancement advancement : WizardAdvancement.values()) {
+            AdvancementHolder holder = advancement(helper, advancement);
+            ResourceLocation id = holder.id();
+            DisplayInfo display = holder.value().display().orElse(null);
+            helper.assertTrue(display != null, id + " is not shown");
+            helper.assertValueEqual(BuiltInRegistries.ITEM.getKey(display.getIcon().getItem()).getNamespace(),
+                    HarryPotterMod.MODID, "namespace of the icon of " + id);
+            helper.assertValueEqual(display.getTitle(),
+                    (Component) Component.translatable(advancement.titleKey()), "title of " + id);
+            helper.assertValueEqual(display.getDescription(),
+                    (Component) Component.translatable(advancement.descriptionKey()), "description of " + id);
+            helper.assertTrue(lang.has(advancement.titleKey()) && lang.has(advancement.descriptionKey()),
+                    id + " has no words");
+            int words = lang.get(advancement.titleKey()).getAsString().split(" ").length;
+            helper.assertTrue(words >= 2 && words <= 5, id + " has a title of " + words + " words");
+            boolean root = advancement == WizardAdvancement.ROOT;
+            helper.assertValueEqual(holder.value().parent().isEmpty(), root, id + " starting the tree");
+            helper.assertValueEqual(display.getBackground().isPresent(), root, id + " having the background");
+            holder.value().parent().ifPresent(parent -> helper.assertTrue(before.contains(parent),
+                    id + " comes before its parent in the list"));
+            helper.assertValueEqual(display.isHidden(), advancement == WizardAdvancement.KILLING_CURSE,
+                    id + " being hidden");
+            boolean rewarded = display.getType() != AdvancementType.TASK
+                    && advancement != WizardAdvancement.KILLING_CURSE;
+            helper.assertValueEqual(holder.value().rewards().experience() > 0, rewarded, id + " giving experience");
+            before.add(id);
+        }
+        helper.assertValueEqual((int) manager.getAllAdvancements().stream()
+                .filter(holder -> holder.id().getNamespace().equals(HarryPotterMod.MODID)
+                        && holder.id().getPath().startsWith("wizard/"))
+                .count(), before.size(), "advancements in the tab");
+    }
+
+    public static void advancementsComeFromTheSpellThatWorked(GameTestHelper helper) {
+        for (Spell spell : List.of(SpellRegistry.LUMOS, SpellRegistry.NOX, SpellRegistry.ACCIO,
+                SpellRegistry.STUPEFY, SpellRegistry.LUMOS_SOLEM, SpellRegistry.AVADA_KEDAVRA)) {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), spell.getName());
+            Husk target = spawnTarget(helper);
+            ItemEntity item = dropItem(helper);
+            useWand(helper, player);
+
+            EnumSet<WizardAdvancement> expected = EnumSet.of(WizardAdvancement.FIRST_SPELL);
+            if (spell == SpellRegistry.LUMOS) {
+                expected.add(WizardAdvancement.LUMOS);
+            } else if (spell == SpellRegistry.ACCIO) {
+                expected.add(WizardAdvancement.ACCIO);
+            } else if (spell == SpellRegistry.STUPEFY) {
+                expected.add(WizardAdvancement.STUPEFY);
+            } else if (spell == SpellRegistry.LUMOS_SOLEM) {
+                expected.add(WizardAdvancement.LUMOS_SOLEM);
+            } else if (spell == SpellRegistry.AVADA_KEDAVRA) {
+                expected.add(WizardAdvancement.KILLING_CURSE);
+            }
+            assertEarned(helper, player, expected, "after casting " + spell.getName());
+
+            helper.getLevel().getEntitiesOfClass(AvadaKedavraEntity.class, player.getBoundingBox().inflate(4))
+                    .forEach(Entity::discard);
+            target.discard();
+            item.discard();
+            leave(player);
+        }
+    }
+
+    public static void failedSpellsEarnNothing(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        EnumSet<WizardAdvancement> nothing = EnumSet.noneOf(WizardAdvancement.class);
+        for (String spell : List.of("accio", "stupefy")) {
+            aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), spell);
+            player.moveTo(player.getX(), player.getY() + 60, player.getZ());
+            useWand(helper, player);
+            assertEarned(helper, player, nothing, "after " + spell + " found nothing");
+        }
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos").getSpellKnowledge().forgetSpell("lumos");
+        useWand(helper, player);
+        assertEarned(helper, player, nothing, "after a spell that was not learned");
+
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_solem");
+        player.moveTo(player.getX(), player.getY() + 60, player.getZ());
+        useWand(helper, player);
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.FIRST_SPELL),
+                "after Lumos Solem with no undead near");
+        Mob piglin = helper.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN, new BlockPos(1, 2, 1));
+        piglin.moveTo(player.getX() + 1, player.getY(), player.getZ());
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_solem");
+        useWand(helper, player);
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.FIRST_SPELL),
+                "after Lumos Solem on something that cannot burn");
+        piglin.discard();
+        leave(player);
+
+        ServerPlayer watcher = helper.makeMockServerPlayerInLevel();
+        watcher.setGameMode(GameType.SPECTATOR);
+        WizardProgress.spellCast(watcher, "lumos");
+        WizardProgress.moment(watcher, WizardProgress.WON_DUEL);
+        SpellKnowledgeHelper.learnSpell(watcher, "accio");
+        SpellKnowledgeHelper.learnSpell(watcher, "stupefy");
+        SpellKnowledgeHelper.learnSpell(watcher, "protego");
+        SpellKnowledgeHelper.learnSpell(watcher, "incendio");
+        SpellKnowledgeHelper.learnSpell(watcher, "episkey");
+        assertEarned(helper, watcher, nothing, "as a spectator");
+        leave(watcher);
+    }
+
+    public static void advancementsForLearningSpells(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SpellKnowledgeCapability known = knownOnly(player, "lumos", "nox");
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get()));
+        useWand(helper, player);
+        EnumSet<WizardAdvancement> expected = EnumSet.of(WizardAdvancement.SPELL_BOOK);
+        assertEarned(helper, player, expected, "after reading a spell book");
+
+        SpellKnowledgeHelper.learnSpell(player, "stupefy");
+        assertEarned(helper, player, expected, "knowing 4 spells");
+        MinecraftServer server = player.server;
+        server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2),
+                "spell learn protego");
+        helper.assertValueEqual(known.getKnownSpells().size(), 5, "spells known");
+        expected.add(WizardAdvancement.FIVE_SPELLS);
+        assertEarned(helper, player, expected, "after learning a fifth spell by command");
+        leave(player);
+    }
+
+    public static void savedSpellsCountWhenJoining(GameTestHelper helper) {
+        for (int spells : new int[]{4, 5}) {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            SpellKnowledgeCapability known = knownOnly(player, "lumos", "nox", "accio", "stupefy");
+            if (spells == 5) {
+                known.learnSpell("protego");
+            }
+            EnumSet<WizardAdvancement> expected = EnumSet.noneOf(WizardAdvancement.class);
+            assertEarned(helper, player, expected, "before joining");
+
+            PlayerJoinHandler.onPlayerLogin(player);
+            look(player);
+
+            if (spells == 5) {
+                expected.add(WizardAdvancement.FIVE_SPELLS);
+            }
+            assertEarned(helper, player, expected, "after joining with " + spells + " saved spells");
+            leave(player);
+        }
+    }
+
+    public static void winningADuelIsAnAdvancement(GameTestHelper helper) {
+        ServerPlayer winner = helper.makeMockServerPlayerInLevel();
+        ServerPlayer loser = helper.makeMockServerPlayerInLevel();
+        WizardStatsHelper.startDuel(winner, loser);
+
+        loser.die(loser.damageSources().magic());
+
+        assertEarned(helper, winner, EnumSet.of(WizardAdvancement.DUEL), "after winning");
+        assertEarned(helper, loser, EnumSet.noneOf(WizardAdvancement.class), "after losing");
+        leave(winner);
+        leave(loser);
+    }
+
+    public static void advancementsForTheHandbookAndWands(GameTestHelper helper) {
+        ServerPlayer player = traveller(helper);
+        player.initInventoryMenu();
+        helper.assertFalse(earned(player, helper, WizardAdvancement.ROOT), "The tab started with no handbook");
+
+        holdAlso(player, HarryPotterItemsInit.WIZARDS_HANDBOOK.get());
+        helper.assertTrue(earned(player, helper, WizardAdvancement.ROOT), "The handbook did not start the tab");
+        holdAlso(player, HarryPotterItemsInit.BASIC_WAND.get());
+        assertEarned(helper, player, EnumSet.noneOf(WizardAdvancement.class), "with the Basic Wand");
+        holdAlso(player, HarryPotterItemsInit.PHOENIX_WAND.get());
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.SECOND_WAND), "with a Phoenix Feather Wand");
+        holdAlso(player, HarryPotterItemsInit.DRAGON_WAND.get());
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.SECOND_WAND, WizardAdvancement.STRONG_WAND),
+                "with a Dragon Heartstring Wand");
+    }
+
+    public static void shoppingIsAnAdvancement(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        EnumSet<WizardAdvancement> expected = EnumSet.noneOf(WizardAdvancement.class);
+        Wizard scribbulus = keeperOf(helper, ShopName.SCRIBBULUS);
+        helper.getLevel().addFreshEntity(scribbulus);
+        player.moveTo(scribbulus.position());
+        player.interactOn(scribbulus, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.containerMenu instanceof MerchantMenu, "The keeper does not trade");
+        MerchantMenu menu = (MerchantMenu) player.containerMenu;
+        menu.getSlot(0).set(new ItemStack(Items.EMERALD, 64));
+        helper.assertFalse(menu.quickMoveStack(player, 2).isEmpty(), "Nothing could be bought");
+        player.closeContainer();
+        scribbulus.discard();
+        helper.assertValueEqual(shopsBoughtIn(helper, player), Set.of("scribbulus"), "shops after buying at one");
+
+        for (int i = 0; i < 5; i++) {
+            buy(player, scribbulus);
+        }
+        assertEarned(helper, player, expected, "after buying 5 times at one shop");
+
+        Wizard shopper = HarryPotterEntities.WIZARD.get().create(helper.getLevel());
+        buy(player, shopper);
+        buy(player, shopVillager(helper, UUID.randomUUID()));
+        helper.assertValueEqual(shopsBoughtIn(helper, player), Set.of("scribbulus"),
+                "shops after buying from a shopper and a villager");
+
+        buy(player, shopVillager(helper, DiagonAlley.OLLIVANDER));
+        expected.add(WizardAdvancement.OLLIVANDER);
+        assertEarned(helper, player, expected, "after buying from Mr. Ollivander");
+
+        List<ShopName> others = new ArrayList<>(WizardProgress.shops());
+        others.removeAll(List.of(ShopName.SCRIBBULUS, ShopName.OLLIVANDERS));
+        helper.assertValueEqual(others.size(), 14, "other shops");
+        for (int i = 0; i < others.size(); i++) {
+            assertEarned(helper, player, expected, "after buying in " + (i + 2) + " shops");
+            buy(player, keeperOf(helper, others.get(i)));
+            if (i + 3 >= 5) {
+                expected.add(WizardAdvancement.FIVE_SHOPS);
+            }
+        }
+        expected.add(WizardAdvancement.EVERY_SHOP);
+        assertEarned(helper, player, expected, "after buying in every shop");
+        leave(player);
+    }
+
+    public static void theLeakyCauldronIsAnAdvancement(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 90, 0));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        EnumSet<WizardAdvancement> expected = EnumSet.noneOf(WizardAdvancement.class);
+        Structure village = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                .getOrThrow(BuiltinStructures.VILLAGE_PLAINS);
+        StructurePoolElement house = StructurePoolElement.single("minecraft:village/plains/houses/plains_small_house_1")
+                .apply(StructureTemplatePool.Projection.RIGID);
+
+        BoundingBox inHouse = buildInVillage(level, village, house, corner);
+        player.moveTo(Vec3.atBottomCenterOf(inHouse.getCenter()));
+        look(player);
+        assertEarned(helper, player, expected, "in a village house");
+
+        BoundingBox inPub = buildInVillage(level, village, VillagePubs.PUB, corner);
+        player.moveTo(Vec3.atBottomCenterOf(inPub.getCenter().atY(inPub.maxY() + 1)));
+        look(player);
+        assertEarned(helper, player, expected, "above the Leaky Cauldron");
+
+        player.moveTo(Vec3.atBottomCenterOf(inPub.getCenter()));
+        look(player);
+        expected.add(WizardAdvancement.LEAKY_CAULDRON);
+        assertEarned(helper, player, expected, "in a saved and loaded Leaky Cauldron");
+
+        level.getChunk(inPub.getCenter()).setStartForStructure(village, StructureStart.INVALID_START);
+        leave(player);
+    }
+
+    public static void tomAndTheWallAreAdvancements(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(1, 74, 1));
+        BlockPos origin = buildYard(helper, home);
+        Tom tom = spawnTom(helper, new BlockPos(1, 74, 1));
+        ServerPlayer wandless = helper.makeMockServerPlayerInLevel();
+        wandless.getInventory().clearContent();
+        ServerPlayer tapper = helper.makeMockServerPlayerInLevel();
+        assertEarned(helper, wandless, EnumSet.noneOf(WizardAdvancement.class), "before meeting Tom");
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(tom.tickCount > 0, "Tom has not started moving"))
+                .thenExecute(() -> {
+                    wandless.interactOn(tom, InteractionHand.MAIN_HAND);
+                    assertEarned(helper, wandless, EnumSet.of(WizardAdvancement.TOM), "after asking Tom");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(
+                        folded(level, origin, Direction.NORTH, ArchBricksBlock.Cell.CENTRE) > 0,
+                        "Tom has not opened the wall: age " + tom.tickCount + ", removed " + tom.getRemovalReason()
+                                + ", at " + tom.position() + ", wall " + tom.yardWall()))
+                .thenExecute(() -> {
+                    assertEarned(helper, wandless, EnumSet.of(WizardAdvancement.TOM, WizardAdvancement.OPEN_WALL),
+                            "after Tom opened the wall");
+                    assertEarned(helper, tapper, EnumSet.noneOf(WizardAdvancement.class), "without asking Tom");
+                    tapper.setGameMode(GameType.SURVIVAL);
+                    tapper.setItemInHand(InteractionHand.MAIN_HAND,
+                            new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+                    BlockPos key = ArchBricksBlock.cellPos(origin, Direction.NORTH, ArchBricksBlock.Cell.KEY_RIGHT);
+                    tapper.gameMode.useItemOn(tapper, level, tapper.getMainHandItem(), InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(key), Direction.NORTH, key, false));
+                    assertEarned(helper, tapper, EnumSet.of(WizardAdvancement.OPEN_WALL), "after tapping the wall");
+                    removeToms(helper, home);
+                    leave(wandless);
+                    leave(tapper);
+                })
+                .thenSucceed();
+    }
+
+    public static void arrivingInDiagonAlleyIsAnAdvancement(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        assertEarned(helper, player, EnumSet.noneOf(WizardAdvancement.class), "before going");
+
+        player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "diagonalley");
+
+        boolean arrived = DiagonAlley.isInside(player);
+        leave(player);
+        helper.assertTrue(arrived, "/diagonalley did not take the player there");
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.DIAGON_ALLEY), "after arriving");
+    }
+
+    private static AdvancementHolder advancement(GameTestHelper helper, WizardAdvancement advancement) {
+        AdvancementHolder holder = helper.getLevel().getServer().getAdvancements().get(advancement.id());
+        if (holder == null) {
+            throw new GameTestAssertException(advancement.id() + " did not load");
+        }
+        return holder;
+    }
+
+    private static boolean earned(ServerPlayer player, GameTestHelper helper, WizardAdvancement advancement) {
+        return player.getAdvancements().getOrStartProgress(advancement(helper, advancement)).isDone();
+    }
+
+    private static void assertEarned(GameTestHelper helper, ServerPlayer player,
+                                     Set<WizardAdvancement> expected, String when) {
+        EnumSet<WizardAdvancement> done = EnumSet.allOf(WizardAdvancement.class);
+        done.removeIf(advancement -> advancement == WizardAdvancement.ROOT || !earned(player, helper, advancement));
+        helper.assertValueEqual(done.toString(), expected.toString(), "advancements " + when);
+    }
+
+    private static SpellKnowledgeCapability knownOnly(ServerPlayer player, String... spells) {
+        SpellKnowledgeCapability known = WizardData.get(player).getSpellKnowledge();
+        known.clearSpells();
+        for (String spell : spells) {
+            known.learnSpell(spell);
+        }
+        return known;
+    }
+
+    private static void holdAlso(ServerPlayer player, Item item) {
+        player.getInventory().add(new ItemStack(item));
+        player.inventoryMenu.broadcastChanges();
+    }
+
+    private static Wizard keeperOf(GameTestHelper helper, ShopName shop) {
+        Wizard keeper = HarryPotterEntities.WIZARD.get().create(helper.getLevel());
+        keeper.keepShop(shop);
+        Vec3 spot = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
+        keeper.moveTo(spot.x, spot.y, spot.z, 0, 0);
+        return keeper;
+    }
+
+    private static Villager shopVillager(GameTestHelper helper, UUID id) {
+        Villager villager = EntityType.VILLAGER.create(helper.getLevel());
+        villager.setUUID(id);
+        Vec3 spot = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
+        villager.moveTo(spot.x, spot.y, spot.z, 0, 0);
+        return villager;
+    }
+
+    private static void buy(ServerPlayer player, AbstractVillager seller) {
+        seller.setTradingPlayer(player);
+        seller.notifyTrade(new MerchantOffer(new ItemCost(Items.EMERALD), new ItemStack(Items.PAPER), 16, 0, 0));
+        seller.setTradingPlayer(null);
+    }
+
+    private static Set<String> shopsBoughtIn(GameTestHelper helper, ServerPlayer player) {
+        AdvancementHolder everyShop = advancement(helper, WizardAdvancement.EVERY_SHOP);
+        Set<String> shops = new HashSet<>();
+        player.getAdvancements().getOrStartProgress(everyShop).getCompletedCriteria().forEach(shops::add);
+        return shops;
+    }
+
+    private static BoundingBox buildInVillage(ServerLevel level, Structure village, StructurePoolElement element,
+                                              BlockPos corner) {
+        BoundingBox box = element.getBoundingBox(level.getStructureManager(), corner, Rotation.NONE);
+        ChunkPos chunk = new ChunkPos(box.getCenter());
+        StructurePieceSerializationContext context = StructurePieceSerializationContext.fromLevel(level);
+        CompoundTag saved = new StructureStart(village, chunk, 0, new PiecesContainer(List.of(
+                new PoolElementStructurePiece(level.getStructureManager(), element, corner, 0, Rotation.NONE, box,
+                        LiquidSettings.APPLY_WATERLOGGING)))).createTag(context, chunk);
+        level.getChunk(chunk.x, chunk.z)
+                .setStartForStructure(village, StructureStart.loadStaticStart(context, saved, level.getSeed()));
+        level.getChunk(chunk.x, chunk.z).addReferenceForStructure(village, chunk.toLong());
+        return box;
+    }
+
+    private static void look(ServerPlayer player) {
+        player.tickCount = 20;
+        PlayerTickHandler.onPlayerTick(player);
     }
 
     public static void beatingTheOpponentEndsTheDuel(GameTestHelper helper) {

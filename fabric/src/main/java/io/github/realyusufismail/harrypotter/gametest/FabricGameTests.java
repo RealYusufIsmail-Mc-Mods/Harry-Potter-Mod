@@ -966,6 +966,71 @@ public class FabricGameTests implements FabricGameTest {
         GameTestChecks.tomStaysOnHisFloor(helper);
     }
 
+    @GameTest(template = EMPTY)
+    public void advancementsHaveTextAndIcons(GameTestHelper helper) {
+        GameTestChecks.advancementsHaveTextAndIcons(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void advancementsComeFromTheSpellThatWorked(GameTestHelper helper) {
+        GameTestChecks.advancementsComeFromTheSpellThatWorked(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void failedSpellsEarnNothing(GameTestHelper helper) {
+        GameTestChecks.failedSpellsEarnNothing(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void advancementsForLearningSpells(GameTestHelper helper) {
+        GameTestChecks.advancementsForLearningSpells(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void savedSpellsCountWhenJoining(GameTestHelper helper) {
+        GameTestChecks.savedSpellsCountWhenJoining(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void winningADuelIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.winningADuelIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void advancementsForTheHandbookAndWands(GameTestHelper helper) {
+        GameTestChecks.advancementsForTheHandbookAndWands(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void shoppingIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.shoppingIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void theLeakyCauldronIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.theLeakyCauldronIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public void tomAndTheWallAreAdvancements(GameTestHelper helper) {
+        GameTestChecks.tomAndTheWallAreAdvancements(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void arrivingInDiagonAlleyIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.arrivingInDiagonAlleyIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }

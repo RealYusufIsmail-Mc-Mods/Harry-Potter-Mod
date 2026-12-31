@@ -3,6 +3,7 @@ package io.github.realyusufismail.harrypotter.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -202,6 +203,7 @@ public class DuelCommand {
 
         if (winner != null && loser.getUUID().equals(WizardStatsHelper.getStats(winner).getDuelOpponent())) {
             WizardStatsHelper.recordDuelWin(winner);
+            WizardProgress.moment(winner, WizardProgress.WON_DUEL);
             WizardStatsHelper.endDuel(winner);
             winner.sendSystemMessage(Component.literal(winnerMessage));
         }

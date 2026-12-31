@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.events;
 
+import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.alley.DiagonAlley;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
 import io.github.realyusufismail.harrypotter.network.PacketHandler;
@@ -12,6 +13,9 @@ public class PlayerTickHandler {
         DiagonAlley.catchFall(player);
         DiagonAlley.rememberStreet(player);
         ManaRegenHandler.regenerate(player);
+        if (player.tickCount % 20 == 0) {
+            WizardProgress.lookAround(player);
+        }
         SpellAfterEffects.countKills(player);
         WizardData.get(player).getSync().sendChanges(player, payload -> PacketHandler.sendToPlayer(payload, player));
     }

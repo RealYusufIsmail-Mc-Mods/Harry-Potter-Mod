@@ -1,0 +1,45 @@
+{
+  "parent": "harrypottermod:wizard/spell_book",
+  "criteria": {
+    "cast": {
+      "conditions": {
+        "name": "stupefy",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:spell_cast"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.stupefy.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:spell_book_stupefy"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.stupefy.title"
+    }
+  },
+  "requirements": [
+    [
+      "cast"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

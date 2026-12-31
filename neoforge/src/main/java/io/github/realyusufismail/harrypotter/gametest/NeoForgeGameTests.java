@@ -969,6 +969,71 @@ public class NeoForgeGameTests {
         GameTestChecks.tomStaysOnHisFloor(helper);
     }
 
+    @GameTest(template = EMPTY)
+    public static void advancementsHaveTextAndIcons(GameTestHelper helper) {
+        GameTestChecks.advancementsHaveTextAndIcons(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void advancementsComeFromTheSpellThatWorked(GameTestHelper helper) {
+        GameTestChecks.advancementsComeFromTheSpellThatWorked(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void failedSpellsEarnNothing(GameTestHelper helper) {
+        GameTestChecks.failedSpellsEarnNothing(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void advancementsForLearningSpells(GameTestHelper helper) {
+        GameTestChecks.advancementsForLearningSpells(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void savedSpellsCountWhenJoining(GameTestHelper helper) {
+        GameTestChecks.savedSpellsCountWhenJoining(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void winningADuelIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.winningADuelIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void advancementsForTheHandbookAndWands(GameTestHelper helper) {
+        GameTestChecks.advancementsForTheHandbookAndWands(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void shoppingIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.shoppingIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void theLeakyCauldronIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.theLeakyCauldronIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 1200)
+    public static void tomAndTheWallAreAdvancements(GameTestHelper helper) {
+        GameTestChecks.tomAndTheWallAreAdvancements(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void arrivingInDiagonAlleyIsAnAdvancement(GameTestHelper helper) {
+        GameTestChecks.arrivingInDiagonAlleyIsAnAdvancement(helper);
+        helper.succeed();
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "wizard"));
     }
