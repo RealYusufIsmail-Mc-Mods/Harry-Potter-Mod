@@ -6,6 +6,7 @@
   "refmap": "harrypottermod.refmap.json",
   "mixins": [
     "AlleyArmorStandMixin",
+    "AlleyBorderMixin",
     "AlleyDispenserMixin",
     "AlleyEntityMixin",
     "AlleyExplosionMixin",

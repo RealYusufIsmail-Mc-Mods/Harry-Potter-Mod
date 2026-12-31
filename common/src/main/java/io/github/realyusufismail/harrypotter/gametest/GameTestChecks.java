@@ -211,6 +211,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -959,6 +960,35 @@ public final class GameTestChecks {
                     removeToms(helper, home);
                 })
                 .thenSucceed();
+    }
+
+    public static void tomIsAtHisBarAfterAReload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(1, 44, 1));
+        buildYard(helper, home);
+        Tom before = spawnTom(helper, new BlockPos(1, 44, 1));
+        new Listener(level).interactOn(before, InteractionHand.MAIN_HAND);
+        CompoundTag saved = before.saveWithoutId(new CompoundTag());
+        before.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+
+        BlockPos yard = home.offset(3, 0, 6);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            level.setBlockAndUpdate(yard.relative(side), Blocks.BARRIER.defaultBlockState());
+            level.setBlockAndUpdate(yard.relative(side).above(), Blocks.BARRIER.defaultBlockState());
+        }
+        Tom after = HarryPotterEntities.TOM.get().create(level);
+        after.load(saved);
+        after.moveTo(Vec3.atBottomCenterOf(yard));
+        level.addFreshEntity(after);
+
+        helper.runAfterDelay(40, () -> {
+            boolean alive = after.isAlive();
+            Vec3 position = after.position();
+            removeToms(helper, home);
+            helper.assertTrue(alive, "Tom left after the reload");
+            assertNear(helper, position, Vec3.atBottomCenterOf(home), 4.0, "Tom after the reload");
+            helper.succeed();
+        });
     }
 
     public static void tomStaysOnHisFloor(GameTestHelper helper) {
@@ -2001,6 +2031,44 @@ public final class GameTestChecks {
         clearArea(helper);
     }
 
+    public static void diagonAlleyHasItsOwnBorder(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        WorldBorder border = helper.getLevel().getServer().overworld().getWorldBorder();
+        WorldBorder.Settings before = border.createSettings();
+        ServerPlayer player = traveller(helper);
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        try {
+            border.setCenter(5000, 5000);
+            border.setSize(2000);
+            helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
+            helper.assertTrue(alley.getWorldBorder().getDistanceToBorder(player) > 1000,
+                    "The street is " + alley.getWorldBorder().getDistanceToBorder(player) + " inside the border");
+            helper.assertTrue(alley.mayInteract(player, BlockPos.containing(DiagonAlley.ARRIVAL)),
+                    "The border stops the player using things");
+            border.applySettings(border.createSettings());
+            helper.assertTrue(alley.getWorldBorder().isWithinBounds(DiagonAlley.ARRIVAL),
+                    "Loading the border again moved it in the street");
+        } finally {
+            border.applySettings(before);
+        }
+        sendAway(player);
+    }
+
+    public static void diagonAlleyKeepsWizardData(GameTestHelper helper) {
+        ServerPlayer player = traveller(helper);
+        fill(player);
+
+        helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
+        assertCommonData(helper, player);
+        assertManaKept(helper, player);
+
+        helper.assertTrue(DiagonAlley.leave(player), "The player could not leave");
+        assertCommonData(helper, player);
+        assertManaKept(helper, player);
+        sendAway(player);
+    }
+
     public static void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
         ServerLevel alley = alley(helper);
         rebuild(alley);
@@ -2013,8 +2081,13 @@ public final class GameTestChecks {
         alley.save(null, true, false);
         helper.assertTrue(isOnDisk(alley, gold, "minecraft:gold_block"), "The gold block was not saved");
 
-        DiagonAlley.build(alley);
+        List<Integer> marks = new ArrayList<>();
+        DiagonAlley.build(alley, () -> {
+            marks.add(DiagonAlleySite.of(alley).builtVersion());
+            alley.save(null, true, false);
+        });
 
+        helper.assertValueEqual(marks, List.of(0), "mark while the chunks are saved");
         helper.assertFalse(isOnDisk(alley, gold, "minecraft:gold_block"), "The chunks on disk are from before the build");
         helper.startSequence()
                 .thenIdle(5)

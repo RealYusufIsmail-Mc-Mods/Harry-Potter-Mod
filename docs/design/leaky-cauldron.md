@@ -47,7 +47,7 @@ Right click and he welcomes you, tells you about the yard wall, and gives a hint
 | You have no wand anywhere in your inventory | To come out to the yard | He goes out of the back door, opens the wall and walks back to the bar |
 | The arch or the right brick has been broken | That the wall won't open any more | Nothing |
 
-If he isn't in front of the wall after 10 seconds, it opens anyway. If he isn't back 10 seconds after that, he is put back. He forgets the errand if the world is closed in the middle of it. He finds the wall from his home, so it works whichever way the pub was turned.
+If he isn't in front of the wall after 10 seconds, it opens anyway. If he isn't back 10 seconds after that, he is put back. If the world is closed or the pub unloads in the middle of it, he forgets the wall and is back at the bar when it loads again. He finds the wall from his home, so it works whichever way the pub was turned.
 
 ## The arch
 
@@ -56,7 +56,7 @@ The arch and the right brick are `harrypottermod:arch_bricks`. It looks, sounds 
 | Property | Values | Meaning |
 |---|---|---|
 | `facing` | 4 directions | The side people tap and walk in from |
-| `cell` | 9 places in the arch, 3 wide and 3 high, and `key_left` or `key_right` | Which brick this is. The pub uses `key_left`, the right brick on your left as you face the wall |
+| `cell` | 9 places in the arch, 3 wide and 3 high, and `key_left` or `key_right` | Which brick this is. The pub uses `key_right`, the right brick on your right as you face the wall |
 | `folded` | 0 to 3 | An arch brick goes from closed (0) to open (3). The right brick never folds: 1 and 2 are its timer |
 
 - Tap the right brick with a wand in either hand. The nine cells fold away one after another, starting nearest that brick, with a stone sound and brick dust.

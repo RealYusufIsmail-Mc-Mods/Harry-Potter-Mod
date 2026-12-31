@@ -356,6 +356,23 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void diagonAlleyHasItsOwnBorder(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasItsOwnBorder(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsWizardData(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsWizardData(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void tomIsAtHisBarAfterAReload(GameTestHelper helper) {
+        GameTestChecks.tomIsAtHisBarAfterAReload(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
         GameTestChecks.diagonAlleyIsSavedBeforeItIsMarked(helper);
     }

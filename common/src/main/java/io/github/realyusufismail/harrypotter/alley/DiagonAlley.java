@@ -70,6 +70,10 @@ public final class DiagonAlley {
     }
 
     public static void build(ServerLevel alley) {
+        build(alley, () -> alley.save(null, true, false));
+    }
+
+    public static void build(ServerLevel alley, Runnable saveStreet) {
         DiagonAlleySite site = DiagonAlleySite.of(alley);
         if (site.builtVersion() != 0) {
             return;
@@ -80,7 +84,7 @@ public final class DiagonAlley {
         } finally {
             AlleyProtection.setTicking(ticking);
         }
-        alley.save(null, true, false);
+        saveStreet.run();
         site.setBuiltVersion(BUILD_VERSION);
         alley.getDataStorage().save();
     }

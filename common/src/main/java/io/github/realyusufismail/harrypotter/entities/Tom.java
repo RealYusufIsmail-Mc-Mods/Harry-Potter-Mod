@@ -266,6 +266,9 @@ public class Tom extends AbstractVillager {
         if (home != null) {
             GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, home).result().ifPresent(value -> tag.put("Home", value));
         }
+        if (wallToOpen != null || goingBack) {
+            tag.putBoolean("OnErrand", true);
+        }
     }
 
     @Override
@@ -274,6 +277,9 @@ public class Tom extends AbstractVillager {
         if (tag.contains("Home")) {
             GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get("Home")).result().ifPresent(this::setHome);
         }
+        wallToOpen = null;
+        goingBack = tag.getBoolean("OnErrand");
+        errandEnds = 0;
     }
 
     @Override
@@ -343,7 +349,8 @@ public class Tom extends AbstractVillager {
                     : ArchBricksBlock.inFront(ArchBricksBlock.origin(wallToOpen, key),
                     key.getValue(ArchBricksBlock.FACING));
             boolean there = position().closerThan(goal, 1.5);
-            boolean late = level().getGameTime() >= errandEnds;
+            boolean late = level().getGameTime() >= errandEnds
+                    && (wallToOpen != null || ((ServerLevel) level()).isPositionEntityTicking(home.pos()));
             if (there || late) {
                 if (wallToOpen != null) {
                     openTheWall();

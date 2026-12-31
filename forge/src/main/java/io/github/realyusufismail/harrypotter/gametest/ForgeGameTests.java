@@ -362,6 +362,23 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void diagonAlleyHasItsOwnBorder(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasItsOwnBorder(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsWizardData(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsWizardData(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomIsAtHisBarAfterAReload(GameTestHelper helper) {
+        GameTestChecks.tomIsAtHisBarAfterAReload(helper);
+    }
+
+    @GameTest(template = EMPTY)
     public static void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
         GameTestChecks.diagonAlleyIsSavedBeforeItIsMarked(helper);
     }

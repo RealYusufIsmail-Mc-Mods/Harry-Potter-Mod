@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(MinecraftServer.class)
 public class GameTestDimensionsMixin {
-    @ModifyVariable(method = "createLevels", at = @At("STORE"), ordinal = 0)
+    @ModifyVariable(method = "createLevels", at = @At("STORE"), ordinal = 0, require = 0)
     private Registry<LevelStem> harrypottermod$addDatapackDimensions(Registry<LevelStem> stems) {
         MinecraftServer server = (MinecraftServer) (Object) this;
         if (!(server instanceof GameTestServer)) {
