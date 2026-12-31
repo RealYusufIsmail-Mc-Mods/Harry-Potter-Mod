@@ -64,7 +64,7 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 In this order:
 
 - [x] A wide, crooked street of tall shops, each with rooms inside (#47)
-- [ ] Shop signs with names on them (#86)
+- [x] Shop signs with names on them (#86)
 - [ ] Witches and wizards of our own (#87)
 - [ ] Galleons, Sickles and Knuts (#88), and one trade list (#46)
 - [ ] Gringotts: the marble hall and its goblins (#89)

@@ -1,70 +1,21 @@
 """Pictures of Diagon Alley, cast through the blocks with the textures of the vanilla client jar.
-
-The names on the boards and the signs are only drawn here. The templates hold plain planks and empty signs.
 """
 
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 import alley
 import blocks
 import preview
+import signs
 
 SIZE = (960, 540)
 REACH = 14
 GLOWING = ("flame", "lantern_glow", "soul_lantern_glow", "end_rod_glow", "ochre_froglight_side",
            "ochre_froglight_top", "sea_lantern", "jack_o_lantern")
-
-
-def big_lettering(text, back, ink, width, height):
-    """A name several blocks high, in rows of textures from the top left."""
-    small = Image.new("1", (int(ImageFont.load_default(20).getlength(text)) + len(text), 24))
-    draw = ImageDraw.Draw(small)
-    x = 0
-    for letter in text:
-        draw.text((x, 2), letter, fill=1, font=ImageFont.load_default(20))
-        draw.text((x + 1, 2), letter, fill=1, font=ImageFont.load_default(20))
-        x += draw.textlength(letter, font=ImageFont.load_default(20)) + 1
-    letters = small.crop(small.getbbox()).resize((64 * width - 24, 64 * height - 40), Image.Resampling.NEAREST)
-    image = Image.new("RGBA", (64 * width, 64 * height), (*back, 255))
-    image.paste((*ink, 255), (12, 20), letters)
-    whole = np.asarray(image, float)
-    return [whole[64 * j:64 * j + 64, 64 * i:64 * i + 64] for j in range(height) for i in range(width)]
-
-
-def lettering(text, back, ink, width):
-    """A name board, one texture for each block of it."""
-    image = Image.new("RGBA", (16 * width, 16), (*back, 255))
-    draw = ImageDraw.Draw(image)
-    edge = tuple(int(c * 0.6) for c in back)
-    draw.rectangle((0, 0, 16 * width - 1, 15), outline=(*edge, 255))
-    for y in (1, 14):
-        draw.line((2, y, 16 * width - 3, y), fill=(*ink, 255))
-    draw.fontmode = "1"
-    size = 12
-    while ImageFont.load_default(size).getlength(text) > 16 * width - 8:
-        size -= 1
-    draw.text((8 * width, 8), text, fill=(*ink, 255), font=ImageFont.load_default(size), anchor="mm")
-    whole = np.asarray(image.resize((64 * width, 64), Image.Resampling.NEAREST), float)
-    return [whole[:, 64 * i:64 * i + 64] for i in range(width)]
-
-
-def hanging(text, back, ink):
-    image = Image.new("RGBA", (64, 64), (*back, 255))
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((1, 25, 62, 62), outline=(*ink, 255))
-    words = text.split(" ")
-    lines = [" ".join(words[:-1]), words[-1]] if len(words) > 1 else words
-    for i, line in enumerate(lines):
-        size = 17
-        while ImageFont.load_default(size).getlength(line) > 56:
-            size -= 1
-        draw.text((32, 44 + (i - (len(lines) - 1) / 2) * 17), line, fill=(*ink, 255),
-                  font=ImageFont.load_default(size), anchor="mm")
-    return np.asarray(image, float)
 
 
 def flood(start, blocked, steps=15):
@@ -112,33 +63,16 @@ class Scene:
                 states[i] = 0
                 opaque[i] = False
                 continue
-            states[i] = number(block, lambda: self.drawn(block))
+            states[i] = number(block, lambda: preview.parts(block))
             opaque[i] = blocks.opaque(block)
             part[i] = opaque[i] and block.name not in blocks.FULL
             glow[i] = blocks.light(block)
-
-        for text, (back, ink), cells, facing, sign in town.boards:
-            face = preview.FACES.index(facing)
-            rows = len({cell[1] for cell in cells})
-            images = (big_lettering(text, back, ink, len(cells) // rows, rows) if rows > 1
-                      else lettering(text, back, ink, len(cells)))
-            for tile, image in enumerate(images):
-                name = f"board_{text}_{tile}"
-                self.add(name, image)
-                i = tuple(int(a - b) for a, b in zip(cells[tile], self.low))
-                under = town.blocks[tuple(cells[tile])].name
-                faces = [preview.TEXTURES.get(under, (preview.material(under),))[0]] * 6
-                faces[face] = name
-                states[i] = number(name, lambda: [((0, 0, 0, 16, 16, 16), tuple(faces))])
-                opaque[i] = True
-            if sign:
-                name = f"sign_{text}"
-                self.add(name, hanging(text, back, ink))
-                i = tuple(int(a - b) for a, b in zip(sign, self.low))
-                board = preview.sides(name, "dark_oak_planks")
-                states[i] = number(name, lambda: [((0, 0, 7, 16, 10, 9), board),
-                                                  ((3, 10, 7, 4, 16, 9), preview.sides("chain")),
-                                                  ((12, 10, 7, 13, 16, 9), preview.sides("chain"))])
+            if block.name == "shop_sign":
+                facing = block.get("facing")
+                ahead = tuple(a + b for a, b in zip(i, blocks.STEPS[facing]))
+                if not states[ahead]:
+                    states[ahead] = number(("ahead", block),
+                                           lambda: signs.sign_parts(block.get("shop"), facing, 1))
 
         lamp = flood(glow.copy(), opaque & (glow == 0))
         covered = np.flip(np.maximum.accumulate(np.flip(opaque, 1), 1), 1)
@@ -165,15 +99,6 @@ class Scene:
                 self.face[i, k] = [self.textures.number(name) for name in textures]
         self.textures.number("flame")
         self.atlas = np.stack(self.textures.images).astype(np.float32)
-
-    def add(self, name, image):
-        self.textures.names[name] = len(self.textures.images)
-        self.textures.images.append(image)
-
-    def drawn(self, block):
-        if block.name.endswith("_hanging_sign"):
-            return []
-        return preview.parts(block)
 
     def render(self, eye, rays):
         outside = 0.93 * (0.34 + 0.66 * self.sky ** 1.5)

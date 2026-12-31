@@ -1,0 +1,3956 @@
+{
+  "variants": {
+    "facing=north,part=0,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 0
+    },
+    "facing=north,part=12,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 0
+    },
+    "facing=east,part=0,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 90
+    },
+    "facing=east,part=12,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 90
+    },
+    "facing=south,part=0,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 180
+    },
+    "facing=south,part=12,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 180
+    },
+    "facing=west,part=0,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 270
+    },
+    "facing=west,part=12,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_board/potages_cauldrons_10",
+      "y": 270
+    },
+    "facing=north,part=0,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 0
+    },
+    "facing=north,part=10,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 0
+    },
+    "facing=north,part=11,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 0
+    },
+    "facing=north,part=12,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 0
+    },
+    "facing=east,part=0,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 90
+    },
+    "facing=east,part=10,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 90
+    },
+    "facing=east,part=11,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 90
+    },
+    "facing=east,part=12,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 90
+    },
+    "facing=south,part=0,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 180
+    },
+    "facing=south,part=10,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 180
+    },
+    "facing=south,part=11,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 180
+    },
+    "facing=south,part=12,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 180
+    },
+    "facing=west,part=0,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 270
+    },
+    "facing=west,part=10,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 270
+    },
+    "facing=west,part=11,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 270
+    },
+    "facing=west,part=12,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_board/eeylops_owls_8",
+      "y": 270
+    },
+    "facing=north,part=0,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_11",
+      "y": 0
+    },
+    "facing=north,part=12,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_12",
+      "y": 0
+    },
+    "facing=east,part=0,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_11",
+      "y": 90
+    },
+    "facing=east,part=12,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_12",
+      "y": 90
+    },
+    "facing=south,part=0,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_11",
+      "y": 180
+    },
+    "facing=south,part=12,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_12",
+      "y": 180
+    },
+    "facing=west,part=0,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_11",
+      "y": 270
+    },
+    "facing=west,part=12,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_board/flourish_and_blotts_12",
+      "y": 270
+    },
+    "facing=north,part=0,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 0
+    },
+    "facing=north,part=12,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 0
+    },
+    "facing=east,part=0,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 90
+    },
+    "facing=east,part=12,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 90
+    },
+    "facing=south,part=0,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 180
+    },
+    "facing=south,part=12,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 180
+    },
+    "facing=west,part=0,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 270
+    },
+    "facing=west,part=12,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_board/madam_malkins_10",
+      "y": 270
+    },
+    "facing=north,part=0,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 0
+    },
+    "facing=north,part=10,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 0
+    },
+    "facing=north,part=11,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 0
+    },
+    "facing=north,part=12,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 0
+    },
+    "facing=east,part=0,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 90
+    },
+    "facing=east,part=10,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 90
+    },
+    "facing=east,part=11,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 90
+    },
+    "facing=east,part=12,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 90
+    },
+    "facing=south,part=0,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 180
+    },
+    "facing=south,part=10,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 180
+    },
+    "facing=south,part=11,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 180
+    },
+    "facing=south,part=12,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 180
+    },
+    "facing=west,part=0,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 270
+    },
+    "facing=west,part=10,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 270
+    },
+    "facing=west,part=11,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 270
+    },
+    "facing=west,part=12,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_board/ollivanders_8",
+      "y": 270
+    },
+    "facing=north,part=0,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_11",
+      "y": 0
+    },
+    "facing=north,part=12,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_12",
+      "y": 0
+    },
+    "facing=east,part=0,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_11",
+      "y": 90
+    },
+    "facing=east,part=12,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_12",
+      "y": 90
+    },
+    "facing=south,part=0,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_11",
+      "y": 180
+    },
+    "facing=south,part=12,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_12",
+      "y": 180
+    },
+    "facing=west,part=0,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_11",
+      "y": 270
+    },
+    "facing=west,part=12,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_board/quality_quidditch_12",
+      "y": 270
+    },
+    "facing=north,part=0,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 0
+    },
+    "facing=north,part=12,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 0
+    },
+    "facing=east,part=0,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 90
+    },
+    "facing=east,part=12,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 90
+    },
+    "facing=south,part=0,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 180
+    },
+    "facing=south,part=12,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 180
+    },
+    "facing=west,part=0,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 270
+    },
+    "facing=west,part=12,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_board/slug_and_jiggers_10",
+      "y": 270
+    },
+    "facing=north,part=0,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 0
+    },
+    "facing=north,part=11,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 0
+    },
+    "facing=north,part=12,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 0
+    },
+    "facing=east,part=0,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 90
+    },
+    "facing=east,part=11,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 90
+    },
+    "facing=east,part=12,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 90
+    },
+    "facing=south,part=0,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 180
+    },
+    "facing=south,part=11,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 180
+    },
+    "facing=south,part=12,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 180
+    },
+    "facing=west,part=0,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 270
+    },
+    "facing=west,part=11,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 270
+    },
+    "facing=west,part=12,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_board/scribbulus_9",
+      "y": 270
+    },
+    "facing=north,part=0,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 0
+    },
+    "facing=north,part=10,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 0
+    },
+    "facing=north,part=11,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 0
+    },
+    "facing=north,part=12,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 0
+    },
+    "facing=east,part=0,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 90
+    },
+    "facing=east,part=10,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 90
+    },
+    "facing=east,part=11,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 90
+    },
+    "facing=east,part=12,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 90
+    },
+    "facing=south,part=0,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 180
+    },
+    "facing=south,part=10,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 180
+    },
+    "facing=south,part=11,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 180
+    },
+    "facing=south,part=12,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 180
+    },
+    "facing=west,part=0,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 270
+    },
+    "facing=west,part=10,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 270
+    },
+    "facing=west,part=11,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 270
+    },
+    "facing=west,part=12,shop=owl_post": {
+      "model": "harrypottermod:block/shop_board/owl_post_8",
+      "y": 270
+    },
+    "facing=north,part=0,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 0
+    },
+    "facing=north,part=12,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 0
+    },
+    "facing=east,part=0,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 90
+    },
+    "facing=east,part=12,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 90
+    },
+    "facing=south,part=0,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 180
+    },
+    "facing=south,part=12,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 180
+    },
+    "facing=west,part=0,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 270
+    },
+    "facing=west,part=12,shop=apothecary": {
+      "model": "harrypottermod:block/shop_board/apothecary_10",
+      "y": 270
+    },
+    "facing=north,part=0,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_11",
+      "y": 0
+    },
+    "facing=north,part=12,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_12",
+      "y": 0
+    },
+    "facing=east,part=0,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_11",
+      "y": 90
+    },
+    "facing=east,part=12,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_12",
+      "y": 90
+    },
+    "facing=south,part=0,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_11",
+      "y": 180
+    },
+    "facing=south,part=12,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_12",
+      "y": 180
+    },
+    "facing=west,part=0,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_11",
+      "y": 270
+    },
+    "facing=west,part=12,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_board/gambol_and_japes_12",
+      "y": 270
+    },
+    "facing=north,part=0,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 0
+    },
+    "facing=north,part=12,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 0
+    },
+    "facing=east,part=0,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 90
+    },
+    "facing=east,part=12,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 90
+    },
+    "facing=south,part=0,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 180
+    },
+    "facing=south,part=12,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 180
+    },
+    "facing=west,part=0,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 270
+    },
+    "facing=west,part=12,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_board/twilfitts_10",
+      "y": 270
+    },
+    "facing=north,part=0,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_11",
+      "y": 0
+    },
+    "facing=north,part=12,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_12",
+      "y": 0
+    },
+    "facing=east,part=0,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_11",
+      "y": 90
+    },
+    "facing=east,part=12,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_12",
+      "y": 90
+    },
+    "facing=south,part=0,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_11",
+      "y": 180
+    },
+    "facing=south,part=12,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_12",
+      "y": 180
+    },
+    "facing=west,part=0,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_11",
+      "y": 270
+    },
+    "facing=west,part=12,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_board/fortescues_ices_12",
+      "y": 270
+    },
+    "facing=north,part=0,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_11",
+      "y": 0
+    },
+    "facing=north,part=12,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_12",
+      "y": 0
+    },
+    "facing=east,part=0,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_11",
+      "y": 90
+    },
+    "facing=east,part=12,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_12",
+      "y": 90
+    },
+    "facing=south,part=0,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_11",
+      "y": 180
+    },
+    "facing=south,part=12,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_12",
+      "y": 180
+    },
+    "facing=west,part=0,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_11",
+      "y": 270
+    },
+    "facing=west,part=12,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_board/wiseacres_12",
+      "y": 270
+    },
+    "facing=north,part=0,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_11",
+      "y": 0
+    },
+    "facing=north,part=12,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_12",
+      "y": 0
+    },
+    "facing=east,part=0,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_11",
+      "y": 90
+    },
+    "facing=east,part=12,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_12",
+      "y": 90
+    },
+    "facing=south,part=0,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_11",
+      "y": 180
+    },
+    "facing=south,part=12,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_12",
+      "y": 180
+    },
+    "facing=west,part=0,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_11",
+      "y": 270
+    },
+    "facing=west,part=12,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_board/magical_menagerie_12",
+      "y": 270
+    },
+    "facing=north,part=0,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_9",
+      "y": 0
+    },
+    "facing=north,part=10,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_10",
+      "y": 0
+    },
+    "facing=north,part=11,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_11",
+      "y": 0
+    },
+    "facing=north,part=12,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_11",
+      "y": 0
+    },
+    "facing=east,part=0,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_9",
+      "y": 90
+    },
+    "facing=east,part=10,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_10",
+      "y": 90
+    },
+    "facing=east,part=11,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_11",
+      "y": 90
+    },
+    "facing=east,part=12,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_11",
+      "y": 90
+    },
+    "facing=south,part=0,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_9",
+      "y": 180
+    },
+    "facing=south,part=10,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_10",
+      "y": 180
+    },
+    "facing=south,part=11,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_11",
+      "y": 180
+    },
+    "facing=south,part=12,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_11",
+      "y": 180
+    },
+    "facing=west,part=0,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_9",
+      "y": 270
+    },
+    "facing=west,part=10,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_10",
+      "y": 270
+    },
+    "facing=west,part=11,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_11",
+      "y": 270
+    },
+    "facing=west,part=12,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_board/obscurus_books_11",
+      "y": 270
+    },
+    "facing=north,part=0,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 0
+    },
+    "facing=north,part=10,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 0
+    },
+    "facing=north,part=11,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 0
+    },
+    "facing=north,part=12,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 0
+    },
+    "facing=east,part=0,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 90
+    },
+    "facing=east,part=10,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 90
+    },
+    "facing=east,part=11,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 90
+    },
+    "facing=east,part=12,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 90
+    },
+    "facing=south,part=0,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 180
+    },
+    "facing=south,part=10,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 180
+    },
+    "facing=south,part=11,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 180
+    },
+    "facing=south,part=12,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 180
+    },
+    "facing=west,part=0,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 270
+    },
+    "facing=west,part=10,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 270
+    },
+    "facing=west,part=11,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 270
+    },
+    "facing=west,part=12,shop=gringotts_top": {
+      "model": "harrypottermod:block/shop_board/gringotts_top_8",
+      "y": 270
+    },
+    "facing=north,part=0,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 0
+    },
+    "facing=north,part=10,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 0
+    },
+    "facing=north,part=11,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 0
+    },
+    "facing=north,part=12,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 0
+    },
+    "facing=east,part=0,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 90
+    },
+    "facing=east,part=10,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 90
+    },
+    "facing=east,part=11,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 90
+    },
+    "facing=east,part=12,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 90
+    },
+    "facing=south,part=0,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 180
+    },
+    "facing=south,part=10,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 180
+    },
+    "facing=south,part=11,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 180
+    },
+    "facing=south,part=12,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 180
+    },
+    "facing=west,part=0,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 270
+    },
+    "facing=west,part=10,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 270
+    },
+    "facing=west,part=11,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 270
+    },
+    "facing=west,part=12,shop=gringotts_middle": {
+      "model": "harrypottermod:block/shop_board/gringotts_middle_8",
+      "y": 270
+    },
+    "facing=north,part=0,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_0",
+      "y": 0
+    },
+    "facing=north,part=1,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_1",
+      "y": 0
+    },
+    "facing=north,part=2,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_2",
+      "y": 0
+    },
+    "facing=north,part=3,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_3",
+      "y": 0
+    },
+    "facing=north,part=4,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_4",
+      "y": 0
+    },
+    "facing=north,part=5,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_5",
+      "y": 0
+    },
+    "facing=north,part=6,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_6",
+      "y": 0
+    },
+    "facing=north,part=7,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_7",
+      "y": 0
+    },
+    "facing=north,part=8,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 0
+    },
+    "facing=north,part=9,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 0
+    },
+    "facing=north,part=10,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 0
+    },
+    "facing=north,part=11,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 0
+    },
+    "facing=north,part=12,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 0
+    },
+    "facing=east,part=0,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_0",
+      "y": 90
+    },
+    "facing=east,part=1,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_1",
+      "y": 90
+    },
+    "facing=east,part=2,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_2",
+      "y": 90
+    },
+    "facing=east,part=3,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_3",
+      "y": 90
+    },
+    "facing=east,part=4,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_4",
+      "y": 90
+    },
+    "facing=east,part=5,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_5",
+      "y": 90
+    },
+    "facing=east,part=6,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_6",
+      "y": 90
+    },
+    "facing=east,part=7,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_7",
+      "y": 90
+    },
+    "facing=east,part=8,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 90
+    },
+    "facing=east,part=9,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 90
+    },
+    "facing=east,part=10,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 90
+    },
+    "facing=east,part=11,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 90
+    },
+    "facing=east,part=12,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 90
+    },
+    "facing=south,part=0,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_0",
+      "y": 180
+    },
+    "facing=south,part=1,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_1",
+      "y": 180
+    },
+    "facing=south,part=2,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_2",
+      "y": 180
+    },
+    "facing=south,part=3,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_3",
+      "y": 180
+    },
+    "facing=south,part=4,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_4",
+      "y": 180
+    },
+    "facing=south,part=5,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_5",
+      "y": 180
+    },
+    "facing=south,part=6,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_6",
+      "y": 180
+    },
+    "facing=south,part=7,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_7",
+      "y": 180
+    },
+    "facing=south,part=8,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 180
+    },
+    "facing=south,part=9,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 180
+    },
+    "facing=south,part=10,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 180
+    },
+    "facing=south,part=11,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 180
+    },
+    "facing=south,part=12,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 180
+    },
+    "facing=west,part=0,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_0",
+      "y": 270
+    },
+    "facing=west,part=1,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_1",
+      "y": 270
+    },
+    "facing=west,part=2,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_2",
+      "y": 270
+    },
+    "facing=west,part=3,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_3",
+      "y": 270
+    },
+    "facing=west,part=4,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_4",
+      "y": 270
+    },
+    "facing=west,part=5,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_5",
+      "y": 270
+    },
+    "facing=west,part=6,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_6",
+      "y": 270
+    },
+    "facing=west,part=7,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_7",
+      "y": 270
+    },
+    "facing=west,part=8,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 270
+    },
+    "facing=west,part=9,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 270
+    },
+    "facing=west,part=10,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 270
+    },
+    "facing=west,part=11,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 270
+    },
+    "facing=west,part=12,shop=gringotts_bottom": {
+      "model": "harrypottermod:block/shop_board/gringotts_bottom_8",
+      "y": 270
+    }
+  }
+}

@@ -137,6 +137,8 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         // Structures
         add("structure.harrypottermod.diagon_alley", "Diagon Alley");
         add("block.harrypottermod.arch_bricks", "Bricks");
+        add("block.harrypottermod.shop_board", "Shop Name Board");
+        add("block.harrypottermod.shop_sign", "Shop Sign");
 
         add("biome.harrypottermod.diagon_alley", "Diagon Alley");
         add("command.harrypottermod.diagonalley.welcome", "Welcome to Diagon Alley!");

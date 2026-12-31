@@ -646,7 +646,7 @@ def diagon_page(mod):
 <h2 id="rules">What you can do there</h2>
 <p>Magic protects the street. You cannot break or place blocks, and monsters do not appear. Mr. Ollivander cannot be hurt. Server operators in Creative mode can still build.</p>
 <h2 id="shops">The shops</h2>
-<p>Only Ollivanders has someone who trades. The other shops are there to look at. The name boards over the shops are still blank.</p>
+<p>Only Ollivanders has someone who trades. The other shops are there to look at. Every shop has its name on a board over its window and a painted sign that hangs below it.</p>
 <p>Gringotts' doors are shut, and the way to Knockturn Alley off the square is boarded up.</p>
 {table(["Shop", "Side", "Upstairs", "Inside"], shops, "Shops on the street, from the arch")}
 <h2 id="ollivander">Mr. Ollivander</h2>

@@ -302,6 +302,12 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void diagonAlleyNamesItsShops(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyNamesItsShops(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void diagonAlleyReplacesTheOldStreet(GameTestHelper helper) {
         GameTestChecks.diagonAlleyReplacesTheOldStreet(helper);
     }
@@ -947,6 +953,12 @@ public class ForgeGameTests {
     @GameTest(template = EMPTY)
     public static void archHasAModelForEveryState(GameTestHelper helper) {
         GameTestChecks.archHasAModelForEveryState(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void shopBlocksHaveAModelForEveryState(GameTestHelper helper) {
+        GameTestChecks.shopBlocksHaveAModelForEveryState(helper);
         helper.succeed();
     }
 

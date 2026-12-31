@@ -11,7 +11,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.2.0 is Diagon Alley. The street is done (#47); shop signs are next (#86), then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere.
+1. 0.2.0 is Diagon Alley. The street (#47) and the shop signs (#86) are done; our own witches and wizards are next (#87), then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
@@ -52,7 +52,8 @@ These need real players, ears or a real server, so an agent can't do them (#23).
 - A 0.1.0 street is replaced when the server starts. For the next new design, raise `DiagonAlley.BUILD_VERSION`. Each player keeps the version they last stood in, so someone who logged out in an old street goes to the arch.
 - Mr. Ollivander is moved, never made again. He has no job block now, so `DiagonAlley.tick` restocks him with the game's own limits.
 - Nothing in the lowest layer may be able to fall: gravel in the road fell out in the game while every test passed. `diagonAlleyStaysAsBuilt` now lets time pass.
-- The name boards and the Gringotts panel are blank until #86. The bank and Knockturn Alley are shut until #89 and #91.
+- The bank and Knockturn Alley are shut until #89 and #91.
+- `tools/structures/signs.py` draws the name boards and hanging signs and writes their models. A new shop needs an entry there, in `ShopName` and in `alley.py` (#86).
 
 ### 31 December 2026: a new mana bar, and a real 0.0.5.1 world (#81, #82, #23)
 
