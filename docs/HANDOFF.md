@@ -4,14 +4,15 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Now (31 December 2026)
 
-- 0.1.0 is out: uploaded to CurseForge for Fabric, NeoForge and Forge, tagged `v1.21.1-0.1.0`, with a GitHub release. CurseForge approves new files itself, which can take a while.
-- Everything left to do is a GitHub issue, in the milestones Wiki, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
+- 0.2.0 is out: uploaded to CurseForge for Fabric, NeoForge and Forge, and tagged `v1.21.1-0.2.0`. CurseForge approves new files itself, which can take a while.
+- Work is paused. The user wants to wait for the shared core (`RealYusufIsmail-Core`), so don't start anything new until they say it is ready.
+- Everything left to do is a GitHub issue, in the milestones Wiki, 0.3.0, 0.4.0 and 0.5.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
 - The repo is public (#27), and the player wiki is online (#29, `docs/wiki.md`).
-- The user hasn't played 0.1.0. They have seen pictures of the Phoenix Wand, the new art, Lumos and the mana bar.
+- The user hasn't played 0.1.0 or 0.2.0. They have seen pictures of the Phoenix Wand, the new art, Lumos and the mana bar.
 
 ## Next
 
-1. 0.2.0 is Diagon Alley. The street (#47) and the shop signs (#86) are done. Of our own witches and wizards (#87), the shopkeepers and shoppers are built and Mr. Ollivander is next, then the order in `docs/design/roadmap.md`. The selector's hover box (#95) fits in anywhere.
+1. When the core is ready, move this mod onto it. Then 0.3.0, in the order in `docs/design/roadmap.md`, starting with Mr. Ollivander becoming one of our own people (#87). The selector's hover box (#95) fits in anywhere.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
@@ -22,6 +23,7 @@ Waiting for the user: the checks under "Needs a client check".
 
 | Date | Decision | Why |
 |---|---|---|
+| 31 Dec 2026 | Release what is finished as 0.2.0, then pause until the shared core is ready. Money, Gringotts, the vaults and Knockturn Alley move to 0.3.0, and later versions move up one | The user asked for it. The core takes this mod over once its current version is out |
 | 31 Dec 2026 | 0.2.0 is Diagon Alley with Gringotts, vaults, money, our own people and Knockturn Alley. The survival path moves to 0.3.0, and owls, brooms and creatures are 0.4.0 | The user asked for it |
 | 30 Dec 2026 | Apache License 2.0 for everything in the repo, and the repo goes public only after that (#24, #27) | The user asked for it |
 | 30 Dec 2026 | Leaky Cauldron pubs in villages lead to one hidden Diagon Alley (#66, #67), in 0.1.0 | The user left the choice to us, and said yes to 0.1.0. It is how the books do it, and players on a server meet there |
