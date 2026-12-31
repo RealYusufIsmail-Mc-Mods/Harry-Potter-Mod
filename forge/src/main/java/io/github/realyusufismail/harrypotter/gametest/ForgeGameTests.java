@@ -538,83 +538,6 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void lightStopsAtAWall(GameTestHelper helper) {
-        GameTestChecks.lightStopsAtAWall(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightDoesNotSqueezeBetweenEdges(GameTestHelper helper) {
-        GameTestChecks.lightDoesNotSqueezeBetweenEdges(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightFollowsVanillaBlocks(GameTestHelper helper) {
-        GameTestChecks.lightFollowsVanillaBlocks(helper);
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightWeakensWithDistance(GameTestHelper helper) {
-        GameTestChecks.lightWeakensWithDistance(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightFadesInAndOut(GameTestHelper helper) {
-        GameTestChecks.lightFadesInAndOut(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void unmovedLightDoesNoWork(GameTestHelper helper) {
-        GameTestChecks.unmovedLightDoesNoWork(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void movedLightFloodsOnlyInANewBlock(GameTestHelper helper) {
-        GameTestChecks.movedLightFloodsOnlyInANewBlock(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void changedBlockUpdatesNearbyLights(GameTestHelper helper) {
-        GameTestChecks.changedBlockUpdatesNearbyLights(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void loadedChunkUpdatesNearbyLights(GameTestHelper helper) {
-        GameTestChecks.loadedChunkUpdatesNearbyLights(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightCanBeStartedAgain(GameTestHelper helper) {
-        GameTestChecks.lightCanBeStartedAgain(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
-        GameTestChecks.lightStaysOnTheNearSideOfAWall(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightReportsTheSectionsThatChanged(GameTestHelper helper) {
-        GameTestChecks.lightReportsTheSectionsThatChanged(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
-        GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
     public static void lumosSolemBurnsUndeadInSight(GameTestHelper helper) {
         GameTestChecks.lumosSolemBurnsUndeadInSight(helper, player(helper));
         helper.succeed();
@@ -693,56 +616,14 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void movingLightsKeepToTheLimit(GameTestHelper helper) {
-        GameTestChecks.movingLightsKeepToTheLimit(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void boltFliesToItsTarget(GameTestHelper helper) {
-        GameTestChecks.boltFliesToItsTarget(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
     public static void lightSpellsHaveTheirOwnColours(GameTestHelper helper) {
         GameTestChecks.lightSpellsHaveTheirOwnColours(helper);
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
-    public static void colouredLightStaysOffWithOtherRenderers(GameTestHelper helper) {
-        GameTestChecks.colouredLightStaysOffWithOtherRenderers(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void lightAtlasKeepsEachFieldInItsSlot(GameTestHelper helper) {
-        GameTestChecks.lightAtlasKeepsEachFieldInItsSlot(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void wandTintWeighsTheLights(GameTestHelper helper) {
-        GameTestChecks.wandTintWeighsTheLights(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void wandTintFollowsAMover(GameTestHelper helper) {
-        GameTestChecks.wandTintFollowsAMover(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void stoppedLightLosesItsTint(GameTestHelper helper) {
-        GameTestChecks.stoppedLightLosesItsTint(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = EMPTY)
-    public static void onlySmoothLumosFlickers(GameTestHelper helper) {
-        GameTestChecks.onlySmoothLumosFlickers(helper);
+    public static void spellLightsKeepTheirNumbers(GameTestHelper helper) {
+        GameTestChecks.spellLightsKeepTheirNumbers(helper);
         helper.succeed();
     }
 
@@ -829,8 +710,8 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
-    public static void wandLightSettingIsKept(GameTestHelper helper) {
-        GameTestChecks.wandLightSettingIsKept(helper);
+    public static void oldWandLightSettingIsRead(GameTestHelper helper) {
+        GameTestChecks.oldWandLightSettingIsRead(helper);
         helper.succeed();
     }
 

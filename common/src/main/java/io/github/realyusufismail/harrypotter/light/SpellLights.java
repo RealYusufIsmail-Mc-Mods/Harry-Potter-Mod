@@ -1,22 +1,27 @@
 package io.github.realyusufismail.harrypotter.light;
 
-public record LightStyle(int radius, int strength, int colour, int fadeInMillis, int fadeOutMillis,
-                         boolean flickers) {
+import io.github.realyusufismail.yusufcore.light.LightStyle;
+
+public final class SpellLights {
     private static final int WAND_WHITE = 0xFFF2E0;
 
-    public static final LightStyle LUMOS = new LightStyle(14, 14, WAND_WHITE, 300, 400, true);
+    public static final LightStyle LUMOS = LightStyle.of(WAND_WHITE).radius(14).strength(14).fade(300, 400)
+            .flickering();
     public static final LightStyle KILLING_CURSE = bolt("avada_kedavra");
-    public static final LightStyle MAXIMA = new LightStyle(LightEngine.MAX_RADIUS, 15,
-            colourOf("lumos_maxima"), 200, 600, false);
-    public static final LightStyle SOLEM = new LightStyle(LightEngine.MAX_RADIUS, 15,
-            colourOf("lumos_solem"), 100, 500, false);
+    public static final LightStyle MAXIMA = LightStyle.of(colourOf("lumos_maxima")).radius(14).strength(15)
+            .fade(200, 600);
+    public static final LightStyle SOLEM = LightStyle.of(colourOf("lumos_solem")).radius(14).strength(15)
+            .fade(100, 500);
+
+    private SpellLights() {
+    }
 
     public static LightStyle bolt(String spellId) {
-        return new LightStyle(8, 13, colourOf(spellId), 0, 200, false);
+        return LightStyle.of(colourOf(spellId)).radius(8).strength(13).fade(0, 200);
     }
 
     public static LightStyle flash(String spellId) {
-        return new LightStyle(6, 10, colourOf(spellId), 0, 150, false);
+        return LightStyle.of(colourOf(spellId)).radius(6).strength(10).fade(0, 150);
     }
 
     public static int colourOf(String spellId) {
@@ -41,11 +46,5 @@ public record LightStyle(int radius, int strength, int colour, int fadeInMillis,
             case "sectumsempra" -> 0xE8F0FF;
             default -> WAND_WHITE;
         };
-    }
-
-    public LightSource source() {
-        LightSource source = new LightSource(radius, strength, colour, fadeInMillis, fadeOutMillis);
-        source.flickers = flickers;
-        return source;
     }
 }

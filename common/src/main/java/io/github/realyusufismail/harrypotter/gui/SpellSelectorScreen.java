@@ -2,7 +2,7 @@ package io.github.realyusufismail.harrypotter.gui;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
-import io.github.realyusufismail.harrypotter.client.WandLight;
+import io.github.realyusufismail.yusufcore.client.light.ClientLights;
 import io.github.realyusufismail.harrypotter.client.gui.WandHintOverlay;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
@@ -117,7 +117,7 @@ public class SpellSelectorScreen extends Screen {
         int buttonWidth = Math.min((this.width - SPELL_SLOT_WIDTH) / 2 - PANEL_MARGIN - 4, 110);
         Button wandLight = new PaperButton(this.width - buttonWidth - 4, this.height - 24, buttonWidth, 20,
                 Component.empty(), button -> {
-            WandLight.cycleMode();
+            ClientLights.cycleMode();
             labelWandLight(button);
         });
         labelWandLight(wandLight);
@@ -161,7 +161,7 @@ public class SpellSelectorScreen extends Screen {
     }
 
     private void labelWandLight(Button button) {
-        Component mode = Component.translatable("gui.harrypottermod.wand_light." + WandLight.mode().id());
+        Component mode = Component.translatable("gui.harrypottermod.wand_light." + ClientLights.mode().id());
         Component label = Component.translatable("gui.harrypottermod.wand_light", mode);
         button.setMessage(this.font.width(label) + 8 <= button.getWidth() ? label : mode);
         button.setTooltip(Tooltip.create(label));
