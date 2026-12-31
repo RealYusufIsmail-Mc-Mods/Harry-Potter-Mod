@@ -1,6 +1,7 @@
 plugins {
     id 'multiloader-loader'
     id 'net.minecraftforge.gradle'
+    id 'net.minecraftforge.jarjar'
 }
 
 minecraft {
@@ -9,7 +10,7 @@ minecraft {
     runs {
         configureEach {
             workingDir = layout.projectDirectory.dir('run')
-            args '--mixin.config', "${mod_id}.mixins.json"
+            args '--mixin.config', "${mod_id}.mixins.json", '--mixin.config', 'yusufcore.mixins.json'
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
         }
         register('client') {
@@ -26,15 +27,20 @@ minecraft {
     }
 }
 
+jarJar.register()
+
 repositories {
     minecraft.mavenizer(it)
-    maven fg.forgeMaven
+    // Forge's maven goes last: it can serve a library's POM without its jar.
     maven fg.minecraftLibsMaven
     mavenCentral()
+    maven fg.forgeMaven
 }
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    implementation "io.github.realyusufismail:yusufcore-forge-${minecraft_version}:${core_version}"
+    jarJar "io.github.realyusufismail:yusufcore-forge-${minecraft_version}:${core_version}"
 }
 
 sourceSets.configureEach {
@@ -43,10 +49,22 @@ sourceSets.configureEach {
     it.java.destinationDirectory = dir
 }
 
+// the jar with the core inside takes the plain name, and is the one released
 tasks.named('jar') {
+    archiveClassifier = 'slim'
     manifest {
         attributes(['MixinConfigs': "${mod_id}.mixins.json"])
     }
+}
+
+tasks.named('jarJar') {
+    archiveClassifier = ''
+    // it copies the plain jar's licence files and gets them again as a Jar task
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.named('assemble') {
+    dependsOn('jarJar')
 }
 
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {

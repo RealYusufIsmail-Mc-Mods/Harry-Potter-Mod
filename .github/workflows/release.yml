@@ -30,6 +30,9 @@ jobs:
         with:
           cache-disabled: true
 
+      - name: Get the shared core
+        uses: ./.github/actions/core
+
       - name: Build the three jars
         run: bash ./gradlew build --no-build-cache
 
