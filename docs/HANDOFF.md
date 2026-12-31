@@ -4,23 +4,19 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Now (31 December 2026)
 
-- #11 is merged: the mod runs on Fabric, NeoForge and Forge from one codebase, with the same GameTests on each.
-- 0.0.6 is skipped. The next release is 0.1.0 and it includes everything done for 0.0.6.
-- Everything left to do is a GitHub issue, in the milestones Wiki, 0.1.0, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
-- All the bugs (#12 to #22, #55) are fixed in code, with a GameTest for each. The user hasn't played any of it.
+- 0.1.0 is out: uploaded to CurseForge for Fabric, NeoForge and Forge, tagged `v1.21.1-0.1.0`, with a GitHub release. CurseForge approves new files itself, which can take a while.
+- Everything left to do is a GitHub issue, in the milestones Wiki, 0.2.0 and 0.3.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
 - The repo is public (#27), and the player wiki is online (#29, `docs/wiki.md`).
-- The user has seen the Phoenix Wand (#31), the new art and Lumos (#35) in game and likes them.
-- Lumos, Nox and spells make real, coloured light with our own engine (`docs/design/lighting.md`).
+- The user hasn't played 0.1.0. They have seen pictures of the Phoenix Wand, the new art, Lumos and the mana bar.
 
 ## Next
 
-1. 0.1.0: wands in 3D on the wiki (#30). It doesn't block the release.
-2. The final checks (#23), then the release (#41).
-3. Straight after 0.1.0: Diagon Alley rebuilt to look like the films (#47). The user finds the street depressing.
+1. 0.2.0 starts with Diagon Alley rebuilt to look like the films (#47). The user finds the street depressing. Show them a picture of the design before building all of it.
+2. Wands in 3D on the wiki (#30).
 
-The user said yes to CurseForge for 0.1.0 on 30 December, without playing it first. A later version needs a new yes.
+Publishing a later version to CurseForge needs a new yes from the user.
 
-Waiting for the user: after the release, pasting `docs/curseforge.md` into its page (#24).
+Waiting for the user: pasting the text in `docs/curseforge.md` into the CurseForge page, and the checks under "Needs a client check".
 
 ## Decisions
 

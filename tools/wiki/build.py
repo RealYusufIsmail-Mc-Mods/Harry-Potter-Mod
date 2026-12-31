@@ -187,11 +187,13 @@ class Mod:
     def read_versions(self):
         changelog = read(ROOT / "CHANGELOG.md")
         entries = re.findall(r"^## \[([^\]]+)\] - (.+)$", changelog, re.MULTILINE)
-        self.version = self.props["mod_version"]
-        self.unreleased = (self.version, "Unreleased") in entries
         self.released = require(
             next((v for v, date in entries if date[:1].isdigit()), None), "a dated changelog entry"
         )
+        self.version = self.props["mod_version"]
+        self.unreleased = (self.version, "Unreleased") in entries
+        if self.version not in dict(entries):
+            self.version = self.released
 
     def read_java(self):
         alley = read(JAVA / "worldgen/structures/DiagonAlleyStructure.java")
@@ -288,7 +290,7 @@ def layout(mod, path, title, body):
     if mod.unreleased:
         banner = (
             f'<p class="version">This wiki is for version {esc(mod.version)}, which is not out yet. '
-            f"The version on CurseForge is older ({esc(mod.released)}, NeoForge only) and differs.</p>"
+            f"The version on CurseForge is older ({esc(mod.released)}) and differs.</p>"
         )
     home = ' aria-current="page"' if path == "index.html" else ""
     page_title = SITE if path == "index.html" else f"{title} | {SITE}"
