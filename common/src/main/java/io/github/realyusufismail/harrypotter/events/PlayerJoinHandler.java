@@ -1,6 +1,5 @@
 package io.github.realyusufismail.harrypotter.events;
 
-import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
 import io.github.realyusufismail.harrypotter.alley.DiagonAlley;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import net.minecraft.world.item.Item;
@@ -30,7 +29,6 @@ public class PlayerJoinHandler {
         HarryPotterMod.LOGGER.debug("Synced Lumos state for joining player: {}", player.getName().getString());
         giveStarterKit(player, data);
         giveHandbook(player, data);
-        WizardProgress.spellsKnown(player);
     }
 
     private static void giveStarterKit(ServerPlayer player, WizardData data) {

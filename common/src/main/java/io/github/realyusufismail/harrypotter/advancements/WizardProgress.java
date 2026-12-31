@@ -6,6 +6,7 @@ import io.github.realyusufismail.harrypotter.blocks.ShopName;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterTriggers;
 import io.github.realyusufismail.harrypotter.villager.ShopTrades;
+import io.github.realyusufismail.harrypotter.worldgen.VillagePubs;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -46,6 +47,22 @@ public final class WizardProgress {
         if (player instanceof ServerPlayer serverPlayer) {
             HarryPotterTriggers.MOMENT.get().trigger(serverPlayer, moment);
         }
+    }
+
+    public static void lookAround(ServerPlayer player) {
+        if (player.isSpectator()) {
+            return;
+        }
+        spellsKnown(player);
+        if (!hasEarned(player, WizardAdvancement.LEAKY_CAULDRON)
+                && VillagePubs.isInside(player.serverLevel(), player.blockPosition())) {
+            moment(player, IN_LEAKY_CAULDRON);
+        }
+    }
+
+    private static boolean hasEarned(ServerPlayer player, WizardAdvancement advancement) {
+        AdvancementHolder holder = player.server.getAdvancements().get(advancement.id());
+        return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
     public static List<ShopName> shops() {

@@ -53,7 +53,7 @@ public class LumosSolemSpell extends Spell {
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 HarryPotterSounds.LUMOS_SOLEM_CAST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         SpellBroadcast.cast(player, this);
-        if (!reached.isEmpty()) {
+        if (reached.stream().anyMatch(target -> !target.fireImmune())) {
             WizardProgress.moment(player, WizardProgress.BURNED_UNDEAD);
         }
         return true;

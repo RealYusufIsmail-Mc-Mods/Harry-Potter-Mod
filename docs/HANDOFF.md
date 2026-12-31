@@ -37,7 +37,7 @@ Waiting for the user: pasting the text in `docs/curseforge.md` into the CurseFor
 
 ## Needs a client check
 
-The advancement tab (#100) has not been seen in a client on any loader yet; an agent can do that.
+The advancement tab (#100) was seen in a Fabric client on a 0.1.0 world. NeoForge and Forge: see its PR.
 
 The rest need real players, ears or a real server, so an agent can't do them (#23).
 

@@ -298,13 +298,13 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
                 "Keep your Wizard's Handbook with you");
         advancement(WizardAdvancement.FIRST_SPELL, "Sparks at Last",
                 "Cast any spell with a wand");
-        advancement(WizardAdvancement.LUMOS, "A Light Of Your Own",
+        advancement(WizardAdvancement.LUMOS, "A Light of Your Own",
                 "Cast Lumos to light your wand tip");
         advancement(WizardAdvancement.LEAKY_CAULDRON, "A Pub Worth Finding",
                 "Step inside a Leaky Cauldron at the end of a village street");
         advancement(WizardAdvancement.TOM, "Meet the Landlord",
                 "Talk to Tom at the Leaky Cauldron");
-        advancement(WizardAdvancement.OPEN_WALL, "Three Up, Two Across",
+        advancement(WizardAdvancement.OPEN_WALL, "Tap the Right Brick",
                 "Tap the yard wall with a wand, or have Tom open it");
         advancement(WizardAdvancement.DIAGON_ALLEY, "The Hidden Street",
                 "Go to Diagon Alley through the wall or with /diagonalley");

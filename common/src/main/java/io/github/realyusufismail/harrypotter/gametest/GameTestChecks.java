@@ -198,6 +198,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
@@ -1567,9 +1568,7 @@ public final class GameTestChecks {
             useWand(helper, player);
             assertEarned(helper, player, nothing, "after " + spell + " found nothing");
         }
-        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos").getMana().setMana(0);
-        player.setGameMode(GameType.SURVIVAL);
-        WizardData.get(player).getSpellKnowledge().forgetSpell("lumos");
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos").getSpellKnowledge().forgetSpell("lumos");
         useWand(helper, player);
         assertEarned(helper, player, nothing, "after a spell that was not learned");
 
@@ -1578,6 +1577,13 @@ public final class GameTestChecks {
         useWand(helper, player);
         assertEarned(helper, player, EnumSet.of(WizardAdvancement.FIRST_SPELL),
                 "after Lumos Solem with no undead near");
+        Mob piglin = helper.spawnWithNoFreeWill(EntityType.ZOMBIFIED_PIGLIN, new BlockPos(1, 2, 1));
+        piglin.moveTo(player.getX() + 1, player.getY(), player.getZ());
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_solem");
+        useWand(helper, player);
+        assertEarned(helper, player, EnumSet.of(WizardAdvancement.FIRST_SPELL),
+                "after Lumos Solem on something that cannot burn");
+        piglin.discard();
         leave(player);
 
         ServerPlayer watcher = helper.makeMockServerPlayerInLevel();
@@ -1624,6 +1630,7 @@ public final class GameTestChecks {
             assertEarned(helper, player, expected, "before joining");
 
             PlayerJoinHandler.onPlayerLogin(player);
+            look(player);
 
             if (spells == 5) {
                 expected.add(WizardAdvancement.FIVE_SPELLS);
