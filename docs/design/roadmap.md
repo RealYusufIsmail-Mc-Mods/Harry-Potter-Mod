@@ -6,10 +6,11 @@ One row for each version. A new idea goes into a later version, not the one in p
 |---|---|---|---|
 | 0.0.5.1 | Released (2 February 2026) | Spells | 18 spells, spell books, mana, karma, duels, wizard stats, Mr. Ollivander, Diagon Alley |
 | 0.0.6 | Skipped | Make it work | Finished, and released as part of 0.1.0. |
-| 0.1.0 | Current (31 December 2026) | Wands and light | Fabric, NeoForge and Forge from one codebase, with many fixes. New 3D wands and textures, our own light and spell effects, and a hidden Diagon Alley behind the Leaky Cauldron. Listed below. |
-| 0.2.0 | In progress | Diagon Alley | The street rebuilt to look like the films, with shops you can go into, witches and wizards, wizard money, Gringotts and its vaults, and Knockturn Alley. Listed below. |
-| 0.3.0 | Planned | Learn the magic | A survival path to every spell, and a wand that chooses you, listed below. |
-| 0.4.0 | Planned | Owls and brooms | Owls, brooms you can fly, and magical creatures, listed below. |
+| 0.1.0 | Released (31 December 2026) | Wands and light | Fabric, NeoForge and Forge from one codebase, with many fixes. New 3D wands and textures, our own light and spell effects, and a hidden Diagon Alley behind the Leaky Cauldron. Listed below. |
+| 0.2.0 | Current (31 December 2026) | Diagon Alley | The street rebuilt to look like the films, with shops you can go into, shopkeepers and shoppers, advancements and a new handbook. Listed below. |
+| 0.3.0 | Paused until the shared core is ready | Gringotts | Cleverer people, wizard money, Gringotts and its vaults, and Knockturn Alley. Listed below. |
+| 0.4.0 | Planned | Learn the magic | A survival path to every spell, and a wand that chooses you, listed below. |
+| 0.5.0 | Planned | Owls and brooms | Owls, brooms you can fly, and magical creatures, listed below. |
 
 Every item is a GitHub issue, grouped by milestone. The issue holds the details, so this page only gives the order.
 
@@ -61,13 +62,17 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 
 ## 0.2.0: Diagon Alley
 
-In this order:
-
 - [x] A wide, crooked street of tall shops, each with rooms inside (#47)
 - [x] Shop signs with names on them (#86)
-- [ ] Witches and wizards of our own (#87)
+- [x] Shopkeepers and shoppers, the first part of witches and wizards of our own (#87)
 - [x] Advancements that lead you through the mod (#100)
 - [x] A Wizard's Handbook that is easy to find things in (#101)
+
+## 0.3.0: Gringotts
+
+In this order, after the mod moves to the shared core (`RealYusufIsmail-Core`):
+
+- [ ] Mr. Ollivander becomes one of our own people (#87)
 - [ ] Cleverer people, who notice you, talk and react to magic (#104)
 - [ ] Galleons, Sickles and Knuts (#88), and one trade list (#46)
 - [ ] Gringotts: the marble hall and its goblins (#89)
@@ -75,14 +80,14 @@ In this order:
 - [ ] Knockturn Alley (#91)
 - [ ] Lore notes updated after the HBO season ends on 7 February 2027 (#49)
 
-## 0.3.0: learn the magic
+## 0.4.0: learn the magic
 
 - [ ] The wand chooses you (#42), wood and core matter (#43), loyalty and the Elder Wand (#44)
 - [ ] Every spell book and potion in survival (#45)
 - [ ] Mana while walking (#56)
 - [ ] Spells act as they do in the books (#48)
 
-## 0.4.0: owls and brooms
+## 0.5.0: owls and brooms
 
 - [ ] Owls you can buy, keep and send (#92)
 - [ ] Brooms you can fly (#93)
