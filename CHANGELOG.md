@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Elder Wand is no longer for sale. If you own one, you keep it
 - The Basic, Apprentice and Master Wands have real wand cores instead of woods
 - The shops in Diagon Alley are named after shops from the books
+- Wandmakers wear a long green coat and carry a tape measure. Before, they were bright pink because their clothes were missing
+- Mr. Ollivander stays in his shop
 - Diagon Alley no longer appears out in the plains. A street you already have stays where it is
 - `/diagonalley` takes you to the hidden street, in old worlds too. The arch there takes you back to where you were
 - Your selected spell and starter kit now survive death

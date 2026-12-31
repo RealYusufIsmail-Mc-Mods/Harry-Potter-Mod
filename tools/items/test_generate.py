@@ -89,6 +89,20 @@ class ItemArtTest(unittest.TestCase):
         self.assertEqual(skin[top:top + 9, left:left + width, 3].max(), 0, "the chest shows through")
         self.assertEqual(skin[top + 11:top + 19, left + 1:left + 7, 3].min(), 255, "the apron")
 
+    def test_the_wandmaker_covers_the_villagers_clothes(self):
+        for kind in ("villager", "zombie_villager"):
+            clothes = pixels(self.files[f"entity/{kind}/profession/wandmaker.png"])
+            for name, part in tom.MODEL.items():
+                if name in ("head", "nose", "hat", "forearms") or (kind == "zombie_villager" and "arm" in name):
+                    continue
+                for side, (left, top, width, height) in tom.faces(part).items():
+                    if name == "jacket" and side in ("top", "bottom") or side in ("top", "bottom") and "leg" in name:
+                        continue
+                    alpha = clothes[top:top + height, left:left + width, 3]
+                    self.assertEqual(alpha.min(), 255, f"{kind} {name} {side}")
+            left, top, width, height = tom.faces(tom.MODEL["head"])["front"]
+            self.assertEqual(clothes[top:top + height, left:left + width, 3].max(), 0, f"{kind} face")
+
     def test_particle_definitions_list_their_frames(self):
         types = generate.particle_types()
         self.assertEqual({f"{name}.json" for name in [*data.PARTICLES, "glow", "burst"]}, set(types))

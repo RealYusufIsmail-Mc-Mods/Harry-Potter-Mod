@@ -375,6 +375,18 @@ public class NeoForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsMrOllivanderInHisShop(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandmakersHaveClothes(GameTestHelper helper) {
+        GameTestChecks.wandmakersHaveClothes(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
         GameTestChecks.diagonAlleyIsSavedBeforeItIsMarked(helper);
     }

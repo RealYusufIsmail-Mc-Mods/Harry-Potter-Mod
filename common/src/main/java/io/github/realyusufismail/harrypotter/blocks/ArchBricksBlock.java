@@ -43,6 +43,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class ArchBricksBlock extends Block implements Portal {
     public static final int OPEN = 3;
@@ -51,6 +52,11 @@ public class ArchBricksBlock extends Block implements Portal {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<Cell> CELL = EnumProperty.create("cell", Cell.class);
     public static final IntegerProperty FOLDED = IntegerProperty.create("folded", 0, OPEN);
+    private static final Map<Direction, VoxelShape> BACKS = Map.of(
+            Direction.NORTH, Block.box(0, 0, 14, 16, 16, 16),
+            Direction.SOUTH, Block.box(0, 0, 0, 16, 16, 2),
+            Direction.WEST, Block.box(14, 0, 0, 16, 16, 16),
+            Direction.EAST, Block.box(0, 0, 0, 2, 16, 16));
     private static final int SHUT = 0;
     private static final int TIMING = 1;
     private static final int TAPPED_AGAIN = 2;
@@ -271,7 +277,7 @@ public class ArchBricksBlock extends Block implements Portal {
                                            CollisionContext context) {
         boolean passes = isOpen(state) && context instanceof EntityCollisionContext entity
                 && entity.getEntity() instanceof Player;
-        return passes ? Shapes.empty() : Shapes.block();
+        return passes ? BACKS.get(state.getValue(FACING)) : Shapes.block();
     }
 
     @Override

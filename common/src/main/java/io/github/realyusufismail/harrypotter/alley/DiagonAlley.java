@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -43,6 +45,8 @@ public final class DiagonAlley {
     private static final int STREET_RADIUS = 4;
     private static final TicketType<ChunkPos> STREET =
             TicketType.create(ID.toString(), Comparator.comparingLong(ChunkPos::toLong), 100);
+
+    private static BlockPos ollivanderHome;
 
     private DiagonAlley() {
     }
@@ -95,8 +99,14 @@ public final class DiagonAlley {
 
     public static void tick(MinecraftServer server) {
         ServerLevel alley = server.getLevel(LEVEL);
-        if (alley != null && DiagonAlleySite.of(alley).isLookingForOllivander()) {
+        if (alley == null) {
+            return;
+        }
+        if (DiagonAlleySite.of(alley).isLookingForOllivander()) {
             lookForOllivander(alley);
+        }
+        if (alley.getEntity(OLLIVANDER) instanceof Villager ollivander && ollivander.isAlive()) {
+            keepInShop(ollivander);
         }
     }
 
@@ -114,6 +124,27 @@ public final class DiagonAlley {
         player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, ARCH_FACING.toYRot(), 0);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
+    }
+
+    private static void keepInShop(Villager ollivander) {
+        if (ollivanderHome == null) {
+            ollivanderHome = DiagonAlleyPiece.hidden(CENTRE, OLLIVANDER).ollivanderPos();
+        }
+        ollivander.getBrain().getMemory(MemoryModuleType.WALK_TARGET)
+                .filter(walk -> !isInShop(walk.getTarget().currentPosition()))
+                .ifPresent(walk -> {
+                    ollivander.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+                    ollivander.getNavigation().stop();
+                });
+        if (!isInShop(ollivander.position())) {
+            ollivander.getNavigation().stop();
+            ollivander.teleportTo(ollivanderHome.getX() + 0.5, ollivanderHome.getY(), ollivanderHome.getZ() + 0.5);
+        }
+    }
+
+    private static boolean isInShop(Vec3 pos) {
+        return new AABB(ollivanderHome).inflate(0, 1, 0).expandTowards(-2, 0, -4).expandTowards(1, 0, 1)
+                .contains(pos);
     }
 
     private static void lookForOllivander(ServerLevel alley) {

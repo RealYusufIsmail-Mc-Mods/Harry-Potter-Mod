@@ -212,6 +212,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -752,6 +755,7 @@ public final class GameTestChecks {
         player.moveTo(start);
         player.move(MoverType.SELF, ahead);
         helper.assertTrue(player.getBoundingBox().maxZ > origin.getZ() + 0.5, "A player cannot walk into the arch");
+        helper.assertTrue(player.getBoundingBox().maxZ < origin.getZ() + 1, "A player walked out of the back");
 
         for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
             if (!cell.isKey()) {
@@ -2550,6 +2554,38 @@ public final class GameTestChecks {
                         "Going in did not bring him back"))
                 .thenExecute(() -> sendAway(player))
                 .thenSucceed();
+    }
+
+    public static void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        ServerPlayer player = visitor(helper);
+        Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+        helper.assertTrue(ollivander != null, "There is no Mr. Ollivander");
+        Vec3 home = ollivander.position();
+        Brain<Villager> brain = ollivander.getBrain();
+
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(-1, 0, -3), 0.5F, 1));
+        DiagonAlley.tick(alley.getServer());
+        helper.assertTrue(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can't walk about in his shop");
+
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(0, 0, -7), 0.5F, 1));
+        DiagonAlley.tick(alley.getServer());
+        helper.assertFalse(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can walk out to the street");
+
+        ollivander.teleportTo(home.x + 6, home.y, home.z + 6);
+        DiagonAlley.tick(alley.getServer());
+        helper.assertTrue(ollivander.position().distanceTo(home) < 0.5, "He stayed out in the street");
+        assertOneOllivander(helper, alley);
+        sendAway(player);
+    }
+
+    public static void wandmakersHaveClothes(GameTestHelper helper) {
+        for (String kind : List.of("villager", "zombie_villager")) {
+            assertAsset(helper, "textures/entity/" + kind + "/profession/"
+                    + BuiltInRegistries.VILLAGER_PROFESSION.getKey(HarryPotterVillagers.WANDMAKER.get()).getPath()
+                    + ".png");
+        }
     }
 
     public static void diagonAlleyGetsYouOutWhenTheFloorIsGone(GameTestHelper helper) {

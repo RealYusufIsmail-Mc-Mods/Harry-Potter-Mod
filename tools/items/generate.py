@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Write the flat item textures, spell marks, selector slots, karma icons, particles, Tom's skin, the arch bricks, and
-preview sheets.
+"""Write the flat item textures, spell marks, selector slots, karma icons, particles, Tom's skin, the wandmaker's
+clothes, the arch bricks, and preview sheets.
 
 purpose: the art is data in item_data.py. Edit that or draw.py, not the files this writes.
 inputs:  none. Needs numpy and Pillow.
 output:  textures, particle definitions, block models and one block state file in common, and build/items/preview.png
-         and tom.png
+         tom.png and wandmaker.png
 example: python3 tools/items/generate.py
 """
 
@@ -18,11 +18,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "wands"))
 
+from PIL import Image
+
 import arch
 import draw
 import item_data as data
 import preview_items
 import tom
+import wandmaker
 
 MOD = "harrypottermod"
 ASSETS = ROOT / "common/src/main/resources/assets" / MOD
@@ -80,6 +83,10 @@ def files():
         out[f"item/{name}.png"] = png(draw.potion(name))
     out["item/wizards_handbook.png"] = png(draw.handbook())
     out["entity/tom.png"] = png(tom.draw())
+    for kind in ("villager", "zombie_villager"):
+        clothes = f"entity/{kind}/profession/wandmaker.png"
+        out[clothes] = png(wandmaker.draw(zombie=kind == "zombie_villager"))
+        out[f"{clothes}.mcmeta"] = (json.dumps(wandmaker.hat(), indent=2) + "\n").encode()
     for name, size in NINE_SLICE.items():
         nine_slice(out, f"selector/{name}", draw.panel() if name == "panel" else draw.slot(name), size)
     nine_slice(out, "hint/panel", draw.hint_panel(), HINT)
@@ -114,6 +121,7 @@ def main():
     PREVIEW.mkdir(parents=True, exist_ok=True)
     preview_items.sheets(written, PREVIEW)
     tom.sheet(tom.draw()).save(PREVIEW / "tom.png")
+    tom.sheet(Image.alpha_composite(tom.draw(), wandmaker.draw())).save(PREVIEW / "wandmaker.png")
     print(f"{len(written) + len(types) + len(blocks)} files, preview in {PREVIEW}")
 
 

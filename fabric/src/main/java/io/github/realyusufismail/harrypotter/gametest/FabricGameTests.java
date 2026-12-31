@@ -373,6 +373,18 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsMrOllivanderInHisShop(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandmakersHaveClothes(GameTestHelper helper) {
+        GameTestChecks.wandmakersHaveClothes(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
         GameTestChecks.diagonAlleyIsSavedBeforeItIsMarked(helper);
     }

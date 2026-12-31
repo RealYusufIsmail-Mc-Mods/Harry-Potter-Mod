@@ -11,7 +11,7 @@ MOD = "harrypottermod"
 SIZE = 16
 HAZE_FRAMES = 8
 HAZE_FRAMETIME = 4
-HAZE_COLOURS = ((182, 108, 52), (212, 140, 66), (240, 184, 102))
+HAZE_COLOURS = ((222, 178, 116), (238, 202, 142), (252, 230, 182))
 # waves across, down and over the whole loop, their strength and where they start. Whole numbers, so it tiles
 HAZE_WAVES = ((1, 1, 1, 1.0, 0.0), (-1, 2, -1, 0.8, 1.9), (2, 1, 1, 0.7, 4.1), (3, -2, -1, 0.5, 2.6),
               (2, 3, 1, 0.4, 5.3))

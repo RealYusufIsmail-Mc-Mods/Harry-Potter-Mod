@@ -63,7 +63,7 @@ The arch and the right brick are `harrypottermod:arch_bricks`. It looks, sounds 
 - It stays open for 10 seconds, then closes the same way. A tap while it is open gives at least 10 seconds more. It never closes on a player.
 - Only the right brick keeps time, with scheduled block ticks, so it carries on after a restart.
 - Sneaking and using a wand opens the spell selector instead.
-- An open cell shows a warm haze and gives light. Only players can walk into it. Everything else finds it solid.
+- An open cell shows a warm haze and gives light. Only players can walk into it. Everything else finds it solid. Its back is solid for players too, so nobody walks out behind the pub while the street is built for the first time.
 - A player who walks in from the pub side goes to Diagon Alley, with the spot in front of this arch saved as the way back. In the Alley the arch is always open and leads back.
 
 The block is `blocks/ArchBricksBlock`. `tools/items/arch.py` draws the haze and the models (`docs/items.md`).
