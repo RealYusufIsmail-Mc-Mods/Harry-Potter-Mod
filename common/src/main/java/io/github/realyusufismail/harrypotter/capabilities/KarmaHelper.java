@@ -12,38 +12,31 @@ public class KarmaHelper {
 
 
     /**
-     * Get the player's karma capability.
-     */
-    public static KarmaCapability getKarmaCapability(Player player) {
-        return WizardData.get(player).getKarma();
-    }
-
-    /**
      * Get the player's current karma level.
      */
     public static int getKarma(Player player) {
-        return getKarmaCapability(player).getKarma();
+        return WizardDataTypes.KARMA.get(player).karma();
     }
 
     /**
      * Set the player's karma level.
      */
     public static void setKarma(Player player, int karma) {
-        getKarmaCapability(player).setKarma(karma);
+        WizardDataTypes.KARMA.update(player, data -> data.withKarma(karma));
     }
 
     /**
      * Add or subtract karma from the player.
      */
     public static void addKarma(Player player, int amount) {
-        getKarmaCapability(player).addKarma(amount);
+        WizardDataTypes.KARMA.update(player, data -> data.withKarma(data.karma() + amount));
     }
 
     /**
      * Get the number of times the player used unforgivable curses.
      */
     public static int getUnforgivableCount(Player player) {
-        return getKarmaCapability(player).getUnforgivableCount();
+        return WizardDataTypes.KARMA.get(player).unforgivableCount();
     }
 
     /**
@@ -51,9 +44,7 @@ public class KarmaHelper {
      * This permanently reduces their max health.
      */
     public static void useUnforgivableCurse(Player player) {
-        KarmaCapability karma = getKarmaCapability(player);
-        karma.incrementUnforgivableCount();
-        karma.addKarma(UNFORGIVABLE_KARMA_CHANGE);
+        WizardDataTypes.KARMA.update(player, data -> data.afterUnforgivableCurse(UNFORGIVABLE_KARMA_CHANGE));
 
         // Apply permanent health penalty
         applyHealthPenalty(player);
@@ -64,7 +55,7 @@ public class KarmaHelper {
      * Each use removes 1 HP (half a heart) permanently.
      */
     public static void applyHealthPenalty(Player player) {
-        int penalty = getKarmaCapability(player).getHealthPenalty();
+        int penalty = getHealthPenalty(player);
 
         // Max health attribute: 20.0 = 10 hearts
         // Each penalty removes 1 HP (0.5 hearts)
@@ -87,21 +78,21 @@ public class KarmaHelper {
      * Check if player is a dark wizard.
      */
     public static boolean isDarkWizard(Player player) {
-        return getKarmaCapability(player).isDarkWizard();
+        return getKarma(player) <= Karma.DARK_WIZARD_THRESHOLD;
     }
 
     /**
      * Check if player is a light wizard.
      */
     public static boolean isLightWizard(Player player) {
-        return getKarmaCapability(player).isLightWizard();
+        return getKarma(player) >= Karma.LIGHT_WIZARD_THRESHOLD;
     }
 
     /**
      * Get the permanent health penalty in HP (half hearts).
      */
     public static int getHealthPenalty(Player player) {
-        return getKarmaCapability(player).getHealthPenalty();
+        return WizardDataTypes.KARMA.get(player).healthPenalty();
     }
 }
 

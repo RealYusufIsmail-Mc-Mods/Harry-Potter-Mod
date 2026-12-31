@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The light from wands and spells now comes from a shared library inside the mod. It looks the same, and your light setting is kept and shared with our other mods
+- Worlds from 0.2.0 and older are converted when you join them, keeping your mana, spells, karma and stats. A converted world loses them if you go back to an older version
+- A server and its players need the same version. On Fabric, a player on 0.2.0 or older is now turned away with a message
+- Commands that read player data with `/data` need new paths: it is now under `yusufcore` instead of `harrypottermod`
 
 ## [0.2.0] - 31/12/2026
 

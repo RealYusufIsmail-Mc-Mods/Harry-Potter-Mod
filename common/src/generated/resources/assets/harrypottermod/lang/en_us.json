@@ -337,6 +337,7 @@
   "karma.harrypottermod.neutral": "Neutral",
   "karma.harrypottermod.warning": "WARNING: Unforgivable curses permanently reduce your max health!",
   "message.harrypottermod.diagonalley.protected": "Magic protects Diagon Alley. You can't change it.",
+  "message.harrypottermod.old_client": "Your Harry Potter Mod is too old for this server. Update it to 0.3.0 or newer",
   "spell.harrypottermod.accio": "Accio",
   "spell.harrypottermod.accio.cast": "Accio spell cast",
   "spell.harrypottermod.accio.desc": "Summons nearby items to you",

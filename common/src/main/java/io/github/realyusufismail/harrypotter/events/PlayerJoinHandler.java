@@ -1,5 +1,8 @@
 package io.github.realyusufismail.harrypotter.events;
 
+import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
+import io.github.realyusufismail.harrypotter.capabilities.WizardDataTypes;
+import io.github.realyusufismail.harrypotter.capabilities.StarterKit;
 import io.github.realyusufismail.harrypotter.alley.DiagonAlley;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import net.minecraft.world.item.Item;
@@ -8,7 +11,6 @@ import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
-import io.github.realyusufismail.harrypotter.capabilities.WizardData;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import net.minecraft.network.chat.Component;
@@ -22,23 +24,23 @@ public class PlayerJoinHandler {
     public static final String STARTER_SELECTED_SPELL = "lumos";
 
     public static void onPlayerLogin(ServerPlayer player) {
-        WizardData data = WizardData.get(player);
-        data.getStats().endDuel();
+        WizardStatsHelper.endDuel(player);
         DiagonAlley.comeBack(player);
         LumosSpell.syncLumosStateFromData(player);
         HarryPotterMod.LOGGER.debug("Synced Lumos state for joining player: {}", player.getName().getString());
-        giveStarterKit(player, data);
-        giveHandbook(player, data);
+        giveStarterKit(player);
+        giveHandbook(player);
     }
 
-    private static void giveStarterKit(ServerPlayer player, WizardData data) {
+    private static void giveStarterKit(ServerPlayer player) {
         KarmaHelper.applyHealthPenalty(player);
 
-        if (data.isFirstJoinDone()) {
+        StarterKit kit = WizardDataTypes.STARTER_KIT.get(player);
+        if (kit.firstJoinDone()) {
             return;
         }
 
-        data.setFirstJoinDone(true);
+        WizardDataTypes.STARTER_KIT.set(player, new StarterKit(true, kit.handbookReceived()));
 
         player.getInventory().add(new ItemStack(STARTER_WAND.get()));
 
@@ -68,8 +70,9 @@ public class PlayerJoinHandler {
         player.sendSystemMessage(Component.literal(""));
     }
 
-    private static void giveHandbook(ServerPlayer player, WizardData data) {
-        if (data.isHandbookReceived()) {
+    private static void giveHandbook(ServerPlayer player) {
+        StarterKit kit = WizardDataTypes.STARTER_KIT.get(player);
+        if (kit.handbookReceived()) {
             return;
         }
 
@@ -77,7 +80,7 @@ public class PlayerJoinHandler {
         player.addItem(handbook);
 
         // Mark as received
-        data.setHandbookReceived(true);
+        WizardDataTypes.STARTER_KIT.set(player, new StarterKit(kit.firstJoinDone(), true));
 
         // Welcome message
         player.sendSystemMessage(Component.literal(""));

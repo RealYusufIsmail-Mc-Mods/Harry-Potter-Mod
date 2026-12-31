@@ -1,10 +1,10 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
-import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
-import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
 
 import net.minecraft.network.chat.Component;
@@ -112,7 +112,7 @@ public class LumosSpell extends Spell {
      * Sync Lumos state from persistent data (called on player login)
      */
     public static void syncLumosStateFromData(ServerPlayer player) {
-        boolean lit = WizardData.get(player).getMana().hasLumosActive();
+        boolean lit = ManaHelper.hasLumosActive(player);
         if (lit ? ACTIVE_LUMOS.add(player.getUUID()) : ACTIVE_LUMOS.remove(player.getUUID())) {
             tellEveryoneBut(player);
         }
@@ -130,11 +130,11 @@ public class LumosSpell extends Spell {
      * A respawned player keeps the UUID, so follow what death did to the saved flag
      */
     public static void syncLumosStateAfterRespawn(ServerPlayer player) {
-        set(player, WizardData.get(player).getMana().hasLumosActive());
+        set(player, ManaHelper.hasLumosActive(player));
     }
 
     private static void set(ServerPlayer player, boolean lit) {
-        WizardData.get(player).getMana().setLumosActive(lit);
+        ManaHelper.setLumosActive(player, lit);
         if (lit ? ACTIVE_LUMOS.add(player.getUUID()) : ACTIVE_LUMOS.remove(player.getUUID())) {
             LumosPacket packet = LumosPacket.of(ACTIVE_LUMOS);
             player.server.getPlayerList().getPlayers().forEach(other -> sender.accept(other, packet));

@@ -2,7 +2,6 @@ package io.github.realyusufismail.harrypotter.network;
 
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
-import io.github.realyusufismail.harrypotter.capabilities.WizardData;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -40,7 +39,6 @@ public record SelectSpellPacket(String spellId) implements CustomPacketPayload {
                 && SpellKnowledgeHelper.knowsSpell(serverPlayer, packet.spellId)) {
             SelectedSpellHelper.setSelectedSpell(serverPlayer, packet.spellId);
         }
-        WizardData.get(serverPlayer).getSync().resendSelectedSpell();
     }
 }
 

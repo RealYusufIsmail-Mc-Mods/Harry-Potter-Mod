@@ -1,7 +1,9 @@
 package io.github.realyusufismail.harrypotter.alley;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
-import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.capabilities.AlleyVisit;
+import io.github.realyusufismail.harrypotter.capabilities.WizardDataTypes;
+import io.github.realyusufismail.harrypotter.capabilities.WizardPlayer;
 import io.github.realyusufismail.harrypotter.entities.Wizard;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure.DiagonAlleyPiece;
 import net.minecraft.Util;
@@ -27,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class DiagonAlley {
@@ -55,7 +58,8 @@ public final class DiagonAlley {
         build(alley);
         expectOllivander(alley);
         if (!isInside(player)) {
-            WizardData.get(player).setWayBack(comeBackTo);
+            WizardDataTypes.ALLEY.update(player,
+                    visit -> new AlleyVisit(Optional.of(comeBackTo), visit.streetVersion()));
         }
         AlleyLayout layout = AlleyLayout.of(player.server);
         boolean moved = travel(player, new DimensionTransition(alley, layout.arrivalSpot(), Vec3.ZERO,
@@ -111,16 +115,16 @@ public final class DiagonAlley {
         ServerLevel alley = player.serverLevel();
         build(alley);
         expectOllivander(alley);
-        if (WizardData.get(player).getStreetVersion() != BUILD_VERSION) {
+        if (WizardDataTypes.ALLEY.get(player).streetVersion() != BUILD_VERSION) {
             sendToArrival(player, AlleyLayout.of(player.server));
-            WizardData.get(player).setBackInOldStreet(true);
+            ((WizardPlayer) player).harrypottermod$setBackInOldStreet(true);
         }
     }
 
     public static void settleIn(ServerPlayer player) {
-        WizardData data = WizardData.get(player);
-        if (data.isBackInOldStreet()) {
-            data.setBackInOldStreet(false);
+        WizardPlayer wizard = (WizardPlayer) player;
+        if (wizard.harrypottermod$isBackInOldStreet()) {
+            wizard.harrypottermod$setBackInOldStreet(false);
             if (isInside(player)) {
                 sendToArrival(player, AlleyLayout.of(player.server));
             }
@@ -128,8 +132,8 @@ public final class DiagonAlley {
     }
 
     public static void rememberStreet(ServerPlayer player) {
-        if (isInside(player)) {
-            WizardData.get(player).setStreetVersion(BUILD_VERSION);
+        if (isInside(player) && WizardDataTypes.ALLEY.get(player).streetVersion() != BUILD_VERSION) {
+            WizardDataTypes.ALLEY.update(player, visit -> new AlleyVisit(visit.wayBack(), BUILD_VERSION));
         }
     }
 
@@ -296,7 +300,7 @@ public final class DiagonAlley {
     }
 
     private static DimensionTransition wayOut(ServerPlayer player) {
-        WayBack back = WizardData.get(player).getWayBack();
+        WayBack back = WizardDataTypes.ALLEY.get(player).wayBack().orElse(null);
         if (back != null && back.dimension() != LEVEL) {
             ServerLevel level = player.server.getLevel(back.dimension());
             DimensionTransition there = level == null ? null : safely(level, back.pos(), back.yRot());

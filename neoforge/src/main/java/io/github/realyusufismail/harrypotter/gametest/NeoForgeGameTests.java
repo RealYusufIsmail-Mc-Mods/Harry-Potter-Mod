@@ -1,5 +1,7 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import io.github.realyusufismail.yusufcore.player.SyncDataPayload;
+import java.util.Map;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketFlow;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -17,12 +19,18 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.UUID;
+import net.neoforged.neoforge.network.registration.ChannelAttributes;
+import net.neoforged.neoforge.network.registration.NetworkChannel;
+import net.neoforged.neoforge.network.registration.NetworkPayloadSetup;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 @GameTestHolder(HarryPotterMod.MODID)
 @PrefixGameTestTemplate(false)
 public class NeoForgeGameTests {
     private static final String EMPTY = "empty";
+    private static final GameTestChecks.TestClient SCREEN = player -> ChannelAttributes.setPayloadSetup(
+            player.connection.getConnection(), new NetworkPayloadSetup(Map.of(ConnectionProtocol.PLAY,
+                    Map.of(SyncDataPayload.TYPE.id(), new NetworkChannel(SyncDataPayload.TYPE.id(), "1")))));
 
     @BeforeBatch(batch = "defaultBatch")
     public static void keepSpawnLoaded(ServerLevel level) {
@@ -56,6 +64,84 @@ public class NeoForgeGameTests {
     @GameTest(template = EMPTY)
     public static void legacyNeoForgeDataLoads(GameTestHelper helper) {
         GameTestChecks.legacyNeoForgeDataLoads(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldSaveConverts(GameTestHelper helper) {
+        GameTestChecks.oldSaveConverts(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newPlayersOldSaveConverts(GameTestHelper helper) {
+        GameTestChecks.newPlayersOldSaveConverts(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void convertedSaveSurvivesDeathAndTheEnd(GameTestHelper helper) {
+        GameTestChecks.convertedSaveSurvivesDeathAndTheEnd(helper, player(helper), player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newDataBeatsAnOldSave(GameTestHelper helper) {
+        GameTestChecks.newDataBeatsAnOldSave(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void brokenOldSaveIsKept(GameTestHelper helper) {
+        GameTestChecks.brokenOldSaveIsKept(helper, player(helper), player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oneBadValueKeepsTheRest(GameTestHelper helper) {
+        GameTestChecks.oneBadValueKeepsTheRest(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void droppedFieldsAreLogged(GameTestHelper helper) {
+        GameTestChecks.droppedFieldsAreLogged(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void ignoredOldTagIsWarnedAbout(GameTestHelper helper) {
+        GameTestChecks.ignoredOldTagIsWarnedAbout(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldStarterKitFlagsStayApart(GameTestHelper helper) {
+        GameTestChecks.oldStarterKitFlagsStayApart(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void convertedPlayerGetsNoSecondKit(GameTestHelper helper) {
+        GameTestChecks.convertedPlayerGetsNoSecondKit(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newPlayerStartsWithDefaults(GameTestHelper helper) {
+        GameTestChecks.newPlayerStartsWithDefaults(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerDataStaysInItsLimits(GameTestHelper helper) {
+        GameTestChecks.playerDataStaysInItsLimits(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void onlyChangedManaIsSent(GameTestHelper helper) {
+        GameTestChecks.onlyChangedManaIsSent(helper, SCREEN);
         helper.succeed();
     }
 
@@ -175,19 +261,19 @@ public class NeoForgeGameTests {
 
     @GameTest(template = EMPTY)
     public static void screenDataFollowsTheServer(GameTestHelper helper) {
-        GameTestChecks.screenDataFollowsTheServer(helper, player(helper), player(helper));
+        GameTestChecks.screenDataFollowsTheServer(helper, SCREEN);
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
     public static void screenDataFollowsARespawn(GameTestHelper helper) {
-        GameTestChecks.screenDataFollowsARespawn(helper, player(helper), player(helper));
+        GameTestChecks.screenDataFollowsARespawn(helper, SCREEN);
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
     public static void unsentScreenDataIsRetried(GameTestHelper helper) {
-        GameTestChecks.unsentScreenDataIsRetried(helper, player(helper));
+        GameTestChecks.unsentScreenDataIsRetried(helper, SCREEN);
         helper.succeed();
     }
 

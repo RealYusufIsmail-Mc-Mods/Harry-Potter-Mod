@@ -2,10 +2,10 @@ package io.github.realyusufismail.harrypotter.gui;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
-import io.github.realyusufismail.yusufcore.client.light.ClientLights;
 import io.github.realyusufismail.harrypotter.client.gui.WandHintOverlay;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import io.github.realyusufismail.yusufcore.client.light.ClientLights;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -78,7 +78,7 @@ public class SpellSelectorScreen extends Screen {
         spellSlots.clear();
 
         // Get all known spells
-        Set<String> knownSpells = SpellKnowledgeHelper.getSpellKnowledge(player).getKnownSpells();
+        Set<String> knownSpells = SpellKnowledgeHelper.getKnownSpells(player);
         List<String> spellList = new ArrayList<>(knownSpells);
         spellList.sort(String::compareTo); // Alphabetical order
 

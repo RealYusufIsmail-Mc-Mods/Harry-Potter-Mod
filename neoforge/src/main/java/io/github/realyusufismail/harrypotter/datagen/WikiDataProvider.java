@@ -7,11 +7,10 @@ import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import io.github.realyusufismail.harrypotter.advancements.WizardAdvancement;
 import io.github.realyusufismail.harrypotter.blocks.ShopName;
-import io.github.realyusufismail.harrypotter.villager.ShopTrades;
-import io.github.realyusufismail.harrypotter.capabilities.KarmaCapability;
+import io.github.realyusufismail.harrypotter.capabilities.Karma;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
-import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
-import io.github.realyusufismail.harrypotter.capabilities.WizardStatsCapability;
+import io.github.realyusufismail.harrypotter.capabilities.Mana;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStats;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
@@ -30,6 +29,7 @@ import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.AvadaKedavraSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosMaximaSpell;
 import io.github.realyusufismail.harrypotter.spells.impl.SectumsempraSpell;
+import io.github.realyusufismail.harrypotter.villager.ShopTrades;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.commands.CommandSource;
@@ -300,7 +300,7 @@ public class WikiDataProvider implements DataProvider {
         regen.addProperty("regenerationEffectBonus", perSecond(ManaRegenHandler.REGEN_POTION_BONUS));
         regen.addProperty("wellFedBonus", perSecond(ManaRegenHandler.WELL_FED_BONUS));
         JsonObject json = new JsonObject();
-        json.addProperty("max", ManaCapability.DEFAULT_MAX_MANA);
+        json.addProperty("max", Mana.DEFAULT_MAX);
         json.add("regenPerSecond", regen);
         json.addProperty("wellFedAboveFoodLevel", ManaRegenHandler.WELL_FED_FOOD_LEVEL);
         return json;
@@ -311,12 +311,12 @@ public class WikiDataProvider implements DataProvider {
         changes.add(karmaChange("avada_kedavra", KarmaHelper.UNFORGIVABLE_KARMA_CHANGE));
         changes.add(karmaChange("sectumsempra", SectumsempraSpell.KARMA_PENALTY));
         JsonObject json = new JsonObject();
-        json.addProperty("min", KarmaCapability.MIN_KARMA);
-        json.addProperty("max", KarmaCapability.MAX_KARMA);
-        json.addProperty("darkWizardAtOrBelow", KarmaCapability.DARK_WIZARD_THRESHOLD);
-        json.addProperty("lightWizardAtOrAbove", KarmaCapability.LIGHT_WIZARD_THRESHOLD);
+        json.addProperty("min", Karma.MIN_KARMA);
+        json.addProperty("max", Karma.MAX_KARMA);
+        json.addProperty("darkWizardAtOrBelow", Karma.DARK_WIZARD_THRESHOLD);
+        json.addProperty("lightWizardAtOrAbove", Karma.LIGHT_WIZARD_THRESHOLD);
         json.add("changes", changes);
-        json.addProperty("healthLostPerUnforgivableCurse", KarmaCapability.HEALTH_PENALTY_PER_CURSE);
+        json.addProperty("healthLostPerUnforgivableCurse", Karma.HEALTH_PENALTY_PER_CURSE);
         json.addProperty("baseMaxHealth", KarmaHelper.BASE_MAX_HEALTH);
         json.addProperty("minMaxHealth", KarmaHelper.MIN_MAX_HEALTH);
         return json;
@@ -331,8 +331,8 @@ public class WikiDataProvider implements DataProvider {
 
     private static JsonArray titles() {
         JsonArray array = new JsonArray();
-        WizardStatsCapability.TITLES.stream()
-                .sorted(Comparator.comparingInt(WizardStatsCapability.Title::spellsCast))
+        WizardStats.TITLES.stream()
+                .sorted(Comparator.comparingInt(WizardStats.Title::spellsCast))
                 .forEach(title -> {
                     JsonObject json = new JsonObject();
                     json.addProperty("name", title.name());

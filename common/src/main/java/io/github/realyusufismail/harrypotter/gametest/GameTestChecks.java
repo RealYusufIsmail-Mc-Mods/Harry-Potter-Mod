@@ -1,5 +1,30 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.Appender;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import io.github.realyusufismail.harrypotter.capabilities.AlleyVisit;
+import io.github.realyusufismail.harrypotter.capabilities.Duel;
+import io.github.realyusufismail.harrypotter.capabilities.Karma;
+import io.github.realyusufismail.harrypotter.capabilities.Mana;
+import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
+import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
+import io.github.realyusufismail.harrypotter.capabilities.StarterKit;
+import io.github.realyusufismail.harrypotter.capabilities.WizardDataTypes;
+import io.github.realyusufismail.harrypotter.capabilities.WizardPlayer;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStats;
+import io.github.realyusufismail.yusufcore.network.ClientPackets;
+import io.github.realyusufismail.yusufcore.player.ClientPlayerData;
+import io.github.realyusufismail.yusufcore.player.PlayerDataType;
+import io.github.realyusufismail.yusufcore.player.PlayerSync;
+import io.github.realyusufismail.yusufcore.player.SyncDataPayload;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -73,11 +98,7 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.ManaBar;
-import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
-import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
-import io.github.realyusufismail.harrypotter.capabilities.WizardData;
-import io.github.realyusufismail.harrypotter.capabilities.WizardStatsCapability;
 import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
@@ -97,10 +118,6 @@ import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.light.WandTip;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
-import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
-import io.github.realyusufismail.harrypotter.network.SyncSelectedSpellPacket;
-import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
-import io.github.realyusufismail.harrypotter.network.WizardSync;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -166,7 +183,6 @@ import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
@@ -343,6 +359,12 @@ public final class GameTestChecks {
         }
     }
 
+    private static final Set<String> OLD_SPELLS = Set.of("lumos", "nox", "accio", "protego", "vanished_spell");
+    private static final WizardStats OLD_STATS =
+            new WizardStats(11, 4, 123, 7, 13, 17, 19, 23, 29, "Skilled Wizard");
+    private static final AlleyVisit OLD_ALLEY_VISIT = new AlleyVisit(
+            Optional.of(new WayBack(Level.NETHER, new Vec3(12.5, 70, -8.25), 90)), 2);
+
     public static void registeredContent(GameTestHelper helper) {
         assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 29);
         assertRegistered(helper, BuiltInRegistries.BLOCK, HarryPotterBlocksInit.BLOCKS, 3);
@@ -360,44 +382,89 @@ public final class GameTestChecks {
     }
 
     public static void knownSpellCostsMana(GameTestHelper helper, ServerPlayer player) {
-        WizardData data = holdWand(helper, player);
-        data.getSpellKnowledge().learnSpell("protego");
-        data.getSelectedSpell().setSelectedSpell("protego");
-        int before = data.getMana().getMana();
+        holdWand(helper, player);
+        teach(player, "protego");
+        SelectedSpellHelper.setSelectedSpell(player, "protego");
+        int before = ManaHelper.getMana(player);
 
         useWand(helper, player);
 
-        helper.assertTrue(data.getMana().getMana() < before, "Casting a known spell did not cost mana");
+        helper.assertTrue(ManaHelper.getMana(player) < before, "Casting a known spell did not cost mana");
     }
 
     public static void unknownSpellDoesNotCast(GameTestHelper helper, ServerPlayer player) {
-        WizardData data = holdWand(helper, player);
-        data.getSelectedSpell().setSelectedSpell("protego");
-        int before = data.getMana().getMana();
+        holdWand(helper, player);
+        SelectedSpellHelper.setSelectedSpell(player, "protego");
+        int before = ManaHelper.getMana(player);
 
         InteractionResult result = useWand(helper, player);
 
         helper.assertTrue(result == InteractionResult.FAIL, "An unknown spell was cast");
-        helper.assertValueEqual(data.getMana().getMana(), before, "mana after an unknown spell");
+        helper.assertValueEqual(ManaHelper.getMana(player), before, "mana after an unknown spell");
     }
 
     public static void playerDataSurvivesSaveAndLoad(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
         fill(saved);
+        ((WizardPlayer) saved).harrypottermod$setBackInOldStreet(true);
 
         loaded.load(saved.saveWithoutId(new CompoundTag()));
 
         assertCommonData(helper, loaded);
         assertManaKept(helper, loaded);
+        helper.assertFalse(((WizardPlayer) loaded).harrypottermod$isBackInOldStreet(), "A passing note was saved");
     }
 
-    public static void legacyNeoForgeDataLoads(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+    public static void legacyNeoForgeDataLoads(GameTestHelper helper, ServerPlayer loaded, ServerPlayer again) {
+        loadOldSave(helper, loaded, OldSaveFixtures.LEGACY_NEOFORGE);
+
+        assertOldValues(helper, loaded, AlleyVisit.NEVER, "from the NeoForge layout");
+
+        again.load(loaded.saveWithoutId(new CompoundTag()));
+        assertOldValues(helper, again, AlleyVisit.NEVER, "after saving what was converted");
+    }
+
+    public static void oldSaveConverts(GameTestHelper helper, ServerPlayer loaded, ServerPlayer again) {
+        loadOldSave(helper, loaded, OldSaveFixtures.FULL);
+
+        assertOldValues(helper, loaded, OLD_ALLEY_VISIT, "from 0.2.0");
+
+        CompoundTag saved = loaded.saveWithoutId(new CompoundTag());
+        helper.assertFalse(saved.contains(HarryPotterMod.MODID), "The old data was saved again");
+        again.load(saved);
+        assertOldValues(helper, again, OLD_ALLEY_VISIT, "after saving what was converted");
+    }
+
+    public static void newPlayersOldSaveConverts(GameTestHelper helper, ServerPlayer loaded, ServerPlayer again) {
+        fill(loaded);
+        ((WizardPlayer) loaded).harrypottermod$keepUnconvertedSave(new CompoundTag());
+        loadOldSave(helper, loaded, OldSaveFixtures.NEW_PLAYER);
+
+        assertDefaults(helper, loaded);
+        CompoundTag saved = loaded.saveWithoutId(new CompoundTag());
+        helper.assertFalse(saved.contains(HarryPotterMod.MODID), "The old data was saved again");
+        again.load(saved);
+        assertDefaults(helper, again);
+    }
+
+    public static void convertedSaveSurvivesDeathAndTheEnd(GameTestHelper helper, ServerPlayer loaded,
+                                                           ServerPlayer respawned, ServerPlayer returned) {
+        loadOldSave(helper, loaded, OldSaveFixtures.FULL);
+
+        returned.restoreFrom(loaded, true);
+        assertOldValues(helper, returned, OLD_ALLEY_VISIT, "back from the End");
+
+        respawned.restoreFrom(loaded, false);
+        helper.assertValueEqual(WizardDataTypes.MANA.get(respawned), new Mana(150, 150), "mana after death");
+        helper.assertFalse(ManaHelper.hasLumosActive(respawned), "Lumos stayed on after death");
+        helper.assertValueEqual(WizardDataTypes.DUEL.get(respawned), Duel.NONE, "duel after death");
+        assertOldLastingValues(helper, respawned, OLD_ALLEY_VISIT, "after death");
+    }
+
+    public static void newDataBeatsAnOldSave(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+        fill(saved);
         CompoundTag tag = saved.saveWithoutId(new CompoundTag());
-        tag.remove("harrypottermod");
-        tag.put("neoforge:attachments", legacyAttachments());
-        CompoundTag persistent = new CompoundTag();
-        persistent.putBoolean("harrypottermod:first_join", true);
-        persistent.putBoolean("harrypottermod:received_handbook", true);
-        tag.put("NeoForgeData", persistent);
+        tag.merge(snbt(OldSaveFixtures.FULL));
+        tag.merge(snbt(OldSaveFixtures.LEGACY_NEOFORGE));
 
         loaded.load(tag);
 
@@ -405,39 +472,246 @@ public final class GameTestChecks {
         assertManaKept(helper, loaded);
     }
 
+    public static void brokenOldSaveIsKept(GameTestHelper helper, ServerPlayer loaded, ServerPlayer again,
+                                           ServerPlayer respawned) {
+        CompoundTag old = snbt(OldSaveFixtures.FULL);
+        CompoundTag data = old.getCompound(HarryPotterMod.MODID);
+        data.putString("mana", "lots");
+        data.getCompound("karma").putString("karma", "dark");
+        data.getCompound("wizard_stats").putString("duelOpponent", "nobody");
+        data.putString("way_back", "home");
+        CompoundTag tag = loaded.saveWithoutId(new CompoundTag());
+        tag.merge(old);
+
+        loaded.load(tag);
+
+        helper.assertValueEqual(WizardDataTypes.MANA.get(loaded), Mana.DEFAULT, "broken mana");
+        helper.assertValueEqual(WizardDataTypes.KARMA.get(loaded), new Karma(0, 3), "karma with one bad field");
+        helper.assertValueEqual(WizardDataTypes.DUEL.get(loaded), new Duel(Optional.empty(), 1234567890123L),
+                "duel with a bad opponent");
+        helper.assertValueEqual(WizardDataTypes.STATS.get(loaded), OLD_STATS, "stats");
+        helper.assertValueEqual(SpellKnowledgeHelper.getKnownSpells(loaded), OLD_SPELLS, "known spells");
+        helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(loaded), "accio", "selected spell");
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(loaded), new AlleyVisit(Optional.empty(), 2), "alley");
+
+        ManaHelper.setMana(loaded, 12);
+        CompoundTag saved = loaded.saveWithoutId(new CompoundTag());
+        helper.assertFalse(saved.contains(HarryPotterMod.MODID), "The old tag was saved again");
+        helper.assertValueEqual(saved.getCompound("harrypottermod:legacy"), data, "the old data after converting");
+        again.load(saved);
+        helper.assertValueEqual(ManaHelper.getMana(again), 12, "mana, which must not be converted twice");
+        respawned.restoreFrom(again, false);
+        helper.assertValueEqual(respawned.saveWithoutId(new CompoundTag()).getCompound("harrypottermod:legacy"), data,
+                "the old data after death");
+
+        CompoundTag lost = snbt(OldSaveFixtures.FULL);
+        lost.getCompound(HarryPotterMod.MODID).getCompound("way_back").putString("x", "far");
+        loadOldSave(helper, again, lost);
+        helper.assertValueEqual(again.saveWithoutId(new CompoundTag()).getCompound("harrypottermod:legacy"),
+                lost.getCompound(HarryPotterMod.MODID), "the old data with an unreadable way back");
+
+        CompoundTag legacy = snbt(OldSaveFixtures.LEGACY_NEOFORGE);
+        legacy.getCompound("neoforge:attachments").putInt("harrypottermod:karma", 4);
+        CompoundTag legacyTag = helper.makeMockPlayer(GameType.SURVIVAL).saveWithoutId(new CompoundTag());
+        legacyTag.merge(legacy);
+        again.load(legacyTag);
+        CompoundTag kept = again.saveWithoutId(new CompoundTag()).getCompound("harrypottermod:legacy");
+        helper.assertValueEqual(kept.getInt("harrypottermod:karma"), 4, "the broken NeoForge data");
+        helper.assertValueEqual(ManaHelper.getMana(again), 40, "mana beside broken karma");
+
+        CompoundTag notACompound = helper.makeMockPlayer(GameType.SURVIVAL).saveWithoutId(new CompoundTag());
+        notACompound.putString(HarryPotterMod.MODID, "nonsense");
+        loaded.load(notACompound);
+        assertDefaults(helper, loaded);
+        helper.assertValueEqual(loaded.saveWithoutId(new CompoundTag()).getString("harrypottermod:legacy"), "nonsense",
+                "data that is not a compound");
+    }
+
+    public static void oneBadValueKeepsTheRest(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+        fill(saved);
+        WizardDataTypes.ALLEY.set(saved, OLD_ALLEY_VISIT);
+        CompoundTag tag = saved.saveWithoutId(new CompoundTag());
+        CompoundTag core = tag.getCompound("yusufcore");
+        core.getCompound("harrypottermod:karma").putString("karma", "dark");
+        core.getCompound("harrypottermod:mana").remove("maxMana");
+        core.getCompound("harrypottermod:stats").putString("accioUses", "many");
+        core.getCompound("harrypottermod:alley").getCompound("way_back").putString("dimension", "Not A Place");
+        core.getCompound("harrypottermod:starter_kit").remove("received_handbook");
+
+        loaded.load(tag);
+
+        helper.assertValueEqual(WizardDataTypes.KARMA.get(loaded), new Karma(0, 1), "karma");
+        helper.assertValueEqual(WizardDataTypes.MANA.get(loaded), new Mana(40, Mana.DEFAULT_MAX), "mana");
+        helper.assertValueEqual(WizardStatsHelper.getSpellsCast(loaded), 1, "spells cast");
+        helper.assertValueEqual(WizardStatsHelper.getStats(loaded).accioUses(), 0, "accio uses");
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(loaded), new AlleyVisit(Optional.empty(), 2), "alley");
+        helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(loaded), new StarterKit(true, false), "starter kit");
+    }
+
+    public static void droppedFieldsAreLogged(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+        fill(saved);
+        WizardDataTypes.ALLEY.set(saved, OLD_ALLEY_VISIT);
+        CompoundTag tag = saved.saveWithoutId(new CompoundTag());
+        CompoundTag core = tag.getCompound("yusufcore");
+        core.getCompound("harrypottermod:mana").putString("maxMana", "lots");
+        core.getCompound("harrypottermod:karma").putString("karma", "dark");
+        core.getCompound("harrypottermod:stats").putString("accioUses", "many");
+        core.getCompound("harrypottermod:starter_kit").putString("first_join", "yes");
+        core.getCompound("harrypottermod:alley").getCompound("way_back").putString("x", "far");
+
+        List<String> dropped = logged(() -> loaded.load(tag), "using the default").stream()
+                .map(message -> message.substring(0, message.indexOf(", using")))
+                .sorted()
+                .toList();
+
+        helper.assertValueEqual(dropped, List.of(
+                "Could not read accioUses of harrypottermod:stats",
+                "Could not read first_join of harrypottermod:starter_kit",
+                "Could not read karma of harrypottermod:karma",
+                "Could not read maxMana of harrypottermod:mana",
+                "Could not read x of harrypottermod:alley way_back"), "dropped fields");
+        CompoundTag again = loaded.saveWithoutId(new CompoundTag());
+        helper.assertValueEqual(logged(() -> loaded.load(again), "using the default"), List.of(),
+                "warnings for data that can all be read");
+    }
+
+    public static void ignoredOldTagIsWarnedAbout(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+        fill(saved);
+        CompoundTag both = saved.saveWithoutId(new CompoundTag());
+        both.merge(snbt(OldSaveFixtures.FULL));
+
+        helper.assertValueEqual(logged(() -> loaded.load(both), "The old tag is ignored").size(), 1,
+                "warnings for a stale old tag");
+        helper.assertTrue(loaded.saveWithoutId(new CompoundTag()).contains(HarryPotterMod.MODID),
+                "The ignored tag was thrown away");
+
+        CompoundTag broken = snbt(OldSaveFixtures.FULL);
+        broken.getCompound(HarryPotterMod.MODID).putString("mana", "lots");
+        loadOldSave(helper, loaded, broken);
+        CompoundTag converted = loaded.saveWithoutId(new CompoundTag());
+        helper.assertValueEqual(logged(() -> loaded.load(converted), "The old tag is ignored"), List.of(),
+                "warnings for data kept by a failed conversion");
+    }
+
+    public static void oldStarterKitFlagsStayApart(GameTestHelper helper, ServerPlayer player) {
+        for (boolean firstJoin : new boolean[]{true, false}) {
+            CompoundTag old = snbt(OldSaveFixtures.FULL);
+            old.getCompound(HarryPotterMod.MODID).putBoolean("first_join", firstJoin);
+            old.getCompound(HarryPotterMod.MODID).putBoolean("received_handbook", !firstJoin);
+            loadOldSave(helper, player, old);
+            helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(player), new StarterKit(firstJoin, !firstJoin),
+                    "flags from 0.2.0");
+
+            CompoundTag legacy = snbt(OldSaveFixtures.LEGACY_NEOFORGE);
+            legacy.getCompound("NeoForgeData").putBoolean("harrypottermod:first_join", firstJoin);
+            legacy.getCompound("NeoForgeData").putBoolean("harrypottermod:received_handbook", !firstJoin);
+            loadOldSave(helper, player, legacy);
+            helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(player), new StarterKit(firstJoin, !firstJoin),
+                    "flags from the NeoForge layout");
+        }
+    }
+
+    public static void convertedPlayerGetsNoSecondKit(GameTestHelper helper, ServerPlayer player) {
+        CompoundTag old = snbt(OldSaveFixtures.FULL);
+        old.getCompound(HarryPotterMod.MODID).getCompound("mana").putBoolean("hasLumosActive", false);
+        CompoundTag legacy = snbt(OldSaveFixtures.LEGACY_NEOFORGE);
+        legacy.getCompound("neoforge:attachments").getCompound("harrypottermod:mana")
+                .putBoolean("hasLumosActive", false);
+        for (CompoundTag fixture : List.of(old, legacy)) {
+            loadOldSave(helper, player, fixture);
+            PlayerJoinHandler.onPlayerLogin(player);
+            helper.assertValueEqual(count(player, HarryPotterItemsInit.BASIC_WAND.get()), 0, "second wands");
+            helper.assertValueEqual(count(player, HarryPotterItemsInit.WIZARDS_HANDBOOK.get()), 0, "second handbooks");
+        }
+
+        loadOldSave(helper, player, OldSaveFixtures.NEW_PLAYER);
+        PlayerJoinHandler.onPlayerLogin(player);
+        helper.assertValueEqual(count(player, HarryPotterItemsInit.BASIC_WAND.get()), 1, "a new player's wands");
+        helper.assertValueEqual(count(player, HarryPotterItemsInit.WIZARDS_HANDBOOK.get()), 1,
+                "a new player's handbooks");
+    }
+
+    public static void newPlayerStartsWithDefaults(GameTestHelper helper, ServerPlayer player) {
+        assertDefaults(helper, player);
+    }
+
+    public static void playerDataStaysInItsLimits(GameTestHelper helper, ServerPlayer player) {
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertFalse(ManaHelper.addMana(player, 5), "Mana was added to a full bar");
+        ManaHelper.setMana(player, 1000);
+        helper.assertValueEqual(ManaHelper.getMana(player), 100, "mana set above the maximum");
+        ManaHelper.setMana(player, -5);
+        helper.assertValueEqual(ManaHelper.getMana(player), 0, "mana set below zero");
+        helper.assertFalse(ManaHelper.consumeMana(player, 1), "Mana was spent from an empty bar");
+
+        ManaHelper.regenerateMana(player, 0.5f);
+        helper.assertValueEqual(ManaHelper.getMana(player), 0, "mana after half a point");
+        ManaHelper.regenerateMana(player, 0.75f);
+        helper.assertValueEqual(ManaHelper.getMana(player), 1, "mana after a point and a quarter");
+        helper.assertValueEqual(WizardDataTypes.MANA_REGEN.get(player), 0.25f, "the fraction left");
+        ManaHelper.setMana(player, 100);
+        ManaHelper.regenerateMana(player, 0.5f);
+        helper.assertValueEqual(WizardDataTypes.MANA_REGEN.get(player), 0.25f, "the fraction with a full bar");
+
+        ManaHelper.setMaxMana(player, 30);
+        helper.assertValueEqual(WizardDataTypes.MANA.get(player), new Mana(30, 30), "a lower maximum");
+        ManaHelper.setMaxMana(player, -1);
+        helper.assertValueEqual(WizardDataTypes.MANA.get(player), new Mana(0, 0), "a maximum below zero");
+        helper.assertValueEqual(ManaHelper.getManaPercentage(player), 0f, "share of no mana");
+
+        KarmaHelper.setKarma(player, 1000);
+        helper.assertValueEqual(KarmaHelper.getKarma(player), 100, "highest karma");
+        KarmaHelper.addKarma(player, -1000);
+        helper.assertValueEqual(KarmaHelper.getKarma(player), -100, "lowest karma");
+
+        ManaHelper.setMaxMana(player, 100);
+        player.setGameMode(GameType.CREATIVE);
+        helper.assertTrue(ManaHelper.consumeMana(player, 50) && ManaHelper.hasMana(player, 50),
+                "A creative player needed mana");
+        helper.assertValueEqual(ManaHelper.getMana(player), 0, "mana of a creative player");
+        player.setGameMode(GameType.SURVIVAL);
+    }
+
     public static void playerDataAfterDeath(GameTestHelper helper, ServerPlayer original, ServerPlayer respawned) {
         fill(original);
+        WizardStatsHelper.startDuel(original, respawned);
+        ((WizardPlayer) original).harrypottermod$setBackInOldStreet(true);
 
         respawned.restoreFrom(original, false);
 
         assertCommonData(helper, respawned);
-        WizardData data = WizardData.get(respawned);
-        helper.assertValueEqual(data.getMana().getMaxMana(), 150, "max mana after death");
-        helper.assertValueEqual(data.getMana().getMana(), 150, "mana after death");
-        helper.assertFalse(data.getMana().hasLumosActive(), "Lumos stayed on after death");
+        helper.assertValueEqual(ManaHelper.getMaxMana(respawned), 150, "max mana after death");
+        helper.assertValueEqual(ManaHelper.getMana(respawned), 150, "mana after death");
+        helper.assertValueEqual(WizardDataTypes.MANA_REGEN.get(respawned), 0.5f, "fraction after death");
+        helper.assertFalse(ManaHelper.hasLumosActive(respawned), "Lumos stayed on after death");
+        helper.assertFalse(WizardStatsHelper.isInDuel(respawned), "The duel outlived its wizard");
+        helper.assertFalse(((WizardPlayer) respawned).harrypottermod$isBackInOldStreet(), "A passing note was copied");
     }
 
     public static void playerDataKeptWithoutDeath(GameTestHelper helper, ServerPlayer original, ServerPlayer returned) {
         fill(original);
+        WizardStatsHelper.startDuel(original, returned);
+        Duel duel = WizardDataTypes.DUEL.get(original);
 
         returned.restoreFrom(original, true);
 
         assertCommonData(helper, returned);
         assertManaKept(helper, returned);
+        helper.assertValueEqual(WizardDataTypes.MANA_REGEN.get(returned), 0.5f, "fraction back from the End");
+        helper.assertValueEqual(WizardDataTypes.DUEL.get(returned), duel, "duel back from the End");
     }
 
     public static void selectSpellPacketChecksTheId(GameTestHelper helper, ServerPlayer player) {
-        WizardData data = WizardData.get(player);
-        data.getSpellKnowledge().learnSpell("nox");
+        teach(player, "nox");
 
         SelectSpellPacket.handle(new SelectSpellPacket("nox"), player);
-        helper.assertValueEqual(data.getSelectedSpell().getSelectedSpell(), "nox", "selected known spell");
+        helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "nox", "selected known spell");
 
         SelectSpellPacket.handle(new SelectSpellPacket("not_a_spell"), player);
-        helper.assertValueEqual(data.getSelectedSpell().getSelectedSpell(), "nox", "selection after an unknown id");
+        helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "nox", "selection after an unknown id");
 
         SelectSpellPacket.handle(new SelectSpellPacket("accio"), player);
-        helper.assertValueEqual(data.getSelectedSpell().getSelectedSpell(), "nox", "selection after an unlearned spell");
+        helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "nox", "selection after an unlearned spell");
     }
 
     public static void loginGivesStarterKitOnce(GameTestHelper helper, ServerPlayer player) {
@@ -446,7 +720,7 @@ public final class GameTestChecks {
 
         helper.assertValueEqual(count(player, HarryPotterItemsInit.BASIC_WAND.get()), 1, "starter wands");
         helper.assertValueEqual(count(player, HarryPotterItemsInit.WIZARDS_HANDBOOK.get()), 1, "handbooks");
-        helper.assertTrue(WizardData.get(player).getSpellKnowledge().knowsSpell("lumos"), "Lumos was not learned");
+        helper.assertTrue(SpellKnowledgeHelper.knowsSpell(player, "lumos"), "Lumos was not learned");
     }
 
     public static void wandmakerDoesNotSellTheElderWand(GameTestHelper helper, ServerPlayer player) {
@@ -654,12 +928,12 @@ public final class GameTestChecks {
         BlockPos origin = helper.absolutePos(ARCH_AT);
         BlockPos key = buildArch(level, origin, Direction.NORTH);
         ServerPlayer player = traveller(helper);
-        WizardData data = aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "stupefy");
-        int mana = data.getMana().getMana();
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "stupefy");
+        int mana = ManaHelper.getMana(player);
 
         helper.assertTrue(click(player, level, key, Direction.NORTH).consumesAction(),
                 "The click goes on to cast a spell");
-        helper.assertValueEqual(data.getMana().getMana(), mana, "mana after tapping the wall");
+        helper.assertValueEqual(ManaHelper.getMana(player), mana, "mana after tapping the wall");
 
         helper.startSequence()
                 .thenExecuteAfter(5, () -> helper.assertTrue(
@@ -841,7 +1115,7 @@ public final class GameTestChecks {
                 walk(player, facing.getOpposite(), 1.6);
                 helper.assertTrue(DiagonAlley.isInside(player), "Not in Diagon Alley with " + rotation);
                 assertNear(helper, player.position(), layout.arrivalSpot(), "on arriving");
-                helper.assertValueEqual(WizardData.get(player).getWayBack(),
+                helper.assertValueEqual(wayBack(player),
                         new WayBack(level.dimension(), yard, facing.toYRot()), "way back with " + rotation);
                 player.hasChangedDimension();
                 player.baseTick();
@@ -1221,11 +1495,11 @@ public final class GameTestChecks {
         assertTomSays(helper, lang, player, tom);
 
         player.getInventory().add(new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
-        PlayerJoinHandler.STARTER_SPELLS.forEach(WizardData.get(player).getSpellKnowledge()::learnSpell);
+        PlayerJoinHandler.STARTER_SPELLS.forEach(spell -> teach(player, spell));
         PlayerLogoutHandler.onPlayerLogout(player);
         assertTomSays(helper, lang, player, tom, "welcome", "wall", "no_spells");
 
-        WizardData.get(player).getSpellKnowledge().learnSpell("protego");
+        teach(player, "protego");
         helper.runAfterDelay(65, () -> {
             level.setBlockAndUpdate(origin, Blocks.AIR.defaultBlockState());
             assertTomSays(helper, lang, player, tom, "welcome_back", "broken", "spells");
@@ -1292,15 +1566,13 @@ public final class GameTestChecks {
     }
 
     public static void clearedSpellsStayCleared(GameTestHelper helper, ServerPlayer player, ServerPlayer rejoined) {
-        SpellKnowledgeCapability spells = WizardData.get(player).getSpellKnowledge();
-        spells.learnSpell("lumos");
-        spells.learnSpell("accio");
+        teach(player, "lumos", "accio");
 
         SpellKnowledgeHelper.clearAllSpells(player);
-        helper.assertTrue(spells.getKnownSpells().isEmpty(), "Spells are still known after clearing");
+        helper.assertTrue(SpellKnowledgeHelper.getKnownSpells(player).isEmpty(), "Spells are still known after clearing");
 
         rejoined.load(player.saveWithoutId(new CompoundTag()));
-        helper.assertTrue(WizardData.get(rejoined).getSpellKnowledge().getKnownSpells().isEmpty(),
+        helper.assertTrue(SpellKnowledgeHelper.getKnownSpells(rejoined).isEmpty(),
                 "Cleared spells came back after rejoining");
     }
 
@@ -1320,7 +1592,7 @@ public final class GameTestChecks {
 
     public static void everySpellCostsItsMana(GameTestHelper helper, ServerPlayer player) {
         for (Spell spell : SpellRegistry.getAllSpells().values()) {
-            WizardData data = aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), spell.getName());
+            aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), spell.getName());
             player.setHealth(10);
             player.getMainHandItem().setDamageValue(50);
             Husk target = spawnTarget(helper);
@@ -1332,7 +1604,7 @@ public final class GameTestChecks {
 
             useWand(helper, player);
 
-            helper.assertValueEqual(data.getMana().getMana(), 100 - spell.getManaCost(),
+            helper.assertValueEqual(ManaHelper.getMana(player), 100 - spell.getManaCost(),
                     "mana after casting " + spell.getName());
             clearArea(helper, target, item);
             LumosSpell.removeLumos(player, helper.getLevel());
@@ -1340,13 +1612,13 @@ public final class GameTestChecks {
     }
 
     public static void failedCastCostsNothing(GameTestHelper helper, ServerPlayer player) {
-        WizardData data = aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "stupefy");
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "stupefy");
         player.setXRot(-90);
 
         InteractionResult result = useWand(helper, player);
 
         helper.assertTrue(result == InteractionResult.FAIL, "A cast without a target counted as a success");
-        helper.assertValueEqual(data.getMana().getMana(), 100, "mana after a failed cast");
+        helper.assertValueEqual(ManaHelper.getMana(player), 100, "mana after a failed cast");
         helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 0, "wand damage after a failed cast");
 
         player.setXRot(0);
@@ -1357,18 +1629,18 @@ public final class GameTestChecks {
     }
 
     public static void spellsHaveTheirOwnCooldown(GameTestHelper helper, ServerPlayer player) {
-        WizardData data = aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "protego");
-        data.getSpellKnowledge().learnSpell("aparecium");
+        aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "protego");
+        teach(player, "aparecium");
 
         useWand(helper, player);
-        helper.assertValueEqual(data.getMana().getMana(), 80, "mana after Protego");
+        helper.assertValueEqual(ManaHelper.getMana(player), 80, "mana after Protego");
         InteractionResult repeated = useWand(helper, player);
         helper.assertTrue(repeated == InteractionResult.FAIL, "Protego was cast again before its cooldown ended");
-        helper.assertValueEqual(data.getMana().getMana(), 80, "mana after repeating Protego");
+        helper.assertValueEqual(ManaHelper.getMana(player), 80, "mana after repeating Protego");
 
-        data.getSelectedSpell().setSelectedSpell("aparecium");
+        SelectedSpellHelper.setSelectedSpell(player, "aparecium");
         useWand(helper, player);
-        helper.assertValueEqual(data.getMana().getMana(), 65, "mana after Aparecium");
+        helper.assertValueEqual(ManaHelper.getMana(player), 65, "mana after Aparecium");
 
         Spell protego = SpellRegistry.getSpell("protego").orElseThrow();
         long now = helper.getLevel().getGameTime();
@@ -1378,9 +1650,9 @@ public final class GameTestChecks {
                 "The cooldown did not end");
 
         PlayerLogoutHandler.onPlayerLogout(player);
-        data.getSelectedSpell().setSelectedSpell("protego");
+        SelectedSpellHelper.setSelectedSpell(player, "protego");
         useWand(helper, player);
-        helper.assertValueEqual(data.getMana().getMana(), 45, "mana after leaving and casting Protego");
+        helper.assertValueEqual(ManaHelper.getMana(player), 45, "mana after leaving and casting Protego");
     }
 
     public static void wallsBlockSpells(GameTestHelper helper, ServerPlayer player) {
@@ -1418,69 +1690,97 @@ public final class GameTestChecks {
         assertProtego(helper, player, strong, 150);
     }
 
-    public static void screenDataFollowsTheServer(GameTestHelper helper, ServerPlayer player, ServerPlayer screen) {
-        WizardData data = WizardData.get(player);
-        data.getMana().setMaxMana(150);
-        data.getMana().setMana(40);
-        data.getSpellKnowledge().learnSpell("accio");
-        data.getSelectedSpell().setSelectedSpell("accio");
-        assertSynced(helper, player, screen, 3, "joining");
-        assertSynced(helper, player, screen, 0, "nothing changed");
-        resend(helper, SpellEffectPacket.CODEC, effect(1, "accio", List.of(), 0, 0));
+    public static void screenDataFollowsTheServer(GameTestHelper helper, TestClient client) {
+        Screen screen = Screen.join(helper, client, true);
+        ServerPlayer player = screen.player;
+        ManaHelper.setMaxMana(player, 150);
+        ManaHelper.setMana(player, 40);
+        knownOnly(player, "accio");
+        SelectedSpellHelper.setSelectedSpell(player, "accio");
+        screen.assertSent(helper, 3, "joining");
+        screen.assertSent(helper, 0, "nothing changed");
 
-        data.getMana().addMana(5);
-        assertSynced(helper, player, screen, 1, "mana went up");
+        ManaHelper.addMana(player, 5);
+        screen.assertSent(helper, 1, "mana went up");
         helper.getLevel().getServer().getCommands().performPrefixedCommand(
                 player.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "mana set 70");
-        helper.assertValueEqual(data.getMana().getMana(), 70, "mana after /mana set");
-        assertSynced(helper, player, screen, 1, "/mana set");
+        helper.assertValueEqual(ManaHelper.getMana(player), 70, "mana after /mana set");
+        screen.assertSent(helper, 1, "/mana set");
         SpellKnowledgeHelper.learnSpell(player, "nox");
-        assertSynced(helper, player, screen, 1, "learning a spell");
+        screen.assertSent(helper, 1, "learning a spell");
         SelectSpellPacket.handle(new SelectSpellPacket("nox"), player);
-        assertSynced(helper, player, screen, 1, "selecting a spell");
+        screen.assertSent(helper, 1, "selecting a spell");
         SelectSpellPacket.handle(new SelectSpellPacket("not_a_spell"), player);
-        assertSynced(helper, player, screen, 1, "a refused selection");
+        screen.assertSent(helper, 0, "a refused selection");
         SpellKnowledgeHelper.clearAllSpells(player);
-        assertSynced(helper, player, screen, 1, "clearing spells");
+        screen.assertSent(helper, 1, "clearing spells");
+
+        KarmaHelper.addKarma(player, -5);
+        WizardStatsHelper.recordSpellCast(player, "accio");
+        WizardStatsHelper.startDuel(player, player);
+        ManaHelper.setLumosActive(player, true);
+        WizardDataTypes.MANA_REGEN.set(player, 0.5f);
+        WizardDataTypes.STARTER_KIT.set(player, new StarterKit(true, false));
+        WizardDataTypes.ALLEY.set(player, OLD_ALLEY_VISIT);
+        screen.assertSent(helper, 0, "changing what stays on the server");
 
         player.setServerLevel(helper.getLevel().getServer().getLevel(Level.NETHER));
-        assertSynced(helper, player, screen, 3, "changing dimension");
-        player.setServerLevel(helper.getLevel().getServer().getLevel(Level.END));
-        player.setServerLevel(helper.getLevel().getServer().getLevel(Level.NETHER));
-        assertSynced(helper, player, screen, 3, "going to a dimension and back");
+        screen.assertSent(helper, 3, "changing dimension");
         player.setServerLevel(helper.getLevel());
+        screen.assertSent(helper, 3, "coming back");
+        leave(player);
     }
 
-    public static void screenDataFollowsARespawn(GameTestHelper helper, ServerPlayer original, ServerPlayer respawned) {
-        fill(original);
-        assertSynced(helper, original, original, 3, "joining");
+    public static void screenDataFollowsARespawn(GameTestHelper helper, TestClient client) {
+        Screen screen = Screen.join(helper, client, true);
+        fill(screen.player);
+        screen.assertSent(helper, 3, "joining");
 
-        respawned.restoreFrom(original, false);
+        screen.respawn();
 
-        List<CustomPacketPayload> sent = new ArrayList<>();
-        WizardData.get(respawned).getSync().sendChanges(respawned, sent::add);
-        helper.assertTrue(sent.contains(new SyncManaPacket(150, 150)), "Mana was not sent after respawning");
-        helper.assertTrue(sent.contains(new SyncSelectedSpellPacket("accio")),
-                "The selected spell was not sent after respawning");
-        helper.assertTrue(sent.contains(new SyncSpellKnowledgePacket(Set.of("accio"))),
-                "Known spells were not sent after respawning");
+        screen.assertSent(helper, 3, "respawning");
+        helper.assertValueEqual(ManaHelper.getMana(screen.player), 150, "mana after respawning");
+        leave(screen.player);
+    }
+
+    public static void onlyChangedManaIsSent(GameTestHelper helper, TestClient client) {
+        Screen screen = Screen.join(helper, client, true);
+        ServerPlayer player = screen.player;
+        screen.sync(helper);
+        for (int tick = 0; tick < 200; tick++) {
+            PlayerTickHandler.onPlayerTick(player);
+            helper.assertValueEqual(screen.sync(helper), 0, "values sent while mana is full");
+        }
+
+        ManaHelper.setMana(player, 50);
+        screen.assertSent(helper, 1, "spending mana");
+        int changes = 0;
+        int sent = 0;
+        for (int tick = 0; tick < 60; tick++) {
+            int before = ManaHelper.getMana(player);
+            PlayerTickHandler.onPlayerTick(player);
+            changes += ManaHelper.getMana(player) == before ? 0 : 1;
+            sent += screen.sync(helper);
+        }
+        helper.assertTrue(changes > 0 && changes < 60, "Mana changed " + changes + " times");
+        helper.assertValueEqual(sent, changes, "values sent while mana came back");
+        leave(player);
     }
 
     public static void playerTickReachesTheMod(GameTestHelper helper, ServerPlayer player, Runnable tick) {
-        ManaCapability mana = WizardData.get(player).getMana();
-        mana.setMana(50);
+        ManaHelper.setMana(player, 50);
         for (int i = 0; i < 20; i++) {
             tick.run();
         }
-        helper.assertTrue(mana.getMana() > 50, "Mana did not come back while ticking");
+        helper.assertTrue(ManaHelper.getMana(player) > 50, "Mana did not come back while ticking");
     }
 
-    public static void unsentScreenDataIsRetried(GameTestHelper helper, ServerPlayer player) {
-        WizardSync sync = WizardData.get(player).getSync();
-        sync.sendChanges(player, payload -> false);
-        List<CustomPacketPayload> sent = new ArrayList<>();
-        sync.sendChanges(player, sent::add);
-        helper.assertValueEqual(sent.size(), 3, "packets after the first try could not be sent");
+    public static void unsentScreenDataIsRetried(GameTestHelper helper, TestClient client) {
+        Screen screen = Screen.join(helper, client, false);
+        helper.assertValueEqual(screen.sync(helper), 0, "values sent to a client that cannot take them");
+        client.installPackets(screen.player);
+        screen.assertSent(helper, 3, "the client could take them");
+        leave(screen.player);
     }
 
     public static void advancementsHaveTextAndIcons(GameTestHelper helper) {
@@ -1560,7 +1860,10 @@ public final class GameTestChecks {
             useWand(helper, player);
             assertEarned(helper, player, nothing, "after " + spell + " found nothing");
         }
-        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos").getSpellKnowledge().forgetSpell("lumos");
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos");
+        WizardDataTypes.KNOWN_SPELLS.update(player, known -> known.stream()
+                .filter(spell -> !spell.equals("lumos"))
+                .collect(Collectors.toSet()));
         useWand(helper, player);
         assertEarned(helper, player, nothing, "after a spell that was not learned");
 
@@ -1593,7 +1896,7 @@ public final class GameTestChecks {
 
     public static void advancementsForLearningSpells(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        SpellKnowledgeCapability known = knownOnly(player, "lumos", "nox");
+        knownOnly(player, "lumos", "nox");
         player.setGameMode(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.SPELL_BOOK_ACCIO.get()));
         useWand(helper, player);
@@ -1605,7 +1908,7 @@ public final class GameTestChecks {
         MinecraftServer server = player.server;
         server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(2),
                 "spell learn protego");
-        helper.assertValueEqual(known.getKnownSpells().size(), 5, "spells known");
+        helper.assertValueEqual(SpellKnowledgeHelper.getKnownSpellCount(player), 5, "spells known");
         expected.add(WizardAdvancement.FIVE_SPELLS);
         assertEarned(helper, player, expected, "after learning a fifth spell by command");
         leave(player);
@@ -1614,9 +1917,9 @@ public final class GameTestChecks {
     public static void savedSpellsCountWhenJoining(GameTestHelper helper) {
         for (int spells : new int[]{4, 5}) {
             ServerPlayer player = helper.makeMockServerPlayerInLevel();
-            SpellKnowledgeCapability known = knownOnly(player, "lumos", "nox", "accio", "stupefy");
+            knownOnly(player, "lumos", "nox", "accio", "stupefy");
             if (spells == 5) {
-                known.learnSpell("protego");
+                teach(player, "protego");
             }
             EnumSet<WizardAdvancement> expected = EnumSet.noneOf(WizardAdvancement.class);
             assertEarned(helper, player, expected, "before joining");
@@ -1804,13 +2107,14 @@ public final class GameTestChecks {
         helper.assertValueEqual(done.toString(), expected.toString(), "advancements " + when);
     }
 
-    private static SpellKnowledgeCapability knownOnly(ServerPlayer player, String... spells) {
-        SpellKnowledgeCapability known = WizardData.get(player).getSpellKnowledge();
-        known.clearSpells();
-        for (String spell : spells) {
-            known.learnSpell(spell);
-        }
-        return known;
+    private static void knownOnly(ServerPlayer player, String... spells) {
+        WizardDataTypes.KNOWN_SPELLS.set(player, Set.of(spells));
+    }
+
+    private static void teach(ServerPlayer player, String... spells) {
+        Set<String> known = new HashSet<>(SpellKnowledgeHelper.getKnownSpells(player));
+        Collections.addAll(known, spells);
+        WizardDataTypes.KNOWN_SPELLS.set(player, Set.copyOf(known));
     }
 
     private static void holdAlso(ServerPlayer player, Item item) {
@@ -1887,7 +2191,7 @@ public final class GameTestChecks {
 
         assertDuelOver(helper, winner, leaver);
         CompoundTag saved = helper.getLevel().getServer().getPlayerList().load(leaver).orElseThrow();
-        helper.assertValueEqual(saved.getCompound(HarryPotterMod.MODID).getCompound("wizard_stats").getInt("duelsLost"),
+        helper.assertValueEqual(saved.getCompound("yusufcore").getCompound("harrypottermod:stats").getInt("duelsLost"),
                 1, "saved duels lost after leaving");
         leave(winner);
     }
@@ -1895,7 +2199,7 @@ public final class GameTestChecks {
     public static void duelSurvivesLeavingTheEnd(GameTestHelper helper, ServerPlayer player, ServerPlayer returned) {
         WizardStatsHelper.startDuel(player, helper.makeMockServerPlayerInLevel());
         ServerPlayer opponent = helper.getLevel().getServer().getPlayerList()
-                .getPlayer(WizardStatsHelper.getStats(player).getDuelOpponent());
+                .getPlayer(WizardStatsHelper.getDuelOpponent(player));
 
         returned.restoreFrom(player, true);
 
@@ -1907,24 +2211,24 @@ public final class GameTestChecks {
         aimWand(helper, player, HarryPotterItemsInit.PHOENIX_WAND.get(), "stupefy");
         player.setXRot(-90);
         useWand(helper, player);
-        WizardStatsCapability stats = WizardStatsHelper.getStats(player);
-        helper.assertValueEqual(stats.getSpellsCast(), 0, "spells cast after a failed cast");
+        helper.assertValueEqual(WizardStatsHelper.getSpellsCast(player), 0, "spells cast after a failed cast");
 
         player.setXRot(0);
         Husk target = spawnTarget(helper);
         target.setHealth(1);
         useWand(helper, player);
-        helper.assertValueEqual(stats.getSpellsCast(), 1, "spells cast");
-        helper.assertValueEqual(stats.getSpellMastery("stupefy"), 1, "Stupefy uses");
-        helper.assertValueEqual(stats.getKillsWithMagic(), 1, "magic kills");
+        WizardStats stats = WizardStatsHelper.getStats(player);
+        helper.assertValueEqual(stats.spellsCast(), 1, "spells cast");
+        helper.assertValueEqual(stats.spellMastery("stupefy"), 1, "Stupefy uses");
+        helper.assertValueEqual(stats.killsWithMagic(), 1, "magic kills");
         clearArea(helper, target);
 
         rejoined.load(player.saveWithoutId(new CompoundTag()));
-        WizardStatsCapability loaded = WizardStatsHelper.getStats(rejoined);
-        helper.assertValueEqual(loaded.getSpellsCast(), 1, "spells cast after rejoining");
-        helper.assertValueEqual(loaded.getKillsWithMagic(), 1, "magic kills after rejoining");
+        WizardStats loaded = WizardStatsHelper.getStats(rejoined);
+        helper.assertValueEqual(loaded.spellsCast(), 1, "spells cast after rejoining");
+        helper.assertValueEqual(loaded.killsWithMagic(), 1, "magic kills after rejoining");
         player.restoreFrom(rejoined, false);
-        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills after death");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).killsWithMagic(), 1, "magic kills after death");
     }
 
     public static void killingCurseIsARealDeath(GameTestHelper helper, ServerPlayer player) {
@@ -1935,7 +2239,7 @@ public final class GameTestChecks {
         shootKillingCurse(helper, player);
 
         helper.assertTrue(target.isDeadOrDying(), "The killing curse did not kill");
-        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).killsWithMagic(), 1, "magic kills");
         helper.assertFalse(helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(),
                 item -> item.getItem().is(Items.STICK)).isEmpty(), "The target died without dropping its items");
         clearArea(helper, target);
@@ -1963,7 +2267,6 @@ public final class GameTestChecks {
     }
 
     public static void lastingSpellDamageCounts(GameTestHelper helper, ServerPlayer player) {
-        WizardStatsCapability stats = WizardStatsHelper.getStats(player);
         DamageSources sources = helper.getLevel().damageSources();
         Map<String, DamageSource> spells = Map.of("incendio", sources.onFire(), "sectumsempra", sources.wither());
         int kills = 0;
@@ -1978,7 +2281,7 @@ public final class GameTestChecks {
             helper.assertTrue(target.isDeadOrDying(), "The target survived " + spell.getKey());
             PlayerTickHandler.onPlayerTick(player);
             PlayerTickHandler.onPlayerTick(player);
-            helper.assertValueEqual(stats.getKillsWithMagic(), ++kills, "magic kills after " + spell.getKey());
+            helper.assertValueEqual(WizardStatsHelper.getStats(player).killsWithMagic(), ++kills, "magic kills after " + spell.getKey());
             clearArea(helper, target);
         }
     }
@@ -1992,7 +2295,7 @@ public final class GameTestChecks {
         target.hurt(helper.getLevel().damageSources().fall(), 5);
         PlayerTickHandler.onPlayerTick(player);
         helper.assertTrue(target.isDeadOrDying(), "The target survived the fall");
-        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 0, "magic kills after a fall");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).killsWithMagic(), 0, "magic kills after a fall");
         clearArea(helper, target);
     }
 
@@ -2002,7 +2305,7 @@ public final class GameTestChecks {
         shootKillingCurse(helper, player);
 
         helper.assertTrue(stand.isAlive(), "The killing curse destroyed an armour stand");
-        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 0, "magic kills");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).killsWithMagic(), 0, "magic kills");
         clearArea(helper, stand);
     }
 
@@ -2012,7 +2315,7 @@ public final class GameTestChecks {
         dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
         dragon.setHealth(1);
         useWand(helper, player);
-        helper.assertValueEqual(WizardStatsHelper.getStats(player).getKillsWithMagic(), 1, "magic kills");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).killsWithMagic(), 1, "magic kills");
         clearArea(helper, dragon);
     }
 
@@ -2293,14 +2596,14 @@ public final class GameTestChecks {
         Vec3 arrival = layout(alley).arrivalSpot();
         ServerPlayer player = traveller(helper);
         DiagonAlley.enter(player, WayBack.of(player));
-        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(player).streetVersion(), DiagonAlley.BUILD_VERSION,
                 "street of a player who went in");
 
         player.moveTo(0.5, 65, -37.5);
         CompoundTag old = player.saveWithoutId(new CompoundTag());
-        old.getCompound(HarryPotterMod.MODID).remove("street_version");
+        old.getCompound("yusufcore").getCompound("harrypottermod:alley").remove("street_version");
         player.load(old);
-        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), 1, "street of an old save");
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(player).streetVersion(), 1, "street of an old save");
 
         PlayerJoinHandler.onPlayerLogin(player);
         assertNear(helper, player.position(), arrival, "after logging out in the old street");
@@ -2319,18 +2622,18 @@ public final class GameTestChecks {
         ServerPlayer respawned = traveller(helper);
         loaded.load(player.saveWithoutId(new CompoundTag()));
         respawned.restoreFrom(player, false);
-        helper.assertValueEqual(WizardData.get(loaded).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(loaded).streetVersion(), DiagonAlley.BUILD_VERSION,
                 "saved street");
-        helper.assertValueEqual(WizardData.get(respawned).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(respawned).streetVersion(), DiagonAlley.BUILD_VERSION,
                 "street after death");
 
         player.moveTo(0.5, 65, 0.5);
         PlayerJoinHandler.onPlayerLogin(player);
         assertNear(helper, player.position(), new Vec3(0.5, 65, 0.5), "after logging out in this street");
 
-        WizardData.get(player).setStreetVersion(1);
+        WizardDataTypes.ALLEY.update(player, visit -> new AlleyVisit(visit.wayBack(), 1));
         PlayerTickHandler.onPlayerTick(player);
-        helper.assertValueEqual(WizardData.get(player).getStreetVersion(), DiagonAlley.BUILD_VERSION,
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(player).streetVersion(), DiagonAlley.BUILD_VERSION,
                 "street of a player standing in it");
         sendAway(player);
     }
@@ -2492,18 +2795,18 @@ public final class GameTestChecks {
         ServerPlayer saved = traveller(helper);
         ServerPlayer loaded = traveller(helper);
         ServerPlayer respawned = traveller(helper);
-        WizardData.get(saved).setWayBack(way);
+        WizardDataTypes.ALLEY.set(saved, new AlleyVisit(Optional.of(way), 1));
 
         loaded.load(saved.saveWithoutId(new CompoundTag()));
         respawned.restoreFrom(saved, false);
 
-        helper.assertTrue(way.equals(WizardData.get(loaded).getWayBack()), "The way back was not saved");
-        helper.assertTrue(way.equals(WizardData.get(respawned).getWayBack()), "The way back was lost on death");
+        helper.assertTrue(way.equals(wayBack(loaded)), "The way back was not saved");
+        helper.assertTrue(way.equals(wayBack(respawned)), "The way back was lost on death");
 
         ServerPlayer visitor = traveller(helper);
         DiagonAlley.enter(visitor, way);
         DiagonAlley.enter(visitor, new WayBack(Level.END, Vec3.ZERO, 0));
-        helper.assertTrue(way.equals(WizardData.get(visitor).getWayBack()),
+        helper.assertTrue(way.equals(wayBack(visitor)),
                 "Going in from the street replaced the way back");
         sendAway(visitor);
 
@@ -2775,13 +3078,13 @@ public final class GameTestChecks {
         commands.performPrefixedCommand(player.createCommandSourceStack().withSource(ear), "diagonalley");
 
         helper.assertTrue(DiagonAlley.isInside(player), "The command did not take the player there: " + heard);
-        helper.assertTrue(start.equals(WizardData.get(player).getWayBack().pos()), "Wrong way back");
+        helper.assertTrue(start.equals(wayBack(player).pos()), "Wrong way back");
 
         commands.performPrefixedCommand(player.createCommandSourceStack().withSource(ear), "diagonalley");
 
         helper.assertTrue(heard.equals(List.of("command.harrypottermod.diagonalley.welcome",
                 "command.harrypottermod.diagonalley.already")), "The command said " + heard);
-        helper.assertTrue(start.equals(WizardData.get(player).getWayBack().pos()), "The way back changed");
+        helper.assertTrue(start.equals(wayBack(player).pos()), "The way back changed");
         sendAway(player);
         clearArea(helper);
     }
@@ -3172,8 +3475,7 @@ public final class GameTestChecks {
             heard.clear();
             boolean changed = castAtFeet(alley, caster, floor, block, spell);
             expect(broken, !changed, spell + " changed a block");
-            ManaCapability mana = WizardData.get(caster).getMana();
-            expect(broken, mana.getMana() == mana.getMaxMana(), spell + " cost mana when stopped");
+            expect(broken, ManaHelper.getMana(caster) == ManaHelper.getMaxMana(caster), spell + " cost mana when stopped");
             expect(broken, heard.stream().anyMatch(message -> message.getContents()
                             instanceof TranslatableContents words && words.getKey().equals(AlleyProtection.STOPPED)),
                     spell + " did not say why");
@@ -3501,10 +3803,9 @@ public final class GameTestChecks {
     }
 
     private static InteractionResult cast(ServerPlayer player, String spell) {
-        WizardData data = WizardData.get(player);
-        data.getSpellKnowledge().learnSpell(spell);
-        data.getSelectedSpell().setSelectedSpell(spell);
-        data.getMana().setMana(data.getMana().getMaxMana());
+        teach(player, spell);
+        SelectedSpellHelper.setSelectedSpell(player, spell);
+        ManaHelper.setMana(player, ManaHelper.getMaxMana(player));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
         return player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
     }
@@ -4975,12 +5276,11 @@ public final class GameTestChecks {
         }
     }
 
-    private static WizardData holdWand(GameTestHelper helper, ServerPlayer player) {
+    private static void holdWand(GameTestHelper helper, ServerPlayer player) {
         player.setGameMode(GameType.SURVIVAL);
         Vec3 position = helper.absoluteVec(new Vec3(2.5, 2.0, 2.5));
         player.setPos(position);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
-        return WizardData.get(player);
     }
 
     private static void assertStupefy(GameTestHelper helper, ServerPlayer player, Item wand, int damage, int ticks) {
@@ -5012,17 +5312,15 @@ public final class GameTestChecks {
         helper.assertValueEqual(instance.getDuration(), ticks, effect.getRegisteredName() + " ticks");
     }
 
-    private static WizardData aimWand(GameTestHelper helper, ServerPlayer player, Item wand, String spell) {
+    private static void aimWand(GameTestHelper helper, ServerPlayer player, Item wand, String spell) {
         PlayerLogoutHandler.onPlayerLogout(player);
         player.setGameMode(GameType.SURVIVAL);
         Vec3 position = helper.absoluteVec(new Vec3(4.5, 2, 0.5));
         player.moveTo(position.x, position.y, position.z, 0, 0);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wand));
-        WizardData data = WizardData.get(player);
-        data.getSpellKnowledge().learnSpell(spell);
-        data.getSelectedSpell().setSelectedSpell(spell);
-        data.getMana().setMana(100);
-        return data;
+        teach(player, spell);
+        SelectedSpellHelper.setSelectedSpell(player, spell);
+        ManaHelper.setMana(player, 100);
     }
 
     private static void shootKillingCurse(GameTestHelper helper, ServerPlayer player) {
@@ -5083,32 +5381,6 @@ public final class GameTestChecks {
         }
     }
 
-    private static void assertSynced(GameTestHelper helper, ServerPlayer player, ServerPlayer screen, int packets,
-                                     String when) {
-        List<CustomPacketPayload> sent = new ArrayList<>();
-        WizardData.get(player).getSync().sendChanges(player, sent::add);
-        helper.assertValueEqual(sent.size(), packets, "packets after " + when);
-
-        for (CustomPacketPayload payload : sent) {
-            if (payload instanceof SyncManaPacket packet) {
-                SyncManaPacket.handle(resend(helper, SyncManaPacket.CODEC, packet), screen);
-            } else if (payload instanceof SyncSelectedSpellPacket packet) {
-                SyncSelectedSpellPacket.handle(resend(helper, SyncSelectedSpellPacket.CODEC, packet), screen);
-            } else if (payload instanceof SyncSpellKnowledgePacket packet) {
-                SyncSpellKnowledgePacket.handle(resend(helper, SyncSpellKnowledgePacket.STREAM_CODEC, packet), screen);
-            }
-        }
-
-        WizardData server = WizardData.get(player);
-        WizardData client = WizardData.get(screen);
-        helper.assertValueEqual(client.getMana().getMana(), server.getMana().getMana(), "mana after " + when);
-        helper.assertValueEqual(client.getMana().getMaxMana(), server.getMana().getMaxMana(), "max mana after " + when);
-        helper.assertValueEqual(client.getSelectedSpell().getSelectedSpell(),
-                server.getSelectedSpell().getSelectedSpell(), "selected spell after " + when);
-        helper.assertValueEqual(client.getSpellKnowledge().getKnownSpells(),
-                server.getSpellKnowledge().getKnownSpells(), "known spells after " + when);
-    }
-
     private static <T> T resend(GameTestHelper helper, StreamCodec<RegistryFriendlyByteBuf, T> codec, T packet) {
         RegistryFriendlyByteBuf buffer =
                 new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
@@ -5120,8 +5392,7 @@ public final class GameTestChecks {
     }
 
     public static void packetsAreRegistered(GameTestHelper helper, Predicate<CustomPacketPayload> registered) {
-        for (CustomPacketPayload packet : List.of(new SyncManaPacket(1, 1), new SyncSelectedSpellPacket("lumos"),
-                new SyncSpellKnowledgePacket(Set.of()), new LumosPacket(List.of()),
+        for (CustomPacketPayload packet : List.of(new LumosPacket(List.of()),
                 effect(1, "stupefy", List.of(), 0, 0), new OpenHandbookPacket(0))) {
             helper.assertTrue(registered.test(packet), packet.type().id() + " is not registered");
         }
@@ -5131,13 +5402,13 @@ public final class GameTestChecks {
         try (LumosPackets packets = new LumosPackets(helper)) {
             ServerPlayer caster = helper.makeMockServerPlayerInLevel();
             ServerPlayer observer = helper.makeMockServerPlayerInLevel();
-            WizardData data = aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "lumos");
-            data.getSpellKnowledge().learnSpell("nox");
+            aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "lumos");
+            teach(caster, "nox");
 
             useWand(helper, caster);
             packets.assertLit(helper, observer, caster, true, "casting Lumos");
             packets.assertLit(helper, caster, caster, true, "casting Lumos");
-            helper.assertTrue(data.getMana().hasLumosActive(), "Lumos was not saved");
+            helper.assertTrue(ManaHelper.hasLumosActive(caster), "Lumos was not saved");
 
             useWand(helper, caster);
             helper.assertTrue(LumosSpell.hasActiveLumos(caster), "Holding right click turned Lumos off");
@@ -5145,7 +5416,7 @@ public final class GameTestChecks {
             SpellCooldowns.clear(caster.getUUID());
             useWand(helper, caster);
             packets.assertLit(helper, observer, caster, false, "casting Lumos again");
-            helper.assertFalse(data.getMana().hasLumosActive(), "Lumos stayed saved after toggling off");
+            helper.assertFalse(ManaHelper.hasLumosActive(caster), "Lumos stayed saved after toggling off");
             useWand(helper, caster);
             helper.assertFalse(LumosSpell.hasActiveLumos(caster), "Holding right click turned Lumos on again");
 
@@ -5153,10 +5424,10 @@ public final class GameTestChecks {
             useWand(helper, caster);
             packets.assertLit(helper, observer, caster, true, "casting Lumos a third time");
 
-            data.getSelectedSpell().setSelectedSpell("nox");
+            SelectedSpellHelper.setSelectedSpell(caster, "nox");
             useWand(helper, caster);
             packets.assertLit(helper, observer, caster, false, "casting Nox");
-            helper.assertFalse(data.getMana().hasLumosActive(), "Lumos stayed saved after Nox");
+            helper.assertFalse(ManaHelper.hasLumosActive(caster), "Lumos stayed saved after Nox");
 
             disconnect(caster);
             disconnect(observer);
@@ -5183,15 +5454,14 @@ public final class GameTestChecks {
         try (LumosPackets packets = new LumosPackets(helper)) {
             ServerPlayer player = helper.makeMockServerPlayerInLevel();
             ServerPlayer observer = helper.makeMockServerPlayerInLevel();
-            WizardData data = WizardData.get(player);
 
-            data.getMana().setLumosActive(true);
+            ManaHelper.setLumosActive(player, true);
             PlayerJoinHandler.onPlayerLogin(player);
             helper.assertTrue(LumosSpell.hasActiveLumos(player), "The saved Lumos did not come back");
             packets.assertLit(helper, observer, player, true, "joining with Lumos saved");
             packets.assertLit(helper, player, player, true, "joining with Lumos saved");
 
-            data.getMana().setLumosActive(false);
+            ManaHelper.setLumosActive(player, false);
             PlayerJoinHandler.onPlayerLogin(player);
             helper.assertFalse(LumosSpell.hasActiveLumos(player), "Lumos stayed on for a player saved without it");
             packets.assertLit(helper, observer, player, false, "joining without Lumos saved");
@@ -5215,7 +5485,7 @@ public final class GameTestChecks {
             ServerPlayer respawned = players.respawn(returned, false, Entity.RemovalReason.KILLED);
             respawned.connection.player = respawned;
             helper.assertFalse(LumosSpell.hasActiveLumos(respawned), "Lumos stayed on after death");
-            helper.assertFalse(WizardData.get(respawned).getMana().hasLumosActive(), "Lumos stayed saved after death");
+            helper.assertFalse(ManaHelper.hasLumosActive(respawned), "Lumos stayed saved after death");
             packets.assertLit(helper, observer, respawned, false, "death");
 
             disconnect(respawned);
@@ -5234,7 +5504,7 @@ public final class GameTestChecks {
         helper.runAfterDelay(2, () -> {
             try (packets) {
                 helper.assertFalse(LumosSpell.hasActiveLumos(player), "Lumos stayed on after logout");
-                helper.assertTrue(WizardData.get(player).getMana().hasLumosActive(), "Logging out forgot Lumos");
+                helper.assertTrue(ManaHelper.hasLumosActive(player), "Logging out forgot Lumos");
                 packets.assertLit(helper, observer, player, false, "logout");
             }
             disconnect(observer);
@@ -5345,7 +5615,7 @@ public final class GameTestChecks {
     }
 
     public static void lumosSolemBurnsUndeadInSight(GameTestHelper helper, ServerPlayer player) {
-        WizardData data = aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_solem");
+        aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos_solem");
         Zombie open = helper.spawn(EntityType.ZOMBIE, new Vec3(2.5, 2, 2.5));
         Cow cow = helper.spawn(EntityType.COW, new Vec3(6.5, 2, 2.5));
         Zombie hidden = helper.spawn(EntityType.ZOMBIE, new Vec3(4.5, 2, 5.5));
@@ -5355,7 +5625,7 @@ public final class GameTestChecks {
         burning.setRemainingFireTicks(500);
         List.of(open, cow, hidden, burning, tamed).forEach(mob -> mob.setNoAi(true));
         BlockPos.betweenClosed(0, 1, 4, 7, 7, 4).forEach(pos -> helper.setBlock(pos.immutable(), Blocks.STONE));
-        int kills = data.getStats().getKillsWithMagic();
+        int kills = WizardStatsHelper.getStats(player).killsWithMagic();
 
         useWand(helper, player);
 
@@ -5365,10 +5635,10 @@ public final class GameTestChecks {
         helper.assertTrue(tamed.getRemainingFireTicks() <= 0, "Lumos Solem burned a tamed horse");
         burning.hurt(helper.getLevel().damageSources().onFire(), 1000);
         SpellAfterEffects.countKills(player);
-        helper.assertValueEqual(data.getStats().getKillsWithMagic(), kills, "kills after a mob burned by something else");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).killsWithMagic(), kills, "kills after a mob burned by something else");
         open.hurt(helper.getLevel().damageSources().onFire(), 1000);
         SpellAfterEffects.countKills(player);
-        helper.assertValueEqual(data.getStats().getKillsWithMagic(), kills + 1, "kills after the zombie burned");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).killsWithMagic(), kills + 1, "kills after the zombie burned");
         clearArea(helper, open, cow, hidden, burning, tamed);
     }
 
@@ -5414,13 +5684,13 @@ public final class GameTestChecks {
             ServerPlayer caster = helper.makeMockServerPlayerInLevel();
             ServerPlayer near = helper.makeMockServerPlayerInLevel();
             ServerPlayer far = helper.makeMockServerPlayerInLevel();
-            WizardData data = aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "stupefy");
-            data.getSpellKnowledge().learnSpell("expelliarmus");
+            aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "stupefy");
+            teach(caster, "expelliarmus");
             moveAndTrack(near, caster.position());
             moveAndTrack(far, caster.position().add(2000, 0, 0));
 
             for (String spell : List.of("stupefy", "expelliarmus")) {
-                data.getSelectedSpell().setSelectedSpell(spell);
+                SelectedSpellHelper.setSelectedSpell(caster, spell);
                 useWand(helper, caster);
                 helper.assertValueEqual(packets.take(caster), List.of(), spell + " light to the caster with no target");
                 helper.assertValueEqual(packets.take(near), List.of(), spell + " light nearby with no target");
@@ -5438,7 +5708,7 @@ public final class GameTestChecks {
             EnderMan enderman = helper.spawn(EntityType.ENDERMAN, new Vec3(4.5, 2, 5.5));
             enderman.setNoAi(true);
             Vec3 hit = enderman.getBoundingBox().getCenter();
-            data.getSelectedSpell().setSelectedSpell("stupefy");
+            SelectedSpellHelper.setSelectedSpell(caster, "stupefy");
             SpellCooldowns.clear(caster.getUUID());
             useWand(helper, caster);
             helper.assertValueEqual(packets.take(caster), List.of(
@@ -5455,9 +5725,9 @@ public final class GameTestChecks {
     public static void castsFlashAtTheWand(GameTestHelper helper) {
         try (SpellEffectPackets packets = new SpellEffectPackets(helper)) {
             ServerPlayer caster = helper.makeMockServerPlayerInLevel();
-            WizardData data = aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "protego");
+            aimWand(helper, caster, HarryPotterItemsInit.BASIC_WAND.get(), "protego");
             for (String spell : List.of("stupefy", "lumos_solem", "nox", "lumos")) {
-                data.getSpellKnowledge().learnSpell(spell);
+                teach(caster, spell);
             }
             assertCast(helper, packets, caster, "protego", 50);
             assertCast(helper, packets, caster, "lumos", 0);
@@ -5587,7 +5857,6 @@ public final class GameTestChecks {
             aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "lumos");
             player.setGameMode(GameType.SURVIVAL);
             moveAndTrack(near, player.position());
-            WizardData data = WizardData.get(player);
             SpellKnowledgeHelper.clearAllSpells(player);
 
             SpellEffectPacket learned = new SpellEffectPacket(SpellEffectPacket.Kind.LEARN, player.getId(), "accio",
@@ -5601,11 +5870,11 @@ public final class GameTestChecks {
 
             SpellEffectPacket drunk = new SpellEffectPacket(SpellEffectPacket.Kind.MANA, player.getId(), "",
                     List.of(), 0, 0);
-            data.getMana().setMana(10);
+            ManaHelper.setMana(player, 10);
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.MANA_POTION.get(), 3));
             useWand(helper, player);
             helper.assertValueEqual(packets.take(near), List.of(drunk), "packets for a mana potion");
-            data.getMana().setMana(data.getMana().getMaxMana());
+            ManaHelper.setMana(player, ManaHelper.getMaxMana(player));
             useWand(helper, player);
             helper.assertValueEqual(packets.take(near), List.of(), "packets for a potion with full mana");
 
@@ -5816,9 +6085,8 @@ public final class GameTestChecks {
     }
 
     private static void useSelected(GameTestHelper helper, ServerPlayer player, String spell) {
-        WizardData data = WizardData.get(player);
-        data.getSelectedSpell().setSelectedSpell(spell);
-        data.getMana().setMana(100);
+        SelectedSpellHelper.setSelectedSpell(player, spell);
+        ManaHelper.setMana(player, 100);
         useWand(helper, player);
     }
 
@@ -5935,63 +6203,189 @@ public final class GameTestChecks {
     }
 
     private static void fill(ServerPlayer player) {
-        WizardData data = WizardData.get(player);
-        data.getMana().setMaxMana(150);
-        data.getMana().setMana(40);
-        data.getMana().setLumosActive(true);
-        data.getKarma().setKarma(-20);
-        data.getKarma().incrementUnforgivableCount();
-        data.getSpellKnowledge().learnSpell("accio");
-        data.getSelectedSpell().setSelectedSpell("accio");
-        data.getStats().incrementSpellUse("accio");
-        data.setFirstJoinDone(true);
-        data.setHandbookReceived(true);
-    }
-
-    private static CompoundTag legacyAttachments() {
-        CompoundTag mana = new CompoundTag();
-        mana.putInt("mana", 40);
-        mana.putInt("maxMana", 150);
-        mana.putFloat("regenRate", 0.5f);
-        mana.putBoolean("hasLumosActive", true);
-        CompoundTag karma = new CompoundTag();
-        karma.putInt("karma", -20);
-        karma.putInt("unforgivableCount", 1);
-        CompoundTag spells = new CompoundTag();
-        spells.putInt("count", 1);
-        spells.putString("spell_0", "accio");
-        CompoundTag selected = new CompoundTag();
-        selected.putString("selected_spell", "accio");
-        CompoundTag stats = new CompoundTag();
-        stats.putInt("spellsCast", 1);
-        stats.putInt("accioUses", 1);
-
-        CompoundTag attachments = new CompoundTag();
-        attachments.put("harrypottermod:mana", mana);
-        attachments.put("harrypottermod:karma", karma);
-        attachments.put("harrypottermod:spell_knowledge", spells);
-        attachments.put("harrypottermod:selected_spell", selected);
-        attachments.put("harrypottermod:wizard_stats", stats);
-        return attachments;
+        ManaHelper.setMaxMana(player, 150);
+        ManaHelper.setMana(player, 40);
+        WizardDataTypes.MANA_REGEN.set(player, 0.5f);
+        ManaHelper.setLumosActive(player, true);
+        WizardDataTypes.KARMA.set(player, new Karma(-20, 1));
+        teach(player, "accio");
+        SelectedSpellHelper.setSelectedSpell(player, "accio");
+        WizardStatsHelper.recordSpellCast(player, "accio");
+        WizardDataTypes.STARTER_KIT.set(player, new StarterKit(true, true));
     }
 
     private static void assertCommonData(GameTestHelper helper, ServerPlayer player) {
-        WizardData data = WizardData.get(player);
-        helper.assertValueEqual(data.getKarma().getKarma(), -20, "karma");
-        helper.assertValueEqual(data.getKarma().getUnforgivableCount(), 1, "unforgivable count");
-        helper.assertTrue(data.getSpellKnowledge().knowsSpell("accio"), "Known spell was lost");
-        helper.assertValueEqual(data.getSelectedSpell().getSelectedSpell(), "accio", "selected spell");
-        helper.assertValueEqual(data.getStats().getSpellsCast(), 1, "spells cast");
-        helper.assertValueEqual(data.getStats().getSpellMastery("accio"), 1, "accio mastery");
-        helper.assertTrue(data.isFirstJoinDone(), "First join flag was lost");
-        helper.assertTrue(data.isHandbookReceived(), "Handbook flag was lost");
+        helper.assertValueEqual(WizardDataTypes.KARMA.get(player), new Karma(-20, 1), "karma");
+        helper.assertTrue(SpellKnowledgeHelper.knowsSpell(player, "accio"), "Known spell was lost");
+        helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "accio", "selected spell");
+        helper.assertValueEqual(WizardStatsHelper.getSpellsCast(player), 1, "spells cast");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player).spellMastery("accio"), 1, "accio mastery");
+        helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(player), new StarterKit(true, true), "starter kit");
     }
 
     private static void assertManaKept(GameTestHelper helper, ServerPlayer player) {
-        WizardData data = WizardData.get(player);
-        helper.assertValueEqual(data.getMana().getMaxMana(), 150, "max mana");
-        helper.assertValueEqual(data.getMana().getMana(), 40, "mana");
-        helper.assertTrue(data.getMana().hasLumosActive(), "Lumos state was lost");
+        helper.assertValueEqual(WizardDataTypes.MANA.get(player), new Mana(40, 150), "mana");
+        helper.assertTrue(ManaHelper.hasLumosActive(player), "Lumos state was lost");
+    }
+
+    private static CompoundTag snbt(String text) {
+        try {
+            return TagParser.parseTag(text);
+        } catch (CommandSyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void loadOldSave(GameTestHelper helper, ServerPlayer player, String fixture) {
+        loadOldSave(helper, player, snbt(fixture));
+    }
+
+    private static void loadOldSave(GameTestHelper helper, ServerPlayer player, CompoundTag old) {
+        CompoundTag tag = helper.makeMockPlayer(GameType.SURVIVAL).saveWithoutId(new CompoundTag());
+        tag.remove("yusufcore");
+        tag.merge(old);
+        player.load(tag);
+    }
+
+    private static List<String> logged(Runnable action, String containing) {
+        List<String> messages = new ArrayList<>();
+        Logger logger = (Logger) LogManager.getLogger(HarryPotterMod.LOGGER.getName());
+        Appender appender = new AbstractAppender("gametest", null, null, true, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                String message = event.getMessage().getFormattedMessage();
+                if (message.contains(containing)) {
+                    messages.add(message);
+                }
+            }
+        };
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            action.run();
+        } finally {
+            logger.removeAppender(appender);
+            appender.stop();
+        }
+        return messages;
+    }
+
+    private static void assertOldValues(GameTestHelper helper, ServerPlayer player, AlleyVisit alley, String when) {
+        helper.assertValueEqual(WizardDataTypes.MANA.get(player), new Mana(40, 150), "mana " + when);
+        helper.assertTrue(ManaHelper.hasLumosActive(player), "Lumos was off " + when);
+        helper.assertValueEqual(WizardDataTypes.DUEL.get(player),
+                new Duel(Optional.of(UUID.fromString("00000000-0000-0000-0000-00000000beef")), 1234567890123L),
+                "duel " + when);
+        assertOldLastingValues(helper, player, alley, when);
+    }
+
+    private static void assertOldLastingValues(GameTestHelper helper, ServerPlayer player, AlleyVisit alley,
+                                               String when) {
+        helper.assertValueEqual(WizardDataTypes.MANA_REGEN.get(player), 0.5f, "fraction of mana " + when);
+        helper.assertValueEqual(WizardDataTypes.KARMA.get(player), new Karma(-55, 3), "karma " + when);
+        helper.assertValueEqual(SpellKnowledgeHelper.getKnownSpells(player), OLD_SPELLS, "known spells " + when);
+        helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "accio", "selected spell " + when);
+        helper.assertValueEqual(WizardDataTypes.STATS.get(player), OLD_STATS, "stats " + when);
+        helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(player), new StarterKit(true, true),
+                "starter kit " + when);
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(player), alley, "alley " + when);
+    }
+
+    private static void assertDefaults(GameTestHelper helper, ServerPlayer player) {
+        helper.assertValueEqual(WizardDataTypes.MANA.get(player), new Mana(100, 100), "new mana");
+        helper.assertValueEqual(WizardDataTypes.MANA_REGEN.get(player), 0f, "new fraction");
+        helper.assertFalse(ManaHelper.hasLumosActive(player), "A new player has Lumos on");
+        helper.assertValueEqual(WizardDataTypes.KARMA.get(player), new Karma(0, 0), "new karma");
+        helper.assertValueEqual(SpellKnowledgeHelper.getKnownSpells(player), Set.of(), "new known spells");
+        helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "lumos", "new selected spell");
+        helper.assertValueEqual(WizardStatsHelper.getStats(player),
+                new WizardStats(0, 0, 0, 0, 0, 0, 0, 0, 0, "Apprentice Wizard"), "new stats");
+        helper.assertFalse(WizardStatsHelper.isInDuel(player), "A new player is in a duel");
+        helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(player), new StarterKit(false, false), "new kit");
+        helper.assertValueEqual(WizardDataTypes.ALLEY.get(player), new AlleyVisit(Optional.empty(), 1), "new alley");
+    }
+
+    private static WayBack wayBack(ServerPlayer player) {
+        return WizardDataTypes.ALLEY.get(player).wayBack().orElse(null);
+    }
+
+    public interface TestClient {
+        void installPackets(ServerPlayer player);
+
+        default CustomPacketPayload read(CustomPacketPayload wire) {
+            return wire;
+        }
+    }
+
+    private static final class Screen {
+        private final TestClient client;
+        private final List<Packet<?>> packets = new ArrayList<>();
+        private ServerPlayer player;
+
+        private Screen(TestClient client) {
+            this.client = client;
+        }
+
+        private static Screen join(GameTestHelper helper, TestClient client, boolean withTheMod) {
+            Screen screen = new Screen(client);
+            MinecraftServer server = helper.getLevel().getServer();
+            CommonListenerCookie cookie = CommonListenerCookie.createInitial(
+                    new GameProfile(UUID.randomUUID(), "screen"), false);
+            screen.player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(),
+                    cookie.clientInformation());
+            Connection connection = new Connection(PacketFlow.SERVERBOUND) {
+                @Override
+                public void send(Packet<?> packet, PacketSendListener listener, boolean flush) {
+                    screen.packets.add(packet);
+                    super.send(packet, listener, flush);
+                }
+            };
+            new EmbeddedChannel(connection);
+            server.getPlayerList().placeNewPlayer(connection, screen.player, cookie);
+            if (withTheMod) {
+                client.installPackets(screen.player);
+            }
+            return screen;
+        }
+
+        private void respawn() {
+            player = player.server.getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+            player.connection.player = player;
+        }
+
+        private int sync(GameTestHelper helper) {
+            packets.clear();
+            PlayerSync.tick(player.server);
+            int received = 0;
+            for (Packet<?> packet : List.copyOf(packets)) {
+                if (packet instanceof ClientboundCustomPayloadPacket custom
+                        && custom.payload().type().id().getNamespace().startsWith("yusufcore")) {
+                    RegistryFriendlyByteBuf buffer =
+                            new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+                    ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.encode(buffer, custom);
+                    CustomPacketPayload payload = client.read(
+                            ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.decode(buffer).payload());
+                    if (payload instanceof SyncDataPayload data && data.player().equals(player.getUUID())
+                            && data.data().getNamespace().equals(HarryPotterMod.MODID)) {
+                        ClientPackets.receive(data);
+                        received++;
+                    }
+                }
+            }
+            return received;
+        }
+
+        private void assertSent(GameTestHelper helper, int values, String when) {
+            helper.assertValueEqual(sync(helper), values, "values sent after " + when);
+            assertShows(helper, WizardDataTypes.MANA, "mana after " + when);
+            assertShows(helper, WizardDataTypes.KNOWN_SPELLS, "known spells after " + when);
+            assertShows(helper, WizardDataTypes.SELECTED_SPELL, "selected spell after " + when);
+        }
+
+        private <T> void assertShows(GameTestHelper helper, PlayerDataType<T> type, String what) {
+            helper.assertValueEqual(ClientPlayerData.get(player.getUUID(), type, player.registryAccess()),
+                    type.get(player), what);
+        }
     }
 
     private static JsonObject readLang() {

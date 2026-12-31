@@ -164,6 +164,8 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("command.harrypottermod.diagonalley.missing", "Diagon Alley cannot be reached right now.");
         add("command.harrypottermod.diagonalley.players_only", "Only players can use this command.");
         add("message.harrypottermod.diagonalley.protected", "Magic protects Diagon Alley. You can't change it.");
+        add("message.harrypottermod.old_client",
+                "Your Harry Potter Mod is too old for this server. Update it to 0.3.0 or newer");
 
         // Spell selector
         add("gui.harrypottermod.wand_light", "Wand light: %s");

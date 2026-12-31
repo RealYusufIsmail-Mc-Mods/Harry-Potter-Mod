@@ -7,23 +7,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Consumer;
+
 /**
  * Helper class for managing player spell knowledge.
  */
 public class SpellKnowledgeHelper {
 
-    /**
-     * Get a player's spell knowledge
-     */
-    public static SpellKnowledgeCapability getSpellKnowledge(Player player) {
-        return WizardData.get(player).getSpellKnowledge();
+    public static Set<String> getKnownSpells(Player player) {
+        return WizardDataTypes.KNOWN_SPELLS.get(player);
     }
 
     /**
      * Check if player knows a spell
      */
     public static boolean knowsSpell(Player player, String spellId) {
-        return getSpellKnowledge(player).knowsSpell(spellId);
+        return getKnownSpells(player).contains(spellId);
     }
 
     /**
@@ -31,11 +32,10 @@ public class SpellKnowledgeHelper {
      * @return true if spell was newly learned
      */
     public static boolean learnSpell(Player player, String spellId) {
-        SpellKnowledgeCapability knowledge = getSpellKnowledge(player);
         MutableComponent spellName = SpellRegistry.getDisplayName(spellId).copy();
 
         // Check if already known
-        if (knowledge.knowsSpell(spellId)) {
+        if (knowsSpell(player, spellId)) {
             player.sendSystemMessage(Component.literal("§7You already know ")
                     .append(spellName.withStyle(ChatFormatting.GRAY))
                     .append(Component.literal("§7!")));
@@ -43,7 +43,7 @@ public class SpellKnowledgeHelper {
         }
 
         // Learn the spell
-        knowledge.learnSpell(spellId);
+        change(player, known -> known.add(spellId));
         WizardProgress.spellsKnown(player);
 
         // Notify player with fancy message
@@ -59,22 +59,27 @@ public class SpellKnowledgeHelper {
      * Get total number of spells known
      */
     public static int getKnownSpellCount(Player player) {
-        return getSpellKnowledge(player).getKnownSpells().size();
+        return getKnownSpells(player).size();
     }
 
     /**
      * Forget a spell (admin command)
      */
     public static void forgetSpell(Player player, String spellId) {
-        getSpellKnowledge(player).forgetSpell(spellId);
+        change(player, known -> known.remove(spellId));
     }
 
     /**
      * Clear all spells (admin command)
      */
     public static void clearAllSpells(Player player) {
-        getSpellKnowledge(player).clearSpells();
+        change(player, Set::clear);
         player.sendSystemMessage(Component.literal("§cAll spells forgotten!"));
     }
-}
 
+    private static void change(Player player, Consumer<Set<String>> change) {
+        Set<String> known = new HashSet<>(getKnownSpells(player));
+        change.accept(known);
+        WizardDataTypes.KNOWN_SPELLS.set(player, WizardDataTypes.spells(known));
+    }
+}

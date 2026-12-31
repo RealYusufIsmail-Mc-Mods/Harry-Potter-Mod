@@ -14,9 +14,6 @@ import io.github.realyusufismail.harrypotter.light.SpellLights;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.network.OpenHandbookPacket;
 import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
-import io.github.realyusufismail.harrypotter.network.SyncManaPacket;
-import io.github.realyusufismail.harrypotter.network.SyncSelectedSpellPacket;
-import io.github.realyusufismail.harrypotter.network.SyncSpellKnowledgePacket;
 import io.github.realyusufismail.harrypotter.platform.FabricPlatformHelper;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -39,12 +36,6 @@ public class HarryPotterFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(HarryPotterEntities.LUMOS_MAXIMA.get(),
                 context -> new LightOrbRenderer<>(context, SpellLights.MAXIMA, 1.6f));
         FabricPlatformHelper.setServerSender(ClientPlayNetworking::send);
-        ClientPlayNetworking.registerGlobalReceiver(SyncSpellKnowledgePacket.TYPE,
-                (packet, context) -> SyncSpellKnowledgePacket.handle(packet, context.player()));
-        ClientPlayNetworking.registerGlobalReceiver(SyncManaPacket.TYPE,
-                (packet, context) -> SyncManaPacket.handle(packet, context.player()));
-        ClientPlayNetworking.registerGlobalReceiver(SyncSelectedSpellPacket.TYPE,
-                (packet, context) -> SyncSelectedSpellPacket.handle(packet, context.player()));
         ClientPlayNetworking.registerGlobalReceiver(LumosPacket.TYPE,
                 (packet, context) -> LumosPacket.handle(packet));
         ClientPlayNetworking.registerGlobalReceiver(OpenHandbookPacket.TYPE,

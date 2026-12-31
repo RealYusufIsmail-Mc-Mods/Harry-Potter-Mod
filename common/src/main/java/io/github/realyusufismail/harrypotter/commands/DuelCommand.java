@@ -195,13 +195,13 @@ public class DuelCommand {
 
     private static void loseDuel(ServerPlayer loser, String loserMessage, String winnerMessage) {
         ServerPlayer winner = loser.server.getPlayerList()
-                .getPlayer(WizardStatsHelper.getStats(loser).getDuelOpponent());
+                .getPlayer(WizardStatsHelper.getDuelOpponent(loser));
 
         WizardStatsHelper.recordDuelLoss(loser);
         WizardStatsHelper.endDuel(loser);
         loser.sendSystemMessage(Component.literal(loserMessage));
 
-        if (winner != null && loser.getUUID().equals(WizardStatsHelper.getStats(winner).getDuelOpponent())) {
+        if (winner != null && loser.getUUID().equals(WizardStatsHelper.getDuelOpponent(winner))) {
             WizardStatsHelper.recordDuelWin(winner);
             WizardProgress.moment(winner, WizardProgress.WON_DUEL);
             WizardStatsHelper.endDuel(winner);
