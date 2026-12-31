@@ -1,0 +1,25 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "harrypottermod:gui/karma_good.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": ["\uE000"]
+    },
+    {
+      "type": "bitmap",
+      "file": "harrypottermod:gui/karma_neutral.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": ["\uE001"]
+    },
+    {
+      "type": "bitmap",
+      "file": "harrypottermod:gui/karma_evil.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": ["\uE002"]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.realyusufismail.harrypotter.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "harrypottermod.refmap.json",
+  "mixins": [
+    "AlleyArmorStandMixin",
+    "AlleyBorderMixin",
+    "AlleyDispenserMixin",
+    "AlleyEntityMixin",
+    "AlleyExplosionMixin",
+    "AlleyFarmBlockMixin",
+    "AlleyFireMixin",
+    "AlleyFrostWalkerMixin",
+    "AlleyGameModeMixin",
+    "AlleyLevelMixin",
+    "AlleyLivingEntityMixin",
+    "AlleyPistonMixin",
+    "AlleyPlayerMixin",
+    "AlleyServerLevelMixin",
+    "AlleyServerPlayerMixin",
+    "AlleyTurtleEggMixin",
+    "GameTestDimensionsMixin",
+    "JigsawPlacerMixin",
+    "LevelWeatherMixin",
+    "MappedRegistryMixin",
+    "PlayerListMixin",
+    "PlayerMixin",
+    "ServerPlayerMixin",
+    "StructureTemplatePoolAccessor",
+    "WorldDimensionsMixin"
+  ],
+  "client": [
+    "client.ClientLevelMixin",
+    "client.EntityRendererMixin",
+    "client.LevelRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
+

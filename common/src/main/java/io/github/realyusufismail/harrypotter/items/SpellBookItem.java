@@ -1,0 +1,104 @@
+package io.github.realyusufismail.harrypotter.items;
+
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
+import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
+import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+
+import java.util.List;
+
+/**
+ * Spell Book item that teaches the player a specific spell when used.
+ * Single-use item that grants spell knowledge.
+ * Players start with NO spells - they must learn them all!
+ */
+public class SpellBookItem extends Item {
+    private final String spellId;
+    private final int glowColor; // RGB color for visual effects
+
+    public SpellBookItem(Properties properties, String spellId) {
+        this(properties, spellId, 0xFFFFFF); // Default white glow
+    }
+
+    public SpellBookItem(Properties properties, String spellId, int glowColor) {
+        super(properties);
+        this.spellId = spellId;
+        this.glowColor = glowColor;
+    }
+
+    public int getGlowColor() {
+        return glowColor;
+    }
+
+    public String getSpellId() {
+        return spellId;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+
+        if (level.isClientSide) {
+            return InteractionResultHolder.success(stack);
+        }
+
+        // Check if player already knows this spell
+        if (SpellKnowledgeHelper.knowsSpell(player, spellId)) {
+            player.sendSystemMessage(Component.literal("§7You already know this spell!"));
+            return InteractionResultHolder.fail(stack);
+        }
+
+        // Get spell info for display
+        Spell spell = SpellRegistry.getSpell(spellId).orElse(null);
+        boolean learned = SpellKnowledgeHelper.learnSpell(player, spellId);
+
+        if (learned && spell != null) {
+            // Show spell description
+            player.sendSystemMessage(spell.getDescription());
+        }
+
+        SpellBroadcast.learned(player, spellId);
+
+        // Play sound effect
+        level.playSound(null, player.blockPosition(),
+                SoundEvents.ENCHANTMENT_TABLE_USE,
+                SoundSource.PLAYERS, 1.0f, 1.0f);
+
+        // Consume the item (single use!)
+        if (!player.isCreative()) {
+            stack.shrink(1);
+        }
+
+        return InteractionResultHolder.success(stack);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        Spell spell = SpellRegistry.getSpell(spellId).orElse(null);
+        if (spell != null) {
+            tooltip.add(Component.literal("§6Teaches: ")
+                    .append(spell.getDisplayName().copy().withStyle(ChatFormatting.GOLD)));
+            tooltip.add(Component.literal("§7Mana Cost: " + spell.getManaCost()));
+            tooltip.add(Component.literal("§7Type: " + spell.getType().name()));
+            if (spell.usesWandPower()) {
+                tooltip.add(Component.literal("§7Stronger with a more powerful wand"));
+            }
+            tooltip.add(Component.literal(""));
+            tooltip.add(spell.getDescription());
+            tooltip.add(Component.literal(""));
+            tooltip.add(Component.literal("§eRight-click to learn this spell"));
+        }
+    }
+}
+

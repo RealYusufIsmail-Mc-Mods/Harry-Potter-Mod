@@ -1,0 +1,57 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.minecraftforge.gradle'
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+            args '--mixin.config', "${mod_id}.mixins.json"
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+        register('client') {
+            if (System.getProperty('os.name').startsWith('Mac')) {
+                jvmArgs '-XstartOnFirstThread'
+            }
+        }
+        register('server') {
+            args '--nogui'
+        }
+        register('gameTestServer') {
+            workingDir = layout.buildDirectory.dir('gametest')
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+sourceSets.configureEach {
+    def dir = layout.buildDirectory.dir("sourceSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes(['MixinConfigs': "${mod_id}.mixins.json"])
+    }
+}
+
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    def world = layout.buildDirectory.dir('gametest/world')
+    doFirst {
+        world.get().asFile.deleteDir()
+    }
+}

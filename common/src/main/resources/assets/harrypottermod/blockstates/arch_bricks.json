@@ -1,0 +1,694 @@
+{
+  "variants": {
+    "cell=bottom_left,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_left,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/left_1"
+    },
+    "cell=bottom_left,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/left_2"
+    },
+    "cell=bottom_left,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/left_3"
+    },
+    "cell=bottom_left,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_left,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/left_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_left,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/left_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_left,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/left_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_left,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_left,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/left_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_left,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/left_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_left,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/left_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_left,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_left,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/left_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=bottom_left,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/left_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=bottom_left,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/left_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_middle,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/middle_1"
+    },
+    "cell=bottom_middle,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/middle_2"
+    },
+    "cell=bottom_middle,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/middle_3"
+    },
+    "cell=bottom_middle,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_middle,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/middle_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/middle_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/middle_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_middle,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/middle_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/middle_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/middle_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_middle,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/middle_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/middle_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=bottom_middle,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/middle_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_right,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/right_1"
+    },
+    "cell=bottom_right,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/right_2"
+    },
+    "cell=bottom_right,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/right_3"
+    },
+    "cell=bottom_right,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_right,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/right_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/right_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/right_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_right,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/right_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/right_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/right_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=bottom_right,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/right_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/right_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=bottom_right,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/right_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=middle_left,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/left_1"
+    },
+    "cell=middle_left,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/left_2"
+    },
+    "cell=middle_left,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/left_3"
+    },
+    "cell=middle_left,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=middle_left,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/left_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/left_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/left_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=middle_left,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/left_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/left_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/left_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=middle_left,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/left_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/left_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=middle_left,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/left_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=centre,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=centre,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/middle_1"
+    },
+    "cell=centre,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/middle_2"
+    },
+    "cell=centre,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/middle_3"
+    },
+    "cell=centre,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=centre,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/middle_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=centre,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/middle_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=centre,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/middle_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=centre,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=centre,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/middle_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=centre,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/middle_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=centre,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/middle_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=centre,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=centre,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/middle_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=centre,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/middle_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=centre,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/middle_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=middle_right,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/right_1"
+    },
+    "cell=middle_right,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/right_2"
+    },
+    "cell=middle_right,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/right_3"
+    },
+    "cell=middle_right,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=middle_right,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/right_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/right_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/right_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=middle_right,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/right_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/right_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/right_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=middle_right,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/right_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/right_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=middle_right,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/right_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_left,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_left,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_left_1"
+    },
+    "cell=top_left,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_left_2"
+    },
+    "cell=top_left,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_left_3"
+    },
+    "cell=top_left,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_left,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_left_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_left,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_left_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_left,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_left_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_left,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_left,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_left_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_left,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_left_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_left,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_left_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_left,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_left,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_left_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_left,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_left_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_left,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_left_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_middle,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_1"
+    },
+    "cell=top_middle,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_2"
+    },
+    "cell=top_middle,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_3"
+    },
+    "cell=top_middle,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_middle,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_middle,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_middle,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_middle,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_middle_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_right,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_right,facing=north,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_right_1"
+    },
+    "cell=top_right,facing=north,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_right_2"
+    },
+    "cell=top_right,facing=north,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_right_3"
+    },
+    "cell=top_right,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_right,facing=east,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_right_1",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_right,facing=east,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_right_2",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_right,facing=east,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_right_3",
+      "y": 90,
+      "uvlock": true
+    },
+    "cell=top_right,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_right,facing=south,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_right_1",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_right,facing=south,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_right_2",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_right,facing=south,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_right_3",
+      "y": 180,
+      "uvlock": true
+    },
+    "cell=top_right,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=top_right,facing=west,folded=1": {
+      "model": "harrypottermod:block/arch_bricks/top_right_1",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_right,facing=west,folded=2": {
+      "model": "harrypottermod:block/arch_bricks/top_right_2",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=top_right,facing=west,folded=3": {
+      "model": "harrypottermod:block/arch_bricks/top_right_3",
+      "y": 270,
+      "uvlock": true
+    },
+    "cell=key_left,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=north,folded=1": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=north,folded=2": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=north,folded=3": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=east,folded=1": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=east,folded=2": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=east,folded=3": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=south,folded=1": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=south,folded=2": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=south,folded=3": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=west,folded=1": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=west,folded=2": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_left,facing=west,folded=3": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=north,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=north,folded=1": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=north,folded=2": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=north,folded=3": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=east,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=east,folded=1": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=east,folded=2": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=east,folded=3": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=south,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=south,folded=1": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=south,folded=2": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=south,folded=3": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=west,folded=0": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=west,folded=1": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=west,folded=2": {
+      "model": "minecraft:block/bricks"
+    },
+    "cell=key_right,facing=west,folded=3": {
+      "model": "minecraft:block/bricks"
+    }
+  }
+}

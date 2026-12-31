@@ -4,35 +4,76 @@ One row for each version. A new idea goes into a later version, not the one in p
 
 | Version | Status | Name | Scope |
 |---|---|---|---|
-| 0.0.5.1 | Current (2 February 2026) | Spells | 18 spells, spell books, mana, karma, duels, wizard stats, Mr. Ollivander, Diagon Alley |
-| 0.0.6 | Next | Make it work | Fixes only, listed below. The first GameTests, run on GitHub. |
-| 0.1.0 | Planned | Learn the magic | A survival path to every spell, listed below. |
-| 0.2.0 | Planned | To be chosen | One of: houses, creatures, potion brewing, Floo Powder |
+| 0.0.5.1 | Released (2 February 2026) | Spells | 18 spells, spell books, mana, karma, duels, wizard stats, Mr. Ollivander, Diagon Alley |
+| 0.0.6 | Skipped | Make it work | Finished, and released as part of 0.1.0. |
+| 0.1.0 | Current (31 December 2026) | Wands and light | Fabric, NeoForge and Forge from one codebase, with many fixes. New 3D wands and textures, our own light and spell effects, and a hidden Diagon Alley behind the Leaky Cauldron. Listed below. |
+| 0.2.0 | Planned | Learn the magic | A survival path to every spell, and a wand that chooses you, listed below. |
+| 0.3.0 | Planned | To be chosen | One of: houses, creatures, potion brewing, Floo Powder, Hogsmeade |
+
+Every item is a GitHub issue, grouped by milestone. The issue holds the details, so this page only gives the order.
 
 ## 0.0.6: make it work
 
-- [ ] The dedicated server starts (#7)
-- [ ] The mana bar matches the server
-- [ ] Dying doesn't give a second wand and handbook, or lose the selected spell
-- [ ] Each spell has its own cooldown, and a failed cast costs nothing
-- [ ] Wand power changes what spells do
-- [ ] Spells cast, magic kills and duel results are recorded
-- [ ] Spells can't hit through walls
-- [ ] Village data no longer points at the removed wand shop
-- [ ] GameTests run on every PR (`mod-setup --ci`)
+Never released on its own. It ships in 0.1.0.
 
-## 0.1.0: learn the magic
+- [x] Fabric, NeoForge and Forge from one codebase (#9), and the dedicated server starts (#7)
+- [x] The selected spell and starter kit survive death (#9)
+- [x] GameTests run on every PR (#9)
+- [x] Quick fixes: village data (#20), `/spell` permissions (#15), clearing spells (#14), wandmaker dialogue (#21)
+- [x] Casting: mana charged once (#13), a cooldown for each spell (#16), walls (#19), wand power (#17)
+- [x] Mana, known spells and selected spell on screen match the server (#12)
+- [x] Duels can be won, and stats are recorded (#18)
+- [x] Diagon Alley generates once (#22)
+- [x] One command uploads all three jars, and a tag makes a GitHub release (#25)
+- [x] Villagers become wandmakers, and other bugs found while writing the wiki (#55)
 
-- [ ] Every spell book and mana potion can be obtained in survival. Today 13 of 16 books and all 3 potions can't.
-- [ ] One trade table for wandmakers. Three classes add trades today, with different prices.
-- [ ] Mr. Ollivander sells from every level, not only level 5
-- [ ] Diagon Alley rebuilt from structure templates
-- [ ] The mod description matches the mod. It promises Floo Powder and "practice rather than mana bars".
-- [ ] Before a first public release: licence, the source of the two sound files, and a fan project notice
+## Wiki
+
+Not tied to a version of the mod.
+
+- [x] Build it (#28)
+- [x] Put it online (#29)
+- [ ] Show the wands in 3D (#30)
+
+## 0.1.0: wands and light
+
+The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.md) and [lighting.md](lighting.md).
+
+- [x] The generator and one finished wand (#31)
+- [x] The other six wands (#32)
+- [x] Our own effects for every spell (#71)
+- [x] New art for books, potions, the handbook and the spell selector (#33).
+- [x] The light core (#34)
+- [x] Lumos and Nox make real light (#35).
+- [x] Sodium and Iris (#36), and LambDynamicLights removed (#37)
+- [x] Light from spells, Lumos Maxima and Lumos Solem (#38).
+- [x] Coloured light (#39).
+- [x] Lore mistakes in wands and shops (#40)
+- [x] The handbook opens as a real book (#69).
+- [x] A window shows the spell and controls while you hold a wand (#70).
+- [x] The Leaky Cauldron in villages (#66)
+- [x] The brick wall that opens onto one hidden Diagon Alley (#67)
+- [x] The repo is public (#27)
+- [x] A neat mana bar (#81, #82)
+- [x] Before release: client check (#23), and the CurseForge page text (#24)
+- [x] Release (#41)
+
+## 0.2.0: learn the magic
+
+- [ ] First: Diagon Alley rebuilt to look like the films (#47)
+- [ ] The wand chooses you (#42), wood and core matter (#43), loyalty and the Elder Wand (#44)
+- [ ] Every spell book and potion in survival (#45), and one trade list (#46)
+- [ ] Mana while walking (#56)
+- [ ] Spells act as they do in the books (#48)
+- [ ] Lore notes updated after the HBO season ends on 7 February 2027 (#49)
+
+## 0.3.0
+
+- [ ] Choose the theme (#50)
 
 ## Ideas without a version
 
-- Small structures such as Hogsmeade, then Hogwarts
+- Hogwarts
 - Quidditch
 - Boss fights and dimensions
-- A move to a newer Minecraft version, or Fabric support
+- A move to a newer Minecraft version

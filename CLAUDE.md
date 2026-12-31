@@ -1,6 +1,8 @@
 # Harry Potter Mod
 
-A magic mod for Minecraft: wands, 18 spells learned from spell books, mana, karma, duels and a Diagon Alley structure. Not published yet.
+A magic mod for Minecraft: wands, 20 spells learned from spell books, mana, karma, duels, the Leaky Cauldron and a hidden Diagon Alley. Published on CurseForge as project 1426384 (`harrypotter-mod`), so item ids and saved player data must keep working.
+
+It runs on Fabric, NeoForge and Forge from one codebase, laid out like Ben 10.
 
 Shared skills, agents and commands come from the `mod-kit` plugin (`RealYusufIsmail-Mc-Mods/Mod-Claude-Setup`). This file holds what is specific to this mod. The moving state is in `docs/HANDOFF.md`.
 
@@ -12,60 +14,91 @@ If `mod-gradle` isn't found, the plugin isn't installed. Follow the once per com
 |---|---|
 | Mod id | `harrypottermod` |
 | Minecraft | 1.21.1 |
-| Loader | NeoForge 21.1.217, one module, no Fabric |
+| NeoForge | 21.1.217 |
+| Fabric | Fabric API 0.116.19+1.21.1 |
+| Forge | 52.1.24 |
 | Java | 21 |
-| Mappings | Mojang + Parchment 2024.11.17 |
-| Build | Gradle 9.2.1, ModDevGradle 2.0.137 |
-| Default branch | `main` |
+| Mappings | Mojang + Parchment 2024.11.17 (Forge: Mojang only) |
+| Build | Gradle 9.8.1, ModDevGradle 2.0.137, Loom 1.17, ForgeGradle 7 |
+| Default branch | `1.21.1`. `main` only changes at a release |
 
-Minecraft, NeoForge, Parchment and mod versions live in `gradle.properties`. LambDynamicLights 4.8.7 is optional: the mod compiles against its API and only `compat/` may use it.
+Versions live in `gradle.properties`. A property used in `neoforge.mods.toml`, `mods.toml` or `fabric.mod.json` must also be listed in `buildSrc/src/main/groovy/multiloader-common.gradle`.
 
 ## Layout
 
-Packages under `src/main/java/io/github/realyusufismail/harrypotter/`:
+```
+common/    all game code, assets and data. Compiles against vanilla Minecraft only
+  src/generated/resources/   output of the NeoForge data run, shipped in every jar
+neoforge/  entry point, event forwarding, packets, data generators, GameTest class
+fabric/    entry points, event forwarding, packets, GameTest class
+forge/     entry point, event forwarding, packets, GameTest class
+buildSrc/  shared Gradle setup
+wiki/      player wiki sources, built by tools/wiki (see docs/wiki.md)
+tools/wands/ writes the 3D wand models, textures and wiki/icons (see docs/wands.md)
+tools/structures/ writes the Leaky Cauldron template (see docs/design/leaky-cauldron.md)
+tools/items/ writes the flat item textures, spell marks, selector and karma icons (see docs/items.md)
+tools/sounds/ makes our own spell sounds
+tools/logo/  draws the logo from the Phoenix Wand
+```
+
+Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 
 | Package | Holds |
 |---|---|
-| `core/init` | Registration, one class for each registry |
+| `core/init` | Registration, one class for each registry, called from `HarryPotterMod.init()` |
+| `platform` | `RegistrationProvider` and `IPlatformHelper`, which each loader implements |
 | `spells`, `spells/impl` | `Spell`, `SpellRegistry`, and one class for each spell |
-| `capabilities` | Player data (NeoForge attachments) and a helper for each: mana, karma, known spells, selected spell, stats |
-| `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, and `ManaCrystalBlock`, which is not registered |
-| `network` | The two packets: select a spell, sync known spells |
-| `events` | Joining, death, mana regeneration, villagers |
+| `capabilities` | Player data: `WizardData` holds mana, karma, known spells, selected spell, stats and the starter kit flags. A helper for each |
+| `mixin` | Stores `WizardData` on the player, saves it and copies it on respawn. Keeps a village to one pub |
+| `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, Tom, `ArchBricksBlock` (the wall that opens), and `ManaCrystalBlock`, which is not registered |
+| `network` | The packets, and `WizardSync`, which sends changed player data to the client |
+| `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `client`, `gui` | HUD, renderers and the spell selector screen |
-| `worldgen` | Diagon Alley, built in code |
-| `datagen` | Language, item models and recipes, written to `src/generated/resources` |
+| `client/effect` | What each spell looks like (`SpellEffects`), and the particles and beams it uses |
+| `alley` | The one hidden Diagon Alley: its dimension, the way in and back, and what protects it |
+| `worldgen` | The Diagon Alley street, built in code. Its structure is only kept for old worlds. `VillagePubs` adds the Leaky Cauldron to village street ends |
+| `light` | Our own light engine. Only `LevelLightSpace` uses Minecraft. `client/WandLight` draws it |
+| `gametest` | `GameTestChecks`, run by all three loaders |
 
 ## Build and verify
 
 ```bash
-mod-gradle build
-mod-gradle runData      # after changing a data provider
-mod-gametest            # dedicated server and GameTests
-mod-audit               # places that are likely broken
+mod-gradle build                  # the three jars, in <loader>/build/libs
+mod-gradle :neoforge:runData      # after changing a data provider
+mod-gametest                      # dedicated server and GameTests on all three loaders
+mod-audit                         # places that are likely broken
 ```
 
-Visual changes also need `mod-gradle runClient`. See the `mod-verify` skill.
+While working, run one module: `mod-gradle :fabric:compileJava`, `mod-gametest :fabric:runGameTestServer`. A new worktree starts with an empty Gradle cache, so its first build takes well over ten minutes.
 
-`mod-gametest` fails until #7 is fixed, because the dedicated server crashes while loading. There are no GameTests yet.
+Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:runClient`. See the `mod-verify` skill.
 
 ## Rules for this mod
 
 - No Javadoc or explanatory comments unless asked. The existing code has many; don't add more.
-- Player data is copied by hand in `PlayerCleanupHandler`. A new field is lost on death unless it is added there, until the attachments use `.copyOnDeath()`.
-- Only known spells are synced to the client. Mana, karma and the selected spell are not.
+- Game logic goes in `common`. When only a loader can do something, add a method to `IPlatformHelper` and implement it three times. Keep that interface small.
+- Register through `RegistrationProvider`. Fabric registers straight away, in the order of `HarryPotterMod.init()`, so never call `.get()` while a class loads.
+- A new event needs a common method and a call from each loader. A new GameTest needs a line in each loader's test class.
+- Only `client` and `gui` may use `net.minecraft.client`. Anything else crashes a dedicated server.
+- New player data goes in `WizardData`, in `save` and `load`. It is then kept on death unless `copyFrom` resets it.
+- `WizardSync` sends mana, the selected spell and known spells to the client when they change. Karma and stats are not sent.
+- A spell that works calls `SpellBroadcast`. It sends one `SpellEffectPacket` to the caster and everyone near, which drives both the light and the effect.
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
 - Avada Kedavra deals magic damage and doesn't call `kill()`.
-- In `WandItemLightSource`, only report brightness changes. Making light sources each tick caused a memory leak, and touching `HarryPotterItemsInit` in a static block crashes on load.
-- Diagon Alley only appears in new chunks, so test it in a new world.
+- The Leaky Cauldron only appears in new chunks, so test it in a new world.
+- Diagon Alley is its own dimension, built the first time someone goes in. A street that is already built is never built again, so a new design also needs a way to replace it (#47).
+- `Alley*Mixin` guards the street. A new way to change blocks or hurt Mr. Ollivander needs a check there.
+- Tom must never be lost. If he is removed, `TomReturns` brings him back to his bar.
 - `CHANGELOG.md` describes some features that nothing calls yet. Check the code before relying on it.
 
 ## Working agreements
 
 - Start from a GitHub issue. Link the PR with `Closes #N`.
 - Build what `docs/design/roadmap.md` lists for the version in progress. New ideas go to a later version.
-- Don't commit, push or publish unless asked.
+- PRs go into `1.21.1`. Merge them yourself once every check is green and the review is closed; the user doesn't approve merges. GitHub needs all five checks, but the owner can get past them, so look first.
+- Only merge into `main` at a release, as `docs/releasing.md` says.
+- Don't publish to CurseForge without a clear yes from the user for that version.
 - Say what was run and what was only read.
 
 ## Project skills

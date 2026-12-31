@@ -5,6 +5,75 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
+## [0.1.0] - 31/12/2026
+
+### Added
+- Fabric and Forge versions, next to NeoForge
+- All seven wands are carved 3D wands, each with its own wood and shape. Light and spells start at the tip of the wand you hold
+- The Basic Oak Wand is now the Basic Wand, and The Sensi Wand is now the Master Wand
+- Lumos makes real light that follows your wand and that other players see, with a setting for smooth, fast or off
+- Stupefy, Expelliarmus, Avada Kedavra and your other casts light up the world around them
+- Each spell's light has its own colour, strong in the dark and faint by day. With Sodium, Iris or a similar mod the light has no colour
+- Two new spells: Lumos Maxima throws a ball of light, and Lumos Solem sets the undead near you on fire
+- Each spell has its own mark, shown on its book and in the spell selector
+- Every spell has its own effect, drawn for this mod. Bolts are beams of light, Protego is a dome around you, and everyone nearby sees them
+- Learning a spell and drinking a mana potion show a swirl
+- While you hold a wand, a small window shows your spell, its mana cost and the keys to use. Turn it off in the spell selector
+- The Leaky Cauldron, a pub at the end of a street in about half of all new villages, with Tom the landlord behind the bar. He gives you hints
+- One hidden Diagon Alley for the whole world. In the yard of any Leaky Cauldron, use a wand on the brick three up and two across from the bin, and the wall folds open. If you have no wand, Tom opens it for you
+- Magic protects the street: nobody can break it, monsters stay out, and Mr. Ollivander can't be hurt
+- `/karma get` shows an icon for good, neutral or evil
+
+### Changed
+- The mod is now open source, under the Apache License 2.0
+- A new logo, drawn from the mod's own Phoenix Wand. The mod list in the game shows it too
+- New sounds for Lumos, Nox, Lumos Maxima and Avada Kedavra, made for this mod
+- New art for the spell books, mana potions and Wizard's Handbook. Each spell book now looks different, and they no longer have the enchantment glint, which hid the covers
+- The spell selector is a parchment page with a mark beside each spell
+- Wands no longer glow all the time when LambDynamicLights is installed. The mod has its own light now
+- The Elder Wand is no longer for sale. If you own one, you keep it
+- The Basic, Apprentice and Master Wands have real wand cores instead of woods
+- The shops in Diagon Alley are named after shops from the books
+- Wandmakers wear a long green coat and carry a tape measure. Before, they were bright pink because their clothes were missing
+- Mr. Ollivander stays in his shop
+- A new mana bar: one slim bar above your food with the number beside it. The pale part is what your spell will cost, and the number turns red when you can't afford it
+- Diagon Alley no longer appears out in the plains. A street you already have stays where it is
+- `/diagonalley` takes you to the hidden street, in old worlds too. The arch there takes you back to where you were
+- Your selected spell and starter kit now survive death
+- Mana, karma and spells are saved in a new format. Worlds from 0.0.5.1 are converted when you join. Back up your world first: going back to 0.0.5.1 afterwards loses that progress
+- Wand power now works. It multiplies the damage, healing and duration of spells, from 50% for the Basic Wand to 300% for the Elder Wand
+- Each spell has its own cooldown
+- Spell effects follow the Particles setting in Video Settings. Minimal shows only the main shape
+- Walls block spells, and Accio only pulls items you could reach
+- The Wizard's Handbook opens as a book with chapters, a contents page and a page for each of the 20 spells. It no longer prints to chat, and `/handbook <page>` opens it at that page
+- The handbook only describes what the mod does
+- Spell names are shown in full, not as ids like `petrificus_totalus`
+- Spell descriptions for Lumos, Reparo, Aparecium and Petrificus Totalus now match what the spells do
+
+### Fixed
+- Accio, Stupefy, Expelliarmus, Protego and Wingardium Leviosa make their sound
+- The killing curse is a green bolt of light instead of a missing texture
+- The spell list scrolls, so you can reach every spell you know
+- Dedicated servers no longer crash while loading the mod
+- Every world can have a Mr. Ollivander. Before, making a second world in one session could leave the street without him
+- Duels end when someone dies or leaves, and count as a win and a loss
+- `/wizardstats` counts the spells you cast and your magic kills, and shows the kills
+- Kills by the fire of Incendio and the bleeding of Sectumsempra count as magic kills too
+- Avada Kedavra no longer destroys armour stands and what they wear
+- Avada Kedavra on someone holding a Totem of Undying no longer makes their items vanish
+- The mana bar, selected spell and known spells on screen match the server, also after dying or changing dimension
+- Spell particles only show when the spell works
+- Lumos and Avada Kedavra cost their listed mana, not double
+- A spell that fails no longer costs mana
+- `/spell learn`, `/spell forget` and `/spell clear` now need operator rights
+- `/spell clear` really clears your spells
+- The wandmaker talks to every player, not only the first one to arrive
+- The mod no longer breaks the village tag or replaces the plains village houses
+- Villagers can become wandmakers: place an enchanting table near one without a job
+- Petrificus Totalus no longer launches its target into the air
+- Items lifted by Wingardium Leviosa come back down
+- Expelliarmus takes the item in the main hand and leaves a raised shield alone. The item can't be picked up for 2 seconds
+
 ## [0.0.5.1] - 02/02/2026
 
 ### Fixed

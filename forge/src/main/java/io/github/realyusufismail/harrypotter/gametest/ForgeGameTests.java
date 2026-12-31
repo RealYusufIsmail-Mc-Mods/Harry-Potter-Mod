@@ -1,0 +1,948 @@
+package io.github.realyusufismail.harrypotter.gametest;
+
+import io.github.realyusufismail.harrypotter.network.ForgePackets;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.common.MinecraftForge;
+import com.mojang.authlib.GameProfile;
+import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.gametest.framework.BeforeBatch;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraftforge.gametest.GameTestHolder;
+
+import java.util.UUID;
+
+@GameTestHolder(HarryPotterMod.MODID)
+public class ForgeGameTests {
+    private static final String EMPTY = "harrypottermod:empty";
+
+    @BeforeBatch(batch = HarryPotterMod.MODID)
+    public static void keepSpawnLoaded(ServerLevel level) {
+        GameTestChecks.keepSpawnLoaded(level);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void registeredContent(GameTestHelper helper) {
+        GameTestChecks.registeredContent(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void knownSpellCostsMana(GameTestHelper helper) {
+        GameTestChecks.knownSpellCostsMana(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unknownSpellDoesNotCast(GameTestHelper helper) {
+        GameTestChecks.unknownSpellDoesNotCast(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerDataSurvivesSaveAndLoad(GameTestHelper helper) {
+        GameTestChecks.playerDataSurvivesSaveAndLoad(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void legacyNeoForgeDataLoads(GameTestHelper helper) {
+        GameTestChecks.legacyNeoForgeDataLoads(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerDataAfterDeath(GameTestHelper helper) {
+        GameTestChecks.playerDataAfterDeath(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerDataKeptWithoutDeath(GameTestHelper helper) {
+        GameTestChecks.playerDataKeptWithoutDeath(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void selectSpellPacketChecksTheId(GameTestHelper helper) {
+        GameTestChecks.selectSpellPacketChecksTheId(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void loginGivesStarterKitOnce(GameTestHelper helper) {
+        GameTestChecks.loginGivesStarterKitOnce(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandmakerTrades(GameTestHelper helper) {
+        GameTestChecks.wandmakerTrades(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandmakerDoesNotSellTheElderWand(GameTestHelper helper) {
+        GameTestChecks.wandmakerDoesNotSellTheElderWand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldWandmakerStopsSellingTheElderWand(GameTestHelper helper) {
+        GameTestChecks.oldWandmakerStopsSellingTheElderWand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandCoresAreRealCores(GameTestHelper helper) {
+        GameTestChecks.wandCoresAreRealCores(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellsHaveLangKeys(GameTestHelper helper) {
+        GameTestChecks.spellsHaveLangKeys(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void commandsRegistered(GameTestHelper helper) {
+        GameTestChecks.commandsRegistered(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void villageTagLoads(GameTestHelper helper) {
+        GameTestChecks.villageTagLoads(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellCommandNeedsOperator(GameTestHelper helper) {
+        GameTestChecks.spellCommandNeedsOperator(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void clearedSpellsStayCleared(GameTestHelper helper) {
+        GameTestChecks.clearedSpellsStayCleared(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandmakerTalksToEachPlayer(GameTestHelper helper) {
+        GameTestChecks.wandmakerTalksToEachPlayer(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void everySpellCostsItsMana(GameTestHelper helper) {
+        GameTestChecks.everySpellCostsItsMana(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void failedCastCostsNothing(GameTestHelper helper) {
+        GameTestChecks.failedCastCostsNothing(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellsHaveTheirOwnCooldown(GameTestHelper helper) {
+        GameTestChecks.spellsHaveTheirOwnCooldown(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wallsBlockSpells(GameTestHelper helper) {
+        GameTestChecks.wallsBlockSpells(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandPowerChangesSpells(GameTestHelper helper) {
+        GameTestChecks.wandPowerChangesSpells(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void screenDataFollowsTheServer(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsTheServer(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void screenDataFollowsARespawn(GameTestHelper helper) {
+        GameTestChecks.screenDataFollowsARespawn(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unsentScreenDataIsRetried(GameTestHelper helper) {
+        GameTestChecks.unsentScreenDataIsRetried(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerTickReachesTheMod(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        GameTestChecks.playerTickReachesTheMod(helper, player, player::doTick);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void beatingTheOpponentEndsTheDuel(GameTestHelper helper) {
+        GameTestChecks.beatingTheOpponentEndsTheDuel(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void leavingEndsTheDuel(GameTestHelper helper) {
+        GameTestChecks.leavingEndsTheDuel(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void duelSurvivesLeavingTheEnd(GameTestHelper helper) {
+        GameTestChecks.duelSurvivesLeavingTheEnd(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellsAndMagicKillsCount(GameTestHelper helper) {
+        GameTestChecks.spellsAndMagicKillsCount(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void killingCurseIsARealDeath(GameTestHelper helper) {
+        GameTestChecks.killingCurseIsARealDeath(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStaysInItsChunk(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStaysInItsChunk(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void deadPlayersCannotStartADuel(GameTestHelper helper) {
+        GameTestChecks.deadPlayersCannotStartADuel(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lastingSpellDamageCounts(GameTestHelper helper) {
+        GameTestChecks.lastingSpellDamageCounts(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void otherDeathsAreNotMagicKills(GameTestHelper helper) {
+        GameTestChecks.otherDeathsAreNotMagicKills(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void killingCurseSparesArmourStands(GameTestHelper helper) {
+        GameTestChecks.killingCurseSparesArmourStands(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void dragonCountsAsAMagicKill(GameTestHelper helper) {
+        GameTestChecks.dragonCountsAsAMagicKill(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void villagerBecomesWandmaker(GameTestHelper helper) {
+        GameTestChecks.villagerBecomesWandmaker(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void petrifiedTargetIsNotGivenJumpBoost(GameTestHelper helper) {
+        GameTestChecks.petrifiedTargetIsNotGivenJumpBoost(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void levitatedItemComesDown(GameTestHelper helper) {
+        GameTestChecks.levitatedItemComesDown(helper, player(helper));
+    }
+
+    @GameTest(template = EMPTY)
+    public static void expelliarmusEmptiesTheMainHand(GameTestHelper helper) {
+        GameTestChecks.expelliarmusEmptiesTheMainHand(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyIsBuiltOnce(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsBuiltOnce(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyIsBuiltAgainAfterAHalfBuild(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsBuiltAgainAfterAHalfBuild(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyHasAnArchWallAndClosedEdges(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasAnArchWallAndClosedEdges(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyMarkAndWayBackAreSaved(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyMarkAndWayBackAreSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyTakesYouBackWhereYouWere(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouBackWhereYouWere(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyTakesYouNearbyWhenYourSpotIsTaken(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouNearbyWhenYourSpotIsTaken(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyTakesYouHomeWhenTheWayBackIsGone(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouHomeWhenTheWayBackIsGone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyPutsYouBackIfYouFall(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyPutsYouBackIfYouFall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyHasNoBedsRaidsWeatherOrSpawns(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasNoBedsRaidsWeatherOrSpawns(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyIsInOldWorldsWithoutAWarning(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsInOldWorldsWithoutAWarning(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newPlainsGetNoDiagonAlley(GameTestHelper helper) {
+        GameTestChecks.newPlainsGetNoDiagonAlley(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldDiagonAlleyStreetsStillLoad(GameTestHelper helper) {
+        GameTestChecks.oldDiagonAlleyStreetsStillLoad(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyHasItsOwnBorder(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasItsOwnBorder(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsWizardData(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsWizardData(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomIsAtHisBarAfterAReload(GameTestHelper helper) {
+        GameTestChecks.tomIsAtHisBarAfterAReload(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsMrOllivanderInHisShop(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandmakersHaveClothes(GameTestHelper helper) {
+        GameTestChecks.wandmakersHaveClothes(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsSavedBeforeItIsMarked(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStopsPlayersChangingBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsPlayersChangingBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStopsTheWorldChangingBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsTheWorldChangingBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsThingsInPlace(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsThingsInPlace(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStopsSpellsThatChangeBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsSpellsThatChangeBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsMrOllivander(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsMrOllivander(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyGetsYouOutWhenTheFloorIsGone(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGetsYouOutWhenTheFloorIsGone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyCommandTakesYouThere(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyCommandTakesYouThere(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookCoversContent(GameTestHelper helper) {
+        GameTestChecks.handbookCoversContent(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookKeysAreTranslated(GameTestHelper helper) {
+        GameTestChecks.handbookKeysAreTranslated(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookDoesNotSellTheElderWand(GameTestHelper helper) {
+        GameTestChecks.handbookDoesNotSellTheElderWand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookRecipesMatchTheRecipes(GameTestHelper helper) {
+        GameTestChecks.handbookRecipesMatchTheRecipes(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void handbookCommandChecksThePage(GameTestHelper helper) {
+        GameTestChecks.handbookCommandChecksThePage(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandWindowSettingKeepsTheLightSetting(GameTestHelper helper) {
+        GameTestChecks.wandWindowSettingKeepsTheLightSetting(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void manaBarKeepsItsSizeAndPlace(GameTestHelper helper) {
+        GameTestChecks.manaBarKeepsItsSizeAndPlace(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandHintShowsTheRightRows(GameTestHelper helper) {
+        GameTestChecks.wandHintShowsTheRightRows(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellBooksShowTheSpellName(GameTestHelper helper) {
+        GameTestChecks.spellBooksShowTheSpellName(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightStopsAtAWall(GameTestHelper helper) {
+        GameTestChecks.lightStopsAtAWall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightDoesNotSqueezeBetweenEdges(GameTestHelper helper) {
+        GameTestChecks.lightDoesNotSqueezeBetweenEdges(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightFollowsVanillaBlocks(GameTestHelper helper) {
+        GameTestChecks.lightFollowsVanillaBlocks(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightWeakensWithDistance(GameTestHelper helper) {
+        GameTestChecks.lightWeakensWithDistance(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightFadesInAndOut(GameTestHelper helper) {
+        GameTestChecks.lightFadesInAndOut(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unmovedLightDoesNoWork(GameTestHelper helper) {
+        GameTestChecks.unmovedLightDoesNoWork(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void movedLightFloodsOnlyInANewBlock(GameTestHelper helper) {
+        GameTestChecks.movedLightFloodsOnlyInANewBlock(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void changedBlockUpdatesNearbyLights(GameTestHelper helper) {
+        GameTestChecks.changedBlockUpdatesNearbyLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void loadedChunkUpdatesNearbyLights(GameTestHelper helper) {
+        GameTestChecks.loadedChunkUpdatesNearbyLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightCanBeStartedAgain(GameTestHelper helper) {
+        GameTestChecks.lightCanBeStartedAgain(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightStaysOnTheNearSideOfAWall(GameTestHelper helper) {
+        GameTestChecks.lightStaysOnTheNearSideOfAWall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightReportsTheSectionsThatChanged(GameTestHelper helper) {
+        GameTestChecks.lightReportsTheSectionsThatChanged(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightLevelsCanBeReadDuringUpdates(GameTestHelper helper) {
+        GameTestChecks.lightLevelsCanBeReadDuringUpdates(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosSolemBurnsUndeadInSight(GameTestHelper helper) {
+        GameTestChecks.lumosSolemBurnsUndeadInSight(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosMaximaHangsInTheAirAndGoesOut(GameTestHelper helper) {
+        GameTestChecks.lumosMaximaHangsInTheAirAndGoesOut(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellBoltIsSentToWatchers(GameTestHelper helper) {
+        GameTestChecks.spellBoltIsSentToWatchers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void castsFlashAtTheWand(GameTestHelper helper) {
+        GameTestChecks.castsFlashAtTheWand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellEffectsIgnoreWhatTheyCannotDraw(GameTestHelper helper) {
+        GameTestChecks.spellEffectsIgnoreWhatTheyCannotDraw(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void everyWorkingCastSendsOnePacket(GameTestHelper helper) {
+        GameTestChecks.everyWorkingCastSendsOnePacket(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void booksAndPotionsSendASwirl(GameTestHelper helper) {
+        GameTestChecks.booksAndPotionsSendASwirl(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void boltsStopWhereTheSpellDid(GameTestHelper helper) {
+        GameTestChecks.boltsStopWhereTheSpellDid(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void killingCurseImpactIsSent(GameTestHelper helper) {
+        GameTestChecks.killingCurseImpactIsSent(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void everySpellHasALook(GameTestHelper helper) {
+        GameTestChecks.everySpellHasALook(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void everyParticleHasItsSprites(GameTestHelper helper) {
+        GameTestChecks.everyParticleHasItsSprites(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellsHideTheirSwirls(GameTestHelper helper) {
+        GameTestChecks.spellsHideTheirSwirls(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellEffectPacketTurnsAwayNonsense(GameTestHelper helper) {
+        GameTestChecks.spellEffectPacketTurnsAwayNonsense(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void movingLightsKeepToTheLimit(GameTestHelper helper) {
+        GameTestChecks.movingLightsKeepToTheLimit(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void boltFliesToItsTarget(GameTestHelper helper) {
+        GameTestChecks.boltFliesToItsTarget(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightSpellsHaveTheirOwnColours(GameTestHelper helper) {
+        GameTestChecks.lightSpellsHaveTheirOwnColours(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void colouredLightStaysOffWithOtherRenderers(GameTestHelper helper) {
+        GameTestChecks.colouredLightStaysOffWithOtherRenderers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lightAtlasKeepsEachFieldInItsSlot(GameTestHelper helper) {
+        GameTestChecks.lightAtlasKeepsEachFieldInItsSlot(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandTintWeighsTheLights(GameTestHelper helper) {
+        GameTestChecks.wandTintWeighsTheLights(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandTintFollowsAMover(GameTestHelper helper) {
+        GameTestChecks.wandTintFollowsAMover(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void stoppedLightLosesItsTint(GameTestHelper helper) {
+        GameTestChecks.stoppedLightLosesItsTint(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void onlySmoothLumosFlickers(GameTestHelper helper) {
+        GameTestChecks.onlySmoothLumosFlickers(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newSpellBooksCanBeCrafted(GameTestHelper helper) {
+        GameTestChecks.newSpellBooksCanBeCrafted(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void everySpellHasAMark(GameTestHelper helper) {
+        GameTestChecks.everySpellHasAMark(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void spellBooksHaveTheirOwnTextures(GameTestHelper helper) {
+        GameTestChecks.spellBooksHaveTheirOwnTextures(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void karmaLineStartsWithItsIcon(GameTestHelper helper) {
+        GameTestChecks.karmaLineStartsWithItsIcon(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void packetsAreRegistered(GameTestHelper helper) {
+        GameTestChecks.packetsAreRegistered(helper, packet -> {
+            RegistryFriendlyByteBuf buffer =
+                    new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+            ForgePackets.CHANNEL.encode(buffer, packet);
+            return buffer.readableBytes() > 0;
+        });
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosIsSentToEveryone(GameTestHelper helper) {
+        GameTestChecks.lumosIsSentToEveryone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosIsSentToAJoiner(GameTestHelper helper) {
+        GameTestChecks.lumosIsSentToAJoiner(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void savedLumosComesBackOnJoin(GameTestHelper helper) {
+        GameTestChecks.savedLumosComesBackOnJoin(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosEndsAtDeath(GameTestHelper helper) {
+        GameTestChecks.lumosEndsAtDeath(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosEndsAtLogout(GameTestHelper helper) {
+        GameTestChecks.lumosEndsAtLogout(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosSurvivesADimensionChange(GameTestHelper helper) {
+        GameTestChecks.lumosSurvivesADimensionChange(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void lumosPacketKeepsItsList(GameTestHelper helper) {
+        GameTestChecks.lumosPacketKeepsItsList(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandTipSitsAtTheHand(GameTestHelper helper) {
+        GameTestChecks.wandTipSitsAtTheHand(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void wandLightSettingIsKept(GameTestHelper helper) {
+        GameTestChecks.wandLightSettingIsKept(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void unloadingALevelKeepsLumos(GameTestHelper helper) {
+        GameTestChecks.unloadingALevelKeepsLumos(helper, player(helper),
+                () -> MinecraftForge.EVENT_BUS.post(new LevelEvent.Unload(helper.getLevel())));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void stoppingTheServerTurnsLumosOff(GameTestHelper helper) {
+        GameTestChecks.stoppingTheServerTurnsLumosOff(helper, player(helper),
+                () -> MinecraftForge.EVENT_BUS.post(new ServerStoppedEvent(helper.getLevel().getServer())));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void villagePubPools(GameTestHelper helper) {
+        GameTestChecks.villagePubPools(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "village", timeoutTicks = 400)
+    public static void pubEndsAStreet(GameTestHelper helper) {
+        GameTestChecks.pubEndsAStreet(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, batch = "village", timeoutTicks = 400)
+    public static void villagesGetAtMostOnePub(GameTestHelper helper) {
+        GameTestChecks.villagesGetAtMostOnePub(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void pubTemplate(GameTestHelper helper) {
+        GameTestChecks.pubTemplate(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void tomReturnsAfterDeath(GameTestHelper helper) {
+        GameTestChecks.tomComesBackAfterDying(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void tomReturnsAfterKillCommand(GameTestHelper helper) {
+        GameTestChecks.tomComesBackAfterKillCommand(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 200)
+    public static void tomReturnsAfterBeingDiscarded(GameTestHelper helper) {
+        GameTestChecks.tomComesBackAfterRemoval(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomReturnsAreSaved(GameTestHelper helper) {
+        GameTestChecks.tomReturnsAreSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void neverTwoToms(GameTestHelper helper) {
+        GameTestChecks.neverTwoToms(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomWaitsForHisChunk(GameTestHelper helper) {
+        GameTestChecks.tomWaitsForHisChunk(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomGivesHints(GameTestHelper helper) {
+        GameTestChecks.tomGivesHints(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomStaysPut(GameTestHelper helper) {
+        GameTestChecks.tomStaysPut(helper, player(helper));
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void archOpensFromTheRightBrickAndClosesAgain(GameTestHelper helper) {
+        GameTestChecks.archOpensFromTheRightBrickAndClosesAgain(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void archStaysOpenLongerWhenTappedAgain(GameTestHelper helper) {
+        GameTestChecks.archStaysOpenLongerWhenTappedAgain(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void onlyTheRightBrickWithAWandOpensTheArch(GameTestHelper helper) {
+        GameTestChecks.onlyTheRightBrickWithAWandOpensTheArch(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void openArchIsSaved(GameTestHelper helper) {
+        GameTestChecks.openArchIsSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void archWaitsForAPlayerInside(GameTestHelper helper) {
+        GameTestChecks.archWaitsForAPlayerInside(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void onlyPlayersPassAnOpenArch(GameTestHelper helper) {
+        GameTestChecks.onlyPlayersPassAnOpenArch(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void archLeadsToDiagonAlleyAndBackInEveryRotation(GameTestHelper helper) {
+        GameTestChecks.archLeadsToDiagonAlleyAndBackInEveryRotation(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void brokenArchDoesNotWork(GameTestHelper helper) {
+        GameTestChecks.brokenArchDoesNotWork(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void pubArchTurnsWithThePub(GameTestHelper helper) {
+        GameTestChecks.pubArchTurnsWithThePub(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void archHasAModelForEveryState(GameTestHelper helper) {
+        GameTestChecks.archHasAModelForEveryState(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public static void tomOpensTheWallWithoutAWand(GameTestHelper helper) {
+        GameTestChecks.tomOpensTheWallWithoutAWand(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public static void tomOpensTheWallWhenHeCannotGetThere(GameTestHelper helper) {
+        GameTestChecks.tomOpensTheWallWhenHeCannotGetThere(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void tomStaysOnHisFloor(GameTestHelper helper) {
+        GameTestChecks.tomStaysOnHisFloor(helper);
+    }
+
+    private static ServerPlayer player(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "wizard");
+        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), profile, ClientInformation.createDefault());
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        new ServerGamePacketListenerImpl(server, connection, player, CommonListenerCookie.createInitial(profile, false));
+        return player;
+    }
+}

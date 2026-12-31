@@ -1,0 +1,111 @@
+{
+  "lumos": [
+    "Lights up the dark from the tip of your wand. The light follows your wand, stops at walls, and other players see it.",
+    "It shines while you hold a wand, in either hand. To turn it off, right-click again with Lumos selected, or cast Nox. Dying turns it off too.",
+    "The light is only for your eyes: monsters can still spawn in it.",
+    "In the spell selector, the Wand light button picks Smooth, Fast or Off. Fast redraws less often. The setting is yours alone.",
+    "In Smooth and Fast, lights also colour what they shine on: each spell has its own colour, such as red for Stupefy and green for the killing curse. The colour is strong in the dark and faint by day. With Sodium, Iris or a similar mod the light has no colour."
+  ],
+  "nox": [
+    "Turns Lumos off.",
+    "If Lumos is not on, casting Nox still costs mana."
+  ],
+  "lumos_maxima": [
+    "Sends a ball of light from your wand, where you look. It slows down, hangs in the air and goes out after {LIFETIME_TICKS}.",
+    "It stops at walls and hurts nothing. Other players see it.",
+    "The light is only for your eyes: monsters can still spawn in it."
+  ],
+  "lumos_solem": [
+    "A burst of sunlight. It sets undead mobs within {RANGE} that you could reach on fire for {FIRE_DURATION_SECONDS}.",
+    "Walls block it. It does not burn players, living creatures or tamed horses, and undead that fire can't hurt, such as wither skeletons, only see the light.",
+    "You can cast it with nothing near, just for the light."
+  ],
+  "accio": [
+    "Pulls dropped items within {PULL_RANGE} of you towards you. You do not need to aim.",
+    "Items behind walls stay where they are. It only moves dropped items, not creatures, players or experience orbs.",
+    "Each cast gives one tug, so items far away may need a second cast.",
+    "If there is nothing to pull, the cast fails and costs nothing."
+  ],
+  "wingardium_leviosa": [
+    "Lifts the creature, player or dropped item you are looking at, up to {RANGE} away.",
+    "A creature or player floats up with Levitation {LEVITATION_AMPLIFIER} for {LEVITATION_DURATION_TICKS}. It also gets Slow Falling, which lasts {SLOW_FALLING_EXTRA_TICKS} longer than the lift.",
+    "A dropped item just gets a toss upwards.",
+    "You cannot lift yourself or move blocks."
+  ],
+  "alohomora": [
+    "Opens iron doors and iron trapdoors, which you cannot open by hand. Point at one within arm's reach.",
+    "Cast it on an iron trapdoor again to shut it. It does not shut iron doors.",
+    "Right-clicking a wooden door, trapdoor or gate opens it as usual, so you do not need the spell for those.",
+    "It does nothing to chests or other blocks."
+  ],
+  "reparo": [
+    "Mends the item in your main hand by up to {REPAIR_AMOUNT} durability. If your wand is in your main hand, it mends the wand.",
+    "To mend a tool or a sword, hold it in your main hand and the wand in your other hand. Bows, shields and armour do their own thing when you right-click, so this does not work on them.",
+    "Point at cracked stone bricks, deepslate bricks, deepslate tiles, nether bricks or polished blackstone bricks to make them whole.",
+    "The spell is also written to mend anvils, but right-clicking an anvil opens it, so you cannot do this in normal play."
+  ],
+  "aguamenti": [
+    "Puts a water source block against the face of the block you point at. If you point at nothing, the water appears about {PLACE_DISTANCE} ahead of you.",
+    "Use it on a fire to put the fire out.",
+    "The water is real water and it stays. Be careful near your builds: it can wash away grass and flowers."
+  ],
+  "aparecium": [
+    "Gives you Night Vision for {EFFECT_DURATION_TICKS}.",
+    "It also makes you glow for the same time, so other players can see your outline, even through walls.",
+    "It does not reveal anything else: no hidden blocks and no invisible creatures."
+  ],
+  "stupefy": [
+    "Hits the creature or player you are aiming at, up to {RANGE} away. It does {DAMAGE} of magic damage and knocks the target back.",
+    "The target gets Slowness {SLOWNESS_AMPLIFIER} and Weakness {WEAKNESS_AMPLIFIER} for {STUN_DURATION_TICKS}, and Blindness for {BLINDNESS_DURATION_TICKS}.",
+    "It slows the target but does not stop it completely."
+  ],
+  "expelliarmus": [
+    "Knocks back the creature or player you aim at, up to {RANGE} away, and throws out whatever is in its main hand.",
+    "The other hand and armour are left alone. It does no damage.",
+    "Nobody can pick the item up for the first {PICK_UP_DELAY_TICKS}.",
+    "If the target holds nothing, it is only knocked back, and you still pay the mana."
+  ],
+  "petrificus_totalus": [
+    "Stops the creature or player you aim at, up to {RANGE} away, from walking for {BIND_DURATION_TICKS}.",
+    "It also gives Weakness {WEAKNESS_AMPLIFIER} and Mining Fatigue {MINING_FATIGUE_AMPLIFIER} for the same time, and Blindness for {BLINDNESS_DURATION_TICKS}.",
+    "The target can still jump, look around, shoot, use items and cast spells.",
+    "It does no damage."
+  ],
+  "incendio": [
+    "Does {FIRE_DAMAGE} of magic damage to the creature or player you aim at, up to {RANGE} away, and sets it on fire for {FIRE_DURATION_SECONDS}.",
+    "The burning hurts too, unless the target is immune to fire or gets into water.",
+    "With no creature to hit, it lights a fire on the block you point at, within arm's reach. That fire can spread."
+  ],
+  "obliviate": [
+    "Muddles the creature or player you aim at, up to {RANGE} away. It gives Nausea, Slowness {SLOWNESS_AMPLIFIER} and Weakness {WEAKNESS_AMPLIFIER} for {EFFECT_DURATION_TICKS}, and Blindness for {BLINDNESS_DURATION_TICKS}.",
+    "It does no damage and the target does not lose any spells.",
+    "Mobs do not really forget you. They can go on attacking.",
+    "For a moment after the spell, a mob you have already hit may shrug off a weak hit."
+  ],
+  "protego": [
+    "Protects only you, for {SHIELD_DURATION_TICKS}: Resistance {RESISTANCE_AMPLIFIER} (less damage), Fire Resistance (no burning) and Absorption {ABSORPTION_AMPLIFIER} (extra golden hearts).",
+    "It is not a wall. Arrows and spells still hit you, and spells can still slow you, blind you, knock you back or disarm you.",
+    "It does not stop Avada Kedavra."
+  ],
+  "episkey": [
+    "Heals you by {HEAL_AMOUNT} at once, then gives you Regeneration {REGEN_AMPLIFIER} for {REGEN_DURATION_TICKS}.",
+    "It only heals you, never anyone else.",
+    "At full health the cast fails and costs nothing."
+  ],
+  "reducto": [
+    "Blasts the creature or player you aim at, up to {RANGE} away, for {DAMAGE} of explosion damage, and knocks it far back.",
+    "With no creature to hit, it breaks the block you point at, within arm's reach. It breaks almost anything, even obsidian and chests, and most blocks drop as items. Take care near your builds.",
+    "It cannot break bedrock, barriers, portals, End portal frames, command blocks or structure blocks, or blocks the server protects."
+  ],
+  "sectumsempra": [
+    "Slashes the creature or player you aim at, up to {RANGE} away, for {INITIAL_DAMAGE} of magic damage.",
+    "The wound then bleeds: the target gets Wither {WITHER_AMPLIFIER} for {BLEED_DURATION_TICKS}, which goes on hurting it. Wither skeletons and anything else immune to Wither do not bleed.",
+    "It is dark magic. Each hit costs you {KARMA_LOSS} karma."
+  ],
+  "avada_kedavra": [
+    "Fires a curse that kills any creature or player it hits, even one holding a Totem of Undying or playing in Creative mode. Protego does not stop it.",
+    "The curse has to hit. It can be dodged, it stops at blocks, it drops a little as it flies and it fades after {LIFETIME_TICKS}. It does nothing to armour stands.",
+    "You pay when you cast, even if you miss. You lose {KARMA_LOSS} karma, and {HEALTH_LOSS} of your top health for good. Top health never goes below {LOWEST_HEALTH}.",
+    "The wand in your main hand loses {WAND_LOSS} of its full durability. A second cast with the same wand breaks it unless you repair it first, and a wand that is already half worn breaks on the first cast."
+  ]
+}

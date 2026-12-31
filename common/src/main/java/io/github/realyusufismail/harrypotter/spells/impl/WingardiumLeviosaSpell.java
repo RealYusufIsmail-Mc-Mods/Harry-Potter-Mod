@@ -1,0 +1,127 @@
+package io.github.realyusufismail.harrypotter.spells.impl;
+
+import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
+import io.github.realyusufismail.harrypotter.spells.Spell;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
+import io.github.realyusufismail.harrypotter.spells.SpellType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+
+/**
+ * Wingardium Leviosa - The Levitation Charm
+ *
+ * Effects:
+ * - Levitates the targeted entity or item into the air
+ * - Living entities get the Levitation effect
+ * - Items get an upward velocity boost
+ *
+ * "It's LeviOsa, not LevioSA!" - Hermione Granger
+ */
+public class WingardiumLeviosaSpell extends Spell {
+
+    private static final int LEVITATION_DURATION_TICKS = 80; // 4 seconds
+    private static final double RANGE = 8;
+    private static final int LEVITATION_AMPLIFIER = 1;
+    private static final int SLOW_FALLING_EXTRA_TICKS = 60;
+    private static final int SLOW_FALLING_AMPLIFIER = 0;
+    private static final double ITEM_LIFT_SPEED = 0.8;
+
+    public WingardiumLeviosaSpell() {
+        super("wingardium_leviosa", 12, 80, SpellType.CHARM); // 12 mana, 4 second cooldown
+    }
+
+    @Override
+    public boolean usesWandPower() {
+        return true;
+    }
+
+    @Override
+    public boolean cast(Player player, Level level, HitResult hitResult, float power) {
+        if (level.isClientSide) {
+            return true;
+        }
+
+        Entity target = findTarget(player);
+
+        if (target == null) {
+            player.displayClientMessage(
+                Component.literal("§7No target found for Wingardium Leviosa"),
+                true
+            );
+            return false;
+        }
+
+        // Don't levitate yourself
+        if (target == player) {
+            player.displayClientMessage(
+                Component.literal("§7You cannot levitate yourself!"),
+                true
+            );
+            return false;
+        }
+
+        SpellBroadcast.cast(player, this, SpellTargets.aimPoint(player, target), target);
+
+        // Apply levitation effect to living entities
+        if (target instanceof LivingEntity living) {
+            living.addEffect(new MobEffectInstance(
+                MobEffects.LEVITATION,
+                scaleTicks(LEVITATION_DURATION_TICKS, power),
+                LEVITATION_AMPLIFIER,
+                false,
+                false,
+                true
+            ));
+
+            // Also apply slow falling at the end to prevent fall damage
+            living.addEffect(new MobEffectInstance(
+                MobEffects.SLOW_FALLING,
+                scaleTicks(LEVITATION_DURATION_TICKS, power) + SLOW_FALLING_EXTRA_TICKS,
+                SLOW_FALLING_AMPLIFIER,
+                false,
+                false,
+                true
+            ));
+        } else if (target instanceof ItemEntity item) {
+            item.setDeltaMovement(item.getDeltaMovement().add(0, ITEM_LIFT_SPEED * Math.sqrt(power), 0));
+        } else {
+            // Generic entity - apply velocity
+            target.setDeltaMovement(target.getDeltaMovement().add(0, 0.5, 0));
+        }
+
+        target.hurtMarked = true; // Force position sync
+
+        // Play custom sound
+        level.playSound(null, target.getX(), target.getY(), target.getZ(),
+            io.github.realyusufismail.harrypotter.core.init.HarryPotterSounds.WINGARDIUM_LEVIOSA_CAST.get(),
+            SoundSource.PLAYERS, 1.0f, 1.0f);
+
+        // Feedback
+        String targetName = target instanceof LivingEntity living
+            ? living.getName().getString()
+            : "item";
+        player.displayClientMessage(
+            Component.literal("§e✦ §6WINGARDIUM LEVIOSA! §e✦ §7Levitating " + targetName),
+            true
+        );
+
+        return true;
+    }
+
+    private Entity findTarget(Player player) {
+        LivingEntity living = SpellTargets.findLiving(player, RANGE, 0.85);
+        ItemEntity item = SpellTargets.find(player, ItemEntity.class, RANGE, 0.85);
+        if (living == null || item == null) {
+            return living == null ? item : living;
+        }
+        return player.distanceToSqr(living) <= player.distanceToSqr(item) ? living : item;
+    }
+}
