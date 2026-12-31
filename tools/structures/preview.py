@@ -36,10 +36,11 @@ class Textures:
         self.names, self.images = {}, []
 
     def number(self, name):
-        if name in ("flame", "lantern_glow") and name not in self.names:
-            colour = (255, 196, 84, 255) if name == "flame" else (255, 206, 120, 255)
-            image = np.zeros((64, 64, 4)) + colour
-            if name == "lantern_glow":
+        glows = {"flame": (255, 196, 84, 255), "lantern_glow": (255, 206, 120, 255),
+                 "soul_lantern_glow": (120, 220, 230, 255), "end_rod_glow": (250, 236, 214, 255)}
+        if name in glows and name not in self.names:
+            image = np.zeros((64, 64, 4)) + glows[name]
+            if name.endswith("lantern_glow"):
                 image[:8] = image[-8:] = image[:, :8] = image[:, -8:] = (58, 62, 76, 255)
             self.names[name] = len(self.images)
             self.images.append(image)
@@ -49,6 +50,14 @@ class Textures:
             else:
                 raw = self.jar.read(f"assets/minecraft/textures/block/{name}.png")
                 image = Image.open(io.BytesIO(raw)).convert("RGBA").crop((0, 0, 16, 16))
+                if name == "water_still":
+                    image = Image.fromarray((np.asarray(image, float) * (0.25, 0.45, 0.9, 1.2)).clip(0, 255)
+                                            .astype(np.uint8), "RGBA")
+                elif name.endswith("leaves"):
+                    image = Image.fromarray((np.asarray(image, float) * (0.45, 0.68, 0.25, 1)).astype(np.uint8),
+                                            "RGBA")
+                elif name == "fern":
+                    image = Image.fromarray((np.asarray(image, float) * (0.5, 0.75, 0.3, 1)).astype(np.uint8), "RGBA")
             self.names[name] = len(self.images)
             self.images.append(np.asarray(image.resize((64, 64), Image.Resampling.NEAREST), float))
         return self.names[name]
@@ -72,13 +81,36 @@ FAMILY = {"brick": "bricks", "deepslate_tile": "deepslate_tiles", "deepslate_bri
           "dark_oak": "dark_oak_planks", "spruce": "spruce_planks", "stone_brick": "stone_bricks"}
 
 
+# blocks whose textures are not named after them: the side and the top
+TEXTURES = {
+    "quartz_block": ("quartz_block_side", "quartz_block_top"), "smooth_quartz": ("quartz_block_bottom",) * 2,
+    "quartz_bricks": ("quartz_bricks",) * 2, "quartz_pillar": ("quartz_pillar", "quartz_pillar_top"),
+    "purpur_pillar": ("purpur_pillar", "purpur_pillar_top"), "bookshelf": ("bookshelf", "oak_planks"),
+    "hay_block": ("hay_block_side", "hay_block_top"), "pumpkin": ("pumpkin_side", "pumpkin_top"),
+    "melon": ("melon_side", "melon_top"), "jack_o_lantern": ("jack_o_lantern", "pumpkin_top"),
+    "bone_block": ("bone_block_side", "bone_block_top"), "honeycomb_block": ("honeycomb_block",) * 2,
+    "dried_kelp_block": ("dried_kelp_side", "dried_kelp_top"), "water": ("water_still",) * 2,
+    "ochre_froglight": ("ochre_froglight_side", "ochre_froglight_top"),
+}
+STONES = {"brick": "bricks", "deepslate_tile": "deepslate_tiles", "deepslate_brick": "deepslate_bricks",
+          "stone_brick": "stone_bricks", "nether_brick": "nether_bricks", "mud_brick": "mud_bricks",
+          "polished_blackstone_brick": "polished_blackstone_bricks", "quartz": "quartz_block_side",
+          "smooth_quartz": "quartz_block_bottom"}
+
+
 def material(name):
     if name == "arch_bricks":
         return "bricks"
     for ending in ("_stairs", "_slab", "_wall", "_fence", "_pressure_plate"):
         if name.endswith(ending):
-            return FAMILY[name[:-len(ending)]]
+            stem = name[:-len(ending)]
+            return STONES.get(stem) or (f"{stem}_planks" if stem in blocks.WOODS else stem)
     return name
+
+
+def cross(texture, low=0, high=16):
+    """A plant, as two thin upright panels."""
+    return [((1, low, 7.9, 15, high, 8.1), sides(texture)), ((7.9, low, 1, 8.1, high, 15), sides(texture))]
 
 
 def parts(block):
@@ -88,7 +120,28 @@ def parts(block):
         return []
     if name == "jigsaw":
         return parts(blocks.state("stone_brick_stairs[facing=south]"))
-    if name.endswith("_log"):
+    if name in TEXTURES:
+        side, end = TEXTURES[name]
+        box = (0, 0, 0, 16, 14, 16) if name == "water" else (0, 0, 0, 16, 16, 16)
+        return [(box, sides(side, end))]
+    if name.endswith("_leaves"):
+        return [((0, 0, 0, 16, 16, 16), sides(name))]
+    if name.startswith("potted_"):
+        plant = {"azalea_bush": "azalea_plant", "cactus": "cactus_side"}.get(name[7:], name[7:])
+        return [((5, 0, 5, 11, 6, 11), sides("flower_pot"))] + cross(plant, 5, 16)
+    if name == "ladder":
+        return [(box, sides("ladder")) for box in blocks.boxes(block)]
+    if name == "iron_bars":
+        return [(box, sides("iron_bars")) for box in blocks.boxes(block)]
+    if name == "end_rod":
+        return [(box, sides("end_rod_glow")) for box in blocks.boxes(block)]
+    if name == "lightning_rod":
+        return [((7, 0, 7, 9, 16, 9), sides("lightning_rod"))]
+    if name == "cake":
+        return [((1, 0, 1, 15, 8, 15), sides("cake_side", "cake_top"))]
+    if name == "soul_lantern":
+        return [((5, 0, 5, 11, 9, 11), sides("soul_lantern_glow", "anvil"))]
+    if name.endswith("_log") or name.endswith("_stem") and name != "mushroom_stem":
         side, end = name, f"{name}_top"
         axis = block.get("axis")
         faces = [side] * 6
@@ -125,11 +178,11 @@ def parts(block):
     if name.endswith("_hanging_sign"):
         return [((1, 0, 7, 15, 10, 9), sides("sign_board", "spruce_planks")),
                 ((3, 10, 7, 4, 16, 9), sides("chain")), ((12, 10, 7, 13, 16, 9), sides("chain"))]
-    if name == "candle":
+    if name.endswith("candle"):
         count = int(block.get("candles"))
         out = []
         for x, z in ((7, 7), (4, 9), (10, 5), (9, 11))[:count]:
-            out.append(((x, 0, z, x + 2, 6, z + 2), sides("end_stone")))
+            out.append(((x, 0, z, x + 2, 6, z + 2), sides("end_stone" if name == "candle" else name[:-7] + "_wool")))
             out.append(((x, 7, z, x + 2, 10, z + 2), sides("flame")))
         return out
     if name == "lantern":

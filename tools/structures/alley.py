@@ -1,0 +1,1048 @@
+"""Diagon Alley as data, in world coordinates. The street runs south (+z) from the arch to Gringotts.
+
+Each shop is drawn in its own frame: u runs south along the street, y is the world height and d goes into the
+building. d below 0 is over the street.
+"""
+
+import json
+import math
+import zlib
+
+import blocks
+import nbt
+from nbt import Byte
+
+FEET = 65
+GROUND = FEET - 1
+BOARD = 69
+UPSTAIRS = 70
+ARCH = (0, FEET, -25)
+ARRIVAL = (0, FEET, -23)
+NAMESPACE = "harrypottermod"
+SQUARE = range(27, 48)
+SQUARE_MIDDLE = 37
+HANGS = {"is_waxed": Byte(1), "id": "minecraft:hanging_sign"}
+
+
+def shop(name, side, z, width, depth, offset, colour, **look):
+    return dict(name=name, side=side, z=z, width=width, depth=depth, offset=offset, colour=colour, **look)
+
+
+SHOPS = [
+    shop("Potage's Cauldrons", "west", -17, 11, 12, 0, "oak", front="bricks", pillar="stone_bricks",
+         walls=("mushroom_stem", "white_terracotta"), trim="spruce", roof=("gable", "deepslate_tile"), floors=2,
+         floor="stone_bricks", stairs=True, shutters="spruce", lean=True, door="right",
+         goods=("copper_block", "cut_copper"), ink=((60, 60, 66), (255, 176, 84))),
+    shop("Eeylops Owls", "west", -6, 9, 11, 2, "spruce", front="spruce_planks", pillar="stripped_spruce_log",
+         walls=("orange_terracotta", "yellow_terracotta"), trim="spruce", roof=("mansard", "brick"), floors=1,
+         floor="coarse_dirt", door="mid", goods=("hay_block",), ink=((92, 58, 30), (255, 240, 205))),
+    shop("Flourish & Blotts", "west", 3, 13, 13, 0, "warped", front="warped_planks", pillar="stripped_warped_stem", inner="spruce",
+         walls=("white_terracotta", "mushroom_stem"), trim="warped", roof=("side", "oxidized_cut_copper"), floors=2,
+         floor="spruce_planks", stairs=True, flowers=True, shutters="warped", door="mid",
+         goods=("bookshelf",), ink=((18, 70, 66), (250, 232, 180))),
+    shop("Madam Malkin's", "west", 16, 11, 12, -1, "crimson", front="purpur_block", pillar="purpur_pillar",
+         walls=("magenta_terracotta", "white_terracotta"), trim="crimson", roof=("gable", "nether_brick"), floors=1,
+         floor="dark_oak_planks", stairs=True, awning=("purple", "magenta"), door="left",
+         goods=("purple_wool", "black_wool", "blue_wool", "red_wool"), ink=((74, 30, 96), (250, 214, 255))),
+    shop("Ollivanders", "west", 48, 9, 13, -2, "dark_oak", front="dark_oak_planks", pillar="stripped_dark_oak_log",
+         walls=("brown_terracotta", "black_terracotta"), trim="dark_oak", roof=("gable", "deepslate_tile"), floors=2,
+         floor="dark_oak_planks", stairs=True, lean=True, door="right", glass="brown_stained_glass_pane",
+         goods=("red_wool",), ink=((20, 14, 12), (232, 188, 84))),
+    shop("Quality Quidditch", "west", 57, 13, 12, 0, "mangrove", front="mangrove_planks", inner="spruce",
+         pillar="stripped_mangrove_log", walls=("yellow_terracotta", "white_terracotta"), trim="mangrove",
+         roof=("side", "brick"), floors=2, floor="spruce_planks", stairs=True, awning=("red", "yellow"),
+         shutters="mangrove", door="mid", goods=("hay_block", "red_wool", "yellow_wool"),
+         ink=((140, 22, 26), (255, 214, 96))),
+    shop("Slug & Jiggers", "west", 70, 11, 11, 2, "jungle", front="mossy_stone_bricks", pillar="stripped_jungle_log",
+         walls=("green_terracotta", "lime_terracotta"), trim="dark_oak", roof=("gable", "mud_brick"), floors=1,
+         floor="stone_bricks", lean=True, door="left", glass="lime_stained_glass_pane",
+         goods=("melon", "moss_block", "nether_wart_block"), ink=((22, 60, 40), (226, 240, 180))),
+    shop("Scribbulus", "west", 81, 10, 12, 0, "birch", front="birch_planks", pillar="stripped_birch_log",
+         walls=("light_gray_terracotta", "white_terracotta"), trim="spruce", roof=("mansard", "deepslate_tile"),
+         floors=2, floor="oak_planks", shutters="birch", door="mid", goods=("white_wool", "bookshelf"),
+         ink=((40, 60, 40), (250, 236, 190))),
+    shop("Owl Post", "east", -17, 9, 11, 0, "mangrove", front="bricks", pillar="stripped_mangrove_log",
+         walls=("white_terracotta", "red_terracotta"), trim="dark_oak", roof=("mansard", "nether_brick"), floors=2,
+         floor="spruce_planks", stairs=True, flowers=True, door="mid", goods=("hay_block", "white_wool"),
+         ink=((110, 24, 24), (255, 226, 160))),
+    shop("Apothecary", "east", -8, 11, 12, 2, "spruce", front="green_terracotta", pillar="stripped_dark_oak_log",
+         walls=("lime_terracotta", "green_terracotta"), trim="dark_oak", roof=("gable", "weathered_cut_copper"),
+         floors=1, floor="spruce_planks", lean=True, door="right", glass="lime_stained_glass_pane",
+         goods=("melon", "pumpkin", "moss_block"), ink=((24, 66, 34), (214, 246, 180))),
+    shop("Gambol & Japes", "east", 3, 13, 12, -1, "acacia", front="orange_terracotta", pillar="stripped_acacia_log", inner="oak",
+         walls=("orange_terracotta", "yellow_terracotta"), trim="acacia", roof=("side", "nether_brick"), floors=2,
+         floor="oak_planks", stairs=True, awning=("orange", "purple"), door="mid",
+         goods=("lime_wool", "magenta_wool", "orange_wool", "pumpkin"), ink=((236, 110, 20), (255, 255, 255))),
+    shop("Twilfitt's", "east", 16, 11, 11, 0, "dark_oak", front="polished_diorite", pillar="quartz_pillar",
+         walls=("cyan_terracotta", "white_terracotta"), trim="warped", roof=("gable", "dark_prismarine"), floors=2,
+         floor="dark_oak_planks", awning=("cyan", "white"), door="right",
+         goods=("cyan_wool", "black_wool", "white_wool"), ink=((20, 60, 70), (220, 250, 255))),
+    shop("Fortescue's Ices", "east", 31, 13, 12, 4, "cherry", front="cherry_planks", pillar="stripped_cherry_log", inner="birch",
+         walls=("pink_terracotta", "white_terracotta"), trim="cherry", roof=("side", "oxidized_cut_copper"), floors=2,
+         floor="birch_planks", stairs=True, awning=("pink", "white"), flowers=True, shutters="cherry", door="mid",
+         goods=("pink_wool", "white_wool", "lime_wool", "yellow_wool"), ink=((240, 150, 176), (255, 255, 255))),
+    shop("Wiseacre's", "east", 48, 13, 11, -1, "dark_oak", front="deepslate_bricks", pillar="stripped_dark_oak_log",
+         walls=("blue_terracotta", "light_blue_terracotta"), trim="dark_oak", roof=("mansard", "oxidized_cut_copper"),
+         floors=2, floor="dark_oak_planks", shutters="dark_oak", door="left",
+         goods=("amethyst_block", "copper_block"), ink=((30, 44, 84), (250, 220, 140))),
+    shop("Magical Menagerie", "east", 61, 13, 13, 1, "jungle", front="oak_planks", pillar="stripped_oak_log",
+         walls=("light_blue_terracotta", "white_terracotta"), trim="oak", roof=("side", "weathered_cut_copper"),
+         floors=1, floor="spruce_planks", stairs=True, flowers=True, door="mid", goods=("hay_block", "moss_block"),
+         ink=((24, 52, 110), (255, 236, 170))),
+    shop("Obscurus Books", "east", 74, 12, 12, 2, "spruce", front="spruce_planks", pillar="stripped_dark_oak_log",
+         walls=("light_gray_terracotta", "mushroom_stem"), trim="dark_oak", roof=("gable", "deepslate_tile"),
+         floors=2, floor="dark_oak_planks", stairs=True, shutters="dark_oak", flowers=True, lean=True, door="left",
+         goods=("bookshelf",), ink=((26, 32, 74), (230, 230, 250))),
+]
+FILLER = dict(side="east", z=86, width=5, face=7, front="stone_bricks", pillar="stripped_spruce_log", colour="spruce",
+              walls=("white_terracotta", "brown_terracotta"), trim="spruce", roof=("mansard", "brick"), floors=2)
+
+
+def chance(*where):
+    """0 to 99, always the same for one place."""
+    return zlib.crc32(repr(where).encode()) % 100
+
+
+def pick(items, *where):
+    return items[chance(*where) % len(items)]
+
+
+class Town:
+    def __init__(self):
+        self.blocks = {}
+        self.nbt = {}
+        self.shops = []
+        self.boards = []
+
+    def put(self, x, y, z, state, data=None):
+        self.blocks[x, y, z] = blocks.state(state)
+        self.nbt.pop((x, y, z), None)
+        if data:
+            self.nbt[x, y, z] = data
+
+    def box(self, xs, ys, zs, state):
+        xs, ys, zs = (axis if isinstance(axis, (range, tuple, list)) else (axis,) for axis in (xs, ys, zs))
+        for x in xs:
+            for y in ys:
+                for z in zs:
+                    self.put(x, y, z, state(x, y, z) if callable(state) else state)
+
+
+class Front:
+    def __init__(self, town, side, face, z, width):
+        self.town, self.side, self.face, self.z, self.width = town, side, face, z, width
+        self.out, into = ("east", "west") if side == "west" else ("west", "east")
+        self.names = {"OUT": self.out, "IN": into, "LOW": "north", "HIGH": "south"}
+
+    def pos(self, u, y, d):
+        return (self.face - d if self.side == "west" else self.face + d), y, self.z + u
+
+    def put(self, u, y, d, state, data=None):
+        for word, name in self.names.items():
+            state = state.replace(word, name)
+        self.town.put(*self.pos(u, y, d), state, data)
+
+    def box(self, us, ys, ds, state):
+        us, ys, ds = (axis if isinstance(axis, (range, tuple, list)) else (axis,) for axis in (us, ys, ds))
+        for u in us:
+            for y in ys:
+                for d in ds:
+                    self.put(u, y, d, state(u, y, d) if callable(state) else state)
+
+    def bounds(self, u0, u1, y0, y1, d0, d1):
+        a, b = self.pos(u0, y0, d0), self.pos(u1, y1, d1)
+        return {"min": [min(p) for p in zip(a, b)], "max": [max(p) for p in zip(a, b)]}
+
+
+def log(wood):
+    return f"stripped_{wood}_{'stem' if wood in ('warped', 'crimson') else 'log'}"
+
+
+def lantern(front, u, y, d):
+    front.put(u, y, d, "lantern[hanging=true]")
+
+
+# shells
+
+def upper_floor(front, s, level, depth):
+    """One floor above the shop. Returns how far it leans out."""
+    w, y = front.width, UPSTAIRS + 4 * level
+    out = -2 if s.get("lean") and level else -1
+    wall, frame = s["walls"][level % len(s["walls"])], log(s["colour"])
+    posts = {0, w - 1, w // 2} if w > 6 else {0, w - 1}
+    for u in range(w):
+        for d in range(out, depth):
+            edge = d in (out, depth - 1) or u in (0, w - 1)
+            front.box(u, range(y, y + 3), d, (frame if u in posts and d == out else wall) if edge else "air")
+        front.put(u, y + 3, out, f"{log(s['trim'])}[axis=z]")
+        front.box(u, y + 3, range(out + 1, depth), f"{s.get('inner', s['colour'])}_planks")
+        if level and out == -2:
+            front.put(u, y - 1, out, f"{s['trim']}_stairs[facing=IN,half=top]")
+    panes = [u for u in range(2, w - 2) if u != w // 2 and (w < 11 or abs(u - w // 2) > 1)]
+    for u in panes:
+        front.box(u, (y, y + 1), out, s.get("glass", "yellow_stained_glass_pane"))
+        front.put(u, y + 2, out, f"{s['trim']}_slab[type=top]")
+        if s.get("flowers") and level == 0:
+            front.put(u, y - 1, out - 1, f"{s['trim']}_trapdoor[facing=OUT,half=top]")
+            flower = pick(("poppy", "red_tulip", "dandelion", "azure_bluet", "pink_tulip", "cornflower"), u, front.z)
+            front.put(u, y, out - 1, f"potted_{flower}")
+    if level or not s.get("stairs"):
+        for u in panes:
+            if chance(u, level, front.z) < s.get("lit", 60):
+                front.put(u, y, out + 1, "ochre_froglight")
+    if s.get("shutters"):
+        for u in (panes[0] - 1, panes[-1] + 1):
+            if u not in posts:
+                front.box(u, (y, y + 1), out - 1, f"{s['shutters']}_trapdoor[facing=OUT,open=true,half=bottom]")
+    return out
+
+
+def roof(front, s, y, out, depth):
+    kind, tile = s["roof"]
+    w, wall = front.width, s["walls"][-1]
+    solid = {"brick": "bricks", "nether_brick": "nether_bricks", "deepslate_tile": "deepslate_tiles",
+             "mud_brick": "mud_bricks"}.get(tile, tile)
+    stair = lambda facing: f"{tile}_stairs[facing={facing}]"
+    front_window = s.get("glass", "yellow_stained_glass_pane")
+    ds = range(out - 1, depth)
+    top = y
+    if kind == "gable":
+        steep = w <= 11
+        low, high, level = 0, w - 1, y
+        while low <= high:
+            rise = 1 if steep and low != high else 0
+            if low == high:
+                front.box(low, level, ds, solid)
+                front.box(low, level + 1, ds, f"{tile}_slab")
+            else:
+                for u, facing in ((low, "HIGH"), (high, "LOW")):
+                    if rise:
+                        front.box(u, level, ds, solid)
+                    front.box(u, level + rise, ds, stair(facing))
+            for u in range(low + 1, high):
+                front.box(u, range(level, level + 1 + steep), (out, depth - 1), wall)
+                front.box(u, range(level, level + 1 + steep), range(out + 1, depth - 1), "air")
+            top = level + rise + 1
+            level, low, high = level + 1 + steep, low + 1, high - 1
+        for u in {(w - 1) // 2, w // 2}:
+            front.box(u, (y + 1, y + 2), out, front_window)
+            front.put(u, y + 3, out - 1, f"{s['trim']}_slab[type=top]")
+            front.put(u, y, out + 1, "ochre_froglight")
+    elif kind == "side":
+        near, far, level = out - 1, depth - 1, y
+        while near < far:
+            front.box(range(w), level, near, stair("IN"))
+            front.box(range(w), level, far, stair("OUT"))
+            front.box((0, w - 1), level, range(near + 1, far), wall)
+            near, far, level = near + 1, far - 1, level + 1
+        if near == far:
+            front.box(range(w), level, near, solid)
+        front.box(range(w), level + 1 if near == far else level, (out - 1 + level - y,), f"{tile}_slab")
+        top = level
+        mid = w // 2
+        for u in (mid - 2, mid - 1, mid, mid + 1, mid + 2):
+            front.box(u, range(y, y + 3), 0, wall if abs(u - mid) == 2 else front_window)
+            front.box(u, y + 3, range(out - 1, 3), solid)
+            front.put(u, y + 4, out - 1, f"{tile}_stairs[facing=IN]")
+        for u in (mid - 2, mid + 2):
+            front.box(u, range(y, y + 3), 1, wall)
+        front.put(mid, y, 2, "ochre_froglight")
+    else:
+        for i in range(5):
+            front.box(range(w), y + i, out - 1 + i, stair("IN"))
+            front.box((0, w - 1), y + i, range(out + i, depth), solid)
+            front.box(range(1, w - 1), y + i, depth - 1, wall)
+        front.box(range(w), y + 4, range(out + 4, depth), solid)
+        front.box(range(w), y + 5, range(out + 4, depth), f"{tile}_slab")
+        top = y + 5
+        for mid in ({w // 2} if w < 9 else {2, w - 3}):
+            front.box((mid - 1, mid + 1), range(y, y + 3), out, wall)
+            front.box(mid, (y, y + 1), out, front_window)
+            front.put(mid, y + 2, out, wall)
+            front.box((mid - 1, mid, mid + 1), y + 3, range(out - 1, out + 4), f"{tile}_slab")
+            front.put(mid, y, out + 1, "ochre_froglight")
+    return top
+
+
+def chimney(front, u, d, y, top, smokes):
+    front.box(u, range(y, top + 1), d, lambda u, h, d: "mud_bricks" if chance(h, front.z) < 20 else "bricks")
+    if smokes:
+        front.put(u, top + 1, d, "campfire", {"id": "minecraft:campfire"})
+    else:
+        front.box(u, (top + 1, top + 2), d, "brick_wall")
+
+
+def building(front, s, depth, number):
+    """Everything above the ground floor."""
+    w = front.width
+    inner = s.get("inner", s["colour"])
+    front.box(range(w), BOARD, range(0, depth), f"{inner}_planks")
+    for d in range(2, depth - 1, 3):
+        front.box(range(1, w - 1), BOARD, d, f"{log(inner)}[axis=z]")
+    front.box(range(w), BOARD, -1, f"{s['colour']}_planks")
+    out = -1
+    for level in range(s["floors"]):
+        out = upper_floor(front, s, level, depth)
+    base = UPSTAIRS + 4 * s["floors"]
+    top = roof(front, s, base, out, depth)
+    chimney(front, 1 if number % 2 else w - 2, depth - 2, base, top + number % 3, number % 3 == 0)
+
+
+def closed_house(front, s, depth, number, windows=True):
+    """A front with nothing to walk into, for the gaps between shops."""
+    w = front.width
+    front.box(range(w), GROUND, range(depth), "stone_bricks")
+    for u in range(w):
+        for d in range(depth):
+            edge = d in (0, depth - 1) or u in (0, w - 1)
+            front.box(u, range(FEET, BOARD), d, s["front"] if edge else "air")
+        front.put(u, FEET, -1, "stone_brick_stairs[facing=IN]" if u in (0, w - 1) else "air")
+    front.box((0, w - 1), range(FEET, BOARD), 0, f"{log(s['colour'])}[axis=y]")
+    if windows:
+        for u in range(2, w - 2):
+            if u != w // 2:
+                front.box(u, (FEET + 1, FEET + 2), 0, "yellow_stained_glass_pane")
+                front.put(u, FEET, 1, "ochre_froglight")
+                front.put(u, FEET + 3, -1, f"{s['trim']}_slab[type=top]")
+    building(front, s, depth, number)
+
+
+# the ground floor of a shop
+
+class Room:
+    """The inside of a shop: u from 1 to right, d from 1 to back. The counter runs along row counter."""
+
+    def __init__(self, front, s, depth, door):
+        self.front, self.s, self.door = front, s, door
+        self.right, self.back = front.width - 2, depth - 2
+        self.counter, self.keeper = depth - 4, depth - 3
+        self.sides = range(2, self.counter - 1)
+
+    def put(self, u, y, d, state, data=None):
+        self.front.put(u, y, d, state, data)
+
+    def walls(self, state, us=None, ys=range(FEET, BOARD), ds=None):
+        """Something along both side walls."""
+        for u in us or (1, self.right):
+            for d in ds or self.sides:
+                for y in ys:
+                    self.put(u, y, d, state(u, y, d) if callable(state) else state)
+
+    def backdrop(self, state):
+        if not self.s.get("stairs"):
+            self.front.box(range(1, self.right + 1), range(FEET, BOARD), self.back, state)
+
+    def middle(self):
+        """Columns where a table fits without blocking the way from the door."""
+        if self.front.width < 11:
+            return []
+        return [u for u in (3, self.right - 2) if abs(u - self.door) > 1]
+
+    def table(self, u, d, top):
+        self.put(u, FEET, d, f"{self.s['colour']}_fence")
+        self.put(u, FEET + 1, d, top)
+
+    def on_counter(self, u, state):
+        self.put(u, FEET + 1, self.counter, state)
+
+
+def cauldrons(room):
+    room.walls(lambda u, y, d: "cauldron" if y in (FEET, FEET + 2) else "spruce_slab[type=top]",
+               ys=range(FEET, FEET + 3))
+    for u in room.middle():
+        room.put(u, FEET, 3, "cauldron")
+        room.put(u, FEET, 4, "cauldron")
+    room.backdrop(lambda u, y, d: "copper_block" if (u + y) % 2 else "cut_copper")
+    room.on_counter(2, "potted_red_mushroom")
+    room.on_counter(4, "candle[candles=3,lit=true]")
+
+
+def cages(room):
+    """Owls on their perches."""
+    for u in (1, room.right):
+        for d in room.sides:
+            if d % 2:
+                room.put(u, FEET, d, "hay_block")
+                room.put(u, FEET + 1, d, "iron_bars")
+                room.put(u, FEET + 2, d, "iron_bars")
+                room.put(u, FEET + 3, d, "spruce_planks")
+            else:
+                room.put(u, FEET, d, "spruce_fence")
+                room.put(u, FEET + 1, d, "white_wool" if d % 4 else "brown_wool")
+                room.put(u, FEET + 2, d, "white_carpet" if d % 4 else "brown_carpet")
+    room.backdrop(lambda u, y, d: "iron_bars" if y in (FEET + 1, FEET + 2) else "hay_block")
+    room.on_counter(2, "potted_fern")
+
+
+def books(room):
+    room.walls("bookshelf")
+    for u in (1, room.right):
+        inward = "HIGH" if u == 1 else "LOW"
+        room.front.box(u + (1 if u == 1 else -1), range(FEET, BOARD), room.sides[-1], f"ladder[facing={inward}]")
+    for u in room.middle():
+        room.put(u, FEET, 3, "bookshelf")
+        room.put(u, FEET, 4, "bookshelf")
+        room.put(u, FEET + 1, 3, "candle[candles=2,lit=true]")
+    room.backdrop("bookshelf")
+    room.on_counter(2, "bookshelf")
+    room.on_counter(4, "candle[candles=3,lit=true]")
+
+
+def robes(room):
+    colours = ("purple", "black", "blue", "red", "green", "magenta")
+    room.walls(lambda u, y, d: "dark_oak_slab[type=top]" if y == FEET + 3 else "stripped_dark_oak_log" if d % 3 == 0
+               else f"{colours[(d + u) % len(colours)]}_wool")
+    for u, colour in zip((3, room.right - 2), ("red", "blue")):
+        if abs(u - room.door) > 1:
+            room.put(u, FEET, 3, "dark_oak_fence")
+            room.put(u, FEET + 1, 3, f"{colour}_wool")
+            room.put(u, FEET + 2, 3, "dark_oak_pressure_plate")
+    room.front.box(range(2, room.right), FEET, (2,) if room.door < 2 else (), "purple_carpet")
+    room.backdrop(lambda u, y, d: "light_blue_stained_glass" if u == room.right // 2 and y < FEET + 3
+                  else f"{colours[u % len(colours)]}_wool")
+    room.on_counter(2, "potted_allium")
+    room.on_counter(4, "purple_carpet")
+
+
+def wands(room):
+    """Narrow boxes from the floor to the ceiling, their ends outward, between dark uprights."""
+    woods = ("stripped_dark_oak_log", "stripped_spruce_log", "stripped_mangrove_log", "stripped_oak_log",
+             "stripped_crimson_stem", "stripped_birch_log")
+    room.walls(lambda u, y, d: "dark_oak_log" if d % 4 == 0 else f"{pick(woods, u, y, d)}[axis=z]",
+               ds=range(2, room.counter))
+    room.front.box(2, range(FEET, BOARD), room.counter - 2, "ladder[facing=HIGH]")
+    end = lambda u, y, d: f"{pick(woods, u, y, d)}[axis=x]"
+    room.backdrop(end)
+    room.on_counter(2, "candle[candles=2,lit=true]")
+    room.on_counter(4, "end_rod[facing=HIGH]")
+    room.put(2, FEET, 1, "dark_oak_stairs[facing=LOW]")
+
+
+def brooms(room):
+    for u in (1, room.right):
+        for d in room.sides:
+            room.put(u, FEET, d, "hay_block" if d % 2 else "spruce_planks")
+            if d % 2:
+                room.put(u, FEET + 1, d, "spruce_fence")
+                room.put(u, FEET + 2, d, "spruce_fence")
+            else:
+                room.put(u, FEET + 1, d, "red_wool" if d % 4 else "yellow_wool")
+    for u in room.middle():
+        room.put(u, FEET, 3, "dark_oak_slab")
+        room.put(u, FEET, 4, "red_wool")
+        room.put(u, FEET + 1, 4, "end_rod[facing=up]")
+    room.backdrop("red_wool")
+    room.on_counter(2, "end_rod[facing=HIGH]")
+    room.on_counter(3, "end_rod[facing=HIGH]")
+
+
+def jars(room, fills):
+    def shelf(u, y, d):
+        if y == FEET:
+            return pick(fills, u, d)
+        if y == FEET + 2:
+            return "spruce_slab[type=top]"
+        return pick(("candle[candles=3,lit=true]", "potted_brown_mushroom", "potted_red_mushroom", "potted_fern",
+                     "potted_warped_fungus", "potted_crimson_fungus"), u, y, d)
+
+    room.walls(shelf, ys=range(FEET, FEET + 4))
+    room.backdrop(lambda u, y, d: pick(fills, u, d) if y == FEET else
+                  "spruce_planks" if y == FEET + 2 else
+                  pick(("lime_stained_glass", "purple_stained_glass", "brown_stained_glass", "orange_stained_glass"),
+                       u, y))
+
+
+def herbs(room):
+    jars(room, ("moss_block", "melon", "pumpkin", "brown_mushroom_block", "dried_kelp_block"))
+    for u in room.middle():
+        room.put(u, FEET, 3, "moss_block")
+        room.put(u, FEET + 1, 3, "potted_azalea_bush")
+    room.on_counter(2, "potted_brown_mushroom")
+
+
+def ingredients(room):
+    jars(room, ("nether_wart_block", "warped_wart_block", "bone_block", "brown_mushroom_block", "honeycomb_block"))
+    for u in room.middle():
+        room.put(u, FEET, 3, "nether_wart_block")
+        room.put(u, FEET, 4, "bone_block")
+    room.on_counter(2, "potted_wither_rose")
+
+
+def post(room):
+    """Pigeonholes and perches."""
+    room.walls(lambda u, y, d: "spruce_planks" if (d + y) % 2 else
+               f"spruce_trapdoor[facing={'HIGH' if u == 1 else 'LOW'},open=true]")
+    room.backdrop("spruce_planks")
+    for u in (2, 3, 5):
+        room.on_counter(u, "white_carpet")
+    room.on_counter(4, "potted_dandelion")
+
+
+def instruments(room):
+    room.walls(lambda u, y, d: "dark_oak_planks" if y % 2 else
+               pick(("potted_cactus", "candle[candles=1,lit=true]", "end_rod[facing=up]"), u, y, d),
+               ys=range(FEET, FEET + 4))
+    for u in room.middle() or [3]:
+        room.put(u, FEET, 3, "dark_oak_fence")
+        room.put(u, FEET + 1, 3, "light_blue_glazed_terracotta")
+    room.backdrop(lambda u, y, d: pick(("bookshelf", "dark_oak_planks", "blue_wool", "amethyst_block"), u, y))
+    room.on_counter(2, "end_rod[facing=HIGH]")
+    room.on_counter(4, "potted_blue_orchid")
+
+
+def stationery(room):
+    room.walls(lambda u, y, d: "bookshelf" if y == FEET else
+               "white_wool" if y == FEET + 1 and d % 2 else
+               "birch_slab[type=top]" if y == FEET + 2 else "black_candle[candles=2,lit=true]"
+               if y == FEET + 3 else "birch_planks", ys=range(FEET, FEET + 4))
+    for u in room.middle() or [2]:
+        room.table(u, 4, "white_carpet")
+    room.backdrop(lambda u, y, d: "bookshelf" if y % 2 else "white_wool")
+    room.on_counter(2, "white_carpet")
+    room.on_counter(3, "black_candle[candles=3,lit=true]")
+
+
+def jokes(room):
+    colours = ("lime", "magenta", "orange", "yellow", "light_blue", "purple")
+    room.walls(lambda u, y, d: "acacia_slab[type=top]" if y in (FEET + 1, FEET + 3) else
+               pick((f"{pick(colours, d, y)}_wool", "pumpkin", f"{pick(colours, y, d)}_glazed_terracotta"), u, y, d),
+               ys=range(FEET, FEET + 4))
+    for u in room.middle():
+        room.put(u, FEET, 3, "jack_o_lantern[facing=OUT]")
+        room.put(u, FEET, 4, "melon")
+        room.put(u, FEET + 1, 4, "cake")
+    room.front.box(range(2, room.right), FEET, room.counter - 1,
+                   lambda u, y, d: f"{colours[u % len(colours)]}_carpet")
+    room.on_counter(2, "cake")
+    room.on_counter(5, "potted_allium")
+
+
+def gowns(room):
+    for u, colour in ((1, "cyan"), (room.right, "white")):
+        for d in room.sides:
+            if d % 2:
+                room.put(u, FEET, d, "dark_oak_fence")
+                room.put(u, FEET + 1, d, f"{colour if d % 4 == 1 else 'black'}_wool")
+                room.put(u, FEET + 2, d, "dark_oak_pressure_plate")
+            else:
+                room.front.box(u, range(FEET, FEET + 3), d, "light_blue_stained_glass")
+    room.front.box((room.right // 2, room.right // 2 + 1), FEET, range(2, room.counter - 1), "cyan_carpet")
+    room.backdrop(lambda u, y, d: "quartz_pillar" if u % 3 == 0 else
+                  ("cyan_wool", "white_wool", "black_wool")[u % 3])
+    room.on_counter(2, "potted_lily_of_the_valley")
+    room.on_counter(4, "white_candle[candles=3,lit=true]")
+
+
+def ices(room):
+    room.front.box(range(2, room.right - 2), FEET, room.counter,
+                   lambda u, y, d: ("pink_wool", "white_wool", "brown_wool", "lime_wool", "yellow_wool")[u % 5])
+    for u in (2, room.right - 1):
+        for d in (2, 4):
+            if abs(u - room.door) > 1:
+                room.table(u, d, "white_carpet")
+                room.put(u - 1, FEET, d, "cherry_stairs[facing=LOW]")
+                room.put(u + 1, FEET, d, "cherry_stairs[facing=HIGH]")
+    room.backdrop("pink_wool")
+    room.on_counter(3, "cake")
+    room.on_counter(6, "cake")
+
+
+def pets(room):
+    for u in (1, room.right):
+        for d in room.sides:
+            if d % 3 == 0:
+                room.put(u, FEET, d, "sea_lantern")
+                room.put(u, FEET + 1, d, "light_blue_stained_glass")
+                room.put(u, FEET + 2, d, "spruce_slab")
+            else:
+                room.put(u, FEET, d, "hay_block")
+                room.put(u, FEET + 1, d, "iron_bars")
+                room.put(u, FEET + 2, d, "spruce_slab[type=top]")
+                room.put(u, FEET + 3, d, "potted_fern")
+    for u in room.middle():
+        room.put(u, FEET, 3, "hay_block")
+        room.put(u, FEET, 4, "iron_bars")
+    room.on_counter(2, "potted_oxeye_daisy")
+
+
+FITTINGS = {
+    "Potage's Cauldrons": cauldrons, "Eeylops Owls": cages, "Flourish & Blotts": books, "Madam Malkin's": robes,
+    "Ollivanders": wands, "Quality Quidditch": brooms, "Slug & Jiggers": ingredients, "Scribbulus": stationery,
+    "Owl Post": post, "Apothecary": herbs, "Gambol & Japes": jokes, "Twilfitt's": gowns, "Fortescue's Ices": ices,
+    "Wiseacre's": instruments, "Magical Menagerie": pets, "Obscurus Books": books,
+}
+
+
+def shop_front(front, s, door):
+    w, wood, trim = front.width, s["colour"], s["trim"]
+    for u in range(w):
+        if u in (0, w - 1):
+            front.box(u, range(FEET, BOARD), 0, s["pillar"])
+        elif u == door:
+            front.put(u, FEET, 0, f"{wood}_door[facing=IN,half=lower]")
+            front.put(u, FEET + 1, 0, f"{wood}_door[facing=IN,half=upper]")
+            front.put(u, FEET + 2, 0, "yellow_stained_glass_pane")
+            front.put(u, FEET + 3, 0, s["front"])
+            front.put(u, FEET + 3, -1, f"{trim}_slab[type=top]")
+        elif u in (door - 1, door + 1):
+            front.box(u, range(FEET, BOARD), 0, s["front"])
+        else:
+            goods = s["goods"][u % len(s["goods"])]
+            front.put(u, FEET, 0, goods)
+            front.box(u, (FEET + 1, FEET + 2), 0, "air")
+            front.put(u, FEET + 3, 0, s["front"])
+            front.put(u, FEET, -1, f"{trim}_stairs[facing=IN,half=top]")
+            front.box(u, (FEET + 1, FEET + 2), -1, "glass_pane")
+            front.put(u, FEET + 3, -1, f"{trim}_stairs[facing=IN]")
+    window = [u for u in range(1, w - 1) if abs(u - door) > 1]
+    for u in window:
+        if u - 1 not in window or u + 1 not in window:
+            front.box(u, (FEET + 1, FEET + 2), -1, f"{trim}_fence")
+    small = {"Ollivanders": "end_rod[facing=LOW]", "Potage's Cauldrons": "cauldron", "Eeylops Owls": "white_wool",
+             "Fortescue's Ices": "cake", "Flourish & Blotts": "candle[candles=2,lit=true]"}
+    for u in window[::2]:
+        front.put(u, FEET + 1, 0, small.get(s["name"]) or pick(
+            ("potted_red_tulip", "candle[candles=3,lit=true]", "lantern", "potted_fern"), s["name"], u))
+    if s.get("awning"):
+        for u in range(1, w - 1):
+            front.box(u, FEET + 3, (-1, -2), f"{s['awning'][u // 2 % 2]}_wool")
+
+
+def stairs(room):
+    front, wood = room.front, room.s["colour"]
+    for i in range(5):
+        u = 2 + i
+        front.put(u, FEET + i, room.back, f"{wood}_stairs[facing=HIGH]")
+        front.box(u, range(FEET, FEET + i), room.back,
+                  lambda u, y, d: "bookshelf" if y == FEET + 1 else f"{wood}_planks")
+        if i < 4:
+            front.put(u, BOARD, room.back, "air")
+
+
+def upstairs(room):
+    front, wood = room.front, room.s["colour"]
+    right, keeper = room.right, room.keeper
+    front.box(range(1, 6), UPSTAIRS, keeper, f"{wood}_fence")
+    front.put(1, UPSTAIRS, room.back, f"{wood}_fence")
+    front.box(range(2, right), UPSTAIRS, range(2, keeper - 2), lambda u, y, d: "red_carpet" if
+              u in (2, right - 1) or d in (2, keeper - 3) else "brown_carpet")
+    for part, d in (("foot", 1), ("head", 2)):
+        front.put(1, UPSTAIRS, d, f"red_bed[facing=IN,part={part}]", {"id": "minecraft:bed"})
+    front.put(1, UPSTAIRS, 3, f"{wood}_planks")
+    front.put(1, UPSTAIRS + 1, 3, "candle[candles=2,lit=true]")
+    front.box(right, range(UPSTAIRS, UPSTAIRS + 3), range(1, keeper - 1), "bookshelf")
+    front.put(right - 2, UPSTAIRS, 2, f"{wood}_fence")
+    front.put(right - 2, UPSTAIRS + 1, 2, f"{wood}_pressure_plate")
+    front.put(right - 3, UPSTAIRS, 2, f"{wood}_stairs[facing=LOW]")
+    front.put(right - 2, UPSTAIRS, 3, f"{wood}_stairs[facing=IN]")
+    front.put(1, UPSTAIRS, keeper - 1, "potted_fern")
+    mid = front.width // 2
+    lantern(front, mid, UPSTAIRS + 2, 2)
+    lantern(front, mid, UPSTAIRS + 2, keeper - 1)
+
+
+def build_shop(town, s, number):
+    front = Front(town, s["side"], (-7 if s["side"] == "west" else 7) + s["offset"], s["z"], s["width"])
+    w, depth = s["width"], s["depth"]
+    door = {"left": 2, "mid": w // 2, "right": w - 3}[s["door"]]
+    front.box(range(w), GROUND, range(depth), s["floor"])
+    for u in range(w):
+        for d in range(depth):
+            edge = d == depth - 1 or u in (0, w - 1)
+            front.box(u, range(FEET, BOARD), d,
+                      (s["pillar"] if u in (0, w - 1) and d in (depth // 2, depth - 1) else s["front"])
+                      if edge else "air")
+    building(front, s, depth, number)
+    shop_front(front, s, door)
+
+    room = Room(front, s, depth, door)
+    front.box(range(1, room.right - 1), FEET, room.counter, f"{s['colour']}_stairs[facing=OUT,half=top]")
+    rug = s.get("rug", "red" if s["colour"] not in ("mangrove", "crimson", "cherry") else "white")
+    front.box(door, FEET, range(1, room.counter), f"{rug}_carpet")
+    front.box(range(2, room.right - 2), FEET, room.counter - 1, f"{rug}_carpet")
+    FITTINGS[s["name"]](room)
+    for d in (2, room.keeper):
+        lantern(front, w // 2, BOARD - 1, d)
+    if w >= 11:
+        for u in (2, w - 3):
+            lantern(front, u, BOARD - 1, depth // 2)
+    if s.get("stairs"):
+        stairs(room)
+        upstairs(room)
+
+    sign_u = 0 if door > w // 2 else w - 1
+    other = w - 1 - sign_u
+    front.put(sign_u, BOARD - 1, -1, "spruce_hanging_sign[rotation=0]", dict(HANGS))
+    lantern(front, other, BOARD - 1, -1)
+    if number % 3 == 0:
+        front.put(other, FEET, -1, "stone_brick_wall")
+        front.box(other, (FEET + 1, FEET + 2), -1, "dark_oak_fence")
+        front.put(other, FEET + 3, -1, "lantern")
+
+    order = range(w - 1, -1, -1) if s["side"] == "west" else range(w)
+    keeper = (1 + room.right - 2) // 2 + 1
+    info = {
+        "name": s["name"],
+        "bounds": front.bounds(0, w - 1, GROUND, BOARD + 4 * s["floors"], 0, depth - 1),
+        "door": list(front.pos(door, FEET, 0)),
+        "counter": {"cell": list(front.pos(keeper, FEET, room.keeper)), "facing": front.out},
+        "board": {"cells": [list(front.pos(u, BOARD, -1)) for u in order], "facing": front.out},
+        "sign": list(front.pos(sign_u, BOARD - 1, -1)),
+        "upstairs": front.bounds(1, room.right, UPSTAIRS, UPSTAIRS + 2, 0, room.back) if s.get("stairs") else None,
+    }
+    town.shops.append(info)
+    town.boards.append((s["name"], s["ink"], info["board"]["cells"], front.out, info["sign"]))
+    if s["name"] == "Ollivanders":
+        ends = front.pos(1, FEET, room.keeper), front.pos(room.right, FEET + 1, room.keeper)
+        town.ollivander = {"cell": info["counter"]["cell"], "facing": front.out,
+                           "box": {"min": [min(p) for p in zip(*ends)], "max": [max(p) for p in zip(*ends)]}}
+
+
+# open places
+
+def square_half(z):
+    """How far the square reaches to each side. 6 is the street."""
+    return min(10, max(6, 16 - abs(z - SQUARE_MIDDLE)))
+
+
+def faces(z):
+    """The x of the two fronts beside one row of the street."""
+    if z in SQUARE:
+        half = square_half(z) + 1
+        return -half, half
+    west, east = -7, 7
+    for s in SHOPS:
+        if s["z"] <= z < s["z"] + s["width"]:
+            if s["side"] == "west":
+                west += s["offset"]
+            else:
+                east += s["offset"]
+    return west, east
+
+
+def paving(town):
+    for z in range(-25, 98):
+        west, east = faces(z) if -18 < z < 91 else (-6, 6) if z < 0 else (-14, 14)
+        for x in range(west, east + 1):
+            roll = chance(x, z, "paving")
+            block = ("cobblestone" if roll < 40 else "stone_bricks" if roll < 62 else "andesite" if roll < 78
+                     else "mossy_cobblestone" if roll < 86 else "cracked_stone_bricks" if roll < 93 else "gravel")
+            if abs(x) <= 1 and roll > 15:
+                block = "polished_andesite"
+            if x in (west + 2, east - 2):
+                block = "stone_bricks"
+            if z in SQUARE and round(math.hypot(x, z - SQUARE_MIDDLE)) == 5:
+                block = "bricks"
+            town.put(x, GROUND, z, block)
+
+
+def lamp_post(town, x, z):
+    town.put(x, FEET, z, "stone_brick_wall")
+    town.box(x, (FEET + 1, FEET + 2), z, "dark_oak_fence")
+    town.put(x, FEET + 3, z, "lantern")
+
+
+def brick(x, y, z):
+    roll = chance(x, y, z, "brick")
+    return "mud_bricks" if roll < (30 if y <= FEET + 1 else 8) else "granite" if roll > 95 else "bricks"
+
+
+def yard(town):
+    """The little yard behind the Leaky Cauldron."""
+    for x in (-6, 6):
+        town.box(x, range(FEET, 73), range(-26, -17), brick)
+        town.box(x, 73, range(-26, -17), "brick_stairs[facing=%s]" % ("east" if x > 0 else "west"))
+    town.box((-7, 7), range(FEET, 73), -18, brick)
+    town.box(range(-5, 6), range(FEET, 73), (-26, -25), brick)
+    town.box(range(-5, 6), 73, -25, "brick_stairs[facing=north]")
+    town.box(range(-5, 6), range(FEET, 73), range(-24, -17), "air")
+    town.box(range(-1, 2), range(FEET, FEET + 3), -25, "air")
+    for x in (-6, 6):
+        for z in (-24, -21, -18):
+            town.box(x, range(FEET, 73), z, "stripped_spruce_log")
+        for z in (-23, -22, -20, -19):
+            town.put(x, 69, z, "stripped_dark_oak_log[axis=z]")
+            town.put(x, 70, z, "yellow_stained_glass_pane")
+            town.put(x, 71, z, "yellow_stained_glass_pane")
+            town.put(x + (1 if x > 0 else -1), 70, z, "ochre_froglight")
+            town.put(x + (1 if x > 0 else -1), 71, z, "bricks")
+    for x in (-3, 3):
+        town.box(x, range(FEET, FEET + 5), -25, "stone_bricks")
+        town.put(x, FEET + 3, -24, "stone_brick_slab")
+        town.put(x, FEET + 2, -24, "lantern[hanging=true]")
+    for x, y, z in [(x, y, z) for x in (-5, 5) for y in range(FEET + 2, 73) for z in range(-24, -18)]:
+        if chance(x, y, z, "ivy") < (y - FEET) * 6 and (y == 72 or (x, y + 1, z) in town.blocks
+                                                          and town.blocks[x, y + 1, z].name != "air"):
+            town.put(x, y, z, "oak_leaves[persistent=true]")
+    for x, z, state in ((-5, -24, "hay_block"), (-5, -23, "stripped_spruce_log[axis=x]"), (-5, -20, "spruce_planks"),
+                        (5, -24, "stripped_spruce_log[axis=x]"), (5, -19, "hay_block"), (5, -20, "spruce_planks")):
+        town.put(x, FEET, z, state)
+    town.put(-5, FEET + 1, -24, "lantern")
+    town.put(5, FEET + 1, -20, "potted_fern")
+    town.put(5, FEET + 1, -24, "potted_red_tulip")
+    for x in (-5, 5):
+        lamp_post(town, x, -18)
+
+
+def fountain(town):
+    z0 = SQUARE_MIDDLE
+    inner = {(x, z) for x in range(-2, 3) for z in range(-2, 3) if abs(x) + abs(z) < 4}
+    ring = {(x + dx, z + dz) for x, z in inner for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))} - inner
+    for x, z in inner:
+        town.put(x, FEET, z0 + z, "water")
+    for x, z in ring:
+        town.put(x, FEET, z0 + z, "stone_bricks")
+    town.box(0, range(FEET, FEET + 4), z0, "quartz_pillar")
+    town.put(0, FEET + 4, z0, "chiseled_stone_bricks")
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        town.put(dx, FEET + 4, z0 + dz, "stone_brick_slab")
+        town.put(dx, FEET + 3, z0 + dz, "lantern[hanging=true]")
+    town.put(0, FEET + 5, z0, "sea_lantern")
+    town.put(0, FEET + 6, z0, "stone_brick_slab")
+
+
+def stall(town, x, z, colours, goods):
+    for dx in (-1, 1):
+        for dz in (-1, 1):
+            town.box(x + dx, (FEET, FEET + 1), z + dz, "spruce_fence")
+    for dx in range(-1, 2):
+        for dz in range(-1, 2):
+            town.put(x + dx, FEET + 2, z + dz, f"{colours[(dz + 1) % 2]}_wool")
+    town.put(x, FEET + 3, z, f"{colours[1]}_carpet")
+    counter = x + (1 if x < 0 else -1)
+    town.put(counter, FEET, z, "spruce_stairs[facing=%s,half=top]" % ("west" if x < 0 else "east"))
+    town.put(counter, FEET + 1, z, goods[0])
+    town.put(x - (1 if x < 0 else -1), FEET, z, goods[1])
+
+
+def square_walls(town):
+    """The corners of the square, which make it round."""
+    for z in SQUARE:
+        half = square_half(z)
+        for side in (-1, 1):
+            if half == 10 and (side > 0 or 31 <= z <= 43):
+                continue
+            x = side * (half + 1)
+            post = z % 3 == 0
+            for y in range(GROUND, 79):
+                block = ("stone_bricks" if y < FEET + 2 else "stripped_spruce_log" if y in (FEET + 4, 73) or post
+                         else "white_terracotta" if y > 73 else "brown_terracotta" if y > FEET + 4 else "bricks")
+                town.box((x, x + side), y, z, block)
+            if not post:
+                for y in (70, 71, 75, 76):
+                    town.put(x, y, z, "yellow_stained_glass_pane")
+                    town.put(x + side, y, z, "ochre_froglight" if y in (70, 75) else "black_terracotta")
+            town.box((x, x + side), 79, z, "deepslate_tiles")
+            town.box(x, 80, z, "deepslate_tile_slab")
+            if z in (29, 45):
+                town.put(x - side, 69, z, "stone_brick_slab")
+                town.put(x - side, 68, z, "lantern[hanging=true]")
+
+
+def knockturn(town):
+    """The house on the west of the square, with the way to Knockturn Alley through it."""
+    front = Front(town, "west", -11, 31, 13)
+    style = dict(front="deepslate_bricks", colour="dark_oak", walls=("gray_terracotta", "black_terracotta"), lit=25,
+                 trim="dark_oak", roof=("side", "deepslate_tile"), floors=2, shutters="dark_oak", lean=True,
+                 glass="brown_stained_glass_pane")
+    closed_house(front, style, 4, 1)
+    front.box((3, 4, 8, 9), range(FEET, BOARD), 0, "deepslate_bricks")
+    front.box((4, 8), range(FEET, FEET + 4), -1, "polished_blackstone_brick_wall")
+    front.box(range(5, 8), range(FEET, FEET + 4), 0, "air")
+    front.box(range(5, 8), range(FEET, FEET + 4), 1, "dark_oak_planks")
+    front.box(range(4, 9), FEET + 4, -1, "polished_blackstone_brick_slab[type=top]")
+    front.put(5, FEET + 3, 0, "polished_blackstone_brick_stairs[facing=LOW,half=top]")
+    front.put(7, FEET + 3, 0, "polished_blackstone_brick_stairs[facing=HIGH,half=top]")
+    lantern(front, 6, FEET + 3, 0)
+    front.box((3, 9), FEET + 3, -1, "soul_lantern")
+    front.box((3, 9), FEET + 2, -1, "dark_oak_slab[type=top]")
+    town.knockturn = {**front.bounds(5, 7, FEET, FEET + 3, 1, 1), "facing": front.out}
+
+
+def square(town):
+    square_walls(town)
+    knockturn(town)
+    fountain(town)
+    stall(town, -7, 32, ("red", "white"), ("pumpkin", "melon"))
+    stall(town, -7, 42, ("blue", "white"), ("potted_poppy", "hay_block"))
+    stall(town, 7, 45, ("green", "yellow"), ("cake", "bookshelf"))
+    for z in (33, 41):
+        town.put(8, FEET, z, "cherry_fence")
+        town.put(8, FEET + 1, z, "white_carpet")
+        town.put(8, FEET, z - 1, "cherry_stairs[facing=north]")
+        town.put(8, FEET, z + 1, "cherry_stairs[facing=south]")
+    for x, z in ((-5, 37), (5, 30)):
+        lamp_post(town, x, z)
+
+
+def gringotts(town):
+    """White, three storeys, each pushed over a little further than the one below."""
+    front_z, hall_end, floor = 97, 121, FEET + 2
+    wide = range(-13, 14)
+    columns = (-12, -8, -3, 3, 8, 12)
+    for x in (-14, 14):
+        town.box(x, range(GROUND, 76), range(91, 97), lambda x, y, z: "calcite" if y % 4 else "smooth_quartz")
+        town.box(x, 76, range(91, 97), "smooth_quartz_slab")
+        for y in (FEET + 4, FEET + 8):
+            town.put(x - (1 if x > 0 else -1), y, 92, "smooth_quartz_slab")
+            town.put(x - (1 if x > 0 else -1), y - 1, 92, "lantern[hanging=true]")
+    for step in range(3):
+        town.box(wide, range(FEET, FEET + step), 92 + step, "smooth_quartz")
+        town.box(wide, FEET + step, 92 + step, "smooth_quartz_stairs[facing=south]")
+    town.box(wide, range(FEET, floor + 1), 95, "smooth_quartz")
+    town.box(wide, floor, range(96, 123),
+             lambda x, y, z: "polished_andesite" if (x % 4 == 0 or z % 4 == 2) else "smooth_quartz")
+
+    # the hall
+    town.box(range(-12, 13), range(floor + 1, 80), range(98, hall_end + 1), "air")
+    town.box((-13, 13), range(GROUND, 80), range(front_z, 123), "smooth_quartz")
+    town.box(wide, range(GROUND, 80), 122, "smooth_quartz")
+    town.box(wide, range(floor + 1, 80), front_z, lambda x, y, z: "calcite" if y % 4 else "smooth_quartz")
+    town.box(wide, 80, range(front_z, 123), "smooth_quartz")
+    for x in (-9, -3, 3, 9):
+        for z in range(101, hall_end, 6):
+            town.put(x, 80, z, "ochre_froglight")
+    for x in (-8, 0, 8):
+        for z in range(101, hall_end, 6):
+            town.put(x, floor, z, "ochre_froglight")
+    for x in (-13, 13):
+        for z in range(101, hall_end, 6):
+            town.put(x, floor + 4, z, "ochre_froglight")
+    for x in (-12, 12):
+        for z in range(102, hall_end, 6):
+            town.box(x, range(floor + 1, 80), z, "quartz_pillar")
+
+    # doors and windows
+    for x in (-1, 0, 1):
+        for y, half in ((floor + 1, "lower"), (floor + 2, "upper")):
+            town.put(x, y, front_z, f"iron_door[facing=south,half={half},hinge=left]")
+        town.box(x, range(floor + 3, floor + 6), front_z, "cut_copper" if x == 0 else "exposed_cut_copper")
+    town.box((-2, 2), range(floor + 1, floor + 6), 96, "quartz_pillar")
+    town.box(range(-2, 3), floor + 6, 96, "gold_block")
+    town.box(range(-1, 2), floor + 7, 96, "quartz_slab")
+    for x in (-10, -6, -5, 5, 6, 10):
+        town.box(x, range(floor + 2, floor + 8), front_z, "brown_stained_glass_pane")
+
+    # the porch
+    for x in columns:
+        town.put(x, floor + 1, 94, "chiseled_quartz_block")
+        town.box(x, range(floor + 2, 77), 94, "quartz_pillar")
+        town.put(x, 77, 94, "chiseled_quartz_block")
+    for x in (-5, 5):
+        town.put(x, floor + 1, 95, "quartz_bricks")
+        town.put(x, floor + 2, 95, "lantern")
+    town.box(wide, 78, range(94, 97), "quartz_bricks")
+    town.box(wide, 79, range(94, 97), "smooth_quartz")
+    town.box(wide, 80, 94, lambda x, y, z: "gold_block" if x % 4 == 0 else "chiseled_quartz_block")
+    town.box(wide, 80, range(95, 97), "smooth_quartz")
+    town.box(wide, 81, 93, "quartz_slab[type=top]")
+    town.box(wide, 80, 93, "quartz_stairs[facing=south,half=top]")
+    for x in (-5, 0, 5):
+        town.put(x, 77, 95, "lantern[hanging=true]")
+    town.boards.append(("G R I N G O T T S", ((236, 232, 220), (150, 104, 30)), [[x, 78, 94] for x in range(6, -7, -1)],
+                        "north", None))
+
+    # the storeys above, leaning
+    for half, low, high, lean, z in ((11, 81, 85, 1, 96), (8, 87, 89, 3, 97)):
+        left, right = -half + lean, half + lean
+        for x in range(left, right + 1):
+            for y in range(low, high + 1):
+                town.put(x, y, z, "calcite")
+                town.put(x, y, z + 14, "quartz_block")
+            town.box(x, high + 1, range(z - 2, z + 15), "smooth_quartz")
+            town.put(x, high + 1, z - 2, "gold_block" if x % 4 == 0 else "chiseled_quartz_block")
+            town.put(x, high + 2, z - 2, "quartz_slab")
+        town.box((left, right), range(low, high + 1), range(z, z + 15), "quartz_block")
+        for i, x in enumerate(range(left, right + 1)):
+            if x in (left, right) or i % 3 == 0:
+                town.box(x, range(low, high + 1), z - 1, "quartz_pillar")
+            elif i % 3 == 1 or half == 11:
+                town.box(x, range(low + 1, high), z, "brown_stained_glass_pane")
+                if i % 3 == 1:
+                    town.put(x, low, z + 1, "ochre_froglight")
+    for i in range(6):
+        x0, x1, y = -6 + i + 3, 6 - i + 3, 91 + i // 2
+        if i % 2 == 0:
+            town.box(range(x0, x1 + 1), y, range(97, 108), "oxidized_cut_copper")
+        else:
+            town.box(range(x0, x1 + 1), y, range(97, 108), "oxidized_cut_copper_slab")
+    town.box(3, range(94, 97), 97, "quartz_pillar")
+    town.put(3, 97, 97, "gold_block")
+    town.put(3, 98, 97, "lightning_rod")
+    town.bank_hall = {"min": [-12, floor + 1, 98], "max": [12, 79, hall_end]}
+
+
+def build():
+    town = Town()
+    paving(town)
+    for number, s in enumerate(SHOPS):
+        build_shop(town, s, number)
+    closed_house(Front(town, "east", FILLER["face"], FILLER["z"], FILLER["width"]), FILLER, 8, 1)
+    yard(town)
+    square(town)
+    gringotts(town)
+    for z in (-6, 17, 60, 83):
+        west, east = faces(z)
+        for x in (west + 2,) if z % 2 == 0 else (east - 2,):
+            lamp_post(town, x, z)
+    blocks.connect(town.blocks)
+    return town
+
+
+# writing
+
+def slices(grid, length=16):
+    """Boxes along the street, each as low and as narrow as what is in it, so there is little air to store."""
+    solid = [pos for pos, block in grid.items() if block.name != "air"]
+    first, last = min(z for _, _, z in solid), max(z for _, _, z in solid)
+    for z0 in range(first, last + 1, length):
+        part = [pos for pos in solid if z0 <= pos[2] < z0 + length]
+        low = [min(axis) for axis in zip(*part)]
+        high = [max(axis) for axis in zip(*part)]
+        low[1], low[2], high[2] = GROUND, z0, min(z0 + length - 1, last)
+        yield tuple(low), tuple(b - a + 1 for a, b in zip(low, high))
+
+
+def template(town, origin, size):
+    palette, numbers, out = [], {}, []
+    x0, y0, z0 = origin
+    for y in range(size[1]):
+        for z in range(size[2]):
+            for x in range(size[0]):
+                world = (x0 + x, y0 + y, z0 + z)
+                state = town.blocks.get(world, blocks.AIR)
+                if state not in numbers:
+                    numbers[state] = len(palette)
+                    namespace = blocks.MOD if state.name in blocks.MOD_BLOCKS else "minecraft"
+                    entry = {"Name": f"{namespace}:{state.name}"}
+                    if state.properties:
+                        entry["Properties"] = dict(state.properties)
+                    palette.append(entry)
+                block = {"pos": [x, y, z], "state": numbers[state]}
+                if world in town.nbt:
+                    block["nbt"] = town.nbt[world]
+                out.append(block)
+    return {"DataVersion": 3955, "size": list(size), "palette": palette, "blocks": out, "entities": []}
+
+
+def files(town=None):
+    """The templates by number and the text of street.json."""
+    town = town or build()
+    templates, listed = [], []
+    lows, highs = [], []
+    for number, (origin, size) in enumerate(slices(town.blocks)):
+        templates.append(nbt.dumps(template(town, origin, size)))
+        listed.append({"id": f"{NAMESPACE}:alley/street_{number}", "pos": list(origin)})
+        lows.append(origin)
+        highs.append([o + s - 1 for o, s in zip(origin, size)])
+    data = {
+        "templates": listed,
+        "bounds": {"min": [min(axis) for axis in zip(*lows)], "max": [max(axis) for axis in zip(*highs)]},
+        "arch": {"cell": list(ARCH), "facing": "south"},
+        "arrival": list(ARRIVAL),
+        "ollivander": town.ollivander,
+        "bank_hall": town.bank_hall,
+        "knockturn": town.knockturn,
+        "shops": town.shops,
+    }
+    return templates, json.dumps(data, separators=(",", ":")) + "\n"

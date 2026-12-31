@@ -11,7 +11,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.2.0 is Diagon Alley, starting with the street (#47). The user approved the design picture on 31 December and wants it more spacious. `tools/structures/alley_design.py` draws it.
+1. 0.2.0 is Diagon Alley, starting with the street (#47). The user approved the design picture on 31 December and wants it more spacious. It is now built as templates by `tools/structures/alley.py`; the game does not load them yet.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.

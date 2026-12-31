@@ -57,8 +57,9 @@ def _payload(value):
 
 
 def dumps(root):
-    """A gzipped compound with no name. The gzip time is 0, so the same data gives the same bytes."""
-    return gzip.compress(b"\x0a\x00\x00" + _payload(root), 9, mtime=0)
+    """A gzipped compound with no name. The gzip time is 0 and the system unknown, so every Python writes the same."""
+    out = gzip.compress(b"\x0a\x00\x00" + _payload(root), 9, mtime=0)
+    return out[:9] + b"\xff" + out[10:]
 
 
 def loads(content):
