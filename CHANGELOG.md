@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - Unreleased
 
 ### Added
+- Nineteen advancements in a tab of their own, from your first spell to buying in every shop in Diagon Alley. Spells you already know count when you next join
 - Diagon Alley has people. Fifteen shops have a shopkeeper behind the counter who sells their goods for emeralds, and restocks up to twice a day
 - Witches and wizards in robes and pointed hats come out of the shops and through the arch, walk the street, look in the windows and go in again. They are only there while a player is
 - Spells and weapons can't hurt or set alight anyone who works or shops in Diagon Alley

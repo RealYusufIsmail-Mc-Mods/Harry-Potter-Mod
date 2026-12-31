@@ -1,0 +1,49 @@
+{
+  "parent": "harrypottermod:wizard/open_wall",
+  "criteria": {
+    "arrived": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ],
+        "to": "harrypottermod:diagon_alley"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.diagon_alley.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:spell_book_aparecium"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.diagon_alley.title"
+    }
+  },
+  "requirements": [
+    [
+      "arrived"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,47 @@
+{
+  "parent": "harrypottermod:wizard/five_spells",
+  "criteria": {
+    "cast": {
+      "conditions": {
+        "name": "avada_kedavra",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:spell_cast"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.killing_curse.description"
+    },
+    "frame": "challenge",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:spell_book_avada_kedavra"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.killing_curse.title"
+    }
+  },
+  "requirements": [
+    [
+      "cast"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

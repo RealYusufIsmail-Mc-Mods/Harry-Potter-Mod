@@ -1,0 +1,45 @@
+{
+  "parent": "harrypottermod:wizard/leaky_cauldron",
+  "criteria": {
+    "talked": {
+      "conditions": {
+        "name": "met_tom",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.tom.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:minor_mana_potion"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.tom.title"
+    }
+  },
+  "requirements": [
+    [
+      "talked"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

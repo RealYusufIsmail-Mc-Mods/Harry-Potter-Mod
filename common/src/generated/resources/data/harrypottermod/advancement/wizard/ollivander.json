@@ -1,0 +1,45 @@
+{
+  "parent": "harrypottermod:wizard/diagon_alley",
+  "criteria": {
+    "bought": {
+      "conditions": {
+        "name": "bought_in_ollivanders",
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "harrypottermod:moment"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.harrypottermod.ollivander.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:unicorn_wand"
+    },
+    "title": {
+      "translate": "advancements.harrypottermod.ollivander.title"
+    }
+  },
+  "requirements": [
+    [
+      "bought"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

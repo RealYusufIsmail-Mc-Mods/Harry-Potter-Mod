@@ -29,6 +29,7 @@
     "PlayerMixin",
     "ServerPlayerMixin",
     "StructureTemplatePoolAccessor",
+    "TradeTriggerMixin",
     "WorldDimensionsMixin"
   ],
   "client": [

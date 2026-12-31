@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
+import io.github.realyusufismail.harrypotter.advancements.WizardAdvancement;
 import io.github.realyusufismail.harrypotter.blocks.ShopName;
 import io.github.realyusufismail.harrypotter.villager.ShopTrades;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaCapability;
@@ -82,6 +83,7 @@ public class WikiDataProvider implements DataProvider {
         root.add("karma", karma());
         root.add("titles", titles());
         root.add("commands", commands());
+        root.add("advancements", advancements());
 
         String directory = Objects.requireNonNull(System.getProperty("harrypottermod.wikiData"),
                 "harrypottermod.wikiData is not set");
@@ -336,6 +338,14 @@ public class WikiDataProvider implements DataProvider {
                     json.addProperty("spellsCast", title.spellsCast());
                     array.add(json);
                 });
+        return array;
+    }
+
+    private static JsonArray advancements() {
+        JsonArray array = new JsonArray();
+        for (WizardAdvancement advancement : WizardAdvancement.values()) {
+            array.add(advancement.id().toString());
+        }
         return array;
     }
 

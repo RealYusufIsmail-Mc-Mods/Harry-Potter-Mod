@@ -30,6 +30,7 @@ NAV = [
     ("duels.html", "Duels"),
     ("leaky-cauldron.html", "The Leaky Cauldron"),
     ("diagon-alley.html", "Diagon Alley"),
+    ("advancements.html", "Advancements"),
     ("items.html", "Items"),
     ("recipes.html", "Recipes"),
     ("commands.html", "Commands"),
@@ -403,6 +404,7 @@ def home_page(mod):
         ("duels.html", "Duels", "Fight another player and earn a title."),
         ("leaky-cauldron.html", "The Leaky Cauldron", "The pub in villages, and Tom the landlord."),
         ("diagon-alley.html", "Diagon Alley", "The street, Mr. Ollivander and wandmaker trades."),
+        ("advancements.html", "Advancements", "What to try next, and what it earns you."),
     ]
     links = "".join(f'<li><a href="{href}">{name}</a> {text}</li>' for href, name, text in sections)
     return f"""<h1>{SITE}</h1>
@@ -696,6 +698,34 @@ def diagon_page(mod):
 {''.join(trades)}"""
 
 
+def advancements_page(mod):
+    advancements = {
+        key: load_json(GENERATED / f"data/{MOD}/advancement/{key.split(':')[1]}.json")
+        for key in mod.data["advancements"]
+    }
+    titles = {key: mod.lang[a["display"]["title"]["translate"]] for key, a in advancements.items()}
+    rows = []
+    for key, advancement in advancements.items():
+        display = advancement["display"]
+        task = mod.lang[display["description"]["translate"]]
+        if display.get("hidden"):
+            task += " (hidden in the game until you earn it)"
+        experience = advancement.get("rewards", {}).get("experience")
+        rows.append(
+            [
+                f'{icon(mod, "", display["icon"]["id"])} {esc(titles[key])}',
+                esc(task),
+                esc(titles[advancement["parent"]]) if "parent" in advancement else "The first one",
+                display.get("frame", "task").capitalize(),
+                f"{experience} experience" if experience else "None",
+            ]
+        )
+    return f"""<h1>Advancements</h1>
+<p>The mod has its own tab of {len(rows)} advancements. Press L in the game to see it. The tab appears once you have the Wizard's Handbook.</p>
+<p>You cannot earn them while spectating. If your world is older than these, the spells you already know count when you next join.</p>
+{table(["Advancement", "What to do", "Comes after", "Kind", "Reward"], rows, "All advancements", "stack")}"""
+
+
 def items_page(mod):
     kinds = []
     for item_id, item in mod.items.items():
@@ -891,6 +921,7 @@ def build():
         "duels.html": ("Duels", duels_page(mod)),
         "leaky-cauldron.html": ("The Leaky Cauldron", pub_page()),
         "diagon-alley.html": ("Diagon Alley", diagon_page(mod)),
+        "advancements.html": ("Advancements", advancements_page(mod)),
         "items.html": ("Items", items_page(mod)),
         "recipes.html": ("Recipes", recipes_page(mod)),
         "commands.html": ("Commands", commands_page(mod)),

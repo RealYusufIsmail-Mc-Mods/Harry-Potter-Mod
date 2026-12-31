@@ -1,0 +1,51 @@
+{
+  "criteria": {
+    "handbook": {
+      "conditions": {
+        "items": [
+          {
+            "items": "harrypottermod:wizards_handbook"
+          }
+        ],
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type_specific": {
+                "type": "minecraft:player",
+                "gamemode": [
+                  "survival",
+                  "creative",
+                  "adventure"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/dark_oak_planks.png",
+    "description": {
+      "translate": "advancements.harrypottermod.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "harrypottermod:wizards_handbook"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.harrypottermod.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "handbook"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
