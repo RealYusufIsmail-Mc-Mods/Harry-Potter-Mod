@@ -59,10 +59,10 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 
 ## 0.2.0: learn the magic
 
+- [ ] First: Diagon Alley rebuilt to look like the films (#47)
 - [ ] The wand chooses you (#42), wood and core matter (#43), loyalty and the Elder Wand (#44)
 - [ ] Every spell book and potion in survival (#45), and one trade list (#46)
 - [ ] Mana while walking (#56)
-- [ ] Diagon Alley rebuilt from templates (#47)
 - [ ] Spells act as they do in the books (#48)
 - [ ] Lore notes updated after the HBO season ends on 7 February 2027 (#49)
 

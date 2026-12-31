@@ -87,7 +87,7 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
 - Avada Kedavra deals magic damage and doesn't call `kill()`.
 - The Leaky Cauldron only appears in new chunks, so test it in a new world.
-- Diagon Alley is its own dimension, built the first time someone goes in. When the street changes, raise `DiagonAlley.BUILD_VERSION`.
+- Diagon Alley is its own dimension, built the first time someone goes in. A street that is already built is never built again, so a new design also needs a way to replace it (#47).
 - `Alley*Mixin` guards the street. A new way to change blocks or hurt Mr. Ollivander needs a check there.
 - Tom must never be lost. If he is removed, `TomReturns` brings him back to his bar.
 - `CHANGELOG.md` describes some features that nothing calls yet. Check the code before relying on it.

@@ -2,7 +2,7 @@
 
 The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill says how to update it.
 
-## Now (30 December 2026)
+## Now (31 December 2026)
 
 - #11 is merged: the mod runs on Fabric, NeoForge and Forge from one codebase, with the same GameTests on each.
 - 0.0.6 is skipped. The next release is 0.1.0 and it includes everything done for 0.0.6.
@@ -14,8 +14,9 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.1.0: the hidden Diagon Alley (#67) and wands in 3D on the wiki (#30).
+1. 0.1.0: wands in 3D on the wiki (#30). It doesn't block the release.
 2. The final checks (#23), then the release (#41).
+3. Straight after 0.1.0: Diagon Alley rebuilt to look like the films (#47). The user finds the street depressing.
 
 The user said yes to CurseForge for 0.1.0 on 30 December, without playing it first. A later version needs a new yes.
 
@@ -39,11 +40,10 @@ Waiting for the user: after the release, pasting `docs/curseforge.md` into its p
 
 ## Needs a client check
 
-- Spell book tooltips and the cast message read well. `/diagonalley` puts you on the street.
+- Spell book tooltips and the cast message read well.
 - A villager next to an enchanting table becomes a wandmaker and sells wands.
 - The mana bar follows casting, regeneration, potions and `/mana`, and is right after joining, dying and using a portal. Particles only show for a cast that works.
 - The mana bar and F1, the spell selector, learning a book, the Avada Kedavra projectile, and changing dimension.
-- Diagon Alley in a new world: the street is complete, with one Mr. Ollivander, and flying towards it doesn't stutter.
 - A duel between two players, ended by a death and by leaving.
 - How wand power feels in play: the Basic Wand halves spells and the Elder Wand triples them.
 - A shipped jar on a real server, on each loader. The GameTests only run the development setup.
@@ -53,11 +53,20 @@ Waiting for the user: after the release, pasting `docs/curseforge.md` into its p
 
 ## Done (newest first)
 
+### 31 December 2026: one hidden Diagon Alley (#67)
+
+- `alley/` holds its dimension, the way in and back, and the protection. `ArchBricksBlock` is the wall in the pub yard, and Tom opens it for a player without a wand. `docs/design/leaky-cauldron.md` explains the arch.
+- The street has its own world border (`AlleyBorder`), because the Overworld's would kill people there.
+- Wandmakers had no clothes texture and were bright pink. `tools/items/wandmaker.py` draws it.
+- An independent review is closed. Left as it is: a broken arch brick can't be put back, sneaking with a wand opens the spell selector and not the wall, and a restored Mr. Ollivander has new trades.
+- Checked: 152 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures on each loader: the wall, walking both ways, the street, Tom's walk, and making and opening a world without a warning.
+- Not checked: two real players, other mods that change villagers or dimensions, and taking the mod out of a world.
+
 ### 30 December 2026: the Leaky Cauldron in villages (#66)
 
 - `VillagePubs` adds the pub to the street ends of all five kinds of village, and `JigsawPlacerMixin` keeps it to one. `docs/design/leaky-cauldron.md` has the numbers and the building.
 - Tom comes back a minute after he is lost. The time is saved at once, so a crash can't forget him.
-- An independent review is closed. Left as it is: Tom sometimes stands on the shelf behind his bar (fixed with #67).
+- An independent review is closed.
 - Checked: 115 GameTests on each loader, `build`, `runData`, the generator tests, the wiki links, and pictures in new worlds: all five kinds on Fabric, a taiga one on NeoForge and Forge.
 
 ### 30 December 2026: the other six wands (#32)
@@ -126,18 +135,3 @@ Waiting for the user: after the release, pasting `docs/curseforge.md` into its p
 - The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages.
 - Reading every spell for the wiki found bugs, all fixed and listed in the changelog.
 - Left as it is: walking gives as much mana as standing (#56). Mr. Ollivander only sells two level 5 trades (#46). Avada Kedavra kills Creative players and wears the main hand item even when the wand is in the other hand (#48).
-
-### 30 December 2026: duels and stats (#18)
-
-- Dying in any way or leaving loses a duel. Two mixins do it (`ServerPlayer.die`, `PlayerList.remove`), so there is no event for each loader. A server that stops gives nobody a loss.
-- A kill by the spell's hit counts as a magic kill, and so does later burning or bleeding (`SpellAfterEffects`). The last caster gets it.
-
-### 30 December 2026: the screen matches the server (#12)
-
-- `WizardSync` compares mana, the selected spell and known spells with what was last sent, every tick, and sends only what changed. A new player object or dimension sends everything again.
-
-### 30 December 2026: three loaders, casting and quick fixes (#11 to #21)
-
-- One codebase for Fabric, NeoForge and Forge, with player data in a shared mixin. Mana is charged once and only when a cast works, each spell has its own cooldown, walls block spells, and wand power works.
-- Every fix has a GameTest that failed on Fabric before it.
-- The mod **is** published: CurseForge project 1426384.
