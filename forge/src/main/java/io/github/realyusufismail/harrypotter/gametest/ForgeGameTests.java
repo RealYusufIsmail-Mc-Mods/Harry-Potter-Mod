@@ -1,8 +1,16 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
 import io.github.realyusufismail.harrypotter.network.ForgePackets;
+import io.github.realyusufismail.yusufcore.network.ForgeNetworking;
+import io.github.realyusufismail.yusufcore.player.SyncDataPayload;
 import io.netty.buffer.Unpooled;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -23,10 +31,30 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraftforge.gametest.GameTestHolder;
 
 import java.util.UUID;
+import net.minecraftforge.network.ForgePayload;
 
 @GameTestHolder(HarryPotterMod.MODID)
 public class ForgeGameTests {
     private static final String EMPTY = "harrypottermod:empty";
+    private static final GameTestChecks.TestClient SCREEN = new GameTestChecks.TestClient() {
+        @Override
+        public void installPackets(ServerPlayer player) {
+            ResourceLocation id = SyncDataPayload.TYPE.id();
+            FriendlyByteBuf names = new FriendlyByteBuf(Unpooled.buffer());
+            for (ResourceLocation name : List.of(id, ForgeNetworking.channelName(id))) {
+                names.writeBytes(name.toString().getBytes(StandardCharsets.UTF_8));
+                names.writeByte(0);
+            }
+            player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(
+                    ForgePayload.create(ResourceLocation.withDefaultNamespace("register"), names)));
+        }
+
+        @Override
+        public CustomPacketPayload read(CustomPacketPayload wire) {
+            ForgePayload forge = (ForgePayload) wire;
+            return forge.id().equals(SyncDataPayload.TYPE.id()) ? SyncDataPayload.CODEC.decode(forge.data()) : wire;
+        }
+    };
 
     @BeforeBatch(batch = HarryPotterMod.MODID)
     public static void keepSpawnLoaded(ServerLevel level) {
@@ -60,6 +88,60 @@ public class ForgeGameTests {
     @GameTest(template = EMPTY)
     public static void legacyNeoForgeDataLoads(GameTestHelper helper) {
         GameTestChecks.legacyNeoForgeDataLoads(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldSaveConverts(GameTestHelper helper) {
+        GameTestChecks.oldSaveConverts(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newPlayersOldSaveConverts(GameTestHelper helper) {
+        GameTestChecks.newPlayersOldSaveConverts(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void convertedSaveSurvivesDeathAndTheEnd(GameTestHelper helper) {
+        GameTestChecks.convertedSaveSurvivesDeathAndTheEnd(helper, player(helper), player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newDataBeatsAnOldSave(GameTestHelper helper) {
+        GameTestChecks.newDataBeatsAnOldSave(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void brokenOldSaveIsKept(GameTestHelper helper) {
+        GameTestChecks.brokenOldSaveIsKept(helper, player(helper), player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oneBadValueKeepsTheRest(GameTestHelper helper) {
+        GameTestChecks.oneBadValueKeepsTheRest(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void newPlayerStartsWithDefaults(GameTestHelper helper) {
+        GameTestChecks.newPlayerStartsWithDefaults(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void playerDataStaysInItsLimits(GameTestHelper helper) {
+        GameTestChecks.playerDataStaysInItsLimits(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void onlyChangedManaIsSent(GameTestHelper helper) {
+        GameTestChecks.onlyChangedManaIsSent(helper, SCREEN);
         helper.succeed();
     }
 
@@ -179,19 +261,19 @@ public class ForgeGameTests {
 
     @GameTest(template = EMPTY)
     public static void screenDataFollowsTheServer(GameTestHelper helper) {
-        GameTestChecks.screenDataFollowsTheServer(helper, player(helper), player(helper));
+        GameTestChecks.screenDataFollowsTheServer(helper, SCREEN);
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
     public static void screenDataFollowsARespawn(GameTestHelper helper) {
-        GameTestChecks.screenDataFollowsARespawn(helper, player(helper), player(helper));
+        GameTestChecks.screenDataFollowsARespawn(helper, SCREEN);
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
     public static void unsentScreenDataIsRetried(GameTestHelper helper) {
-        GameTestChecks.unsentScreenDataIsRetried(helper, player(helper));
+        GameTestChecks.unsentScreenDataIsRetried(helper, SCREEN);
         helper.succeed();
     }
 

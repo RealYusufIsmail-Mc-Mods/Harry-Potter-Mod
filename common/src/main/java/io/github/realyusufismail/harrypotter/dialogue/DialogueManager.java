@@ -1,6 +1,6 @@
 package io.github.realyusufismail.harrypotter.dialogue;
 
-import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
 import io.github.realyusufismail.harrypotter.items.WandItem;
 import net.minecraft.ChatFormatting;
@@ -45,7 +45,7 @@ public class DialogueManager {
         if (!hasWand(player)) {
             return "no_wand";
         }
-        Set<String> known = WizardData.get(player).getSpellKnowledge().getKnownSpells();
+        Set<String> known = SpellKnowledgeHelper.getKnownSpells(player);
         return PlayerJoinHandler.STARTER_SPELLS.containsAll(known) ? "no_spells" : "spells";
     }
 

@@ -2,14 +2,13 @@ package io.github.realyusufismail.harrypotter.items;
 
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.SelectedSpellHelper;
-import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
+import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.LumosSpell;
 import io.github.realyusufismail.harrypotter.util.ClientAccess;
-import io.github.realyusufismail.harrypotter.util.PlayerDataHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -85,8 +84,7 @@ public class WandItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
 
-        SpellKnowledgeCapability spellKnowledge = PlayerDataHelper.getSpellKnowledge(player);
-        if (!spellKnowledge.knowsSpell(selectedSpellId)) {
+        if (!SpellKnowledgeHelper.knowsSpell(player, selectedSpellId)) {
             player.sendSystemMessage(Component.literal("§cYou haven't learned this spell yet!"));
             return InteractionResultHolder.fail(stack);
         }

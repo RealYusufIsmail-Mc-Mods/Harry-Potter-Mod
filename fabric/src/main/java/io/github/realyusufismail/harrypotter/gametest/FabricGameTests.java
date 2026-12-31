@@ -1,5 +1,7 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import io.github.realyusufismail.yusufcore.player.SyncDataPayload;
+import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import com.mojang.authlib.GameProfile;
@@ -7,9 +9,11 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.impl.networking.PayloadTypeRegistryImpl;
+import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +22,9 @@ import java.util.UUID;
 
 public class FabricGameTests implements FabricGameTest {
     private static final String EMPTY = "harrypottermod:empty";
+    private static final GameTestChecks.TestClient SCREEN = player -> player.connection.handleCustomPayload(
+            new ServerboundCustomPayloadPacket(new RegistrationPayload(RegistrationPayload.REGISTER,
+                    List.of(SyncDataPayload.TYPE.id()))));
 
     @BeforeBatch(batch = "defaultBatch")
     public static void keepSpawnLoaded(ServerLevel level) {
@@ -51,6 +58,60 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void legacyNeoForgeDataLoads(GameTestHelper helper) {
         GameTestChecks.legacyNeoForgeDataLoads(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void oldSaveConverts(GameTestHelper helper) {
+        GameTestChecks.oldSaveConverts(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void newPlayersOldSaveConverts(GameTestHelper helper) {
+        GameTestChecks.newPlayersOldSaveConverts(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void convertedSaveSurvivesDeathAndTheEnd(GameTestHelper helper) {
+        GameTestChecks.convertedSaveSurvivesDeathAndTheEnd(helper, player(helper), player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void newDataBeatsAnOldSave(GameTestHelper helper) {
+        GameTestChecks.newDataBeatsAnOldSave(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void brokenOldSaveIsKept(GameTestHelper helper) {
+        GameTestChecks.brokenOldSaveIsKept(helper, player(helper), player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void oneBadValueKeepsTheRest(GameTestHelper helper) {
+        GameTestChecks.oneBadValueKeepsTheRest(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void newPlayerStartsWithDefaults(GameTestHelper helper) {
+        GameTestChecks.newPlayerStartsWithDefaults(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void playerDataStaysInItsLimits(GameTestHelper helper) {
+        GameTestChecks.playerDataStaysInItsLimits(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void onlyChangedManaIsSent(GameTestHelper helper) {
+        GameTestChecks.onlyChangedManaIsSent(helper, SCREEN);
         helper.succeed();
     }
 
@@ -170,19 +231,19 @@ public class FabricGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY)
     public void screenDataFollowsTheServer(GameTestHelper helper) {
-        GameTestChecks.screenDataFollowsTheServer(helper, player(helper), player(helper));
+        GameTestChecks.screenDataFollowsTheServer(helper, SCREEN);
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
     public void screenDataFollowsARespawn(GameTestHelper helper) {
-        GameTestChecks.screenDataFollowsARespawn(helper, player(helper), player(helper));
+        GameTestChecks.screenDataFollowsARespawn(helper, SCREEN);
         helper.succeed();
     }
 
     @GameTest(template = EMPTY)
     public void unsentScreenDataIsRetried(GameTestHelper helper) {
-        GameTestChecks.unsentScreenDataIsRetried(helper, player(helper));
+        GameTestChecks.unsentScreenDataIsRetried(helper, SCREEN);
         helper.succeed();
     }
 

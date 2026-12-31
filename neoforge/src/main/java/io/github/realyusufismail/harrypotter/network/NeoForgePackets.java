@@ -13,21 +13,6 @@ public class NeoForgePackets {
                 (packet, context) -> context.enqueueWork(() -> SelectSpellPacket.handle(packet, context.player()))
         );
         registrar.playToClient(
-                SyncSpellKnowledgePacket.TYPE,
-                SyncSpellKnowledgePacket.STREAM_CODEC,
-                (packet, context) -> context.enqueueWork(() -> SyncSpellKnowledgePacket.handle(packet, context.player()))
-        );
-        registrar.playToClient(
-                SyncManaPacket.TYPE,
-                SyncManaPacket.CODEC,
-                (packet, context) -> context.enqueueWork(() -> SyncManaPacket.handle(packet, context.player()))
-        );
-        registrar.playToClient(
-                SyncSelectedSpellPacket.TYPE,
-                SyncSelectedSpellPacket.CODEC,
-                (packet, context) -> context.enqueueWork(() -> SyncSelectedSpellPacket.handle(packet, context.player()))
-        );
-        registrar.playToClient(
                 LumosPacket.TYPE,
                 LumosPacket.CODEC,
                 (packet, context) -> context.enqueueWork(() -> LumosPacket.handle(packet))

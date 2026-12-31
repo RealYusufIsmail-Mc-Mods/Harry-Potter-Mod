@@ -55,7 +55,7 @@ public class SpellCommand {
             return 0;
         }
 
-        Set<String> knownSpells = SpellKnowledgeHelper.getSpellKnowledge(player).getKnownSpells();
+        Set<String> knownSpells = SpellKnowledgeHelper.getKnownSpells(player);
 
         player.sendSystemMessage(Component.literal(""));
         player.sendSystemMessage(Component.literal("§6§l━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));

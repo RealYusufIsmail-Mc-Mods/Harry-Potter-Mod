@@ -2,10 +2,10 @@ package io.github.realyusufismail.harrypotter.handbook;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.advancements.WizardAdvancement;
-import io.github.realyusufismail.harrypotter.capabilities.KarmaCapability;
+import io.github.realyusufismail.harrypotter.capabilities.Karma;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
-import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
-import io.github.realyusufismail.harrypotter.capabilities.WizardStatsCapability;
+import io.github.realyusufismail.harrypotter.capabilities.Mana;
+import io.github.realyusufismail.harrypotter.capabilities.WizardStats;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.events.ManaRegenHandler;
 import io.github.realyusufismail.harrypotter.events.PlayerJoinHandler;
@@ -85,7 +85,7 @@ public final class HandbookContent {
         entries.add(start("start/mana", "mana", HarryPotterItemsInit.MINOR_MANA_POTION.get(), List.of(
                 text("mana.cost"),
                 text("mana.bar"),
-                fact("hold", of("mana.amount", ManaCapability.DEFAULT_MAX_MANA)),
+                fact("hold", of("mana.amount", Mana.DEFAULT_MAX)),
                 fact("still", of("mana.per_second",
                         perSecond(ManaRegenHandler.BASE_REGEN_RATE + ManaRegenHandler.STANDING_BONUS))),
                 fact("sprinting", of("mana.slower")),
@@ -259,8 +259,8 @@ public final class HandbookContent {
         List<Block> titles = new ArrayList<>();
         titles.add(text("titles.earn"));
         titles.add(fact("yours", Component.literal("/wizardstats")));
-        for (int i = WizardStatsCapability.TITLES.size() - 1; i >= 0; i--) {
-            WizardStatsCapability.Title title = WizardStatsCapability.TITLES.get(i);
+        for (int i = WizardStats.TITLES.size() - 1; i >= 0; i--) {
+            WizardStats.Title title = WizardStats.TITLES.get(i);
             Component name = Component.translatable("title." + HarryPotterMod.MODID + "."
                     + title.name().toLowerCase(Locale.ROOT).replace(' ', '_'));
             titles.add(new Block.Fact(of("titles.name", name), title.duelsWon() > 0
@@ -270,10 +270,10 @@ public final class HandbookContent {
         entries.add(duel("duels/titles", "titles", Items.NAME_TAG, titles));
 
         entries.add(duel("duels/karma", "karma", Items.SOUL_LANTERN, List.of(
-                fact("range", of("karma.to", KarmaCapability.MIN_KARMA, KarmaCapability.MAX_KARMA)),
+                fact("range", of("karma.to", Karma.MIN_KARMA, Karma.MAX_KARMA)),
                 fact("start_at", Component.literal("0")),
-                fact("dark_wizard", of("karma.or_less", KarmaCapability.DARK_WIZARD_THRESHOLD)),
-                fact("light_wizard", of("karma.or_more", KarmaCapability.LIGHT_WIZARD_THRESHOLD)),
+                fact("dark_wizard", of("karma.or_less", Karma.DARK_WIZARD_THRESHOLD)),
+                fact("light_wizard", of("karma.or_more", Karma.LIGHT_WIZARD_THRESHOLD)),
                 text("karma.no_way_back"),
                 fact("yours", Component.literal("/karma get")),
                 new Block.Link(of("dark.title"), "duels/dark"))));

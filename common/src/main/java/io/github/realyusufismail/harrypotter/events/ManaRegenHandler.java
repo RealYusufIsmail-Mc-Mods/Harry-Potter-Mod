@@ -1,8 +1,6 @@
 package io.github.realyusufismail.harrypotter.events;
 
-import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
-import io.github.realyusufismail.harrypotter.capabilities.WizardData;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
@@ -73,12 +71,7 @@ public class ManaRegenHandler {
             regenRate += WELL_FED_BONUS;
         }
 
-        // Apply custom regen rate
-        ManaCapability manaData = WizardData.get(player).getMana();
-        manaData.setRegenRate(regenRate);
-
-        // Regenerate mana
-        ManaHelper.regenerateMana(player);
+        ManaHelper.regenerateMana(player, regenRate);
     }
 
     /**
