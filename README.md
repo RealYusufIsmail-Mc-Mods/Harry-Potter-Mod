@@ -1,6 +1,6 @@
 # Harry Potter Mod
 
-<img src="wiki/logo.png" alt="A wand lighting up a brick wall" width="200">
+![Harry Potter Mod: 20 spells, seven wands and a hidden Diagon Alley](docs/images/banner.png)
 
 A Minecraft mod that adds wands, spells and a piece of the wizarding world. For Minecraft 1.21.1 on Fabric, NeoForge and Forge.
 
