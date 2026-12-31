@@ -3327,6 +3327,10 @@ public final class GameTestChecks {
     }
 
     public static void shopGoodsNeverPayForThemselves(GameTestHelper helper) {
+        for (ShopName shop : ShopName.values()) {
+            List<String> keys = ShopTrades.of(shop).stream().map(ShopTrades.Goods::key).toList();
+            helper.assertTrue(Set.copyOf(keys).size() == keys.size(), shop + " sells the same thing twice");
+        }
         Map<Item, Double> villagersPay = new HashMap<>();
         for (Int2ObjectMap<VillagerTrades.ItemListing[]> levels : VillagerTrades.TRADES.values()) {
             for (VillagerTrades.ItemListing[] listings : levels.values()) {
@@ -3547,6 +3551,9 @@ public final class GameTestChecks {
             double length = shoppers.stream().mapToDouble(Wizard::getZ).max().orElseThrow()
                     - shoppers.stream().mapToDouble(Wizard::getZ).min().orElseThrow();
             helper.assertTrue(length > 70, "The shoppers only fill " + length + " blocks of the street");
+            Map<Integer, Long> looks = shoppers.stream()
+                    .collect(Collectors.groupingBy(Wizard::getLook, Collectors.counting()));
+            helper.assertTrue(looks.values().stream().allMatch(same -> same <= 2), "Too many look the same: " + looks);
             sendAway(player);
         }).thenSucceed();
     }

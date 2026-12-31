@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 public final class AlleyCrowd {
     public static final int LIMIT = 18;
@@ -33,6 +34,7 @@ public final class AlleyCrowd {
         List<ServerPlayer> players = alley.players();
         if (players.isEmpty()) {
             DiagonAlleySite.of(alley).setPeopled(false);
+            DiagonAlleySite.of(alley).setDoorsShut(false);
         }
         for (Wizard shopper : List.copyOf(crowd)) {
             if (players.isEmpty() || !alley.isPositionEntityTicking(shopper.blockPosition())
@@ -40,7 +42,7 @@ public final class AlleyCrowd {
                 shopper.discard();
             }
         }
-        crowd.removeIf(Wizard::isRemoved);
+        crowd.removeIf(wizard -> wizard.isRemoved() || wizard.isShopkeeper());
     }
 
     public static void sendOneMore(ServerLevel alley) {
@@ -53,7 +55,10 @@ public final class AlleyCrowd {
             sendOut(alley, layout, site.crowd());
             return;
         }
-        shutDoors(alley, layout);
+        if (!site.areDoorsShut()) {
+            shutDoors(alley, layout);
+            site.setDoorsShut(true);
+        }
         boolean sent = false;
         while (sendOut(alley, layout, site.crowd())) {
             sent = true;
@@ -86,12 +91,20 @@ public final class AlleyCrowd {
             return false;
         }
         Vec3 spot = Vec3.atBottomCenterOf(start);
-        shopper.setLook(random.nextInt(Wizard.LOOKS));
+        shopper.setLook(rarestLook(crowd, random));
         float yaw = from == null ? layout.arrivalYaw() : from.counter().facing().toYRot();
         shopper.moveTo(spot.x, spot.y, spot.z, yaw, 0);
         shopper.faceTheCustomers(yaw);
         shopper.route().addAll(route(layout, random, from));
         return alley.addFreshEntity(shopper) && crowd.add(shopper);
+    }
+
+    private static int rarestLook(Set<Wizard> crowd, RandomSource random) {
+        List<Integer> looks = new ArrayList<>(IntStream.range(0, Wizard.LOOKS).boxed().toList());
+        Util.shuffle(looks, random);
+        return looks.stream()
+                .min(Comparator.comparingLong(look -> crowd.stream().filter(shopper -> shopper.getLook() == look).count()))
+                .orElseThrow();
     }
 
     private static boolean isFree(ServerLevel alley, Set<Wizard> crowd, BlockPos start) {

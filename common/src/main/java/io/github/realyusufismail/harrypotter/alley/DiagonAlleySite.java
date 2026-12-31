@@ -24,6 +24,7 @@ public class DiagonAlleySite extends SavedData {
     private boolean lookingForOllivander;
     private boolean sortingStrays;
     private boolean peopled;
+    private boolean doorsShut;
 
     public static DiagonAlleySite of(ServerLevel level) {
         return of(level.getDataStorage());
@@ -31,6 +32,14 @@ public class DiagonAlleySite extends SavedData {
 
     public static DiagonAlleySite of(DimensionDataStorage storage) {
         return storage.computeIfAbsent(FACTORY, NAME);
+    }
+
+    public boolean areDoorsShut() {
+        return doorsShut;
+    }
+
+    public void setDoorsShut(boolean doorsShut) {
+        this.doorsShut = doorsShut;
     }
 
     public boolean isPeopled() {

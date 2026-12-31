@@ -53,7 +53,7 @@ These need real players, ears or a real server, so an agent can't do them (#23).
 - A missing keeper is only made once both ends of its counter have their entities loaded.
 - `tools/items/wizard.py` draws the looks for `client/model/WizardModel`; change both together. Run `tools/items` with the newest Pillow and restore textures that only differ in compression.
 - A test that loads the street wider must let it go with `letTheStreetGo`.
-- Seen in a Fabric client on a 0.1.0 world. Not seen on NeoForge or Forge, or since the review fixes.
+- Seen in a client on each loader on a 0.1.0 world: 15 keepers, 17 or 18 shoppers, and Mr. Ollivander, also after reopening.
 
 ### 31 December 2026: a new Diagon Alley (#47)
 
