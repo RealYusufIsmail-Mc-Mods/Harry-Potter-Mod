@@ -10,7 +10,6 @@ import zlib
 
 import blocks
 import nbt
-from nbt import Byte
 
 FEET = 65
 GROUND = FEET - 1
@@ -21,7 +20,8 @@ ARRIVAL = (0, FEET, -23)
 NAMESPACE = "harrypottermod"
 SQUARE = range(27, 48)
 SQUARE_MIDDLE = 37
-HANGS = {"is_waxed": Byte(1), "id": "minecraft:hanging_sign"}
+BANK = "GRINGOTTS"
+BANK_INK = ((240, 236, 224), (92, 58, 8))
 
 
 def shop(name, side, z, width, depth, offset, colour, **look):
@@ -92,7 +92,7 @@ SHOPS = [
     shop("Fortescue's Ices", "east", 31, 13, 12, 4, "cherry", front="cherry_planks", pillar="stripped_cherry_log", inner="birch",
          walls=("pink_terracotta", "white_terracotta"), trim="cherry", roof=("side", "oxidized_cut_copper"), floors=2,
          floor="birch_planks", stairs=True, awning=("pink", "white"), flowers=True, shutters="cherry", door="mid",
-         goods=("pink_wool", "white_wool", "lime_wool", "yellow_wool"), ink=((240, 150, 176), (255, 255, 255)),
+         goods=("pink_wool", "white_wool", "lime_wool", "yellow_wool"), ink=((204, 92, 128), (255, 255, 255)),
          jut=(-1, -1), knee=0, rug="pink", room="bedroom"),
     shop("Wiseacre's", "east", 48, 13, 11, 0, "dark_oak", front="deepslate_bricks", pillar="stripped_dark_oak_log",
          walls=("blue_terracotta", "light_blue_terracotta"), trim="dark_oak", roof=("mansard", "oxidized_cut_copper"),
@@ -114,6 +114,11 @@ FILLER = dict(side="east", z=86, width=5, offset=0, front="stone_bricks", pillar
               walls=("white_terracotta", "brown_terracotta"), trim="spruce", roof=("mansard", "brick"), floors=2)
 
 
+def slug(name):
+    """How the board and sign blocks know a shop."""
+    return name.lower().replace("'", "").replace("&", "and").replace(" ", "_")
+
+
 def chance(*where):
     """0 to 99, always the same for one place."""
     return zlib.crc32(repr(where).encode()) % 100
@@ -128,7 +133,6 @@ class Town:
         self.blocks = {}
         self.nbt = {}
         self.shops = []
-        self.boards = []
 
     def put(self, x, y, z, state, data=None):
         self.blocks[x, y, z] = blocks.state(state)
@@ -664,7 +668,7 @@ def shop_front(front, s, door):
             ("potted_red_tulip", "candle[candles=3,lit=true]", "lantern", "potted_fern"), s["name"], u))
     if s.get("awning"):
         for u in range(1, w - 1):
-            front.box(u, FEET + 3, (-1, -2), f"{s['awning'][u // 2 % 2]}_wool")
+            front.box(u, FEET + 3, range(jetty(s), 0), f"{s['awning'][u // 2 % 2]}_wool")
 
 
 def stairs(room):
@@ -855,7 +859,7 @@ def build_shop(town, s, number):
 
     sign_u = 0 if door > w // 2 else w - 1
     other = w - 1 - sign_u
-    front.put(sign_u, BOARD - 1, jetty(s), "spruce_hanging_sign[rotation=0]", dict(HANGS))
+    front.put(sign_u, BOARD - 1, jetty(s), f"shop_sign[facing=OUT,shop={slug(s['name'])}]")
     lantern(front, other, BOARD - 1, -1)
     if number % 3 == 0:
         front.put(other, FEET, -1, "stone_brick_wall")
@@ -863,6 +867,8 @@ def build_shop(town, s, number):
         front.put(other, FEET + 3, -1, "lantern")
 
     order = range(w - 1, -1, -1) if s["side"] == "west" else range(w)
+    for part, u in enumerate(order):
+        front.put(u, BOARD, jetty(s), f"shop_board[facing=OUT,part={part},shop={slug(s['name'])}]")
     keeper = (1 + room.right - 2) // 2 + 1
     info = {
         "name": s["name"],
@@ -874,7 +880,6 @@ def build_shop(town, s, number):
         "upstairs": front.bounds(1, room.right, UPSTAIRS, UPSTAIRS + 2, 0, room.back) if s.get("stairs") else None,
     }
     town.shops.append(info)
-    town.boards.append((s["name"], s["ink"], info["board"]["cells"], front.out, info["sign"]))
     if s["name"] == "Ollivanders":
         ends = front.pos(1, FEET, room.keeper), front.pos(room.right, FEET + 1, room.keeper)
         town.ollivander = {"cell": info["counter"]["cell"], "facing": front.out,
@@ -1150,8 +1155,11 @@ def gringotts(town):
         town.put(x, 76, 93, "lantern[hanging=true]")
     for x in (-5, 0, 5):
         town.put(x, 77, 95, "lantern[hanging=true]")
-    town.boards.append(("GRINGOTTS", ((240, 236, 224), (92, 58, 8)),
-                        [[x, y, 93] for y in (79, 78, 77) for x in range(4, -5, -1)], "north", None))
+    panel = [[x, y, 93] for y in (79, 78, 77) for x in range(4, -5, -1)]
+    for i, (x, y, z) in enumerate(panel):
+        row, part = divmod(i, 9)
+        town.put(x, y, z, f"shop_board[facing=north,part={part},shop={blocks.BANK_ROWS[row]}]")
+    town.bank_panel = {"cells": panel, "facing": "north"}
 
     for half, low, high, lean, z in ((11, 81, 85, 1, 96), (8, 87, 89, 3, 97)):
         left, right = -half + lean, half + lean
@@ -1251,6 +1259,7 @@ def files(town=None):
         "arrival": list(ARRIVAL),
         "ollivander": town.ollivander,
         "bank_hall": town.bank_hall,
+        "bank_panel": town.bank_panel,
         "knockturn": town.knockturn,
         "shops": town.shops,
     }

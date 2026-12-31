@@ -9,6 +9,8 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.gametest.framework.GameTestSequence;
 import io.github.realyusufismail.harrypotter.alley.AlleyLayout;
 import io.github.realyusufismail.harrypotter.blocks.ArchBricksBlock;
+import io.github.realyusufismail.harrypotter.blocks.ShopSignBlock;
+import io.github.realyusufismail.harrypotter.blocks.ShopBoardBlock;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.Pig;
@@ -240,6 +242,10 @@ import org.joml.Quaternionf;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.stream.Collectors;
+import java.util.Locale;
+import java.io.Reader;
+import net.minecraft.world.level.block.state.properties.Property;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Proxy;
@@ -315,7 +321,7 @@ public final class GameTestChecks {
 
     public static void registeredContent(GameTestHelper helper) {
         assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 29);
-        assertRegistered(helper, BuiltInRegistries.BLOCK, HarryPotterBlocksInit.BLOCKS, 1);
+        assertRegistered(helper, BuiltInRegistries.BLOCK, HarryPotterBlocksInit.BLOCKS, 3);
         assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 3);
         assertRegistered(helper, BuiltInRegistries.SOUND_EVENT, HarryPotterSounds.SOUND_EVENTS, 13);
         assertRegistered(helper, BuiltInRegistries.CREATIVE_MODE_TAB, HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS, 1);
@@ -916,6 +922,37 @@ public final class GameTestChecks {
             }
         }
         assertAsset(helper, "textures/block/arch_haze.png");
+    }
+
+    public static void shopBlocksHaveAModelForEveryState(GameTestHelper helper) {
+        assertModelForEveryState(helper, HarryPotterBlocksInit.SHOP_BOARD.get(), "shop_board", 4 * 19 * 13);
+        assertModelForEveryState(helper, HarryPotterBlocksInit.SHOP_SIGN.get(), "shop_sign", 4 * 16);
+    }
+
+    private static void assertModelForEveryState(GameTestHelper helper, Block block, String name, int count) {
+        JsonObject variants = readAsset("blockstates/" + name + ".json").getAsJsonObject("variants");
+        List<BlockState> states = block.getStateDefinition().getPossibleStates();
+        helper.assertValueEqual(states.size(), count, "states of " + name);
+        for (BlockState state : states) {
+            String key = state.getValues().entrySet().stream()
+                    .map(entry -> entry.getKey().getName() + "=" + valueName(entry.getKey(), entry.getValue()))
+                    .sorted()
+                    .collect(Collectors.joining(","));
+            helper.assertTrue(variants.has(key), "No model for " + name + " " + key);
+            String model = variants.getAsJsonObject(key).get("model").getAsString();
+            String path = "models/" + model.substring(model.indexOf(':') + 1) + ".json";
+            for (var texture : readAsset(path).getAsJsonObject("textures").entrySet()) {
+                String id = texture.getValue().getAsString();
+                if (id.startsWith(HarryPotterMod.MODID + ":")) {
+                    assertAsset(helper, "textures/" + id.substring(id.indexOf(':') + 1) + ".png");
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Comparable<T>> String valueName(Property<T> property, Comparable<?> value) {
+        return property.getName((T) value);
     }
 
     public static void tomOpensTheWallWithoutAWand(GameTestHelper helper) {
@@ -1889,6 +1926,70 @@ public final class GameTestChecks {
         helper.assertValueEqual(WizardData.get(player).getStreetVersion(), DiagonAlley.BUILD_VERSION,
                 "street of a player standing in it");
         sendAway(player);
+    }
+
+    public static void diagonAlleyNamesItsShops(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        JsonObject street = streetFile(alley);
+
+        JsonArray shops = street.getAsJsonArray("shops");
+        helper.assertValueEqual(shops.size(), 16, "shops");
+        for (JsonElement entry : shops) {
+            JsonObject shop = entry.getAsJsonObject();
+            String name = shop.get("name").getAsString();
+            String slug = name.toLowerCase(Locale.ROOT).replace("'", "").replace("&", "and").replace(' ', '_');
+            JsonObject board = shop.getAsJsonObject("board");
+            Direction facing = Direction.byName(board.get("facing").getAsString());
+            assertBoard(helper, alley, board.getAsJsonArray("cells"), facing, slug);
+            BlockState sign = alley.getBlockState(cellOf(shop.getAsJsonArray("sign")));
+            helper.assertTrue(sign.is(HarryPotterBlocksInit.SHOP_SIGN.get())
+                    && sign.getValue(ShopSignBlock.FACING) == facing
+                    && sign.getValue(ShopSignBlock.SHOP).getSerializedName().equals(slug), name + " has " + sign);
+        }
+
+        JsonObject panel = street.getAsJsonObject("bank_panel");
+        Direction facing = Direction.byName(panel.get("facing").getAsString());
+        JsonArray cells = panel.getAsJsonArray("cells");
+        helper.assertValueEqual(cells.size(), 27, "cells of the bank panel");
+        List<String> rows = List.of("gringotts_top", "gringotts_middle", "gringotts_bottom");
+        for (int row = 0; row < rows.size(); row++) {
+            JsonArray line = new JsonArray();
+            for (int part = 0; part < 9; part++) {
+                line.add(cells.get(row * 9 + part));
+            }
+            assertBoard(helper, alley, line, facing, rows.get(row));
+            helper.assertValueEqual(cellOf(line.get(0).getAsJsonArray()).getY(),
+                    cellOf(cells.get(0).getAsJsonArray()).getY() - row, "height of " + rows.get(row));
+        }
+    }
+
+    private static void assertBoard(GameTestHelper helper, ServerLevel alley, JsonArray cells, Direction facing,
+                                    String slug) {
+        BlockPos first = cellOf(cells.get(0).getAsJsonArray());
+        for (int part = 0; part < cells.size(); part++) {
+            BlockPos pos = cellOf(cells.get(part).getAsJsonArray());
+            helper.assertValueEqual(pos, first.relative(facing.getCounterClockWise(), part),
+                    "part " + part + " of " + slug);
+            BlockState state = alley.getBlockState(pos);
+            helper.assertTrue(state.is(HarryPotterBlocksInit.SHOP_BOARD.get())
+                    && state.getValue(ShopBoardBlock.FACING) == facing
+                    && state.getValue(ShopBoardBlock.PART) == part
+                    && state.getValue(ShopBoardBlock.SHOP).getSerializedName().equals(slug),
+                    "Part " + part + " of " + slug + " is " + state);
+        }
+    }
+
+    private static BlockPos cellOf(JsonArray cell) {
+        return new BlockPos(cell.get(0).getAsInt(), cell.get(1).getAsInt(), cell.get(2).getAsInt());
+    }
+
+    private static JsonObject streetFile(ServerLevel level) {
+        try (Reader reader = level.getServer().getResourceManager().openAsReader(AlleyLayout.FILE)) {
+            return GsonHelper.parse(reader);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public static void diagonAlleyStaysAsBuilt(GameTestHelper helper) {

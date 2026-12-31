@@ -296,6 +296,12 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void diagonAlleyNamesItsShops(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyNamesItsShops(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void diagonAlleyReplacesTheOldStreet(GameTestHelper helper) {
         GameTestChecks.diagonAlleyReplacesTheOldStreet(helper);
     }
@@ -936,6 +942,12 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void archHasAModelForEveryState(GameTestHelper helper) {
         GameTestChecks.archHasAModelForEveryState(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void shopBlocksHaveAModelForEveryState(GameTestHelper helper) {
+        GameTestChecks.shopBlocksHaveAModelForEveryState(helper);
         helper.succeed();
     }
 

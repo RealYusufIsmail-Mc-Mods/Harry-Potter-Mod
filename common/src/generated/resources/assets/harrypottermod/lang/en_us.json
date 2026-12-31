@@ -1,6 +1,8 @@
 {
   "biome.harrypottermod.diagon_alley": "Diagon Alley",
   "block.harrypottermod.arch_bricks": "Bricks",
+  "block.harrypottermod.shop_board": "Shop Name Board",
+  "block.harrypottermod.shop_sign": "Shop Sign",
   "command.harrypottermod.diagonalley.already": "You are already in Diagon Alley.",
   "command.harrypottermod.diagonalley.missing": "Diagon Alley cannot be reached right now.",
   "command.harrypottermod.diagonalley.players_only": "Only players can use this command.",

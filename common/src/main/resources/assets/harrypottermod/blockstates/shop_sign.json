@@ -1,0 +1,260 @@
+{
+  "variants": {
+    "facing=north,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_sign/potages_cauldrons",
+      "y": 0
+    },
+    "facing=east,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_sign/potages_cauldrons",
+      "y": 90
+    },
+    "facing=south,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_sign/potages_cauldrons",
+      "y": 180
+    },
+    "facing=west,shop=potages_cauldrons": {
+      "model": "harrypottermod:block/shop_sign/potages_cauldrons",
+      "y": 270
+    },
+    "facing=north,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_sign/eeylops_owls",
+      "y": 0
+    },
+    "facing=east,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_sign/eeylops_owls",
+      "y": 90
+    },
+    "facing=south,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_sign/eeylops_owls",
+      "y": 180
+    },
+    "facing=west,shop=eeylops_owls": {
+      "model": "harrypottermod:block/shop_sign/eeylops_owls",
+      "y": 270
+    },
+    "facing=north,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_sign/flourish_and_blotts",
+      "y": 0
+    },
+    "facing=east,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_sign/flourish_and_blotts",
+      "y": 90
+    },
+    "facing=south,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_sign/flourish_and_blotts",
+      "y": 180
+    },
+    "facing=west,shop=flourish_and_blotts": {
+      "model": "harrypottermod:block/shop_sign/flourish_and_blotts",
+      "y": 270
+    },
+    "facing=north,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_sign/madam_malkins",
+      "y": 0
+    },
+    "facing=east,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_sign/madam_malkins",
+      "y": 90
+    },
+    "facing=south,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_sign/madam_malkins",
+      "y": 180
+    },
+    "facing=west,shop=madam_malkins": {
+      "model": "harrypottermod:block/shop_sign/madam_malkins",
+      "y": 270
+    },
+    "facing=north,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_sign/ollivanders",
+      "y": 0
+    },
+    "facing=east,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_sign/ollivanders",
+      "y": 90
+    },
+    "facing=south,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_sign/ollivanders",
+      "y": 180
+    },
+    "facing=west,shop=ollivanders": {
+      "model": "harrypottermod:block/shop_sign/ollivanders",
+      "y": 270
+    },
+    "facing=north,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_sign/quality_quidditch",
+      "y": 0
+    },
+    "facing=east,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_sign/quality_quidditch",
+      "y": 90
+    },
+    "facing=south,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_sign/quality_quidditch",
+      "y": 180
+    },
+    "facing=west,shop=quality_quidditch": {
+      "model": "harrypottermod:block/shop_sign/quality_quidditch",
+      "y": 270
+    },
+    "facing=north,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_sign/slug_and_jiggers",
+      "y": 0
+    },
+    "facing=east,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_sign/slug_and_jiggers",
+      "y": 90
+    },
+    "facing=south,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_sign/slug_and_jiggers",
+      "y": 180
+    },
+    "facing=west,shop=slug_and_jiggers": {
+      "model": "harrypottermod:block/shop_sign/slug_and_jiggers",
+      "y": 270
+    },
+    "facing=north,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_sign/scribbulus",
+      "y": 0
+    },
+    "facing=east,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_sign/scribbulus",
+      "y": 90
+    },
+    "facing=south,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_sign/scribbulus",
+      "y": 180
+    },
+    "facing=west,shop=scribbulus": {
+      "model": "harrypottermod:block/shop_sign/scribbulus",
+      "y": 270
+    },
+    "facing=north,shop=owl_post": {
+      "model": "harrypottermod:block/shop_sign/owl_post",
+      "y": 0
+    },
+    "facing=east,shop=owl_post": {
+      "model": "harrypottermod:block/shop_sign/owl_post",
+      "y": 90
+    },
+    "facing=south,shop=owl_post": {
+      "model": "harrypottermod:block/shop_sign/owl_post",
+      "y": 180
+    },
+    "facing=west,shop=owl_post": {
+      "model": "harrypottermod:block/shop_sign/owl_post",
+      "y": 270
+    },
+    "facing=north,shop=apothecary": {
+      "model": "harrypottermod:block/shop_sign/apothecary",
+      "y": 0
+    },
+    "facing=east,shop=apothecary": {
+      "model": "harrypottermod:block/shop_sign/apothecary",
+      "y": 90
+    },
+    "facing=south,shop=apothecary": {
+      "model": "harrypottermod:block/shop_sign/apothecary",
+      "y": 180
+    },
+    "facing=west,shop=apothecary": {
+      "model": "harrypottermod:block/shop_sign/apothecary",
+      "y": 270
+    },
+    "facing=north,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_sign/gambol_and_japes",
+      "y": 0
+    },
+    "facing=east,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_sign/gambol_and_japes",
+      "y": 90
+    },
+    "facing=south,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_sign/gambol_and_japes",
+      "y": 180
+    },
+    "facing=west,shop=gambol_and_japes": {
+      "model": "harrypottermod:block/shop_sign/gambol_and_japes",
+      "y": 270
+    },
+    "facing=north,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_sign/twilfitts",
+      "y": 0
+    },
+    "facing=east,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_sign/twilfitts",
+      "y": 90
+    },
+    "facing=south,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_sign/twilfitts",
+      "y": 180
+    },
+    "facing=west,shop=twilfitts": {
+      "model": "harrypottermod:block/shop_sign/twilfitts",
+      "y": 270
+    },
+    "facing=north,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_sign/fortescues_ices",
+      "y": 0
+    },
+    "facing=east,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_sign/fortescues_ices",
+      "y": 90
+    },
+    "facing=south,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_sign/fortescues_ices",
+      "y": 180
+    },
+    "facing=west,shop=fortescues_ices": {
+      "model": "harrypottermod:block/shop_sign/fortescues_ices",
+      "y": 270
+    },
+    "facing=north,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_sign/wiseacres",
+      "y": 0
+    },
+    "facing=east,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_sign/wiseacres",
+      "y": 90
+    },
+    "facing=south,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_sign/wiseacres",
+      "y": 180
+    },
+    "facing=west,shop=wiseacres": {
+      "model": "harrypottermod:block/shop_sign/wiseacres",
+      "y": 270
+    },
+    "facing=north,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_sign/magical_menagerie",
+      "y": 0
+    },
+    "facing=east,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_sign/magical_menagerie",
+      "y": 90
+    },
+    "facing=south,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_sign/magical_menagerie",
+      "y": 180
+    },
+    "facing=west,shop=magical_menagerie": {
+      "model": "harrypottermod:block/shop_sign/magical_menagerie",
+      "y": 270
+    },
+    "facing=north,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_sign/obscurus_books",
+      "y": 0
+    },
+    "facing=east,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_sign/obscurus_books",
+      "y": 90
+    },
+    "facing=south,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_sign/obscurus_books",
+      "y": 180
+    },
+    "facing=west,shop=obscurus_books": {
+      "model": "harrypottermod:block/shop_sign/obscurus_books",
+      "y": 270
+    }
+  }
+}

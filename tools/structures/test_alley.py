@@ -102,11 +102,10 @@ class AlleyTest(unittest.TestCase):
         files = [*generate.STREET.glob("*.nbt"), generate.STREET_DATA]
         self.assertLess(sum(path.stat().st_size for path in files), 600_000)
 
-    def test_signs_and_beds_have_their_data_and_signs_cannot_be_written_on(self):
+    def test_beds_have_their_data_and_nothing_can_be_written_on(self):
         for pos, block in self.grid.items():
-            if block.name.endswith("_hanging_sign"):
-                self.assertEqual((self.extra[pos]["id"], self.extra[pos]["is_waxed"]), ("minecraft:hanging_sign", 1))
-            elif block.name.endswith("_bed"):
+            self.assertNotIn("sign", block.name.replace("shop_sign", ""))
+            if block.name.endswith("_bed"):
                 self.assertEqual(self.extra[pos]["id"], "minecraft:bed")
                 dx, _, dz = blocks.STEPS[block.get("facing")]
                 other = 1 if block.get("part") == "foot" else -1
@@ -200,10 +199,12 @@ class AlleyTest(unittest.TestCase):
             left_to_right = -1 if board["facing"] == "east" else 1
             for a, b in zip(board["cells"], board["cells"][1:]):
                 self.assertEqual(add(a, (0, 0, left_to_right)), tuple(b), name)
-            for cell in board["cells"]:
-                self.assertEqual(self.name(cell), f"{s['colour']}_planks", name)
+            for part, cell in enumerate(board["cells"]):
+                self.assertEqual(self.grid[tuple(cell)], blocks.state(
+                    f"shop_board[facing={board['facing']},part={part},shop={alley.slug(name)}]"), name)
                 self.assertFalse(blocks.opaque(self.grid.get(add(cell, out), blocks.AIR)), (name, cell))
-            self.assertTrue(self.name(shop["sign"]).endswith("_hanging_sign"), name)
+            self.assertEqual(self.grid[tuple(shop["sign"])],
+                             blocks.state(f"shop_sign[facing={board['facing']},shop={alley.slug(name)}]"), name)
 
     def test_a_player_reaches_every_shop_counter_and_upstairs_room(self):
         for shop in self.data["shops"]:
@@ -287,7 +288,7 @@ class AlleyTest(unittest.TestCase):
                 continue
             below = self.grid.get(add(pos, (0, -1, 0)), blocks.AIR)
             above = self.grid.get(add(pos, (0, 1, 0)), blocks.AIR)
-            if block.get("hanging") == "true" or name.endswith("_hanging_sign"):
+            if block.get("hanging") == "true" or name == "shop_sign":
                 under_it = (above.name in blocks.FULL or above.name == "iron_door"
                             or above.name == "chain" or blocks.is_slab(above) and above.get("type") != "top"
                             or blocks.is_stairs(above) and above.get("half") == "bottom")

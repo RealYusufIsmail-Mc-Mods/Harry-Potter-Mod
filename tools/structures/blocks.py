@@ -12,9 +12,19 @@ STATES = Path(__file__).resolve().parent / "block_states.json"
 MOD = "harrypottermod"
 ARCH_CELLS = ["bottom_left", "bottom_middle", "bottom_right", "middle_left", "centre", "middle_right", "top_left",
               "top_middle", "top_right", "key_left", "key_right"]
-MOD_BLOCKS = {"arch_bricks": {"properties": {"cell": ARCH_CELLS, "facing": ["north", "south", "west", "east"],
-                                             "folded": ["0", "1", "2", "3"]},
-                              "default": {"cell": "bottom_middle", "facing": "north", "folded": "0"}}}
+SHOP_SIGNS = ["potages_cauldrons", "eeylops_owls", "flourish_and_blotts", "madam_malkins", "ollivanders",
+              "quality_quidditch", "slug_and_jiggers", "scribbulus", "owl_post", "apothecary", "gambol_and_japes",
+              "twilfitts", "fortescues_ices", "wiseacres", "magical_menagerie", "obscurus_books"]
+BANK_ROWS = ["gringotts_top", "gringotts_middle", "gringotts_bottom"]
+BOARD_PARTS = 13
+SIDEWAYS = ["north", "south", "west", "east"]
+MOD_BLOCKS = {"arch_bricks": {"properties": {"cell": ARCH_CELLS, "facing": SIDEWAYS, "folded": ["0", "1", "2", "3"]},
+                              "default": {"cell": "bottom_middle", "facing": "north", "folded": "0"}},
+              "shop_board": {"properties": {"facing": SIDEWAYS, "part": [str(i) for i in range(BOARD_PARTS)],
+                                            "shop": SHOP_SIGNS + BANK_ROWS},
+                             "default": {"facing": "north", "part": "0", "shop": SHOP_SIGNS[0]}},
+              "shop_sign": {"properties": {"facing": SIDEWAYS, "shop": SHOP_SIGNS},
+                            "default": {"facing": "north", "shop": SHOP_SIGNS[0]}}}
 TABLE = json.loads(STATES.read_text(encoding="utf-8")) if STATES.exists() else {}
 TABLE.update(MOD_BLOCKS)
 STEPS = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
@@ -81,7 +91,7 @@ def is_door(block):
     return block.name.endswith("_door")
 
 
-FULL = {"andesite", "arch_bricks", "bricks", "coarse_dirt", "cobblestone", "cracked_stone_bricks", "dark_oak_log",
+FULL = {"andesite", "arch_bricks", "shop_board", "bricks", "coarse_dirt", "cobblestone", "cracked_stone_bricks", "dark_oak_log",
         "dark_oak_planks", "deepslate_bricks", "deepslate_tiles", "diorite", "dirt", "gravel",
         "mossy_cobblestone", "mud_bricks", "mushroom_stem", "smooth_stone", "spruce_planks", "stone_bricks",
         "stripped_dark_oak_log", "stripped_spruce_log", "tuff"}
@@ -214,7 +224,7 @@ def boxes(block):
         return [face_slab(OPPOSITE[block.get("facing")], 3)]
     if name == "chain":
         return [(6.5, 0, 6.5, 9.5, 16, 9.5)]
-    if name in ("air", "water", "cobweb") or name.endswith("_button") or is_door(block) or name.endswith(("_pressure_plate", "_hanging_sign")):
+    if name in ("air", "water", "cobweb", "shop_sign") or name.endswith("_button") or is_door(block) or name.endswith(("_pressure_plate", "_hanging_sign")):
         return []
     if name == "ladder":
         return [face_slab(OPPOSITE[block.get("facing")], 3)]

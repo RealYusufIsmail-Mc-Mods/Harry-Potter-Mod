@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 
 import blocks
 import pub
+import signs
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -45,7 +46,9 @@ class Textures:
             self.names[name] = len(self.images)
             self.images.append(image)
         if name not in self.names:
-            if name == "sign_board":
+            if name.startswith("shop_"):
+                image = signs.tile(name)
+            elif name == "sign_board":
                 image = self.sign_board()
             else:
                 raw = self.jar.read(f"assets/minecraft/textures/block/{name}.png")
@@ -120,6 +123,12 @@ def parts(block):
         return []
     if name == "jigsaw":
         return parts(blocks.state("stone_brick_stairs[facing=south]"))
+    if name == "shop_board":
+        faces = [signs.side_texture(block.get("shop"))] * 6
+        faces[FACES.index(block.get("facing"))] = f"shop_board:{block.get('shop')}:{block.get('part')}"
+        return [((0, 0, 0, 16, 16, 16), tuple(faces))]
+    if name == "shop_sign":
+        return signs.sign_parts(block.get("shop"), block.get("facing"))
     if name in TEXTURES:
         side, end = TEXTURES[name]
         box = (0, 0, 0, 16, 14, 16) if name == "water" else (0, 0, 0, 16, 16, 16)
