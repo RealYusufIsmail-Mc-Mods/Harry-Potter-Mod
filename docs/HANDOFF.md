@@ -11,7 +11,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 
 ## Next
 
-1. 0.2.0 starts with Diagon Alley rebuilt to look like the films (#47). The user finds the street depressing. Show them a picture of the design before building all of it.
+1. 0.2.0 is Diagon Alley, starting with the street (#47). The user approved the design picture on 31 December and wants it more spacious. `tools/structures/alley_design.py` draws it.
 2. Wands in 3D on the wiki (#30).
 
 Publishing a later version to CurseForge needs a new yes from the user.
@@ -22,6 +22,7 @@ Waiting for the user: pasting the text in `docs/curseforge.md` into the CurseFor
 
 | Date | Decision | Why |
 |---|---|---|
+| 31 Dec 2026 | 0.2.0 is Diagon Alley with Gringotts, vaults, money, our own people and Knockturn Alley. The survival path moves to 0.3.0, and owls, brooms and creatures are 0.4.0 | The user asked for it |
 | 30 Dec 2026 | Apache License 2.0 for everything in the repo, and the repo goes public only after that (#24, #27) | The user asked for it |
 | 30 Dec 2026 | Leaky Cauldron pubs in villages lead to one hidden Diagon Alley (#66, #67), in 0.1.0 | The user left the choice to us, and said yes to 0.1.0. It is how the books do it, and players on a server meet there |
 | 30 Dec 2026 | Skip 0.0.6 and make one full release at 0.1.0 | The user asked for it |
