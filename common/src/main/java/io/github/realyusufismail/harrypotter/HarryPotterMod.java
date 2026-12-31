@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter;
 
+import io.github.realyusufismail.harrypotter.network.ModPackets;
 import io.github.realyusufismail.harrypotter.capabilities.WizardDataTypes;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterCreativeTabsInit;
@@ -31,6 +32,7 @@ public class HarryPotterMod {
         HarryPotterStructurePieces.init();
         HarryPotterTriggers.init();
         WizardDataTypes.init();
+        ModPackets.register();
         LOGGER.info("Harry Potter Mod initialized successfully!");
     }
 }

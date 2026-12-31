@@ -30,9 +30,9 @@ Versions live in `gradle.properties`. A property used in `neoforge.mods.toml`, `
 ```
 common/    all game code, assets and data. Compiles against vanilla Minecraft only
   src/generated/resources/   output of the NeoForge data run, shipped in every jar
-neoforge/  entry point, event forwarding, packets, data generators, GameTest class
-fabric/    entry points, event forwarding, packets, GameTest class
-forge/     entry point, event forwarding, packets, GameTest class
+neoforge/  entry point, event forwarding, data generators, GameTest class
+fabric/    entry points, event forwarding, GameTest class
+forge/     entry point, event forwarding, GameTest class
 buildSrc/  shared Gradle setup
 wiki/      player wiki sources, built by tools/wiki (see docs/wiki.md)
 tools/wands/ writes the 3D wand models, textures and wiki/icons (see docs/wands.md)
@@ -49,12 +49,11 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | Package | Holds |
 |---|---|
 | `core/init` | Registration, one class for each registry, called from `HarryPotterMod.init()` |
-| `platform` | `RegistrationProvider` and `IPlatformHelper`, which each loader implements |
 | `spells`, `spells/impl` | `Spell`, `SpellRegistry`, and one class for each spell |
 | `capabilities` | Player data: one record and one core `PlayerDataType` for each value, in `WizardDataTypes`. A helper for each, and `OldSaves`, which converts what 0.2.0 and older wrote |
 | `mixin` | Converts old saves, refills mana after death, ends a duel on death and leaving, guards Diagon Alley. Keeps a village to one pub |
 | `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, Tom, `ArchBricksBlock` (the wall that opens), and `ManaCrystalBlock`, which is not registered |
-| `network` | The mod's own packets. The core sends the player data |
+| `network` | The mod's own packets, declared in `ModPackets` and sent with the core's `Packets`. The core sends the player data |
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `handbook` | What the Wizard's Handbook says. A server can load it, and `gui/HandbookScreen` draws it |
 | `client`, `gui` | HUD, renderers, the spell selector and the handbook screen |
@@ -82,8 +81,9 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 ## Rules for this mod
 
 - No Javadoc or explanatory comments unless asked. The existing code has many; don't add more.
-- Game logic goes in `common`. When only a loader can do something, add a method to `IPlatformHelper` and implement it three times. Keep that interface small.
-- Register through `RegistrationProvider`. Fabric registers straight away, in the order of `HarryPotterMod.init()`, so never call `.get()` while a class loads.
+- Game logic goes in `common`. What differs between loaders comes from the core (`Services.PLATFORM`, `Packets`, `RegistrationProvider`). Only when the core lacks it, declare a small interface in `common`, implement it on each loader and list it in `META-INF/services`.
+- Register through the core's `RegistrationProvider`, in a class that `HarryPotterMod.init()` calls. Fabric registers straight away, in that order, so never call `.get()` while a class loads. NeoForge and Forge throw for a provider made after the entry point has attached them.
+- Declare a new packet in `ModPackets`, and attach a client handler in `HarryPotterClient.init()`, so a server never loads it. A serverbound handler checks what it is asked. The core's channels are optional, so give a packet whose format changes a new id.
 - A new event needs a common method and a call from each loader. A new GameTest needs a line in each loader's test class.
 - Only `client` and `gui` may use `net.minecraft.client`. Anything else crashes a dedicated server.
 - New player data is a new `PlayerDataType` in `WizardDataTypes`: an immutable value with a codec whose fields are all lenient, made with `SavedFields.field` so a dropped one is logged. It is lost on death unless it has `keepOnDeath()`. Never rename an id.

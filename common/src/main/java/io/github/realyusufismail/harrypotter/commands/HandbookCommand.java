@@ -1,11 +1,11 @@
 package io.github.realyusufismail.harrypotter.commands;
 
+import io.github.realyusufismail.yusufcore.network.Packets;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.realyusufismail.harrypotter.handbook.HandbookContent;
 import io.github.realyusufismail.harrypotter.network.OpenHandbookPacket;
-import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,6 +31,6 @@ public class HandbookCommand {
             return 0;
         }
 
-        return PacketHandler.sendToPlayer(new OpenHandbookPacket(page), player) ? 1 : 0;
+        return Packets.sendToPlayer(player, new OpenHandbookPacket(page)) ? 1 : 0;
     }
 }

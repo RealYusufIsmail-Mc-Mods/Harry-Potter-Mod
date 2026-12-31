@@ -5,7 +5,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 ## Now (31 December 2026)
 
 - 0.2.0 is out: uploaded to CurseForge for Fabric, NeoForge and Forge, and tagged `v1.21.1-0.2.0`. CurseForge approves new files itself, which can take a while.
-- Moving onto the shared core (#109), in three PRs: build setup and light (done on `core-move`), player data (done on `core-player-data`), and registration, packets and cooldowns.
+- Moving onto the shared core (#109), in three PRs: build setup and light (merged, #110), player data (`core-player-data`), and registration, packets and cooldowns (`core-platform`).
 - Everything left to do is a GitHub issue, in the milestones Wiki, 0.3.0, 0.4.0 and 0.5.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
 - The repo is public (#27), and the player wiki is online (#29, `docs/wiki.md`).
 - The user hasn't played 0.1.0 or 0.2.0. They have seen pictures of the Phoenix Wand, the new art, Lumos and the mana bar.
@@ -48,11 +48,15 @@ The rest need real players, ears or a real server, so an agent can't do them (#2
 
 ## Done (newest first)
 
+### 31 December 2026: registration, packets and cooldowns on the core (#109, part 3)
+
+- The mod has no platform layer of its own left. Registry ids and their order are unchanged.
+- A 0.2.0 client is turned away: on NeoForge and Forge because channels it needs are gone, on Fabric by `FabricEvents`.
+
 ### 31 December 2026: player data on the core (#109)
 
 - The values are in `capabilities/WizardDataTypes`, and `OldSaves` converts the 0.2.0 and NeoForge-only layouts. Going back to 0.2.0 after that loses the data.
 - `gametest/OldSaveFixtures` was written by the real 0.2.0 code. Don't regenerate it from current code.
-- The Forge packet channel is at version 2, so a 0.2.0 client is turned away instead of reading messages wrongly.
 
 ### 31 December 2026: build setup and light on the core (#109, part 1)
 
@@ -70,7 +74,7 @@ The rest need real players, ears or a real server, so an agent can't do them (#2
 
 - 19 under `harrypottermod:wizard/`, from `datagen/HarryPotterAdvancementProvider`. `WizardAdvancement` lists the ids in the order to try them.
 - Three triggers (`spell_cast`, `spells_known`, `moment`), fired through `advancements/WizardProgress`. A new way to sell must be known by `Shopkeepers.shopSelling`, Mr. Ollivander's too.
-- A new shop or wand joins by running `runData`. `five_shops` counts the shops granted on `every_shop`, so nothing is saved in `WizardData`.
+- A new shop or wand joins by running `runData`. `five_shops` counts the shops granted on `every_shop`, so nothing is saved with the player.
 - Fake players earn none, so advancement tests use `makeMockServerPlayerInLevel`. On Fabric the join event runs before the inventory listener.
 
 ### 31 December 2026: shopkeepers and shoppers (#87, part A)

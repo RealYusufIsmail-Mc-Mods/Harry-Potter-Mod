@@ -9,7 +9,7 @@ import io.github.realyusufismail.harrypotter.blocks.ShopName;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterTriggers;
 import io.github.realyusufismail.harrypotter.items.WandItem;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import net.minecraft.advancements.Advancement;

@@ -1,5 +1,9 @@
 package io.github.realyusufismail.harrypotter.spells;
 
+import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.yusufcore.cooldown.Cooldowns;
+import net.minecraft.resources.ResourceLocation;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -7,19 +11,18 @@ import java.util.UUID;
 public final class SpellCooldowns {
     // A held right click uses the wand every 4 ticks
     private static final int HOLD_TICKS = 6;
-    private static final Map<UUID, Map<String, Long>> LAST_CASTS = new HashMap<>();
+    private static final Cooldowns CASTS = new Cooldowns();
     private static final Map<UUID, Long> LAST_USES = new HashMap<>();
 
     private SpellCooldowns() {
     }
 
     public static boolean isReady(UUID player, Spell spell, long gameTime) {
-        Long lastCast = LAST_CASTS.getOrDefault(player, Map.of()).get(spell.getName());
-        return lastCast == null || gameTime < lastCast || gameTime - lastCast >= spell.getCooldownTicks();
+        return CASTS.isReady(player, id(spell), gameTime);
     }
 
     public static void start(UUID player, Spell spell, long gameTime) {
-        LAST_CASTS.computeIfAbsent(player, id -> new HashMap<>()).put(spell.getName(), gameTime);
+        CASTS.start(player, id(spell), gameTime, spell.getCooldownTicks());
     }
 
     public static boolean isHeld(UUID player, long gameTime) {
@@ -28,7 +31,11 @@ public final class SpellCooldowns {
     }
 
     public static void clear(UUID player) {
-        LAST_CASTS.remove(player);
+        CASTS.clear(player);
         LAST_USES.remove(player);
+    }
+
+    private static ResourceLocation id(Spell spell) {
+        return ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, spell.getName());
     }
 }

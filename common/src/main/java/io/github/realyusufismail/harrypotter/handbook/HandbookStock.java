@@ -8,7 +8,7 @@ import io.github.realyusufismail.harrypotter.handbook.HandbookEntry.Block;
 import io.github.realyusufismail.harrypotter.items.ManaPotionItem;
 import io.github.realyusufismail.harrypotter.items.SpellBookItem;
 import io.github.realyusufismail.harrypotter.items.WandItem;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;

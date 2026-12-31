@@ -23,7 +23,7 @@ import io.github.realyusufismail.harrypotter.handbook.HandbookContent;
 import io.github.realyusufismail.harrypotter.items.ManaPotionItem;
 import io.github.realyusufismail.harrypotter.items.SpellBookItem;
 import io.github.realyusufismail.harrypotter.items.WandItem;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellRegistry;
 import io.github.realyusufismail.harrypotter.spells.impl.AvadaKedavraSpell;

@@ -1,8 +1,8 @@
 package io.github.realyusufismail.harrypotter.core.init;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistrationProvider;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;

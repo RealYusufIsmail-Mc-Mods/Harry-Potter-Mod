@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.gui;
 
+import io.github.realyusufismail.yusufcore.network.Packets;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
 import io.github.realyusufismail.harrypotter.client.gui.WandHintOverlay;
@@ -263,7 +264,7 @@ public class SpellSelectorScreen extends Screen {
 
     private void onSpellSelected(String spellId) {
         // Send packet to server to set selected spell
-        io.github.realyusufismail.harrypotter.network.PacketHandler.sendToServer(
+        Packets.sendToServer(
                 new io.github.realyusufismail.harrypotter.network.SelectSpellPacket(spellId)
         );
 

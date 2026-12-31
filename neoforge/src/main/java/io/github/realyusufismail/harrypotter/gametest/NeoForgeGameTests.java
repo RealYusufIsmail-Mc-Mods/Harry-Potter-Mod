@@ -1,9 +1,8 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
-import io.github.realyusufismail.yusufcore.player.SyncDataPayload;
+import java.util.stream.Collectors;
 import java.util.Map;
 import net.minecraft.network.ConnectionProtocol;
-import net.minecraft.network.protocol.PacketFlow;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -22,7 +21,6 @@ import java.util.UUID;
 import net.neoforged.neoforge.network.registration.ChannelAttributes;
 import net.neoforged.neoforge.network.registration.NetworkChannel;
 import net.neoforged.neoforge.network.registration.NetworkPayloadSetup;
-import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 @GameTestHolder(HarryPotterMod.MODID)
 @PrefixGameTestTemplate(false)
@@ -30,7 +28,8 @@ public class NeoForgeGameTests {
     private static final String EMPTY = "empty";
     private static final GameTestChecks.TestClient SCREEN = player -> ChannelAttributes.setPayloadSetup(
             player.connection.getConnection(), new NetworkPayloadSetup(Map.of(ConnectionProtocol.PLAY,
-                    Map.of(SyncDataPayload.TYPE.id(), new NetworkChannel(SyncDataPayload.TYPE.id(), "1")))));
+                    GameTestChecks.packetIds().stream()
+                            .collect(Collectors.toMap(id -> id, id -> new NetworkChannel(id, "1"))))));
 
     @BeforeBatch(batch = "defaultBatch")
     public static void keepSpawnLoaded(ServerLevel level) {
@@ -159,7 +158,7 @@ public class NeoForgeGameTests {
 
     @GameTest(template = EMPTY)
     public static void selectSpellPacketChecksTheId(GameTestHelper helper) {
-        GameTestChecks.selectSpellPacketChecksTheId(helper, player(helper));
+        GameTestChecks.selectSpellPacketChecksTheId(helper, SCREEN);
         helper.succeed();
     }
 
@@ -735,8 +734,19 @@ public class NeoForgeGameTests {
 
     @GameTest(template = EMPTY)
     public static void packetsAreRegistered(GameTestHelper helper) {
-        GameTestChecks.packetsAreRegistered(helper, packet -> NetworkRegistry.getCodec(
-                packet.type().id(), ConnectionProtocol.PLAY, PacketFlow.CLIENTBOUND) != null);
+        GameTestChecks.packetsAreRegistered(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void packetsReachAModdedClient(GameTestHelper helper) {
+        GameTestChecks.packetsReachAModdedClient(helper, SCREEN);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void clientPacketsReachTheirHandlers(GameTestHelper helper) {
+        GameTestChecks.clientPacketsReachTheirHandlers(helper);
         helper.succeed();
     }
 

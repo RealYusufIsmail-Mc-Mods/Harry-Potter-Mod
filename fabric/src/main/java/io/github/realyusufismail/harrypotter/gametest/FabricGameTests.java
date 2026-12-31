@@ -1,14 +1,11 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
-import io.github.realyusufismail.yusufcore.player.SyncDataPayload;
-import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.fabricmc.fabric.impl.networking.PayloadTypeRegistryImpl;
 import net.fabricmc.fabric.impl.networking.RegistrationPayload;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
@@ -24,7 +21,7 @@ public class FabricGameTests implements FabricGameTest {
     private static final String EMPTY = "harrypottermod:empty";
     private static final GameTestChecks.TestClient SCREEN = player -> player.connection.handleCustomPayload(
             new ServerboundCustomPayloadPacket(new RegistrationPayload(RegistrationPayload.REGISTER,
-                    List.of(SyncDataPayload.TYPE.id()))));
+                    GameTestChecks.packetIds())));
 
     @BeforeBatch(batch = "defaultBatch")
     public static void keepSpawnLoaded(ServerLevel level) {
@@ -153,7 +150,7 @@ public class FabricGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY)
     public void selectSpellPacketChecksTheId(GameTestHelper helper) {
-        GameTestChecks.selectSpellPacketChecksTheId(helper, player(helper));
+        GameTestChecks.selectSpellPacketChecksTheId(helper, SCREEN);
         helper.succeed();
     }
 
@@ -732,7 +729,19 @@ public class FabricGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY)
     public void packetsAreRegistered(GameTestHelper helper) {
-        GameTestChecks.packetsAreRegistered(helper, packet -> PayloadTypeRegistryImpl.PLAY_S2C.get(packet.type()) != null);
+        GameTestChecks.packetsAreRegistered(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void packetsReachAModdedClient(GameTestHelper helper) {
+        GameTestChecks.packetsReachAModdedClient(helper, SCREEN);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void clientPacketsReachTheirHandlers(GameTestHelper helper) {
+        GameTestChecks.clientPacketsReachTheirHandlers(helper);
         helper.succeed();
     }
 
