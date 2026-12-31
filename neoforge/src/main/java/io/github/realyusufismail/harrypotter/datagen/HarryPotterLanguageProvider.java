@@ -127,13 +127,23 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("dialogue.harrypottermod.tom.says", "%s: \"%s\"");
         add("dialogue.harrypottermod.tom.welcome", "Come in, come in. Mind the step, it has had more falls than I have.");
         add("dialogue.harrypottermod.tom.welcome_back", "Back again? Good. The soup is still hot, more or less.");
-        add("dialogue.harrypottermod.tom.wall", "That brick wall out in the yard hides something. When the time is right, I can show you.");
+        add("dialogue.harrypottermod.tom.wall", "Diagon Alley is behind my yard wall. Find the bin, count three bricks up and two across, and tap that one with your wand.");
+        add("dialogue.harrypottermod.tom.open", "No wand yet? Then come out to the yard. I'll open the wall for you.");
+        add("dialogue.harrypottermod.tom.broken", "Someone has broken my yard wall. I'm afraid it won't open any more.");
         add("dialogue.harrypottermod.tom.no_wand", "No wand? Two sticks under an ender pearl make a simple one. A wandmaker sells them too.");
         add("dialogue.harrypottermod.tom.no_spells", "A wand wants more than a light on its tip. Find a spell book. A wandmaker sells a few.");
         add("dialogue.harrypottermod.tom.spells", "You know a trick or two. Sneak and use your wand to pick the right one before you need it.");
 
         // Structures
         add("structure.harrypottermod.diagon_alley", "Diagon Alley");
+        add("block.harrypottermod.arch_bricks", "Bricks");
+
+        add("biome.harrypottermod.diagon_alley", "Diagon Alley");
+        add("command.harrypottermod.diagonalley.welcome", "Welcome to Diagon Alley!");
+        add("command.harrypottermod.diagonalley.already", "You are already in Diagon Alley.");
+        add("command.harrypottermod.diagonalley.missing", "Diagon Alley cannot be reached right now.");
+        add("command.harrypottermod.diagonalley.players_only", "Only players can use this command.");
+        add("message.harrypottermod.diagonalley.protected", "Magic protects Diagon Alley. You can't change it.");
 
         // Spell selector
         add("gui.harrypottermod.wand_light", "Wand light: %s");
@@ -196,10 +206,10 @@ public class HarryPotterLanguageProvider extends LanguageProvider {
         add("handbook.harrypottermod.pub.where", "About half of all villages have this old pub. Look at the ends of the streets for red bricks and a cauldron over the door.");
         add("handbook.harrypottermod.pub.new", "It only appears in villages nobody has visited yet, and never in abandoned ones.");
         add("handbook.harrypottermod.pub.tom", "Tom, the landlord, stands at the bar. Use him to hear a hint. If he dies, he is back after a minute or so.");
-        add("handbook.harrypottermod.pub.yard", "The back door leads to a small yard with a brick wall.");
+        add("handbook.harrypottermod.pub.yard", "The brick wall in the yard hides the way to Diagon Alley. Use a wand on the brick three up and two across from the bin. If you have no wand, use Tom and he will open it.");
         add("handbook.harrypottermod.diagon.title", "Diagon Alley");
-        add("handbook.harrypottermod.diagon.where", "A street of shops found in plains and sunflower plains. It only appears in land nobody has visited yet.");
-        add("handbook.harrypottermod.diagon.command", "Type /diagonalley to go to the nearest one.");
+        add("handbook.harrypottermod.diagon.where", "A hidden street of shops. Every Leaky Cauldron leads to it, through the wall in the yard. The arch at the end of the street takes you back.");
+        add("handbook.harrypottermod.diagon.command", "You can also type /diagonalley to go there.");
         add("handbook.harrypottermod.diagon.ollivander", "Mr. Ollivander waits in his wand shop. The other shops have no shopkeeper yet.");
         add("handbook.harrypottermod.spells.title", "Spells");
         add("handbook.harrypottermod.spell.mana", "Mana: %s");

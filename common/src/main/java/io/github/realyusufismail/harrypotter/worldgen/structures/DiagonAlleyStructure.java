@@ -13,6 +13,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Diagon Alley Structure - A magical shopping district
@@ -104,6 +106,14 @@ public class DiagonAlleyStructure extends Structure {
     public static class DiagonAlleyPiece extends StructurePiece {
         public static final int STREET_LENGTH = 80; // Long street - 80 blocks
         public static final int STREET_WIDTH = 50; // MUCH WIDER for proper city street with space between buildings
+
+        private UUID ollivanderId;
+
+        public static DiagonAlleyPiece hidden(BlockPos pos, UUID ollivanderId) {
+            DiagonAlleyPiece piece = new DiagonAlleyPiece(pos, RandomSource.create(0));
+            piece.ollivanderId = ollivanderId;
+            return piece;
+        }
 
         public DiagonAlleyPiece(BlockPos pos, RandomSource random) {
             super(io.github.realyusufismail.harrypotter.core.init.HarryPotterStructurePieces.DIAGON_ALLEY_PIECE.get(), 0, makeBoundingBox(pos));
@@ -297,7 +307,7 @@ public class DiagonAlleyStructure extends Structure {
             area.setBlock(new BlockPos(startX + 3, startY + 8, startZ + 4), Blocks.LANTERN.defaultBlockState());
 
             // Spawn Mr. Ollivander on ground floor
-            spawnOllivander(area, new BlockPos(startX + 3, startY + 1, startZ + 5));
+            spawnOllivander(area, ollivanderPos());
         }
 
         private void generateFlourishAndBlotts(Area area, int startX, int startY, int startZ) {
@@ -620,14 +630,22 @@ public class DiagonAlleyStructure extends Structure {
                 .setValue(net.minecraft.world.level.block.DoorBlock.FACING, net.minecraft.core.Direction.SOUTH));
         }
 
-        private void spawnOllivander(Area area, BlockPos pos) {
-            if (!area.box().isInside(pos)) {
-                return;
-            }
+        public BlockPos ollivanderPos() {
+            return new BlockPos(boundingBox.minX() + 6, boundingBox.minY() + 7, boundingBox.minZ() + 10);
+        }
 
-            // Spawn Mr. Ollivander
-            Villager ollivander = EntityType.VILLAGER.create(area.level().getLevel());
+        private void spawnOllivander(Area area, BlockPos pos) {
+            if (area.box().isInside(pos)) {
+                addOllivander(area.level(), pos, ollivanderId);
+            }
+        }
+
+        public static boolean addOllivander(ServerLevelAccessor level, BlockPos pos, UUID ollivanderId) {
+            Villager ollivander = EntityType.VILLAGER.create(level.getLevel());
             if (ollivander != null) {
+                if (ollivanderId != null) {
+                    ollivander.setUUID(ollivanderId);
+                }
                 ollivander.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                 ollivander.setVillagerData(new VillagerData(
                     VillagerType.PLAINS,
@@ -638,8 +656,9 @@ public class DiagonAlleyStructure extends Structure {
                 ollivander.setCustomNameVisible(true);
                 ollivander.setPersistenceRequired();
 
-                area.level().addFreshEntityWithPassengers(ollivander);
+                return level.addFreshEntity(ollivander);
             }
+            return false;
         }
 
         private record Area(WorldGenLevel level, BoundingBox box) {

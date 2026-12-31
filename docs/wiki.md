@@ -15,7 +15,7 @@ Open `build/wiki/index.html` in a browser.
 |---|---|
 | `wiki/data/mod.json` | Spells, wands, items, trades, commands, mana, karma and titles. Written by `./gradlew :neoforge:runData`, so don't edit it |
 | `common/src/generated/resources` | Names, recipes and item models |
-| `common/src/main/resources` | Textures and the Diagon Alley placement |
+| `common/src/main/resources` | Textures |
 | `wiki/icons` | The icon for an item with a 3D model, used in place of its texture. See [wands.md](wands.md) |
 | `gradle.properties`, `CHANGELOG.md`, `docs/design/roadmap.md` | Versions and the roadmap page |
 

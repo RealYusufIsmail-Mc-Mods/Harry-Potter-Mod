@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 import generate  # first: it puts tools/wands on the path
+import arch
 import draw
 import item_data as data
 import tom
@@ -15,6 +16,7 @@ import tom
 JAVA = generate.ROOT / "common/src/main/java/io/github/realyusufismail/harrypotter"
 SELECTOR = JAVA / "gui/SpellSelectorScreen.java"
 BOOK = JAVA / "gui/HandbookScreen.java"
+ARCH = JAVA / "blocks/ArchBricksBlock.java"
 HINT = JAVA / "client/gui/WandHintOverlay.java"
 # share of a mark's ink that the closest other mark doesn't have. The closest pair measured 0.35
 MARK_DIFFERENCE = 0.3
@@ -87,6 +89,20 @@ class ItemArtTest(unittest.TestCase):
         self.assertEqual(skin[top:top + 9, left:left + width, 3].max(), 0, "the chest shows through")
         self.assertEqual(skin[top + 11:top + 19, left + 1:left + 7, 3].min(), 255, "the apron")
 
+    def test_the_wandmaker_covers_the_villagers_clothes(self):
+        for kind in ("villager", "zombie_villager"):
+            clothes = pixels(self.files[f"entity/{kind}/profession/wandmaker.png"])
+            for name, part in tom.MODEL.items():
+                if name in ("head", "nose", "hat", "forearms") or (kind == "zombie_villager" and "arm" in name):
+                    continue
+                for side, (left, top, width, height) in tom.faces(part).items():
+                    if name == "jacket" and side in ("top", "bottom") or side in ("top", "bottom") and "leg" in name:
+                        continue
+                    alpha = clothes[top:top + height, left:left + width, 3]
+                    self.assertEqual(alpha.min(), 255, f"{kind} {name} {side}")
+            left, top, width, height = tom.faces(tom.MODEL["head"])["front"]
+            self.assertEqual(clothes[top:top + height, left:left + width, 3].max(), 0, f"{kind} face")
+
     def test_particle_definitions_list_their_frames(self):
         types = generate.particle_types()
         self.assertEqual({f"{name}.json" for name in [*data.PARTICLES, "glow", "burst"]}, set(types))
@@ -116,6 +132,8 @@ class ItemArtTest(unittest.TestCase):
             elif path.startswith("particle/"):
                 side = PARTICLE_SIZES.get(path[len("particle/"):].rsplit("_", 1)[0], 8)
                 expected = (side, side)
+            elif path.startswith("block/"):
+                expected = (arch.SIZE, arch.SIZE * arch.HAZE_FRAMES)
             elif "/karma_" in path:
                 expected = (9, 9)
             elif path == "gui/sprites/handbook/book.png":
@@ -127,6 +145,48 @@ class ItemArtTest(unittest.TestCase):
             else:
                 expected = generate.NINE_SLICE[path.split("/")[-1][:-4]][:2]
             self.assertEqual(expected, (width, height), path)
+
+    def test_the_arch_block_files_are_written(self):
+        for path, content in generate.block_files().items():
+            self.assertEqual(content, (generate.ASSETS / path).read_bytes(), path)
+
+    def test_the_haze_hides_what_is_behind_and_tiles(self):
+        frames = pixels(self.files["block/arch_haze.png"]).reshape(arch.HAZE_FRAMES, arch.SIZE, arch.SIZE, 4)
+        self.assertEqual(frames[..., 3].min(), 255, "the village shows through")
+        self.assertTrue((frames[..., 0] > frames[..., 2]).all(), "not warm")
+        self.assertTrue((frames[0] != frames[1]).any(), "it does not move")
+        for axis in (1, 2):
+            steps = np.abs(np.diff(frames, axis=axis, append=frames.take([0], axis=axis)))
+            edge = steps.take(arch.SIZE - 1, axis=axis)
+            self.assertLessEqual(edge.max(), steps.max(), "a seam between two cells")
+
+    def test_every_arch_state_has_a_model(self):
+        source = ARCH.read_text(encoding="utf-8")
+        cells = [name.lower() for name in re.findall(r"^ {8}([A-Z_]+)\(-?\d, \d\)", source, re.MULTILINE)]
+        self.assertEqual(sorted(cells), sorted(arch.CELLS))
+        variants = arch.block_states()["variants"]
+        self.assertEqual(len(variants), 11 * 4 * 4)
+        written = generate.block_files()
+        for key, variant in variants.items():
+            if variant["model"] != arch.BRICKS:
+                self.assertIn(f"models/{variant['model'].split(':')[1]}.json", written, key)
+            state = dict(part.split("=") for part in key.split(","))
+            closed = state["folded"] == "0" or state["cell"].startswith("key")
+            self.assertEqual(variant["model"] == arch.BRICKS, closed, key)
+
+    def test_a_folding_brick_shrinks_to_the_edge_of_the_arch(self):
+        edges = {"left": (2, 16), "right": (0, 0), "top_middle": (3, 16), "top_left": (2, 16), "top_right": (0, 0)}
+        for shape in set(arch.CELLS.values()) - {None}:
+            areas = [sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in arch.bricks(shape, folded))
+                     for folded in (1, 2, 3)]
+            self.assertEqual(areas, sorted(areas, reverse=True), shape)
+            self.assertLess(areas[0], 256, shape)
+            for folded in (1, 2, 3):
+                for box in arch.bricks(shape, folded)[:1]:
+                    if shape in edges:
+                        side, value = edges[shape]
+                        self.assertEqual(box[side], value, (shape, folded))
+        self.assertEqual(arch.bricks("middle", 3), [], "something floats in the middle of the arch")
 
     def test_every_spell_has_a_mark_and_every_book_a_cover(self):
         spells = json.loads((generate.ROOT / "wiki/data/spells.json").read_text(encoding="utf-8"))

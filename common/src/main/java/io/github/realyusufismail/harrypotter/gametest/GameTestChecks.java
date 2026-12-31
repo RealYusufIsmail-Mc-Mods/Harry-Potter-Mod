@@ -1,5 +1,47 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import io.github.realyusufismail.harrypotter.blocks.ArchBricksBlock;
+import io.github.realyusufismail.harrypotter.core.init.HarryPotterBlocksInit;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.level.chunk.ImposterProtoChunk;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.storage.ChunkSerializer;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
+import io.github.realyusufismail.harrypotter.spells.SpellTargets;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.players.ServerOpListEntry;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.animal.SnowGolem;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.storage.LevelResource;
+import java.util.LinkedHashMap;
 import java.util.Collections;
 import net.minecraft.core.particles.ParticleType;
 import com.google.gson.JsonElement;
@@ -71,7 +113,35 @@ import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStru
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.DecoderException;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import io.github.realyusufismail.harrypotter.commands.DiagonAlleyCommand;
+import io.github.realyusufismail.harrypotter.alley.DiagonAlley;
+import io.github.realyusufismail.harrypotter.alley.DiagonAlleySite;
+import io.github.realyusufismail.harrypotter.alley.WayBack;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.Lifecycle;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.RegistryDataLoader;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.phys.BlockHitResult;
 import io.github.realyusufismail.harrypotter.commands.KarmaCommand;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.items.SpellBookItem;
@@ -136,10 +206,15 @@ import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -207,19 +282,31 @@ import net.minecraft.world.phys.AABB;
 public final class GameTestChecks {
     private static final int SPAWN_RADIUS = 6;
     private static final int VILLAGES = 100;
+    private static final int ALLEY_RADIUS = 4;
+    private static final BlockPos ARCH_AT = new BlockPos(4, 2, 5);
+    private static final ResourceLocation PUB_TEMPLATE =
+            ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "village/leaky_cauldron");
 
     private GameTestChecks() {
     }
 
     // Minecraft can hang on shutdown if a joining player brings back chunks that are unloading, so keep them loaded
     public static void keepSpawnLoaded(ServerLevel level) {
-        ChunkPos spawn = new ChunkPos(level.getSharedSpawnPos());
-        level.getChunkSource().addRegionTicket(TicketType.START, spawn, SPAWN_RADIUS, Unit.INSTANCE);
-        ChunkPos.rangeClosed(spawn, SPAWN_RADIUS).forEach(chunk -> level.getChunk(chunk.x, chunk.z));
+        keepLoaded(level, new ChunkPos(level.getSharedSpawnPos()), SPAWN_RADIUS);
+        ServerLevel alley = level.getServer().getLevel(DiagonAlley.LEVEL);
+        if (alley != null) {
+            keepLoaded(alley, new ChunkPos(DiagonAlley.CENTRE), ALLEY_RADIUS);
+        }
+    }
+
+    private static void keepLoaded(ServerLevel level, ChunkPos centre, int radius) {
+        level.getChunkSource().addRegionTicket(TicketType.START, centre, radius, Unit.INSTANCE);
+        ChunkPos.rangeClosed(centre, radius).forEach(chunk -> level.getChunk(chunk.x, chunk.z));
     }
 
     public static void registeredContent(GameTestHelper helper) {
         assertRegistered(helper, BuiltInRegistries.ITEM, HarryPotterItemsInit.ITEMS, 29);
+        assertRegistered(helper, BuiltInRegistries.BLOCK, HarryPotterBlocksInit.BLOCKS, 1);
         assertRegistered(helper, BuiltInRegistries.ENTITY_TYPE, HarryPotterEntities.ENTITY_TYPES, 3);
         assertRegistered(helper, BuiltInRegistries.SOUND_EVENT, HarryPotterSounds.SOUND_EVENTS, 13);
         assertRegistered(helper, BuiltInRegistries.CREATIVE_MODE_TAB, HarryPotterCreativeTabsInit.CREATIVE_MODE_TABS, 1);
@@ -489,10 +576,12 @@ public final class GameTestChecks {
         Set<BlockPos> bricks = new HashSet<>();
         template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.BRICKS)
                 .forEach(info -> bricks.add(info.pos()));
+        template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), arch())
+                .forEach(info -> bricks.add(info.pos()));
         BlockPos.betweenClosed(1, 2, 16, 11, 5, 16).forEach(pos ->
                 helper.assertTrue(bricks.contains(pos), "The yard wall has no brick at " + pos.toShortString()));
 
-        BlockPos corner = helper.absolutePos(new BlockPos(0, 30, 0));
+        BlockPos corner = level.getSharedSpawnPos().offset(8, 0, -6).atY(200);
         Rotation rotation = Rotation.CLOCKWISE_90;
         VillagePubs.PUB.place(level.getStructureManager(), level, level.structureManager(),
                 level.getChunkSource().getGenerator(), corner, corner, rotation, BoundingBox.infinite(),
@@ -507,6 +596,7 @@ public final class GameTestChecks {
             helper.assertTrue(tom.position().distanceTo(expected) < 0.01, "Tom is at " + tom.position());
             helper.assertTrue(GlobalPos.of(level.dimension(), tom.blockPosition()).equals(tom.getHome()),
                     "Tom's home is " + tom.getHome());
+            helper.assertTrue(tom.yardWall() != null, "Tom cannot find his yard wall");
 
             CompoundTag saved = new CompoundTag();
             tom.save(saved);
@@ -518,6 +608,411 @@ public final class GameTestChecks {
             BlockPos.betweenClosedStream(placed).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(),
                     Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
         }
+    }
+
+    public static void archOpensFromTheRightBrickAndClosesAgain(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        ServerPlayer player = traveller(helper);
+        WizardData data = aimWand(helper, player, HarryPotterItemsInit.BASIC_WAND.get(), "stupefy");
+        int mana = data.getMana().getMana();
+
+        helper.assertTrue(click(player, level, key, Direction.NORTH).consumesAction(),
+                "The click goes on to cast a spell");
+        helper.assertValueEqual(data.getMana().getMana(), mana, "mana after tapping the wall");
+
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> helper.assertTrue(
+                        folded(level, origin, Direction.NORTH, ArchBricksBlock.Cell.TOP_RIGHT)
+                                > folded(level, origin, Direction.NORTH, ArchBricksBlock.Cell.BOTTOM_LEFT),
+                        "The cells did not open one after another from the right brick"))
+                .thenExecuteAfter(35, () -> assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN,
+                        "after two seconds"))
+                .thenExecuteAfter(150, () -> assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN,
+                        "before ten seconds are over"))
+                .thenExecuteAfter(90, () -> {
+                    assertArch(helper, origin, Direction.NORTH, 0, "after it closed");
+                    helper.assertValueEqual(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED), 0,
+                            "the right brick's timer");
+                })
+                .thenSucceed();
+    }
+
+    public static void archStaysOpenLongerWhenTappedAgain(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        ServerPlayer player = wandHolder(helper);
+        click(player, level, key, Direction.NORTH);
+
+        helper.startSequence()
+                .thenExecuteAfter(150, () -> click(player, level, key, Direction.NORTH))
+                .thenExecuteAfter(150, () -> assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN,
+                        "after it was tapped again"))
+                .thenExecuteAfter(200, () -> assertArch(helper, origin, Direction.NORTH, 0, "in the end"))
+                .thenSucceed();
+    }
+
+    public static void onlyTheRightBrickWithAWandOpensTheArch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        ServerPlayer player = wandHolder(helper);
+
+        for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+            if (!cell.isKey()) {
+                BlockPos pos = ArchBricksBlock.cellPos(origin, Direction.NORTH, cell);
+                helper.assertFalse(click(player, level, pos, Direction.NORTH).consumesAction(),
+                        "A wrong brick took the click: " + cell);
+                helper.assertValueEqual(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED), 0,
+                        "the timer after tapping " + cell);
+            }
+        }
+        for (Item item : List.of(Items.AIR, Items.STICK)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+            helper.assertFalse(click(player, level, key, Direction.NORTH).consumesAction(), item + " took the click");
+            helper.assertValueEqual(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED), 0,
+                    "the timer after tapping with " + item);
+        }
+
+        player.gameMode.changeGameModeForPlayer(GameType.ADVENTURE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Blocks.TORCH));
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        helper.assertTrue(click(player, level, key, Direction.NORTH).consumesAction(),
+                "A wand in the other hand did not count");
+        helper.assertTrue(level.getBlockState(key.north()).isAir(), "The tap also placed a torch");
+        drive(level, origin, Direction.NORTH, ArchBricksBlock.OPEN);
+        assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN, "with a wand in the other hand");
+    }
+
+    public static void openArchIsSaved(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        click(wandHolder(helper), level, key, Direction.NORTH);
+
+        helper.runAfterDelay(40, () -> {
+            assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN, "before saving");
+            for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+                if (cell == ArchBricksBlock.Cell.KEY_LEFT) {
+                    continue;
+                }
+                BlockPos pos = ArchBricksBlock.cellPos(origin, Direction.NORTH, cell);
+                helper.assertValueEqual(reloaded(level, pos).getBlockState(pos), level.getBlockState(pos),
+                        "the saved " + cell);
+            }
+            LevelChunk loaded = reloaded(level, key);
+            helper.assertTrue(loaded.getBlockTicks().hasScheduledTick(key, arch()),
+                    "A wall saved while open would never close");
+            helper.succeed();
+        });
+    }
+
+    public static void archWaitsForAPlayerInside(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        click(wandHolder(helper), level, key, Direction.NORTH);
+        drive(level, origin, Direction.NORTH, ArchBricksBlock.OPEN);
+
+        ServerPlayer inside = traveller(helper);
+        inside.moveTo(Vec3.atBottomCenterOf(origin));
+        level.addNewPlayer(inside);
+        try {
+            for (int i = 0; i < 40; i++) {
+                level.getBlockState(key).tick(level, key, level.getRandom());
+            }
+            assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN, "with a player in it");
+        } finally {
+            sendAway(inside);
+        }
+        drive(level, origin, Direction.NORTH, 0);
+        assertArch(helper, origin, Direction.NORTH, 0, "after the player left");
+    }
+
+    public static void onlyPlayersPassAnOpenArch(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        click(wandHolder(helper), level, key, Direction.NORTH);
+        drive(level, origin, Direction.NORTH, ArchBricksBlock.OPEN);
+        Vec3 start = Vec3.atBottomCenterOf(origin.north());
+        Vec3 ahead = new Vec3(0, 0, 1.5);
+
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, ARCH_AT.north());
+        ItemEntity item = new ItemEntity(level, start.x, start.y, start.z, new ItemStack(Items.DIAMOND));
+        level.addFreshEntity(item);
+        for (Entity entity : List.of(pig, item)) {
+            entity.moveTo(start.x, start.y, start.z);
+            entity.move(MoverType.SELF, ahead);
+            helper.assertTrue(entity.getBoundingBox().maxZ <= origin.getZ() + 0.001,
+                    entity.getType().toShortString() + " went into the open arch");
+            entity.discard();
+        }
+
+        ServerPlayer player = traveller(helper);
+        player.moveTo(start);
+        player.move(MoverType.SELF, ahead);
+        helper.assertTrue(player.getBoundingBox().maxZ > origin.getZ() + 0.5, "A player cannot walk into the arch");
+        helper.assertTrue(player.getBoundingBox().maxZ < origin.getZ() + 1, "A player walked out of the back");
+
+        for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+            if (!cell.isKey()) {
+                BlockPos pos = ArchBricksBlock.cellPos(origin, Direction.NORTH, cell);
+                level.setBlock(pos, level.getBlockState(pos).setValue(ArchBricksBlock.FOLDED, 2),
+                        Block.UPDATE_CLIENTS);
+            }
+        }
+        player.moveTo(start);
+        player.move(MoverType.SELF, ahead);
+        helper.assertTrue(player.getBoundingBox().maxZ <= origin.getZ() + 0.001,
+                "A player walked into a half open cell");
+    }
+
+    public static void archLeadsToDiagonAlleyAndBackInEveryRotation(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        StructureTemplate template = level.getStructureManager().get(PUB_TEMPLATE).orElseThrow();
+        BlockPos corner = level.getSharedSpawnPos().offset(8, 0, -6).atY(240);
+        BlockPos street = ArchBricksBlock.cellPos(DiagonAlley.ARCH, DiagonAlley.ARCH_FACING,
+                ArchBricksBlock.Cell.CENTRE);
+
+        for (Rotation rotation : Rotation.values()) {
+            VillagePubs.PUB.place(level.getStructureManager(), level, level.structureManager(),
+                    level.getChunkSource().getGenerator(), corner, corner, rotation, BoundingBox.infinite(),
+                    level.getRandom(), LiquidSettings.APPLY_WATERLOGGING, false);
+            BoundingBox placed = template.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), corner);
+            List<Tom> toms = level.getEntitiesOfClass(Tom.class, AABB.of(placed));
+            ServerPlayer player = wandHolder(helper);
+            try {
+                BlockPos key = toms.get(0).yardWall();
+                helper.assertTrue(key != null, "Tom has no yard wall with " + rotation);
+                BlockState state = level.getBlockState(key);
+                Direction facing = state.getValue(ArchBricksBlock.FACING);
+                helper.assertValueEqual(facing, rotation.rotate(Direction.NORTH), "facing with " + rotation);
+                BlockPos origin = ArchBricksBlock.origin(key, state);
+                Vec3 yard = ArchBricksBlock.inFront(origin, facing);
+                player.moveTo(yard);
+
+                click(player, level, key, facing);
+                drive(level, origin, facing, ArchBricksBlock.OPEN);
+                walk(player, facing.getOpposite(), 1.6);
+                helper.assertTrue(DiagonAlley.isInside(player), "Not in Diagon Alley with " + rotation);
+                assertNear(helper, player.position(), DiagonAlley.ARRIVAL, "on arriving");
+                helper.assertValueEqual(WizardData.get(player).getWayBack(),
+                        new WayBack(level.dimension(), yard, facing.toYRot()), "way back with " + rotation);
+                player.hasChangedDimension();
+                player.baseTick();
+                helper.assertTrue(DiagonAlley.isInside(player), "The player bounced back");
+
+                BlockState open = alley.getBlockState(street);
+                player.gameMode.destroyBlock(street);
+                helper.assertValueEqual(alley.getBlockState(street), open, "the street arch after hitting it");
+                walk(player, DiagonAlley.ARCH_FACING.getOpposite(), 2.0);
+                helper.assertTrue(player.level() == level, "Still in Diagon Alley with " + rotation);
+                assertNear(helper, player.position(), yard, "back in the yard with " + rotation);
+                helper.assertValueEqual(Direction.fromYRot(player.getYRot()), facing, "looking at the pub");
+                settle(player);
+                helper.assertTrue(player.level() == level, "The player bounced into Diagon Alley again");
+            } finally {
+                sendAway(player);
+                toms.forEach(tom -> removeToms(helper, tom.blockPosition()));
+                BlockPos.betweenClosedStream(placed).forEach(pos -> level.setBlock(pos,
+                        Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+            }
+        }
+    }
+
+    public static void brokenArchDoesNotWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(ARCH_AT);
+        BlockPos key = buildArch(level, origin, Direction.NORTH);
+        BlockState cell = level.getBlockState(origin);
+        ServerPlayer player = wandHolder(helper);
+        ItemStack pickaxe = new ItemStack(Items.IRON_PICKAXE);
+        helper.assertValueEqual(cell.getSoundType(), Blocks.BRICKS.defaultBlockState().getSoundType(), "sound");
+        helper.assertValueEqual(cell.getDestroySpeed(level, origin),
+                Blocks.BRICKS.defaultBlockState().getDestroySpeed(level, origin), "hardness");
+        helper.assertTrue(pickaxe.isCorrectToolForDrops(cell)
+                && pickaxe.getDestroySpeed(cell) > 1, "A pickaxe is not the tool for the arch bricks");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        player.gameMode.destroyBlock(origin);
+        List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(1));
+        helper.assertValueEqual(drops.stream().map(drop -> drop.getItem().getItem()).toList(),
+                List.of(Items.BRICKS), "drops");
+        drops.forEach(Entity::discard);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        click(player, level, key, Direction.NORTH);
+        helper.assertValueEqual(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED), 0, "a broken wall's timer");
+
+        buildArch(level, origin, Direction.NORTH);
+        click(player, level, key, Direction.NORTH);
+        drive(level, origin, Direction.NORTH, ArchBricksBlock.OPEN);
+        level.destroyBlock(key, false);
+        helper.runAfterDelay(5, () -> {
+            assertArch(helper, origin, Direction.NORTH, 0, "without its right brick");
+            helper.succeed();
+        });
+    }
+
+    public static void pubArchTurnsWithThePub(GameTestHelper helper) {
+        StructureTemplate template = helper.getLevel().getStructureManager().get(PUB_TEMPLATE).orElseThrow();
+        List<StructureTemplate.StructureBlockInfo> blocks =
+                template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), arch());
+        helper.assertValueEqual(blocks.size(), 10, "arch bricks in the pub");
+
+        for (Mirror mirror : Mirror.values()) {
+            for (Rotation rotation : Rotation.values()) {
+                String turned = mirror + " and " + rotation;
+                Direction facing = rotation.rotate(mirror.mirror(Direction.NORTH));
+                Set<BlockPos> origins = new HashSet<>();
+                Set<ArchBricksBlock.Cell> cells = new HashSet<>();
+                BlockPos key = null;
+                for (StructureTemplate.StructureBlockInfo info : blocks) {
+                    BlockPos pos = StructureTemplate.transform(info.pos(), mirror, rotation, BlockPos.ZERO);
+                    BlockState state = info.state().mirror(mirror).rotate(rotation);
+                    helper.assertValueEqual(state.getValue(ArchBricksBlock.FACING), facing, "facing with " + turned);
+                    helper.assertValueEqual(state.getValue(ArchBricksBlock.FOLDED), 0, "folded with " + turned);
+                    origins.add(ArchBricksBlock.origin(pos, state));
+                    cells.add(state.getValue(ArchBricksBlock.CELL));
+                    if (state.getValue(ArchBricksBlock.CELL).isKey()) {
+                        key = pos;
+                    }
+                }
+                helper.assertValueEqual(origins.size(), 1, "places the cells agree on with " + turned);
+                helper.assertValueEqual(cells.size(), 10, "different cells with " + turned);
+                BlockPos bar = StructureTemplate.transform(new BlockPos(3, 2, 6), mirror, rotation, BlockPos.ZERO);
+                helper.assertValueEqual(key, bar.offset(StructureTemplate.transform(Tom.KEY_FROM_BAR, mirror,
+                        rotation, BlockPos.ZERO)), "the right brick as Tom counts it, with " + turned);
+            }
+        }
+    }
+
+    public static void archHasAModelForEveryState(GameTestHelper helper) {
+        JsonObject variants = readAsset("blockstates/arch_bricks.json").getAsJsonObject("variants");
+        List<BlockState> states = arch().getStateDefinition().getPossibleStates();
+        helper.assertValueEqual(states.size(), 176, "states");
+        for (BlockState state : states) {
+            String name = "cell=" + state.getValue(ArchBricksBlock.CELL).getSerializedName() + ",facing="
+                    + state.getValue(ArchBricksBlock.FACING).getName() + ",folded="
+                    + state.getValue(ArchBricksBlock.FOLDED);
+            helper.assertTrue(variants.has(name), "No model for " + name);
+            String model = variants.getAsJsonObject(name).get("model").getAsString();
+            if (model.startsWith(HarryPotterMod.MODID + ":")) {
+                assertAsset(helper, "models/" + model.substring(model.indexOf(':') + 1) + ".json");
+            }
+        }
+        assertAsset(helper, "textures/block/arch_haze.png");
+    }
+
+    public static void tomOpensTheWallWithoutAWand(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 60, 0));
+        keepLoaded(level, new ChunkPos(corner), 3);
+        VillagePubs.PUB.place(level.getStructureManager(), level, level.structureManager(),
+                level.getChunkSource().getGenerator(), corner, corner, Rotation.NONE, BoundingBox.infinite(),
+                level.getRandom(), LiquidSettings.APPLY_WATERLOGGING, false);
+        BoundingBox placed = level.getStructureManager().get(PUB_TEMPLATE).orElseThrow()
+                .getBoundingBox(new StructurePlaceSettings(), corner);
+        Tom tom = level.getEntitiesOfClass(Tom.class, AABB.of(placed)).get(0);
+        BlockPos home = tom.getHome().pos();
+        BlockPos key = tom.yardWall();
+        helper.assertTrue(key != null, "Tom has no yard wall");
+        BlockPos origin = ArchBricksBlock.origin(key, level.getBlockState(key));
+        Vec3 front = ArchBricksBlock.inFront(origin, Direction.NORTH);
+        new Listener(level).interactOn(tom, InteractionHand.MAIN_HAND);
+        long asked = level.getGameTime();
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(level.getBlockState(key).getValue(ArchBricksBlock.FOLDED) > 0,
+                        "Tom has not tapped the wall"))
+                .thenExecute(() -> {
+                    helper.assertTrue(level.getGameTime() - asked < 200, "Tom did not get to the yard in time");
+                    assertNear(helper, tom.position(), front, 2.0, "Tom when he tapped the wall");
+                })
+                .thenExecuteAfter(40, () -> assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN,
+                        "after Tom tapped"))
+                .thenWaitUntil(() -> assertNear(helper, tom.position(), Vec3.atBottomCenterOf(home), 2.0,
+                        "Tom after opening the wall"))
+                .thenExecute(() -> {
+                    removeToms(helper, home);
+                    BlockPos.betweenClosedStream(placed).forEach(pos -> level.setBlock(pos,
+                            Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE));
+                })
+                .thenSucceed();
+    }
+
+    public static void tomOpensTheWallWhenHeCannotGetThere(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(1, 44, 1));
+        BlockPos origin = buildYard(helper, home);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            level.setBlockAndUpdate(home.relative(side), Blocks.BARRIER.defaultBlockState());
+            level.setBlockAndUpdate(home.relative(side).above(), Blocks.BARRIER.defaultBlockState());
+        }
+        Tom tom = spawnTom(helper, new BlockPos(1, 44, 1));
+        new Listener(level).interactOn(tom, InteractionHand.MAIN_HAND);
+
+        helper.startSequence()
+                .thenExecuteAfter(150, () -> assertArch(helper, origin, Direction.NORTH, 0, "before ten seconds"))
+                .thenExecuteAfter(100, () -> {
+                    assertArch(helper, origin, Direction.NORTH, ArchBricksBlock.OPEN, "after ten seconds");
+                    assertNear(helper, tom.position(), Vec3.atBottomCenterOf(home), 2.0, "boxed in Tom");
+                    removeToms(helper, home);
+                })
+                .thenSucceed();
+    }
+
+    public static void tomIsAtHisBarAfterAReload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(1, 44, 1));
+        buildYard(helper, home);
+        Tom before = spawnTom(helper, new BlockPos(1, 44, 1));
+        new Listener(level).interactOn(before, InteractionHand.MAIN_HAND);
+        CompoundTag saved = before.saveWithoutId(new CompoundTag());
+        before.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+
+        BlockPos yard = home.offset(3, 0, 6);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            level.setBlockAndUpdate(yard.relative(side), Blocks.BARRIER.defaultBlockState());
+            level.setBlockAndUpdate(yard.relative(side).above(), Blocks.BARRIER.defaultBlockState());
+        }
+        Tom after = HarryPotterEntities.TOM.get().create(level);
+        after.load(saved);
+        after.moveTo(Vec3.atBottomCenterOf(yard));
+        level.addFreshEntity(after);
+
+        helper.runAfterDelay(40, () -> {
+            boolean alive = after.isAlive();
+            Vec3 position = after.position();
+            removeToms(helper, home);
+            helper.assertTrue(alive, "Tom left after the reload");
+            assertNear(helper, position, Vec3.atBottomCenterOf(home), 4.0, "Tom after the reload");
+            helper.succeed();
+        });
+    }
+
+    public static void tomStaysOnHisFloor(GameTestHelper helper) {
+        layFloor(helper);
+        BlockPos shelf = helper.absolutePos(new BlockPos(3, 2, 2));
+        helper.getLevel().setBlockAndUpdate(shelf, Blocks.STONE.defaultBlockState());
+        Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
+        BlockPos home = tom.getHome().pos();
+        double[] highest = {home.getY()};
+        helper.assertTrue(tom.getWalkTargetValue(shelf.above()) < tom.getWalkTargetValue(home),
+                "Tom likes a shelf as much as his floor");
+        helper.onEachTick(() -> {
+            tom.getNavigation().moveTo(shelf.getX() + 0.5, shelf.getY() + 1, shelf.getZ() + 0.5, 0.5);
+            highest[0] = Math.max(highest[0], tom.getY());
+        });
+        helper.runAfterDelay(60, () -> {
+            removeToms(helper, home);
+            helper.assertTrue(highest[0] < home.getY() + 0.6, "Tom climbed to " + (highest[0] - home.getY()));
+            helper.succeed();
+        });
     }
 
     public static void tomComesBackAfterDying(GameTestHelper helper) {
@@ -644,13 +1139,14 @@ public final class GameTestChecks {
     }
 
     public static void tomGivesHints(GameTestHelper helper) {
-        layFloor(helper);
-        Tom tom = spawnTom(helper, new BlockPos(2, 2, 2));
-        BlockPos home = tom.getHome().pos();
-        Listener player = new Listener(helper.getLevel());
+        ServerLevel level = helper.getLevel();
+        BlockPos home = helper.absolutePos(new BlockPos(1, 20, 1));
+        BlockPos origin = buildYard(helper, home);
+        Tom tom = spawnTom(helper, new BlockPos(1, 20, 1));
+        Listener player = new Listener(level);
         JsonObject lang = readLang();
 
-        assertTomSays(helper, lang, player, tom, "welcome", "wall", "no_wand");
+        assertTomSays(helper, lang, player, tom, "welcome", "open", "no_wand");
         assertTomSays(helper, lang, player, tom);
 
         player.getInventory().add(new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
@@ -660,7 +1156,8 @@ public final class GameTestChecks {
 
         WizardData.get(player).getSpellKnowledge().learnSpell("protego");
         helper.runAfterDelay(65, () -> {
-            assertTomSays(helper, lang, player, tom, "welcome_back", "wall", "spells");
+            level.setBlockAndUpdate(origin, Blocks.AIR.defaultBlockState());
+            assertTomSays(helper, lang, player, tom, "welcome_back", "broken", "spells");
             PlayerLogoutHandler.onPlayerLogout(player);
             removeToms(helper, home);
             helper.succeed();
@@ -1155,14 +1652,1213 @@ public final class GameTestChecks {
         clearArea(helper, target);
     }
 
-    public static void diagonAlleyCommandLandsOnTheGround(GameTestHelper helper) {
-        helper.setBlock(new BlockPos(3, 5, 3), Blocks.STONE);
-        BlockPos ground = helper.absolutePos(new BlockPos(3, 5, 3));
+    public static void diagonAlleyIsBuiltOnce(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        DiagonAlleySite.of(alley).setBuiltVersion(0);
+        ServerPlayer first = traveller(helper);
+        ServerPlayer second = traveller(helper);
 
-        BlockPos landing = DiagonAlleyCommand.landingSpot(helper.getLevel(), ground.offset(-8, 0, -8).atY(0));
+        helper.assertTrue(DiagonAlley.enter(first, WayBack.of(first)), "The first player could not go in");
+        helper.assertTrue(DiagonAlley.enter(second, WayBack.of(second)), "The second player could not go in");
 
-        helper.assertTrue(landing.getY() > ground.getY(), "The command lands below the ground");
-        helper.assertFalse(helper.getLevel().getBlockState(landing.below()).isAir(), "The command lands in mid-air");
+        helper.assertTrue(DiagonAlley.isInside(first) && DiagonAlley.isInside(second), "A player did not arrive");
+        helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
+        assertOneOllivander(helper, alley);
+        assertStreetAsDesigned(helper, alley);
+        helper.assertFalse(alley.noBlockCollision(null, first.getBoundingBox().move(0, -0.5, 0)),
+                "The first player arrived over nothing");
+
+        BlockPos mark = new BlockPos(0, 70, 0);
+        alley.setBlockAndUpdate(mark, Blocks.GOLD_BLOCK.defaultBlockState());
+        DiagonAlley.build(alley);
+        helper.assertTrue(alley.getBlockState(mark).is(Blocks.GOLD_BLOCK), "The street was built twice");
+
+        alley.setBlockAndUpdate(mark, Blocks.AIR.defaultBlockState());
+        sendAway(first, second);
+    }
+
+    public static void diagonAlleyIsBuiltAgainAfterAHalfBuild(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        Map<BlockPos, BlockState> finished = streetBlocks(alley);
+
+        DiagonAlleySite.of(alley).setBuiltVersion(0);
+        BlockPos.betweenClosed(1, 59, -41, 25, 84, 40)
+                .forEach(pos -> alley.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS
+                        | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
+        alley.setBlockAndUpdate(new BlockPos(0, 70, 0), Blocks.GOLD_BLOCK.defaultBlockState());
+        Villager stray = EntityType.VILLAGER.create(alley);
+        stray.moveTo(0.5, 65, 0.5, 0, 0);
+        alley.addFreshEntity(stray);
+        alley.addFreshEntity(new ItemEntity(alley, 0.5, 65, 0.5, new ItemStack(Items.DIAMOND)));
+
+        DiagonAlley.build(alley);
+
+        helper.assertTrue(streetBlocks(alley).equals(finished), "The street differs after a half finished build");
+        assertOneOllivander(helper, alley);
+        helper.assertTrue(alley.getEntitiesOfClass(ItemEntity.class, streetArea()).isEmpty(),
+                "Things from the first try were left behind");
+        helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION, "built version");
+
+        BlockPos floor = BlockPos.containing(DiagonAlley.ARRIVAL).below();
+        BlockPos built = new BlockPos(0, 75, 0);
+        alley.setBlock(floor, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        alley.setBlockAndUpdate(built, Blocks.GOLD_BLOCK.defaultBlockState());
+        DiagonAlley.build(alley);
+        helper.assertTrue(alley.getBlockState(floor).isAir() && alley.getBlockState(built).is(Blocks.GOLD_BLOCK),
+                "A street marked as built was built again");
+        rebuild(alley);
+    }
+
+    public static void diagonAlleyHasAnArchWallAndClosedEdges(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        BlockPos arch = DiagonAlley.ARCH;
+
+        for (int x = -5; x <= 5; x++) {
+            for (int y = 0; y < 5; y++) {
+                BlockPos pos = arch.offset(x, y, 0);
+                boolean opening = Math.abs(x) <= 1 && y < 3;
+                BlockState state = alley.getBlockState(pos);
+                helper.assertTrue(opening ? state.is(arch()) && ArchBricksBlock.isOpen(state)
+                                && state.getValue(ArchBricksBlock.FACING) == DiagonAlley.ARCH_FACING
+                                && ArchBricksBlock.origin(pos, state).equals(arch) : state.is(Blocks.BRICKS),
+                        "The arrival wall is wrong at " + pos.toShortString());
+                if (opening) {
+                    helper.assertTrue(alley.getBlockState(pos.north()).is(Blocks.BRICKS),
+                            "The opening leads out of the street at " + pos.toShortString());
+                }
+            }
+        }
+        BlockPos.betweenClosed(-25, 65, -40, 25, 84, 40).forEach(pos -> {
+            boolean edge = Math.abs(pos.getX()) == 25 || Math.abs(pos.getZ()) == 40;
+            boolean opening = Math.abs(pos.getX()) <= 1 && pos.getY() < 68 && pos.getZ() == -40;
+            if (edge && !opening) {
+                helper.assertFalse(alley.getBlockState(pos).getCollisionShape(alley, pos).isEmpty(),
+                        "A gap in the edge at " + pos.toShortString());
+            }
+        });
+    }
+
+    public static void diagonAlleyMarkAndWayBackAreSaved(GameTestHelper helper) {
+        WayBack way = new WayBack(Level.NETHER, new Vec3(1.5, 70, -3.5), 90);
+        ServerPlayer saved = traveller(helper);
+        ServerPlayer loaded = traveller(helper);
+        ServerPlayer respawned = traveller(helper);
+        WizardData.get(saved).setWayBack(way);
+
+        loaded.load(saved.saveWithoutId(new CompoundTag()));
+        respawned.restoreFrom(saved, false);
+
+        helper.assertTrue(way.equals(WizardData.get(loaded).getWayBack()), "The way back was not saved");
+        helper.assertTrue(way.equals(WizardData.get(respawned).getWayBack()), "The way back was lost on death");
+
+        ServerPlayer visitor = traveller(helper);
+        DiagonAlley.enter(visitor, way);
+        DiagonAlley.enter(visitor, new WayBack(Level.END, Vec3.ZERO, 0));
+        helper.assertTrue(way.equals(WizardData.get(visitor).getWayBack()),
+                "Going in from the street replaced the way back");
+        sendAway(visitor);
+
+        Path folder;
+        try {
+            folder = Files.createTempDirectory("harrypottermod");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        DimensionDataStorage first = savedData(helper, folder);
+        DiagonAlleySite.of(first).setBuiltVersion(7);
+        first.save();
+
+        helper.succeedWhen(() -> helper.assertValueEqual(
+                DiagonAlleySite.of(savedData(helper, folder)).builtVersion(), 7, "built version read back"));
+    }
+
+    public static void diagonAlleyTakesYouBackWhereYouWere(GameTestHelper helper) {
+        layFloor(helper);
+        ServerPlayer player = travellerAt(helper, new Vec3(3.5, 2, 3.5));
+        player.setYRot(90);
+        Vec3 start = player.position();
+
+        helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
+
+        helper.assertTrue(DiagonAlley.isInside(player), "The player did not arrive");
+        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 0.01, "Not at the arch");
+        helper.assertValueEqual(player.getYRot(), 0F, "direction on arrival");
+
+        player.fallDistance = 30;
+        helper.assertTrue(DiagonAlley.leave(player), "The player could not leave");
+
+        helper.assertTrue(player.level() == helper.getLevel(), "Not back in the same dimension");
+        helper.assertTrue(player.position().distanceTo(start) < 0.01, "Not back where the player was");
+        helper.assertValueEqual(player.getYRot(), 90F, "direction on the way back");
+        helper.assertValueEqual(player.fallDistance, 0F, "fall distance");
+        helper.assertFalse(DiagonAlley.leave(player), "Left the street twice");
+        sendAway(player);
+        clearArea(helper);
+    }
+
+    public static void diagonAlleyTakesYouNearbyWhenYourSpotIsTaken(GameTestHelper helper) {
+        layFloor(helper);
+        ServerPlayer player = travellerAt(helper, new Vec3(3.5, 2, 3.5));
+        Vec3 start = player.position();
+        DiagonAlley.enter(player, WayBack.of(player));
+
+        helper.setBlock(new BlockPos(3, 2, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(3, 3, 3), Blocks.STONE);
+        helper.setBlock(new BlockPos(4, 2, 3), Blocks.LAVA);
+        helper.setBlock(new BlockPos(2, 1, 3), Blocks.MAGMA_BLOCK);
+        helper.setBlock(new BlockPos(3, 2, 2), Blocks.FIRE);
+        DiagonAlley.leave(player);
+
+        assertStandsSafely(helper, player);
+        helper.assertTrue(player.position().distanceTo(start) < 4, "Not close to where the player was");
+
+        Vec3 midAir = helper.absoluteVec(new Vec3(6.5, 5, 6.5));
+        DiagonAlley.enter(player, new WayBack(helper.getLevel().dimension(), midAir, 0));
+        DiagonAlley.leave(player);
+
+        assertStandsSafely(helper, player);
+        helper.assertTrue(player.getY() < midAir.y - 1, "Put back over a drop");
+        sendAway(player);
+        clearArea(helper);
+    }
+
+    public static void diagonAlleyTakesYouHomeWhenTheWayBackIsGone(GameTestHelper helper) {
+        layFloor(helper);
+        BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+        helper.setBlock(new BlockPos(5, 2, 4), bed.setValue(BedBlock.PART, BedPart.FOOT));
+        helper.setBlock(new BlockPos(5, 2, 5), bed.setValue(BedBlock.PART, BedPart.HEAD));
+        ServerPlayer player = travellerAt(helper, new Vec3(1.5, 2, 1.5));
+        BlockPos head = helper.absolutePos(new BlockPos(5, 2, 5));
+        player.setRespawnPosition(helper.getLevel().dimension(), head, 0, false, false);
+        WayBack gone = new WayBack(ResourceKey.create(Registries.DIMENSION,
+                ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "gone")), Vec3.ZERO, 0);
+
+        DiagonAlley.enter(player, gone);
+        DiagonAlley.leave(player);
+
+        helper.assertTrue(player.level() == helper.getLevel(), "Not in the dimension of the bed");
+        helper.assertTrue(player.position().distanceTo(Vec3.atBottomCenterOf(head)) < 3.5, "Not by the bed");
+        assertStandsSafely(helper, player);
+
+        helper.setBlock(new BlockPos(5, 2, 4), Blocks.AIR);
+        helper.setBlock(new BlockPos(5, 2, 5), Blocks.AIR);
+        DiagonAlley.enter(player, gone);
+        DiagonAlley.leave(player);
+
+        ServerLevel overworld = helper.getLevel().getServer().overworld();
+        Vec3 spawn = Vec3.atBottomCenterOf(overworld.getSharedSpawnPos());
+        helper.assertTrue(player.level() == overworld, "Not in the overworld");
+        helper.assertTrue(Math.abs(player.getX() - spawn.x) < 8 && Math.abs(player.getZ() - spawn.z) < 8,
+                "Not at the world spawn: " + player.position());
+        assertStandsSafely(helper, player);
+        sendAway(player);
+        clearArea(helper);
+    }
+
+    public static void diagonAlleyPutsYouBackIfYouFall(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        ServerPlayer player = traveller(helper);
+        DiagonAlley.enter(player, WayBack.of(player));
+        DiagonAlleySite.of(alley).setBuiltVersion(0);
+        float health = player.getHealth();
+        player.moveTo(40.5, 20, 0.5);
+        player.fallDistance = 50;
+
+        PlayerTickHandler.onPlayerTick(player);
+
+        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 0.01, "Not put back at the arch");
+        helper.assertValueEqual(player.fallDistance, 0F, "fall distance");
+        helper.assertValueEqual(player.getHealth(), health, "health");
+        helper.assertValueEqual(DiagonAlleySite.of(alley).builtVersion(), DiagonAlley.BUILD_VERSION,
+                "built version under a player who fell");
+
+        player.gameMode.changeGameModeForPlayer(GameType.SPECTATOR);
+        player.moveTo(40.5, 20, 0.5);
+        PlayerTickHandler.onPlayerTick(player);
+        helper.assertValueEqual(player.getY(), 20D, "height of a spectator");
+        sendAway(player);
+    }
+
+    public static void diagonAlleyHasNoBedsRaidsWeatherOrSpawns(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        helper.assertFalse(alley.dimensionType().hasRaids(), "Raids can start");
+        helper.assertTrue(alley.dimensionType().hasFixedTime(), "Time passes");
+        helper.assertValueEqual(alley.dimensionType().fixedTime().orElse(-1), 10500L, "time of day");
+
+        ServerPlayer player = traveller(helper);
+        DiagonAlley.enter(player, WayBack.of(player));
+
+        BlockPos foot = new BlockPos(0, 65, 0);
+        BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+        alley.setBlock(foot, bed.setValue(BedBlock.PART, BedPart.FOOT), Block.UPDATE_CLIENTS);
+        alley.setBlock(foot.south(), bed.setValue(BedBlock.PART, BedPart.HEAD), Block.UPDATE_CLIENTS);
+        player.moveTo(0.5, 65, -0.5);
+        alley.getBlockState(foot).useWithoutItem(alley, player,
+                new BlockHitResult(Vec3.atCenterOf(foot), Direction.UP, foot, false));
+
+        helper.assertTrue(alley.getBlockState(foot).is(Blocks.RED_BED), "The bed exploded");
+        helper.assertFalse(player.isSleeping(), "The player fell asleep");
+        helper.assertTrue(player.getRespawnPosition() == null, "The bed set a respawn point");
+
+        alley.setRainLevel(1);
+        alley.setThunderLevel(1);
+        helper.assertValueEqual(alley.getRainLevel(1), 0F, "rain");
+        helper.assertValueEqual(alley.getThunderLevel(1), 0F, "thunder");
+        alley.setRainLevel(0);
+        alley.setThunderLevel(0);
+
+        Holder<Biome> biome = alley.getBiome(foot);
+        helper.assertTrue(biome.unwrapKey().orElseThrow().location().equals(DiagonAlley.ID), "Wrong biome");
+        for (MobCategory category : MobCategory.values()) {
+            helper.assertTrue(biome.value().getMobSettings().getMobs(category).isEmpty(), category + " can spawn");
+        }
+        alley.setBlock(foot, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        alley.setBlock(foot.south(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        sendAway(player);
+    }
+
+    public static void diagonAlleyIsInOldWorldsWithoutAWarning(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        RegistryAccess.Frozen registries = server.registryAccess();
+        Registry<LevelStem> datapack = RegistryDataLoader.load(server.getResourceManager(), registries,
+                RegistryDataLoader.DIMENSION_REGISTRIES).registryOrThrow(Registries.LEVEL_STEM);
+        Registry<LevelStem> running = registries.registryOrThrow(Registries.LEVEL_STEM);
+        Map<ResourceKey<LevelStem>, LevelStem> vanilla = new HashMap<>();
+        for (ResourceKey<LevelStem> key : List.of(LevelStem.OVERWORLD, LevelStem.NETHER, LevelStem.END)) {
+            vanilla.put(key, running.getOrThrow(key));
+        }
+        CompoundTag oldWorld = new CompoundTag();
+        oldWorld.put("WorldGenSettings", WorldGenSettings.encode(RegistryOps.create(NbtOps.INSTANCE, registries),
+                server.getWorldData().worldGenOptions(), new WorldDimensions(vanilla)).getOrThrow());
+        oldWorld.put("DragonFight", new CompoundTag());
+
+        var loaded = LevelStorageSource.getLevelDataAndDimensions(new Dynamic<>(NbtOps.INSTANCE, oldWorld),
+                WorldDataConfiguration.DEFAULT, datapack, registries);
+
+        helper.assertTrue(loaded.dimensions().dimensions().containsKey(DiagonAlley.ID),
+                "An old world does not get Diagon Alley");
+        helper.assertTrue(registries.allRegistriesLifecycle() == Lifecycle.stable(),
+                "The data makes worlds experimental");
+        helper.assertTrue(loaded.dimensions().lifecycle() == Lifecycle.stable(),
+                "The dimension makes worlds experimental");
+        helper.assertTrue(loaded.worldData().worldGenSettingsLifecycle() == Lifecycle.stable(),
+                "Opening an old world would warn about experimental settings");
+    }
+
+    public static void newPlainsGetNoDiagonAlley(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RegistryAccess registries = level.registryAccess();
+        Registry<Structure> structures = registries.registryOrThrow(Registries.STRUCTURE);
+        ChunkGenerator normal = registries.registryOrThrow(Registries.WORLD_PRESET)
+                .getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions().overworld();
+
+        ChunkGeneratorStructureState state = ChunkGeneratorStructureState.createForNormal(
+                level.getChunkSource().randomState(), 0, normal.getBiomeSource(),
+                registries.lookupOrThrow(Registries.STRUCTURE_SET));
+
+        helper.assertFalse(state.getPlacementsForStructure(
+                structures.getHolderOrThrow(BuiltinStructures.VILLAGE_PLAINS)).isEmpty(), "No villages either");
+        helper.assertTrue(state.getPlacementsForStructure(structures.getHolderOrThrow(
+                ResourceKey.create(Registries.STRUCTURE, DiagonAlley.ID))).isEmpty(), "Streets still generate");
+    }
+
+    public static void oldDiagonAlleyStreetsStillLoad(GameTestHelper helper) {
+        CompoundTag piece = new CompoundTag();
+        piece.putString("id", "harrypottermod:diagon_alley_piece");
+        piece.putIntArray("BB", new int[]{55, 59, -88, 105, 79, -8});
+        piece.putInt("O", 1);
+        piece.putInt("GD", 0);
+        ListTag children = new ListTag();
+        children.add(piece);
+        CompoundTag saved = new CompoundTag();
+        saved.putString("id", "harrypottermod:diagon_alley");
+        saved.putInt("ChunkX", 5);
+        saved.putInt("ChunkZ", -3);
+        saved.putInt("references", 0);
+        saved.put("Children", children);
+        var context = StructurePieceSerializationContext.fromLevel(helper.getLevel());
+
+        StructureStart start = StructureStart.loadStaticStart(context, saved, 0);
+
+        helper.assertTrue(start != null && start.isValid(), "An old street did not load");
+        helper.assertTrue(start.createTag(context, new ChunkPos(5, -3)).equals(saved), "An old street changed");
+        StructurePiece street = start.getPieces().get(0);
+        AlleyBlocks blocks = new AlleyBlocks();
+        blocks.place(helper, street, street.getBoundingBox(), 1);
+        helper.assertValueEqual(blocks.villagers, 1, "villagers in an old street");
+    }
+
+    public static void diagonAlleyCommandTakesYouThere(GameTestHelper helper) {
+        layFloor(helper);
+        ServerPlayer player = travellerAt(helper, new Vec3(3.5, 2, 3.5));
+        Vec3 start = player.position();
+        List<String> heard = new ArrayList<>();
+        CommandSource ear = new CommandSource() {
+            @Override
+            public void sendSystemMessage(Component message) {
+                Component said = message.getSiblings().isEmpty() ? message : message.getSiblings().get(0);
+                heard.add(said.getContents() instanceof TranslatableContents words ? words.getKey()
+                        : said.getString());
+            }
+
+            @Override
+            public boolean acceptsSuccess() {
+                return true;
+            }
+
+            @Override
+            public boolean acceptsFailure() {
+                return true;
+            }
+
+            @Override
+            public boolean shouldInformAdmins() {
+                return false;
+            }
+        };
+        var commands = helper.getLevel().getServer().getCommands();
+
+        commands.performPrefixedCommand(player.createCommandSourceStack().withSource(ear), "diagonalley");
+
+        helper.assertTrue(DiagonAlley.isInside(player), "The command did not take the player there: " + heard);
+        helper.assertTrue(start.equals(WizardData.get(player).getWayBack().pos()), "Wrong way back");
+
+        commands.performPrefixedCommand(player.createCommandSourceStack().withSource(ear), "diagonalley");
+
+        helper.assertTrue(heard.equals(List.of("command.harrypottermod.diagonalley.welcome",
+                "command.harrypottermod.diagonalley.already")), "The command said " + heard);
+        helper.assertTrue(start.equals(WizardData.get(player).getWayBack().pos()), "The way back changed");
+        sendAway(player);
+        clearArea(helper);
+    }
+
+    public static void diagonAlleyHasItsOwnBorder(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        WorldBorder border = helper.getLevel().getServer().overworld().getWorldBorder();
+        WorldBorder.Settings before = border.createSettings();
+        ServerPlayer player = traveller(helper);
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        try {
+            border.setCenter(5000, 5000);
+            border.setSize(2000);
+            helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
+            helper.assertTrue(alley.getWorldBorder().getDistanceToBorder(player) > 1000,
+                    "The street is " + alley.getWorldBorder().getDistanceToBorder(player) + " inside the border");
+            helper.assertTrue(alley.mayInteract(player, BlockPos.containing(DiagonAlley.ARRIVAL)),
+                    "The border stops the player using things");
+            border.applySettings(border.createSettings());
+            helper.assertTrue(alley.getWorldBorder().isWithinBounds(DiagonAlley.ARRIVAL),
+                    "Loading the border again moved it in the street");
+        } finally {
+            border.applySettings(before);
+        }
+        sendAway(player);
+    }
+
+    public static void diagonAlleyKeepsWizardData(GameTestHelper helper) {
+        ServerPlayer player = traveller(helper);
+        fill(player);
+
+        helper.assertTrue(DiagonAlley.enter(player, WayBack.of(player)), "The player could not go in");
+        assertCommonData(helper, player);
+        assertManaKept(helper, player);
+
+        helper.assertTrue(DiagonAlley.leave(player), "The player could not leave");
+        assertCommonData(helper, player);
+        assertManaKept(helper, player);
+        sendAway(player);
+    }
+
+    public static void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        MinecraftServer server = alley.getServer();
+        Path file = DimensionType.getStorageFolder(DiagonAlley.LEVEL, server.getWorldPath(LevelResource.ROOT))
+                .resolve("data").resolve(DiagonAlleySite.NAME + ".dat");
+        BlockPos gold = new BlockPos(0, 75, 0);
+        DiagonAlleySite.of(alley).setBuiltVersion(0);
+        alley.setBlockAndUpdate(gold, Blocks.GOLD_BLOCK.defaultBlockState());
+        alley.save(null, true, false);
+        helper.assertTrue(isOnDisk(alley, gold, "minecraft:gold_block"), "The gold block was not saved");
+
+        List<Integer> marks = new ArrayList<>();
+        DiagonAlley.build(alley, () -> {
+            marks.add(DiagonAlleySite.of(alley).builtVersion());
+            alley.save(null, true, false);
+        });
+
+        helper.assertValueEqual(marks, List.of(0), "mark while the chunks are saved");
+        helper.assertFalse(isOnDisk(alley, gold, "minecraft:gold_block"), "The chunks on disk are from before the build");
+        helper.startSequence()
+                .thenIdle(5)
+                .thenWaitUntil(() -> helper.assertValueEqual(markOnDisk(file), DiagonAlley.BUILD_VERSION,
+                        "mark on disk"))
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyStopsPlayersChangingBlocks(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        stage(alley);
+        List<String> broken = new ArrayList<>();
+        ServerPlayer player = visitor(helper);
+        BlockPos spot = new BlockPos(2, 75, 0);
+
+        for (GameType type : List.of(GameType.SURVIVAL, GameType.ADVENTURE, GameType.CREATIVE)) {
+            player.gameMode.changeGameModeForPlayer(type);
+            alley.setBlockAndUpdate(spot, Blocks.DIRT.defaultBlockState());
+            player.gameMode.destroyBlock(spot);
+            expect(broken, alley.getBlockState(spot).is(Blocks.DIRT), type + " broke a block");
+        }
+
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        for (Click click : clicks()) {
+            expect(broken, !changes(alley, player, click), "Survival used " + click.item() + " on " + click.block());
+        }
+
+        BlockPos water = new BlockPos(0, 74, 0);
+        lookDown(player);
+        alley.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        useItem(player, Items.BUCKET);
+        expect(broken, alley.getBlockState(water).is(Blocks.WATER), "Survival filled a bucket");
+        alley.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        lookFromTheSide(player, new Vec3(0.5, 74.8, 0.5));
+        useItem(player, Items.LILY_PAD);
+        expect(broken, alley.getBlockState(water.above()).isAir(), "Survival placed a lily pad");
+        alley.setBlockAndUpdate(water.above(), Blocks.AIR.defaultBlockState());
+        alley.setBlockAndUpdate(water, Blocks.STONE.defaultBlockState());
+        lookDown(player);
+        useItem(player, Items.WATER_BUCKET);
+        expect(broken, alley.getBlockState(water.above()).isAir(), "Survival emptied a bucket");
+        alley.setBlockAndUpdate(water.above(), Blocks.AIR.defaultBlockState());
+        lookFromTheSide(player, new Vec3(0.5, 75, 0.5));
+        useItem(player, Items.OAK_BOAT);
+        expect(broken, stageEntities(alley).isEmpty(), "Survival placed a boat");
+        stageEntities(alley).forEach(Entity::discard);
+        useItem(player, Items.FISHING_ROD);
+        expect(broken, player.fishing == null, "Survival cast a fishing rod");
+        if (player.fishing != null) {
+            player.fishing.discard();
+        }
+
+        BlockPos chest = new BlockPos(2, 75, 2);
+        alley.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        click(player, alley, chest, Direction.UP);
+        expect(broken, player.containerMenu == player.inventoryMenu, "Survival opened a chest");
+        player.closeContainer();
+
+        BlockPos door = new BlockPos(-2, 75, 0);
+        BlockPos button = new BlockPos(-2, 75, 2);
+        BlockPos gate = new BlockPos(-2, 75, -2);
+        BlockState doorState = Blocks.OAK_DOOR.defaultBlockState();
+        alley.setBlock(door, doorState, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        alley.setBlock(door.above(), doorState.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS);
+        alley.setBlockAndUpdate(button, Blocks.STONE_BUTTON.defaultBlockState()
+                .setValue(ButtonBlock.FACE, AttachFace.FLOOR));
+        alley.setBlockAndUpdate(gate, Blocks.OAK_FENCE_GATE.defaultBlockState());
+        click(player, alley, door, Direction.UP);
+        click(player, alley, button, Direction.UP);
+        click(player, alley, gate, Direction.UP);
+        expect(broken, alley.getBlockState(door).getValue(DoorBlock.OPEN), "A door did not open");
+        expect(broken, alley.getBlockState(button).getValue(ButtonBlock.POWERED), "A button did not press");
+        expect(broken, alley.getBlockState(gate).getValue(FenceGateBlock.OPEN), "A gate did not open");
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COBBLESTONE));
+        click(player, alley, door, Direction.EAST);
+        expect(broken, alley.getBlockState(door.east()).isAir(), "Survival placed a block against a door");
+        player.setShiftKeyDown(false);
+        alley.setBlockAndUpdate(door.east(), Blocks.AIR.defaultBlockState());
+
+        BlockPos farm = new BlockPos(-2, 74, -4);
+        BlockState farmland = Blocks.FARMLAND.defaultBlockState();
+        alley.setBlockAndUpdate(farm, farmland);
+        farmland.getBlock().fallOn(alley, farmland, farm, player, 5);
+        expect(broken, alley.getBlockState(farm).is(Blocks.FARMLAND), "Survival trampled farmland");
+
+        BlockPos eggs = new BlockPos(2, 75, -4);
+        BlockState egg = Blocks.TURTLE_EGG.defaultBlockState();
+        alley.setBlockAndUpdate(eggs, egg);
+        for (int i = 0; i < 200; i++) {
+            egg.getBlock().fallOn(alley, egg, eggs, player, 0);
+        }
+        expect(broken, alley.getBlockState(eggs).is(Blocks.TURTLE_EGG), "Survival trampled turtle eggs");
+
+        BlockPos pool = new BlockPos(1, 74, 0);
+        alley.setBlockAndUpdate(pool, Blocks.WATER.defaultBlockState());
+        frostWalk(alley, player, new Vec3(0.5, 75, 0.5));
+        expect(broken, alley.getBlockState(pool).is(Blocks.WATER), "Frost Walker froze water");
+        alley.setBlockAndUpdate(pool, Blocks.STONE.defaultBlockState());
+
+        BlockPos outside = new BlockPos(3, 2, 3);
+        helper.setBlock(outside, Blocks.DIRT);
+        ServerPlayer elsewhere = traveller(helper);
+        elsewhere.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        elsewhere.gameMode.destroyBlock(helper.absolutePos(outside));
+        expect(broken, helper.getBlockState(outside).isAir(), "Survival cannot break blocks outside the street");
+        helper.setBlock(new BlockPos(4, 1, 3), Blocks.WATER);
+        frostWalk(helper.getLevel(), elsewhere, helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
+        expect(broken, helper.getBlockState(new BlockPos(4, 1, 3)).is(Blocks.FROSTED_ICE),
+                "Frost Walker did not work outside the street");
+        helper.setBlock(new BlockPos(4, 1, 3), Blocks.AIR);
+
+        MinecraftServer server = alley.getServer();
+        player.gameMode.changeGameModeForPlayer(GameType.CREATIVE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        alley.setBlockAndUpdate(spot, Blocks.DIRT.defaultBlockState());
+        player.gameMode.destroyBlock(spot);
+        expect(broken, alley.getBlockState(spot).is(Blocks.DIRT), "Creative without permission broke a block");
+        server.getPlayerList().getOps().add(new ServerOpListEntry(player.getGameProfile(), 2, false));
+        player.gameMode.destroyBlock(spot);
+        expect(broken, alley.getBlockState(spot).isAir(), "The builder could not break a block");
+        for (Click click : clicks()) {
+            expect(broken, changes(alley, player, click), "The builder's " + click.item() + " did nothing");
+        }
+        lookDown(player);
+        alley.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        useItem(player, Items.BUCKET);
+        expect(broken, !alley.getBlockState(water).is(Blocks.WATER), "The builder could not fill a bucket");
+        alley.setBlockAndUpdate(water, Blocks.STONE.defaultBlockState());
+        useItem(player, Items.WATER_BUCKET);
+        expect(broken, alley.getBlockState(water.above()).is(Blocks.WATER), "The builder could not empty a bucket");
+        alley.setBlockAndUpdate(water.above(), Blocks.AIR.defaultBlockState());
+        alley.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+        lookFromTheSide(player, new Vec3(0.5, 74.8, 0.5));
+        useItem(player, Items.LILY_PAD);
+        expect(broken, alley.getBlockState(water.above()).is(Blocks.LILY_PAD), "The builder could not place a lily pad");
+        alley.setBlockAndUpdate(water.above(), Blocks.AIR.defaultBlockState());
+        alley.setBlockAndUpdate(water, Blocks.STONE.defaultBlockState());
+        lookFromTheSide(player, new Vec3(0.5, 75, 0.5));
+        useItem(player, Items.OAK_BOAT);
+        expect(broken, !stageEntities(alley).isEmpty(), "The builder could not place a boat");
+        stageEntities(alley).forEach(Entity::discard);
+        useItem(player, Items.FISHING_ROD);
+        expect(broken, player.fishing != null, "The builder could not cast a fishing rod");
+        if (player.fishing != null) {
+            player.fishing.discard();
+        }
+        server.getPlayerList().getOps().remove(player.getGameProfile());
+
+        sendAway(player, elsewhere);
+        clearArea(helper);
+        rebuild(alley);
+        report(helper, broken);
+    }
+
+    public static void diagonAlleyStopsTheWorldChangingBlocks(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        stage(alley);
+        List<String> broken = new ArrayList<>();
+        ServerPlayer player = visitor(helper);
+        player.moveTo(-4.5, 75, -4.5);
+
+        BlockPos piston = new BlockPos(0, 75, -3);
+        alley.setBlock(piston.west(), Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        alley.setBlock(piston, Blocks.PISTON.defaultBlockState().setValue(PistonBaseBlock.FACING, Direction.EAST),
+                Block.UPDATE_CLIENTS);
+        alley.setBlock(piston.east(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        alley.getBlockState(piston).triggerEvent(alley, piston, 0, Direction.EAST.get3DDataValue());
+        expect(broken, alley.getBlockState(piston.east()).is(Blocks.STONE)
+                && alley.getBlockState(piston.east(2)).isAir(), "A piston moved a block");
+
+        GameRules.BooleanValue fireTicks = alley.getGameRules().getRule(GameRules.RULE_DOFIRETICK);
+        boolean fireTicked = fireTicks.get();
+        fireTicks.set(true, alley.getServer());
+        BlockPos fire = new BlockPos(0, 75, 3);
+        BlockState burntOut = Blocks.FIRE.defaultBlockState().setValue(FireBlock.AGE, 15);
+        alley.setBlock(fire, burntOut, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        alley.getBlockState(fire).tick(alley, fire, alley.random);
+        expect(broken, alley.getBlockState(fire).is(Blocks.FIRE), "Fire burned on");
+        alley.setBlock(fire, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        BlockPos outside = new BlockPos(3, 4, 3);
+        helper.setBlock(outside.below(), Blocks.STONE);
+        helper.getLevel().setBlock(helper.absolutePos(outside), burntOut,
+                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        helper.getBlockState(outside).tick(helper.getLevel(), helper.absolutePos(outside), alley.random);
+        expect(broken, helper.getBlockState(outside).isAir(), "Fire does not tick outside the street");
+        fireTicks.set(fireTicked, alley.getServer());
+
+        BlockPos dispenser = new BlockPos(3, 75, -3);
+        alley.setBlockAndUpdate(dispenser, Blocks.DISPENSER.defaultBlockState()
+                .setValue(DispenserBlock.FACING, Direction.UP));
+        ((DispenserBlockEntity) alley.getBlockEntity(dispenser)).setItem(0, new ItemStack(Items.WATER_BUCKET));
+        alley.getBlockState(dispenser).tick(alley, dispenser, alley.random);
+        expect(broken, alley.getBlockState(dispenser.above()).isAir(), "A dispenser emptied a bucket");
+        alley.setBlockAndUpdate(dispenser.above(), Blocks.AIR.defaultBlockState());
+
+        SnowGolem golem = EntityType.SNOW_GOLEM.create(alley);
+        golem.moveTo(3.5, 75, 3.5, 0, 0);
+        alley.addFreshEntity(golem);
+        alley.tickNonPassenger(golem);
+        expect(broken, alley.getBlockState(golem.blockPosition()).isAir(), "A snow golem laid snow");
+        golem.discard();
+
+        BlockPos candle = new BlockPos(-3, 75, 3);
+        alley.setBlockAndUpdate(candle, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true));
+        ThrownPotion splash = new ThrownPotion(alley, player);
+        splash.setItem(PotionContents.createItemStack(Items.SPLASH_POTION, Potions.WATER));
+        splash.moveTo(-2.5, 76.2, 3.5, 0, 0);
+        splash.setDeltaMovement(0, -0.5, 0);
+        alley.addFreshEntity(splash);
+        for (int i = 0; i < 10 && !splash.isRemoved(); i++) {
+            alley.tickNonPassenger(splash);
+        }
+        helper.assertTrue(splash.isRemoved(), "The splash potion did not land");
+        expect(broken, alley.getBlockState(candle).is(Blocks.CANDLE)
+                && alley.getBlockState(candle).getValue(CandleBlock.LIT), "A splash potion put a candle out");
+
+        expect(broken, !alley.addFreshEntity(EntityType.ZOMBIE.create(alley)), "A monster came");
+        expect(broken, !alley.addFreshEntity(EntityType.CREEPER.create(alley)), "A creeper came");
+        LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(alley);
+        lightning.moveTo(3.5, 75, 0.5);
+        expect(broken, !alley.addFreshEntity(lightning), "Lightning struck");
+
+        BlockPos dirt = new BlockPos(1, 75, 1);
+        alley.setBlockAndUpdate(dirt, Blocks.DIRT.defaultBlockState());
+        alley.explode(null, 0.5, 75.5, 0.5, 4, true, Level.ExplosionInteraction.TNT);
+        expect(broken, alley.getBlockState(dirt).is(Blocks.DIRT)
+                && alley.getBlockState(new BlockPos(0, 74, 0)).is(Blocks.STONE), "An explosion broke blocks");
+
+        sendAway(player);
+        clearArea(helper);
+        rebuild(alley);
+        report(helper, broken);
+    }
+
+    public static void diagonAlleyKeepsThingsInPlace(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        stage(alley);
+        List<String> broken = new ArrayList<>();
+        ServerPlayer player = visitor(helper);
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+        ArmorStand stand = EntityType.ARMOR_STAND.create(alley);
+        stand.moveTo(2.5, 75, 0.5, 0, 0);
+        stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+        alley.addFreshEntity(stand);
+        stand.interactAt(player, new Vec3(0, 1, 0), InteractionHand.MAIN_HAND);
+        expect(broken, stand.getMainHandItem().is(Items.DIAMOND_SWORD)
+                || stand.getOffhandItem().is(Items.DIAMOND_SWORD), "Survival took from an armour stand");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.attack(stand);
+        player.attack(stand);
+        stand.hurt(alley.damageSources().generic(), 40);
+        expect(broken, stand.isAlive(), "An armour stand broke");
+
+        alley.setBlockAndUpdate(new BlockPos(2, 75, 3), Blocks.STONE.defaultBlockState());
+        ItemFrame frame = new ItemFrame(alley, new BlockPos(2, 75, 2), Direction.NORTH);
+        frame.setItem(new ItemStack(Items.CLOCK));
+        alley.addFreshEntity(frame);
+        player.interactOn(frame, InteractionHand.MAIN_HAND);
+        expect(broken, frame.getRotation() == 0, "Survival turned an item in a frame");
+        player.attack(frame);
+        expect(broken, frame.getItem().is(Items.CLOCK), "Survival took from a frame");
+
+        alley.setBlockAndUpdate(new BlockPos(-2, 75, 3), Blocks.STONE.defaultBlockState());
+        Painting painting = Painting.create(alley, new BlockPos(-2, 75, 2), Direction.NORTH).orElseThrow();
+        alley.addFreshEntity(painting);
+        player.attack(painting);
+        expect(broken, painting.isAlive(), "Survival took a painting down");
+
+        Minecart cart = EntityType.MINECART.create(alley);
+        cart.moveTo(-2.5, 75, 0.5, 0, 0);
+        alley.addFreshEntity(cart);
+        player.interactOn(cart, InteractionHand.MAIN_HAND);
+        expect(broken, player.getVehicle() == null, "Survival got into a minecart");
+        player.stopRiding();
+        cart.hurt(alley.damageSources().playerAttack(player), 100);
+        expect(broken, cart.isAlive(), "Survival broke a minecart");
+
+        WanderingTrader trader = EntityType.WANDERING_TRADER.create(alley);
+        trader.moveTo(0.5, 75, 2.5, 0, 0);
+        alley.addFreshEntity(trader);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NAME_TAG));
+        player.getMainHandItem().set(DataComponents.CUSTOM_NAME, Component.literal("Bob"));
+        player.interactOn(trader, InteractionHand.MAIN_HAND);
+        expect(broken, !trader.hasCustomName(), "Survival renamed a trader");
+        player.closeContainer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.interactOn(trader, InteractionHand.MAIN_HAND);
+        expect(broken, trader.getTradingPlayer() == player, "Survival cannot trade");
+        player.closeContainer();
+
+        MinecraftServer server = alley.getServer();
+        server.getPlayerList().getOps().add(new ServerOpListEntry(player.getGameProfile(), 2, false));
+        player.gameMode.changeGameModeForPlayer(GameType.CREATIVE);
+        player.attack(stand);
+        expect(broken, !stand.isAlive(), "The builder could not break an armour stand");
+        server.getPlayerList().getOps().remove(player.getGameProfile());
+        painting.kill();
+        expect(broken, !painting.isAlive(), "/kill did not remove a painting");
+
+        sendAway(player);
+        rebuild(alley);
+        report(helper, broken);
+    }
+
+    public static void diagonAlleyStopsSpellsThatChangeBlocks(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        stage(alley);
+        List<String> broken = new ArrayList<>();
+        BlockPos floor = new BlockPos(0, 74, 0);
+        List<Component> heard = new ArrayList<>();
+        ServerPlayer player = visitor(helper, new Visitor(helper.getLevel(), heard));
+        player.moveTo(-4.5, 75, -4.5);
+        MinecraftServer server = alley.getServer();
+
+        Map<String, BlockState> spells = new LinkedHashMap<>();
+        spells.put("aguamenti", Blocks.STONE.defaultBlockState());
+        spells.put("incendio", Blocks.STONE.defaultBlockState());
+        spells.put("reducto", Blocks.COBBLESTONE.defaultBlockState());
+        spells.put("reparo", Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
+        spells.put("alohomora", Blocks.IRON_TRAPDOOR.defaultBlockState());
+        spells.forEach((spell, block) -> {
+            ServerPlayer caster = visitor(helper, new Visitor(helper.getLevel(), heard));
+            heard.clear();
+            boolean changed = castAtFeet(alley, caster, floor, block, spell);
+            expect(broken, !changed, spell + " changed a block");
+            ManaCapability mana = WizardData.get(caster).getMana();
+            expect(broken, mana.getMana() == mana.getMaxMana(), spell + " cost mana when stopped");
+            expect(broken, heard.stream().anyMatch(message -> message.getContents()
+                            instanceof TranslatableContents words && words.getKey().equals(AlleyProtection.STOPPED)),
+                    spell + " did not say why");
+            sendAway(caster);
+
+            ServerPlayer builder = visitor(helper, new Visitor(helper.getLevel(), heard));
+            server.getPlayerList().getOps().add(new ServerOpListEntry(builder.getGameProfile(), 2, false));
+            builder.gameMode.changeGameModeForPlayer(GameType.CREATIVE);
+            expect(broken, castAtFeet(alley, builder, floor, block, spell), "The builder's " + spell + " did nothing");
+            server.getPlayerList().getOps().remove(builder.getGameProfile());
+            sendAway(builder);
+        });
+
+        expect(broken, castAtFeet(alley, player, floor, Blocks.OAK_TRAPDOOR.defaultBlockState(), "alohomora"),
+                "Alohomora did not open a wooden trapdoor");
+
+        alley.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        alley.setBlockAndUpdate(floor.above(), Blocks.AIR.defaultBlockState());
+        ArmorStand stand = EntityType.ARMOR_STAND.create(alley);
+        stand.moveTo(0.5, 75, 3.5, 0, 0);
+        stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+        alley.addFreshEntity(stand);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, stand.getBoundingBox().getCenter());
+        cast(player, "expelliarmus");
+        expect(broken, stand.getMainHandItem().is(Items.DIAMOND_SWORD), "Expelliarmus emptied an armour stand");
+        cast(player, "wingardium_leviosa");
+        expect(broken, !stand.hasEffect(MobEffects.LEVITATION)
+                && stand.getDeltaMovement().y <= 0, "Wingardium Leviosa lifted an armour stand");
+
+        sendAway(player);
+        rebuild(alley);
+        report(helper, broken);
+    }
+
+    public static void diagonAlleyKeepsMrOllivander(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        List<String> broken = new ArrayList<>();
+        ServerPlayer player = visitor(helper);
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+        helper.assertTrue(ollivander != null, "There is no Mr. Ollivander");
+        Vec3 home = ollivander.position();
+        float health = ollivander.getHealth();
+        player.moveTo(home.x, home.y, home.z - 2);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, ollivander.getBoundingBox().getCenter());
+
+        expect(broken, SpellTargets.findLiving(player, 8, 0.7) != ollivander, "A spell can aim at him");
+        DamageSources sources = alley.damageSources();
+        for (DamageSource source : List.of(sources.generic(), sources.inFire(), sources.magic(),
+                sources.playerAttack(player), sources.inWall())) {
+            ollivander.invulnerableTime = 0;
+            ollivander.hurt(source, 5);
+        }
+        expect(broken, ollivander.getHealth() == health, "He can be hurt");
+        ollivander.setHealth(health);
+        AvadaKedavraEntity curse = new AvadaKedavraEntity(alley, player);
+        curse.setPos(home.x, home.y + 0.6, home.z - 0.75);
+        curse.shoot(0, 0, 1, 1, 0);
+        alley.addFreshEntity(curse);
+        for (int i = 0; i < 10 && !curse.isRemoved(); i++) {
+            alley.tickNonPassenger(curse);
+        }
+        Vec3 middle = ollivander.getBoundingBox().getCenter();
+        helper.assertTrue(curse.struckAt().map(middle::equals).orElse(false), "The curse did not hit him");
+        expect(broken, ollivander.isAlive(), "The killing curse killed him");
+        ollivander.setHealth(health);
+        expect(broken, !ollivander.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 100)), "He can be lifted");
+        ollivander.removeAllEffects();
+
+        Boat boat = EntityType.BOAT.create(alley);
+        boat.moveTo(home.x, home.y, home.z + 1, 0, 0);
+        alley.addFreshEntity(boat);
+        expect(broken, !ollivander.startRiding(boat, true), "He got into a boat");
+        ollivander.stopRiding();
+        boat.discard();
+        expect(broken, !ollivander.canBeLeashed(), "He can be led");
+        ServerLevel overworld = alley.getServer().overworld();
+        expect(broken, !ollivander.teleportTo(overworld, 0.5, 100, 0.5, Set.of(), 0, 0), "He was sent away");
+        helper.assertTrue(!ollivander.isRemoved(), "He left the street");
+        expect(broken, ollivander.changeDimension(new DimensionTransition(overworld, new Vec3(0.5, 100, 0.5),
+                Vec3.ZERO, 0, 0, DimensionTransition.DO_NOTHING)) == null, "He changed dimension");
+        report(helper, broken);
+
+        ollivander.setVillagerXp(77);
+        DiagonAlley.enter(player, WayBack.of(player));
+        DiagonAlley.tick(alley.getServer());
+        expect(broken, alley.getEntity(DiagonAlley.OLLIVANDER) == ollivander && ollivander.getVillagerXp() == 77,
+                "He was replaced while he was there");
+        assertOneOllivander(helper, alley);
+
+        ollivander.teleportTo(40.5, 70, 0.5);
+        DiagonAlley.enter(player, WayBack.of(player));
+        DiagonAlley.tick(alley.getServer());
+        expect(broken, ollivander.position().distanceTo(home) < 0.5, "He was not brought back into the street");
+
+        ollivander.kill();
+        expect(broken, ollivander.isDeadOrDying(), "/kill did not work on him");
+        ollivander.discard();
+        DiagonAlley.enter(player, WayBack.of(player));
+        DiagonAlley.tick(alley.getServer());
+        DiagonAlley.enter(player, WayBack.of(player));
+        DiagonAlley.tick(alley.getServer());
+        Villager again = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+        expect(broken, again != null && again.position().distanceTo(home) < 0.5
+                && again.getVillagerData().getLevel() == DiagonAlleyStructure.OLLIVANDER_LEVEL
+                && again.getVillagerData().getProfession() == HarryPotterVillagers.WANDMAKER.get(),
+                "He was not put back");
+        report(helper, broken);
+        assertOneOllivander(helper, alley);
+        again.hurt(sources.fellOutOfWorld(), 4);
+        helper.assertTrue(again.getHealth() < again.getMaxHealth(), "The void does not hurt him");
+
+        again.discard();
+        PlayerJoinHandler.onPlayerLogin(player);
+        DiagonAlley.tick(alley.getServer());
+        assertOneOllivander(helper, alley);
+
+        helper.startSequence()
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    Entity there = alley.getEntity(DiagonAlley.OLLIVANDER);
+                    if (there != null) {
+                        there.discard();
+                    }
+                    DiagonAlley.enter(player, WayBack.of(player));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(alley.getEntity(DiagonAlley.OLLIVANDER) != null,
+                        "Going in did not bring him back"))
+                .thenExecute(() -> sendAway(player))
+                .thenSucceed();
+    }
+
+    public static void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        ServerPlayer player = visitor(helper);
+        Villager ollivander = (Villager) alley.getEntity(DiagonAlley.OLLIVANDER);
+        helper.assertTrue(ollivander != null, "There is no Mr. Ollivander");
+        Vec3 home = ollivander.position();
+        Brain<Villager> brain = ollivander.getBrain();
+
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(-1, 0, -3), 0.5F, 1));
+        DiagonAlley.tick(alley.getServer());
+        helper.assertTrue(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can't walk about in his shop");
+
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(home.add(0, 0, -7), 0.5F, 1));
+        DiagonAlley.tick(alley.getServer());
+        helper.assertFalse(brain.hasMemoryValue(MemoryModuleType.WALK_TARGET), "He can walk out to the street");
+
+        ollivander.teleportTo(home.x + 6, home.y, home.z + 6);
+        DiagonAlley.tick(alley.getServer());
+        helper.assertTrue(ollivander.position().distanceTo(home) < 0.5, "He stayed out in the street");
+        assertOneOllivander(helper, alley);
+        sendAway(player);
+    }
+
+    public static void wandmakersHaveClothes(GameTestHelper helper) {
+        for (String kind : List.of("villager", "zombie_villager")) {
+            assertAsset(helper, "textures/entity/" + kind + "/profession/"
+                    + BuiltInRegistries.VILLAGER_PROFESSION.getKey(HarryPotterVillagers.WANDMAKER.get()).getPath()
+                    + ".png");
+        }
+    }
+
+    public static void diagonAlleyGetsYouOutWhenTheFloorIsGone(GameTestHelper helper) {
+        ServerLevel alley = alley(helper);
+        rebuild(alley);
+        ServerPlayer player = visitor(helper);
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        BlockPos arrival = BlockPos.containing(DiagonAlley.ARRIVAL);
+
+        alley.setBlock(arrival.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        player.moveTo(0.5, 20, 0.5);
+        PlayerTickHandler.onPlayerTick(player);
+        helper.assertTrue(DiagonAlley.isInside(player), "Sent away with a safe spot close by");
+        helper.assertTrue(player.position().distanceTo(DiagonAlley.ARRIVAL) < 6, "Not put near the arch");
+        assertStandsSafely(helper, player);
+
+        BlockPos.betweenClosed(arrival.offset(-7, -15, -7), arrival.offset(7, 8, 7))
+                .forEach(pos -> alley.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS
+                        | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
+        player.moveTo(0.5, 20, 0.5);
+        PlayerTickHandler.onPlayerTick(player);
+        helper.assertFalse(DiagonAlley.isInside(player), "Left falling over a floor that is gone");
+
+        sendAway(player);
+        rebuild(alley);
+    }
+
+    private record Click(Block block, Item item, Direction face) {
+    }
+
+    private static final class Visitor extends ServerPlayer {
+        private final List<Component> heard;
+
+        private Visitor(ServerLevel level, List<Component> heard) {
+            super(level.getServer(), level, new GameProfile(UUID.randomUUID(), "visitor"),
+                    ClientInformation.createDefault());
+            this.heard = heard;
+        }
+
+        @Override
+        public void displayClientMessage(Component message, boolean actionBar) {
+            heard.add(message);
+        }
+    }
+
+    private static void expect(List<String> broken, boolean kept, String what) {
+        if (!kept) {
+            broken.add(what);
+        }
+    }
+
+    private static void report(GameTestHelper helper, List<String> broken) {
+        helper.assertTrue(broken.isEmpty(), String.join("; ", broken));
+    }
+
+    private static void stage(ServerLevel alley) {
+        rebuild(alley);
+        BlockPos.betweenClosed(-5, 74, -5, 5, 79, 5).forEach(pos -> alley.setBlock(pos,
+                (pos.getY() == 74 ? Blocks.STONE : Blocks.AIR).defaultBlockState(),
+                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
+    }
+
+    private static List<Entity> stageEntities(ServerLevel alley) {
+        return alley.getEntities((Entity) null, new AABB(-6, 73, -6, 6, 80, 6),
+                entity -> !(entity instanceof Player));
+    }
+
+    private static ServerPlayer visitor(GameTestHelper helper) {
+        return visitor(helper, traveller(helper));
+    }
+
+    private static ServerPlayer visitor(GameTestHelper helper, ServerPlayer player) {
+        if (player instanceof Visitor) {
+            connect(helper, player);
+        }
+        DiagonAlley.enter(player, WayBack.of(player));
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        player.moveTo(0.5, 75, 0.5, 0, 0);
+        return player;
+    }
+
+    private static InteractionResult click(ServerPlayer player, ServerLevel level, BlockPos pos, Direction face) {
+        return player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos).relative(face, 0.5), face, pos, false));
+    }
+
+    private static void useItem(ServerPlayer player, Item item) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+        player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+    }
+
+    private static void lookDown(ServerPlayer player) {
+        player.moveTo(0.5, 75, 0.5, 0, 90);
+    }
+
+    private static void lookFromTheSide(ServerPlayer player, Vec3 target) {
+        player.moveTo(0.5, 75, 2.8, 180, 0);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, target);
+    }
+
+    private static List<Click> clicks() {
+        return List.of(
+                new Click(Blocks.STONE, Items.COBBLESTONE, Direction.UP),
+                new Click(Blocks.STONE, Items.FLINT_AND_STEEL, Direction.UP),
+                new Click(Blocks.STONE, Items.FIRE_CHARGE, Direction.UP),
+                new Click(Blocks.DIRT, Items.IRON_HOE, Direction.UP),
+                new Click(Blocks.OAK_LOG, Items.IRON_AXE, Direction.UP),
+                new Click(Blocks.COMPOSTER, Items.PUMPKIN_PIE, Direction.UP),
+                new Click(Blocks.WATER_CAULDRON, Items.BUCKET, Direction.UP),
+                new Click(Blocks.FLOWER_POT, Items.POPPY, Direction.UP),
+                new Click(Blocks.CANDLE, Items.FLINT_AND_STEEL, Direction.UP),
+                new Click(Blocks.CAKE, Items.AIR, Direction.UP),
+                new Click(Blocks.JUKEBOX, Items.MUSIC_DISC_CAT, Direction.UP),
+                new Click(Blocks.LECTERN, Items.WRITABLE_BOOK, Direction.UP),
+                new Click(Blocks.RESPAWN_ANCHOR, Items.GLOWSTONE, Direction.UP),
+                new Click(Blocks.STONE, Items.ARMOR_STAND, Direction.UP),
+                new Click(Blocks.STONE, Items.ITEM_FRAME, Direction.NORTH),
+                new Click(Blocks.STONE, Items.PAINTING, Direction.NORTH),
+                new Click(Blocks.OBSIDIAN, Items.END_CRYSTAL, Direction.UP),
+                new Click(Blocks.RAIL, Items.MINECART, Direction.UP),
+                new Click(Blocks.STONE, Items.VILLAGER_SPAWN_EGG, Direction.UP));
+    }
+
+    private static boolean changes(ServerLevel alley, ServerPlayer player, Click click) {
+        BlockPos pos = new BlockPos(2, 75, 0);
+        BlockState state = click.block() == Blocks.WATER_CAULDRON
+                ? click.block().defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3)
+                : click.block().defaultBlockState();
+        alley.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        player.getFoodData().setFoodLevel(10);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(click.item()));
+        BlockPos beside = pos.relative(click.face());
+        click(player, alley, pos, click.face());
+        boolean changed = alley.getBlockState(pos) != state || !alley.getBlockState(beside).isAir()
+                || !stageEntities(alley).isEmpty();
+        stageEntities(alley).forEach(Entity::discard);
+        for (BlockPos clear : List.of(pos.above(), beside, pos)) {
+            alley.setBlock(clear, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
+                    | Block.UPDATE_SUPPRESS_DROPS);
+        }
+        return changed;
+    }
+
+    private static void frostWalk(ServerLevel level, ServerPlayer player, Vec3 at) {
+        player.moveTo(at.x, at.y, at.z);
+        player.setOnGround(true);
+        ItemStack boots = new ItemStack(Items.DIAMOND_BOOTS);
+        boots.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.FROST_WALKER), 2);
+        player.setItemSlot(EquipmentSlot.FEET, boots);
+        EnchantmentHelper.runLocationChangedEffects(level, player);
+        player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+    }
+
+    private static InteractionResult cast(ServerPlayer player, String spell) {
+        WizardData data = WizardData.get(player);
+        data.getSpellKnowledge().learnSpell(spell);
+        data.getSelectedSpell().setSelectedSpell(spell);
+        data.getMana().setMana(data.getMana().getMaxMana());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        return player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
+    }
+
+    private static boolean castAtFeet(ServerLevel alley, ServerPlayer player, BlockPos floor, BlockState block,
+                                      String spell) {
+        alley.setBlock(floor, block, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        alley.setBlock(floor.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS
+                | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+        lookDown(player);
+        cast(player, spell);
+        boolean changed = alley.getBlockState(floor) != block || !alley.getBlockState(floor.above()).isAir();
+        alley.setBlock(floor.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS
+                | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+        alley.setBlock(floor, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        return changed;
+    }
+
+    private static int markOnDisk(Path file) {
+        try {
+            return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getCompound("data")
+                    .getInt("BuiltVersion");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static boolean isOnDisk(ServerLevel level, BlockPos pos, String block) {
+        CompoundTag chunk = level.getChunkSource().chunkMap.read(new ChunkPos(pos)).join().orElseThrow();
+        return chunk.getList("sections", Tag.TAG_COMPOUND).stream()
+                .flatMap(section -> ((CompoundTag) section).getCompound("block_states")
+                        .getList("palette", Tag.TAG_COMPOUND).stream())
+                .anyMatch(entry -> ((CompoundTag) entry).getString("Name").equals(block));
+    }
+
+    private static ServerLevel alley(GameTestHelper helper) {
+        ServerLevel alley = helper.getLevel().getServer().getLevel(DiagonAlley.LEVEL);
+        helper.assertTrue(alley != null, "There is no Diagon Alley dimension");
+        return alley;
+    }
+
+    private static void rebuild(ServerLevel alley) {
+        DiagonAlleySite.of(alley).setBuiltVersion(0);
+        DiagonAlley.build(alley);
+    }
+
+    private static AABB streetArea() {
+        return new AABB(-26, 40, -42, 26, 90, 41);
+    }
+
+    private static Map<BlockPos, BlockState> streetBlocks(ServerLevel alley) {
+        Map<BlockPos, BlockState> blocks = new HashMap<>();
+        BlockPos.betweenClosed(-25, 59, -41, 25, 84, 40)
+                .forEach(pos -> blocks.put(pos.immutable(), alley.getBlockState(pos)));
+        return blocks;
+    }
+
+    private static void assertStreetAsDesigned(GameTestHelper helper, ServerLevel alley) {
+        var street = DiagonAlleyStructure.DiagonAlleyPiece.hidden(DiagonAlley.CENTRE, DiagonAlley.OLLIVANDER);
+        AlleyBlocks designed = new AlleyBlocks();
+        designed.place(helper, street, street.getBoundingBox(), 1);
+        designed.blocks.forEach((pos, state) -> {
+            if (Math.abs(pos.getX()) < 25 && Math.abs(pos.getZ()) < 40) {
+                helper.assertTrue(alley.getBlockState(pos).is(state.getBlock()), "The street has "
+                        + alley.getBlockState(pos) + " instead of " + state + " at " + pos.toShortString());
+            }
+        });
+    }
+
+    private static void assertOneOllivander(GameTestHelper helper, ServerLevel alley) {
+        List<Villager> villagers = alley.getEntitiesOfClass(Villager.class, streetArea());
+        helper.assertValueEqual(villagers.size(), 1, "villagers in Diagon Alley");
+        helper.assertTrue(villagers.get(0).getUUID().equals(DiagonAlley.OLLIVANDER), "He is not Mr. Ollivander");
+    }
+
+    private static ServerPlayer traveller(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "traveller");
+        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), profile, ClientInformation.createDefault());
+        connect(helper, player);
+        return player;
+    }
+
+    private static void connect(GameTestHelper helper, ServerPlayer player) {
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        new ServerGamePacketListenerImpl(helper.getLevel().getServer(), connection, player,
+                CommonListenerCookie.createInitial(player.getGameProfile(), false));
+        player.moveTo(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
+    }
+
+    private static ServerPlayer travellerAt(GameTestHelper helper, Vec3 relative) {
+        ServerPlayer player = traveller(helper);
+        player.moveTo(helper.absoluteVec(relative));
+        return player;
+    }
+
+    private static void sendAway(ServerPlayer... players) {
+        for (ServerPlayer player : players) {
+            player.serverLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+        }
+    }
+
+    private static void assertStandsSafely(GameTestHelper helper, ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        BlockPos feet = player.blockPosition();
+        AABB body = player.getBoundingBox();
+        helper.assertTrue(level.noCollision(player, body), "Inside a wall at " + player.position());
+        helper.assertFalse(level.noBlockCollision(player, body.move(0, -0.6, 0)), "Over a drop at " + feet);
+        for (BlockPos pos : List.of(feet, feet.above(), BlockPos.containing(player.position().add(0, -0.1, 0)))) {
+            BlockState state = level.getBlockState(pos);
+            helper.assertFalse(state.is(Blocks.LAVA) || state.is(Blocks.FIRE) || state.is(Blocks.MAGMA_BLOCK),
+                    "Put in " + state + " at " + pos.toShortString());
+        }
     }
 
     public static void handbookCoversContent(GameTestHelper helper) {
@@ -1850,6 +3546,98 @@ public final class GameTestChecks {
         }
         return start.getPieces().stream().filter(piece -> piece instanceof PoolElementStructurePiece house
                 && house.getElement() == VillagePubs.PUB).count();
+    }
+
+    private static ArchBricksBlock arch() {
+        return HarryPotterBlocksInit.ARCH_BRICKS.get();
+    }
+
+    private static BlockPos buildArch(ServerLevel level, BlockPos origin, Direction facing) {
+        Direction across = facing.getClockWise();
+        for (int side = -3; side <= 3; side++) {
+            for (int up = -1; up <= 4; up++) {
+                BlockPos wall = origin.relative(across, side).above(up);
+                level.setBlock(wall, Blocks.BRICKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+                for (int out = 1; out <= 3; out++) {
+                    level.setBlock(wall.relative(facing, out), (up < 0 ? Blocks.STONE : Blocks.AIR)
+                            .defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+            if (cell != ArchBricksBlock.Cell.KEY_LEFT) {
+                level.setBlock(ArchBricksBlock.cellPos(origin, facing, cell), arch().defaultBlockState()
+                        .setValue(ArchBricksBlock.FACING, facing)
+                        .setValue(ArchBricksBlock.CELL, cell), Block.UPDATE_CLIENTS);
+            }
+        }
+        return ArchBricksBlock.cellPos(origin, facing, ArchBricksBlock.Cell.KEY_RIGHT);
+    }
+
+    private static BlockPos buildYard(GameTestHelper helper, BlockPos home) {
+        ServerLevel level = helper.getLevel();
+        keepLoaded(level, new ChunkPos(home), 2);
+        BlockPos key = home.offset(Tom.KEY_FROM_BAR);
+        BlockPos origin = key.relative(Direction.EAST, 2).below(3);
+        BlockPos.betweenClosed(home.offset(-1, -1, -1), home.offset(6, -1, 10))
+                .forEach(pos -> level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS));
+        BlockPos.betweenClosed(home.offset(-1, 0, -1), home.offset(6, 3, 6))
+                .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
+        buildArch(level, origin, Direction.NORTH);
+        return origin;
+    }
+
+    private static int folded(ServerLevel level, BlockPos origin, Direction facing, ArchBricksBlock.Cell cell) {
+        BlockState state = level.getBlockState(ArchBricksBlock.cellPos(origin, facing, cell));
+        return state.is(arch()) ? state.getValue(ArchBricksBlock.FOLDED) : -1;
+    }
+
+    private static boolean isArch(ServerLevel level, BlockPos origin, Direction facing, int folded) {
+        return Arrays.stream(ArchBricksBlock.Cell.values()).filter(cell -> !cell.isKey())
+                .allMatch(cell -> folded(level, origin, facing, cell) == folded);
+    }
+
+    private static void assertArch(GameTestHelper helper, BlockPos origin, Direction facing, int folded,
+                                   String when) {
+        for (ArchBricksBlock.Cell cell : ArchBricksBlock.Cell.values()) {
+            if (!cell.isKey()) {
+                helper.assertValueEqual(folded(helper.getLevel(), origin, facing, cell), folded, cell + " " + when);
+            }
+        }
+    }
+
+    private static void drive(ServerLevel level, BlockPos origin, Direction facing, int folded) {
+        BlockPos key = ArchBricksBlock.cellPos(origin, facing, ArchBricksBlock.Cell.KEY_RIGHT);
+        for (int i = 0; i < 40 && !isArch(level, origin, facing, folded); i++) {
+            level.getBlockState(key).tick(level, key, level.getRandom());
+        }
+    }
+
+    private static ServerPlayer wandHolder(GameTestHelper helper) {
+        ServerPlayer player = traveller(helper);
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(HarryPotterItemsInit.BASIC_WAND.get()));
+        return player;
+    }
+
+    private static void walk(ServerPlayer player, Direction direction, double distance) {
+        player.move(MoverType.SELF, Vec3.atLowerCornerOf(direction.getNormal()).scale(distance));
+        player.baseTick();
+    }
+
+    private static void settle(ServerPlayer player) {
+        player.hasChangedDimension();
+        for (int i = 0; i < 20; i++) {
+            player.baseTick();
+        }
+    }
+
+    private static LevelChunk reloaded(ServerLevel level, BlockPos pos) {
+        ChunkPos chunk = new ChunkPos(pos);
+        CompoundTag saved = ChunkSerializer.write(level, level.getChunkAt(pos));
+        ProtoChunk loaded = ChunkSerializer.read(level, level.getPoiManager(),
+                new RegionStorageInfo("gametest", level.dimension(), "chunk"), chunk, saved);
+        return ((ImposterProtoChunk) loaded).getWrapped();
     }
 
     private static Tom spawnTom(GameTestHelper helper, BlockPos pos) {
@@ -3145,6 +4933,10 @@ public final class GameTestChecks {
 
     private static void disconnect(ServerPlayer player) {
         player.connection.disconnect(Component.literal("leaving"));
+    }
+
+    private static void assertNear(GameTestHelper helper, Vec3 actual, Vec3 expected, double reach, String when) {
+        helper.assertTrue(actual.distanceTo(expected) < reach, when + ": " + actual + " is not near " + expected);
     }
 
     private static void assertNear(GameTestHelper helper, Vec3 actual, Vec3 expected, String when) {

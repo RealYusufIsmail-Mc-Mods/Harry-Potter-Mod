@@ -52,17 +52,17 @@ The research is in [lore.md](lore.md), and the designs are in [wands.md](wands.m
 - [x] The handbook opens as a real book (#69).
 - [x] A window shows the spell and controls while you hold a wand (#70).
 - [x] The Leaky Cauldron in villages (#66)
-- [ ] The brick wall that opens onto one hidden Diagon Alley (#67)
+- [x] The brick wall that opens onto one hidden Diagon Alley (#67)
 - [x] The repo is public (#27)
 - [ ] Before release: client check (#23), and the CurseForge page text (#24)
 - [ ] Release (#41)
 
 ## 0.2.0: learn the magic
 
+- [ ] First: Diagon Alley rebuilt to look like the films (#47)
 - [ ] The wand chooses you (#42), wood and core matter (#43), loyalty and the Elder Wand (#44)
 - [ ] Every spell book and potion in survival (#45), and one trade list (#46)
 - [ ] Mana while walking (#56)
-- [ ] Diagon Alley rebuilt from templates (#47)
 - [ ] Spells act as they do in the books (#48)
 - [ ] Lore notes updated after the HBO season ends on 7 February 2027 (#49)
 

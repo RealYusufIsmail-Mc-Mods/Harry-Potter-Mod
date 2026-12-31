@@ -73,6 +73,8 @@ FAMILY = {"brick": "bricks", "deepslate_tile": "deepslate_tiles", "deepslate_bri
 
 
 def material(name):
+    if name == "arch_bricks":
+        return "bricks"
     for ending in ("_stairs", "_slab", "_wall", "_fence", "_pressure_plate"):
         if name.endswith(ending):
             return FAMILY[name[:-len(ending)]]
@@ -153,7 +155,7 @@ def parts(block):
         return [((5, 0, 5, 11, 6, 11), sides("flower_pot"))]
     if name.endswith(("_stairs", "_slab")):
         return [(box, sides(material(name))) for box in blocks.boxes(block)]
-    return [((0, 0, 0, 16, 16, 16), sides(name))]
+    return [((0, 0, 0, 16, 16, 16), sides(material(name)))]
 
 
 class Scene:

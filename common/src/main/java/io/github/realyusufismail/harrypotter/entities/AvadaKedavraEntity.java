@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.entities;
 
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.gameevent.GameEvent;
 import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
@@ -71,7 +72,8 @@ public class AvadaKedavraEntity extends ThrowableProjectile {
             // Check if hit entity is living
             if (result.getEntity() instanceof LivingEntity target) {
                 // Can't kill the caster
-                if (target != this.getOwner() && !(target instanceof ArmorStand)) {
+                if (target != this.getOwner() && !(target instanceof ArmorStand)
+                        && !AlleyProtection.isOllivander(target)) {
                     // Death effects first (before entity might be removed)
                     playDeathSound(target);
 

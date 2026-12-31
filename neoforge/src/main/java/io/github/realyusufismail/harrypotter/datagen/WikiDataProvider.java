@@ -9,7 +9,6 @@ import io.github.realyusufismail.harrypotter.capabilities.KarmaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.KarmaHelper;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.WizardStatsCapability;
-import io.github.realyusufismail.harrypotter.commands.DiagonAlleyCommand;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterItemsInit;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterVillagers;
 import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
@@ -360,12 +359,8 @@ public class WikiDataProvider implements DataProvider {
 
     private static JsonObject diagonAlley() {
         JsonObject json = new JsonObject();
-        json.addProperty("minGroundHeight", DiagonAlleyStructure.MIN_GROUND_HEIGHT);
-        json.addProperty("maxGroundHeight", DiagonAlleyStructure.MAX_GROUND_HEIGHT);
-        json.addProperty("maxHeightDifference", DiagonAlleyStructure.MAX_HEIGHT_DIFFERENCE);
         json.addProperty("streetLength", DiagonAlleyStructure.DiagonAlleyPiece.STREET_LENGTH);
         json.addProperty("streetWidth", DiagonAlleyStructure.DiagonAlleyPiece.STREET_WIDTH);
-        json.addProperty("commandSearchRadius", DiagonAlleyCommand.SEARCH_RADIUS);
         return json;
     }
 }

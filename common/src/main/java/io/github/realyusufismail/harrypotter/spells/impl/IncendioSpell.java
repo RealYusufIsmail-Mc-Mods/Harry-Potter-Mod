@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellAfterEffects;
@@ -67,6 +68,10 @@ public class IncendioSpell extends Spell {
 
         // SECOND: Place fire at block target if no entity found
         if (hitResult.getType() == HitResult.Type.BLOCK) {
+            if (AlleyProtection.stopsSpell(player)) {
+                return false;
+            }
+
             BlockHitResult blockHit = (BlockHitResult) hitResult;
             BlockPos targetPos = blockHit.getBlockPos().relative(blockHit.getDirection());
 

@@ -45,9 +45,9 @@ def faces(part):
 
 
 class Skin:
-    def __init__(self):
+    def __init__(self, name="tom"):
         self.pixels = np.zeros((64, 64, 4), np.uint8)
-        self.rng = np.random.default_rng(zlib.crc32(b"tom"))
+        self.rng = np.random.default_rng(zlib.crc32(name.encode()))
 
     def dot(self, face, x, y, colour, grain=0):
         left, top, width, height = face

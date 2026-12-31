@@ -1,0 +1,36 @@
+package io.github.realyusufismail.harrypotter.mixin;
+
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerPlayerGameMode;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(ServerPlayerGameMode.class)
+public class AlleyGameModeMixin {
+    @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
+    private void harrypottermod$onlyDoorsAndButtons(ServerPlayer player, Level level, ItemStack stack,
+                                                    InteractionHand hand, BlockHitResult hit,
+                                                    CallbackInfoReturnable<InteractionResult> cir) {
+        if (AlleyProtection.stops(player)) {
+            cir.setReturnValue(AlleyProtection.useBlock(player, level, hand, hit));
+        }
+    }
+
+    @Inject(method = "useItem", at = @At("HEAD"), cancellable = true)
+    private void harrypottermod$noBoatsRodsOrLilyPads(ServerPlayer player, Level level, ItemStack stack,
+                                                      InteractionHand hand,
+                                                      CallbackInfoReturnable<InteractionResult> cir) {
+        if (AlleyProtection.stopsUse(player, stack)) {
+            player.inventoryMenu.sendAllDataToRemote();
+            cir.setReturnValue(InteractionResult.FAIL);
+        }
+    }
+}

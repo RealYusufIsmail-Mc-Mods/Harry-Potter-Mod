@@ -39,7 +39,7 @@ NAV = [
 LEVELS = {1: "Novice", 2: "Apprentice", 3: "Journeyman", 4: "Expert", 5: "Master"}
 
 COMMANDS = {
-    "/diagonalley": "Takes you to the nearest Diagon Alley.",
+    "/diagonalley": "Takes you to Diagon Alley.",
     "/duel <player>": "Challenges a player to a duel.",
     "/duel accept": "Accepts the challenge sent to you.",
     "/duel decline": "Turns the challenge down.",
@@ -586,15 +586,20 @@ def pub_page():
 <p>Tom is the landlord. He stands at the bar and does not trade. Right-click him to hear a hint about what to do next. It depends on whether you have a wand and which spells you know.</p>
 <p>He goes back to his bar if something moves him away. If he dies, he comes back after about a minute, once you are near the pub.</p>
 <h2 id="yard">The yard</h2>
-<p>The back door leads to a small yard with a brick wall.</p>"""
+<p>The back door leads to a small yard with a bin and a brick wall. The wall hides the way to <a href="diagon-alley.html">Diagon Alley</a>.</p>
+<ol>
+<li>Hold any wand and face the wall.</li>
+<li>Find the brick three up and two across from the bin.</li>
+<li>Right-click it. The bricks fold away into an arch.</li>
+<li>Walk through.</li>
+</ol>
+<p>The arch stays open for about 10 seconds. Right-click the brick again to keep it open or to open it again. Do not sneak, because that opens the spell selector.</p>
+<p>If you have no wand with you, right-click Tom. He comes out and opens the wall for you.</p>
+<p>Do not break the arch or that brick. They cannot be put back, and that wall will not open again. You can still use another pub or <code>/diagonalley</code>.</p>"""
 
 
 def diagon_page(mod):
     alley = mod.data["diagonAlley"]
-    placement = load_json(RESOURCES / f"data/{MOD}/worldgen/structure_set/diagon_alley.json")["placement"]
-    biomes = load_json(RESOURCES / f"data/{MOD}/tags/worldgen/biome/has_structure/diagon_alley.json")["values"]
-    biome_names = " or ".join(title_case_id(b).lower() for b in biomes)
-    spacing = placement["spacing"]
     shops = [
         [SHOPS[shop][0], "West" if side == "min" else "East", SHOPS[shop][1]] for shop, side in mod.shops
     ]
@@ -620,9 +625,13 @@ def diagon_page(mod):
     return f"""<h1>Diagon Alley</h1>
 <p>A street of {len(mod.shops)} shops, about {alley['streetLength']} blocks long and {alley['streetWidth']} wide.</p>
 <h2 id="find">Finding it</h2>
-<p>It only appears in land that has not been generated yet. In an old world you must explore somewhere new.</p>
-<p>The game tries one spot in each square {spacing} chunks ({spacing * 16} blocks) across. It only builds there if the spot is {biome_names}, between height {alley['minGroundHeight']} and {alley['maxGroundHeight']}, and flat to within {alley['maxHeightDifference']} blocks.</p>
-<p><code>/diagonalley</code> takes any player to the nearest one.</p>
+<p>There is one Diagon Alley in each world, and it is hidden. Everyone on a server meets in the same street.</p>
+<p>The way in is behind <a href="leaky-cauldron.html#yard">the Leaky Cauldron</a>. Every pub leads to the same street. <code>/diagonalley</code> also takes you there, and it works in old worlds too.</p>
+<p>In older versions the street was built out in the world. If you already have one, it stays, but new ones no longer appear.</p>
+<h2 id="back">Going back</h2>
+<p>Walk through the arch at the end of the street. You come out where you came in. That is the yard of the pub, or the place where you typed the command.</p>
+<h2 id="rules">What you can do there</h2>
+<p>Magic protects the street. You cannot break or place blocks, and monsters do not appear. Mr. Ollivander cannot be hurt. Server operators in Creative mode can still build.</p>
 <h2 id="shops">The shops</h2>
 <p>Only Ollivanders has someone who trades. The other shops are there to look at.</p>
 {table(["Shop", "Side", "Inside"], shops, "Shops on the street")}

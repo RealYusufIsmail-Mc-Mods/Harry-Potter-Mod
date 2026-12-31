@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
@@ -48,6 +49,11 @@ public class AlohomoraSpell extends Spell {
         BlockHitResult blockHit = (BlockHitResult) hitResult;
         BlockPos targetPos = blockHit.getBlockPos();
         BlockState blockState = level.getBlockState(targetPos);
+
+        if ((blockState.is(Blocks.IRON_DOOR) || blockState.is(Blocks.IRON_TRAPDOOR))
+                && AlleyProtection.stopsSpell(player)) {
+            return false;
+        }
 
         // Check if it's an openable block
         boolean opened = false;

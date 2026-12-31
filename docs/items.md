@@ -1,6 +1,6 @@
 # The flat items, the spell selector and the particles
 
-A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art, handbook art, wand window panel, karma icons, spell particles and Tom the barman's skin. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
+A Python generator draws the spell books, mana potions, Wizard's Handbook, spell marks, selector art, handbook art, wand window panel, karma icons, spell particles, Tom the barman's skin and the wandmaker's clothes. Change the generator, not the files it writes. The wands have their own generator, see [wands.md](wands.md).
 
 ```bash
 python3 tools/items/generate.py
@@ -26,10 +26,11 @@ All under `common/src/main/resources/assets/harrypottermod/textures/`.
 | `gui/sprites/hint/panel.png` and `.mcmeta` | Nine-slice parchment for the wand window |
 | `gui/karma_<good/neutral/evil>.png` | 9x9, used by the font in `assets/harrypottermod/font/karma.json` |
 | `entity/tom.png` | 64x64, Tom's skin on the villager model. `tom.py` draws it |
+| `entity/villager/profession/wandmaker.png`, `entity/zombie_villager/profession/wandmaker.png` and `.mcmeta` | 64x64, drawn over the villager's own clothes, so every part of them has to be covered. `wandmaker.py` draws them |
 
 The generator also owns `textures/particle/<name>_<frame>.png` and `assets/harrypottermod/particles/<name>.json`, which lists the frames of one particle type.
 
-`build/items/preview.png` shows everything at several sizes, and `build/items/tom.png` shows Tom's skin folded onto the model. Neither is in Git.
+`build/items/preview.png` shows everything at several sizes, and `build/items/tom.png` and `wandmaker.png` show those skins folded onto the model. None of them are in Git.
 
 ## Rules
 
@@ -40,6 +41,18 @@ The generator also owns `textures/particle/<name>_<frame>.png` and `assets/harry
 - The selected row has a heavier frame, corner pieces and a bold name, so it doesn't rely on colour.
 
 A new spell needs a mark, an ink colour and, if it has a book, a book entry.
+
+## The arch bricks
+
+`arch.py` writes what the brick wall behind the Leaky Cauldron looks like while it opens:
+
+| File, under `common/src/main/resources/assets/harrypottermod/` | What it is |
+|---|---|
+| `textures/block/arch_haze.png` and `.mcmeta` | The warm haze behind an open cell, 8 frames of 16x16 that tile |
+| `models/block/arch_bricks/<shape>_<folded>.json` | What is left of a brick at folding stage 1 to 3, with the haze behind it |
+| `blockstates/arch_bricks.json` | A model for every state. Closed cells and the right brick use `minecraft:block/bricks` |
+
+The models face north and the block state file turns them. A cell's name says which way its brick folds: the sides to their own side, the middle column up, the top corners into the corner. The names must match `ArchBricksBlock.Cell`.
 
 ## Particles
 

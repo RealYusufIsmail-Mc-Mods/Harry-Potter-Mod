@@ -285,8 +285,148 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
-    public void diagonAlleyCommandLandsOnTheGround(GameTestHelper helper) {
-        GameTestChecks.diagonAlleyCommandLandsOnTheGround(helper);
+    public void diagonAlleyIsBuiltOnce(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsBuiltOnce(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyIsBuiltAgainAfterAHalfBuild(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsBuiltAgainAfterAHalfBuild(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyHasAnArchWallAndClosedEdges(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasAnArchWallAndClosedEdges(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyMarkAndWayBackAreSaved(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyMarkAndWayBackAreSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyTakesYouBackWhereYouWere(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouBackWhereYouWere(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyTakesYouNearbyWhenYourSpotIsTaken(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouNearbyWhenYourSpotIsTaken(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyTakesYouHomeWhenTheWayBackIsGone(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyTakesYouHomeWhenTheWayBackIsGone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyPutsYouBackIfYouFall(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyPutsYouBackIfYouFall(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyHasNoBedsRaidsWeatherOrSpawns(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasNoBedsRaidsWeatherOrSpawns(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyIsInOldWorldsWithoutAWarning(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsInOldWorldsWithoutAWarning(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void newPlainsGetNoDiagonAlley(GameTestHelper helper) {
+        GameTestChecks.newPlainsGetNoDiagonAlley(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void oldDiagonAlleyStreetsStillLoad(GameTestHelper helper) {
+        GameTestChecks.oldDiagonAlleyStreetsStillLoad(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyHasItsOwnBorder(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyHasItsOwnBorder(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsWizardData(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsWizardData(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void tomIsAtHisBarAfterAReload(GameTestHelper helper) {
+        GameTestChecks.tomIsAtHisBarAfterAReload(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsMrOllivanderInHisShop(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsMrOllivanderInHisShop(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void wandmakersHaveClothes(GameTestHelper helper) {
+        GameTestChecks.wandmakersHaveClothes(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsSavedBeforeItIsMarked(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyStopsPlayersChangingBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsPlayersChangingBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyStopsTheWorldChangingBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsTheWorldChangingBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsThingsInPlace(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsThingsInPlace(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyStopsSpellsThatChangeBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsSpellsThatChangeBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsMrOllivander(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsMrOllivander(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyGetsYouOutWhenTheFloorIsGone(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGetsYouOutWhenTheFloorIsGone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyCommandTakesYouThere(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyCommandTakesYouThere(helper);
         helper.succeed();
     }
 
@@ -706,6 +846,77 @@ public class FabricGameTests implements FabricGameTest {
     @GameTest(template = EMPTY)
     public void tomStaysPut(GameTestHelper helper) {
         GameTestChecks.tomStaysPut(helper, player(helper));
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public void archOpensFromTheRightBrickAndClosesAgain(GameTestHelper helper) {
+        GameTestChecks.archOpensFromTheRightBrickAndClosesAgain(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public void archStaysOpenLongerWhenTappedAgain(GameTestHelper helper) {
+        GameTestChecks.archStaysOpenLongerWhenTappedAgain(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void onlyTheRightBrickWithAWandOpensTheArch(GameTestHelper helper) {
+        GameTestChecks.onlyTheRightBrickWithAWandOpensTheArch(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void openArchIsSaved(GameTestHelper helper) {
+        GameTestChecks.openArchIsSaved(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void archWaitsForAPlayerInside(GameTestHelper helper) {
+        GameTestChecks.archWaitsForAPlayerInside(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void onlyPlayersPassAnOpenArch(GameTestHelper helper) {
+        GameTestChecks.onlyPlayersPassAnOpenArch(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void archLeadsToDiagonAlleyAndBackInEveryRotation(GameTestHelper helper) {
+        GameTestChecks.archLeadsToDiagonAlleyAndBackInEveryRotation(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void brokenArchDoesNotWork(GameTestHelper helper) {
+        GameTestChecks.brokenArchDoesNotWork(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void pubArchTurnsWithThePub(GameTestHelper helper) {
+        GameTestChecks.pubArchTurnsWithThePub(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void archHasAModelForEveryState(GameTestHelper helper) {
+        GameTestChecks.archHasAModelForEveryState(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 600)
+    public void tomOpensTheWallWithoutAWand(GameTestHelper helper) {
+        GameTestChecks.tomOpensTheWallWithoutAWand(helper);
+    }
+
+    @GameTest(template = EMPTY, timeoutTicks = 400)
+    public void tomOpensTheWallWhenHeCannotGetThere(GameTestHelper helper) {
+        GameTestChecks.tomOpensTheWallWhenHeCannotGetThere(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void tomStaysOnHisFloor(GameTestHelper helper) {
+        GameTestChecks.tomStaysOnHisFloor(helper);
     }
 
     private static ServerPlayer player(GameTestHelper helper) {
