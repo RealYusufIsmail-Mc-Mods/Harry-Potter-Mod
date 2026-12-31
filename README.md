@@ -4,7 +4,7 @@
 
 A Minecraft mod that adds wands, spells and a piece of the wizarding world. For Minecraft 1.21.1 on Fabric, NeoForge and Forge.
 
-**In development.** The latest release is 0.0.5.1, on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod) for NeoForge only. Most spell books are only available in Creative mode. The [roadmap](docs/design/roadmap.md) shows what is being fixed next.
+The latest release is 0.1.0, on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod) for all three loaders. Many spell books are only available in Creative mode for now. The [roadmap](docs/design/roadmap.md) shows what comes next.
 
 ## What's in it
 

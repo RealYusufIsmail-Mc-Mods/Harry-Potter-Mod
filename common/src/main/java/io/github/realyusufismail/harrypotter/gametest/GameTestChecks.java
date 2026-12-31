@@ -60,6 +60,7 @@ import io.github.realyusufismail.harrypotter.items.ManaPotionItem;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.capabilities.ManaBar;
 import io.github.realyusufismail.harrypotter.capabilities.ManaCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeCapability;
 import io.github.realyusufismail.harrypotter.capabilities.SpellKnowledgeHelper;
@@ -2971,6 +2972,26 @@ public final class GameTestChecks {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    public static void manaBarKeepsItsSizeAndPlace(GameTestHelper helper) {
+        for (int max : List.of(100, 140, 200, 1000)) {
+            helper.assertValueEqual(ManaBar.of(max, max, 0), new ManaBar(ManaBar.WIDTH, 0, false), "full at " + max);
+            helper.assertValueEqual(ManaBar.of(max / 2, max, 0).filled(), ManaBar.WIDTH / 2, "half at " + max);
+            helper.assertValueEqual(ManaBar.of(1, max, 0).filled(), 1, "the last mana at " + max);
+            helper.assertTrue(ManaBar.of(max - 1, max, 0).filled() < ManaBar.WIDTH, "Looks full just below " + max);
+        }
+        helper.assertValueEqual(ManaBar.of(100, 100, 20), new ManaBar(50, 10, false), "a spell you can cast");
+        helper.assertValueEqual(ManaBar.of(20, 100, 20), new ManaBar(10, 10, false), "a spell that takes it all");
+        helper.assertValueEqual(ManaBar.of(19, 100, 20), new ManaBar(9, 0, true), "a spell you can't cast");
+        helper.assertValueEqual(ManaBar.of(0, 100, 0), new ManaBar(0, 0, false), "no mana and no spell");
+        helper.assertValueEqual(ManaBar.of(0, 0, 5), new ManaBar(0, 0, true), "no maximum");
+
+        helper.assertValueEqual(ManaBar.heightAboveFood(0, false), 10, "above the food");
+        helper.assertValueEqual(ManaBar.heightAboveFood(0, true), 20, "above the air bubbles");
+        helper.assertValueEqual(ManaBar.heightAboveFood(10, false), 10, "above one row of mount hearts");
+        helper.assertValueEqual(ManaBar.heightAboveFood(15, false), 20, "above two rows of mount hearts");
+        helper.assertValueEqual(ManaBar.heightAboveFood(30, true), 40, "above three rows and the air");
     }
 
     public static void wandHintShowsTheRightRows(GameTestHelper helper) {

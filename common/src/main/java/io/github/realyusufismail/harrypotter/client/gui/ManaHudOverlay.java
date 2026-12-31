@@ -1,103 +1,85 @@
 package io.github.realyusufismail.harrypotter.client.gui;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.capabilities.ManaBar;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
+import io.github.realyusufismail.harrypotter.items.WandHint;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
-/**
- * Renders the mana bar HUD overlay above the hotbar.
- * <p>
- * Displays mana droplets similar to Minecraft's hunger bar,
- * showing the player's current mana level out of their maximum.
- * </p>
- *
- * @author RealYusufIsmail
- * @since 0.0.5
- */
 public class ManaHudOverlay {
-
-    // Texture locations for mana droplets
-    private static final ResourceLocation MANA_FULL = ResourceLocation.fromNamespaceAndPath(
-            HarryPotterMod.MODID, "textures/gui/mana_full.png");
-    private static final ResourceLocation MANA_EMPTY = ResourceLocation.fromNamespaceAndPath(
-            HarryPotterMod.MODID, "textures/gui/mana_empty.png");
-    private static final ResourceLocation MANA_HALF = ResourceLocation.fromNamespaceAndPath(
-            HarryPotterMod.MODID, "textures/gui/mana_half.png");
-
-    // Each droplet represents 10 mana (max 100 = 10 droplets)
-    private static final int MANA_PER_DROPLET = 10;
-    private static final int DROPLET_SIZE = 9; // 9x9 pixels
-    private static final int DROPLET_SPACING = 8; // Space between droplets
+    private static final ResourceLocation BAR = texture("mana_bar");
+    private static final ResourceLocation FILL = texture("mana_fill");
+    private static final ResourceLocation COST = texture("mana_cost");
+    private static final int BAR_WIDTH = 61;
+    private static final int BAR_HEIGHT = 9;
+    private static final int FILL_X = 8;
+    private static final int FILL_Y = 2;
+    private static final int FILL_HEIGHT = 5;
+    private static final int FOOD_LEFT = 10;
+    private static final int FOOD_RIGHT = 91;
+    private static final int FOOD_TOP = 39;
+    private static final int MOST_MOUNT_HEARTS = 30;
+    private static final int INK = 0xFFB9D0FF;
+    private static final int WARN_INK = 0xFFFF6E6E;
+    private static final int OUTLINE = 0xFF1E120E;
 
     public static void render(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
-
-        if (player == null || mc.options.hideGui || player.isSpectator()) {
+        if (player == null || mc.options.hideGui || player.isSpectator() || player.isCreative()) {
             return;
         }
 
-        // Only show mana bar in survival mode (not creative)
-        if (player.isCreative()) {
-            return;
-        }
+        int mana = ManaHelper.getMana(player);
+        int cost = WandHint.of(WandHintOverlay.state(mc, player, true))
+                .filter(hint -> hint.spell() != null && !hint.putsOut())
+                .map(hint -> hint.spell().getManaCost()).orElse(0);
+        ManaBar bar = ManaBar.of(mana, ManaHelper.getMaxMana(player), cost);
 
-        int currentMana = ManaHelper.getMana(player);
-        int maxMana = ManaHelper.getMaxMana(player);
+        int centre = graphics.guiWidth() / 2;
+        int x = centre + FOOD_LEFT;
+        int y = graphics.guiHeight() - FOOD_TOP - ManaBar.heightAboveFood(mountHearts(player), showsAir(player));
+        graphics.blit(BAR, x, y, 0, 0, BAR_WIDTH, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT);
+        fill(graphics, FILL, x, y, 0, bar.filled() - bar.spent());
+        fill(graphics, COST, x, y, bar.filled() - bar.spent(), bar.spent());
 
-        renderManaBar(graphics, mc, currentMana, maxMana);
+        String text = Integer.toString(mana);
+        int textX = Math.max(centre + FOOD_RIGHT - mc.font.width(text), x + BAR_WIDTH + 1);
+        number(graphics, mc.font, text, textX, y + 1, bar.tooLittleMana() ? WARN_INK : INK);
     }
 
-    /**
-     * Renders the mana bar on the screen.
-     *
-     * @param graphics   the GUI graphics context
-     * @param mc         the Minecraft instance
-     * @param currentMana the player's current mana
-     * @param maxMana    the player's maximum mana
-     */
-    private static void renderManaBar(GuiGraphics graphics, Minecraft mc, int currentMana, int maxMana) {
-        int screenWidth = mc.getWindow().getGuiScaledWidth();
-        int screenHeight = mc.getWindow().getGuiScaledHeight();
-
-        // Position: Above the hotbar, on the right side (opposite to XP bar)
-        // Similar position to where hunger bar is on vanilla
-        int totalDroplets = maxMana / MANA_PER_DROPLET;
-        int barWidth = totalDroplets * DROPLET_SPACING;
-
-        // Position on the left side above hotbar (mirroring hunger bar position)
-        int startX = screenWidth / 2 - 91; // Left side of hotbar
-        int startY = screenHeight - 49;    // Above hotbar
-
-        // Calculate full and partial droplets
-        int fullDroplets = currentMana / MANA_PER_DROPLET;
-        int remainder = currentMana % MANA_PER_DROPLET;
-        boolean hasHalfDroplet = remainder >= (MANA_PER_DROPLET / 2);
-
-        // Render each droplet position
-        for (int i = 0; i < totalDroplets; i++) {
-            int x = startX + (i * DROPLET_SPACING);
-            int y = startY;
-
-            if (i < fullDroplets) {
-                // Full droplet
-                graphics.blit(MANA_FULL, x, y, 0, 0, DROPLET_SIZE, DROPLET_SIZE, DROPLET_SIZE, DROPLET_SIZE);
-            } else if (i == fullDroplets && hasHalfDroplet) {
-                // Half droplet
-                graphics.blit(MANA_HALF, x, y, 0, 0, DROPLET_SIZE, DROPLET_SIZE, DROPLET_SIZE, DROPLET_SIZE);
-            } else {
-                // Empty droplet
-                graphics.blit(MANA_EMPTY, x, y, 0, 0, DROPLET_SIZE, DROPLET_SIZE, DROPLET_SIZE, DROPLET_SIZE);
-            }
+    private static void fill(GuiGraphics graphics, ResourceLocation texture, int x, int y, int from, int width) {
+        if (width > 0) {
+            graphics.blit(texture, x + FILL_X + from, y + FILL_Y, from, 0, width, FILL_HEIGHT,
+                    ManaBar.WIDTH, FILL_HEIGHT);
         }
+    }
 
-        // Optional: Render mana text (current/max)
-        // Uncomment if you want to show the numbers
-        // String manaText = currentMana + "/" + maxMana;
-        // graphics.drawString(mc.font, manaText, startX, startY - 10, 0x55FFFF, true);
+    private static void number(GuiGraphics graphics, Font font, String text, int x, int y, int colour) {
+        graphics.drawString(font, text, x + 1, y, OUTLINE, false);
+        graphics.drawString(font, text, x - 1, y, OUTLINE, false);
+        graphics.drawString(font, text, x, y + 1, OUTLINE, false);
+        graphics.drawString(font, text, x, y - 1, OUTLINE, false);
+        graphics.drawString(font, text, x, y, colour, false);
+    }
+
+    private static int mountHearts(Player player) {
+        return player.getVehicle() instanceof LivingEntity mount && mount.showVehicleHealth()
+                ? Math.min((int) (mount.getMaxHealth() + 0.5F) / 2, MOST_MOUNT_HEARTS) : 0;
+    }
+
+    private static boolean showsAir(Player player) {
+        return player.isEyeInFluid(FluidTags.WATER) || player.getAirSupply() < player.getMaxAirSupply();
+    }
+
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "textures/gui/" + name + ".png");
     }
 }

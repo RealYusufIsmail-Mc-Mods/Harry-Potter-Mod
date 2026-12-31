@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Write the flat item textures, spell marks, selector slots, karma icons, particles, Tom's skin, the wandmaker's
-clothes, the arch bricks, and preview sheets.
+"""Write the flat item textures, spell marks, selector slots, karma icons, mana bar, particles, Tom's skin,
+the wandmaker's clothes, the arch bricks, and preview sheets.
 
 purpose: the art is data in item_data.py. Edit that or draw.py, not the files this writes.
 inputs:  none. Needs numpy and Pillow.
@@ -95,6 +95,8 @@ def files():
         out[f"gui/sprites/handbook/{name}.png"] = png(draw.arrow(name))
     for name in data.KARMA:
         out[f"gui/karma_{name}.png"] = png(draw.karma(name))
+    for name in data.MANA_ROWS:
+        out[f"gui/mana_{name}.png"] = png(draw.mana(name))
     for name, frames in particle_frames().items():
         for i, image in enumerate(frames):
             out[f"particle/{name}_{i}.png"] = png(image)

@@ -40,18 +40,20 @@ Waiting for the user: after the release, pasting `docs/curseforge.md` into its p
 
 ## Needs a client check
 
-- Spell book tooltips and the cast message read well.
-- A villager next to an enchanting table becomes a wandmaker and sells wands.
-- The mana bar follows casting, regeneration, potions and `/mana`, and is right after joining, dying and using a portal. Particles only show for a cast that works.
-- The mana bar and F1, the spell selector, learning a book, the Avada Kedavra projectile, and changing dimension.
-- A duel between two players, ended by a death and by leaving.
+These need real players, ears or a real server, so an agent can't do them (#23).
+
+- A finished jar on a real server, on each loader. That means accepting the Minecraft EULA. The GameTests only run the development setup.
+- Two real players: a duel ended by a death and by leaving, and each seeing the other's Lumos and spell light, also after joining late.
 - How wand power feels in play: the Basic Wand halves spells and the Elder Wand triples them.
-- A shipped jar on a real server, on each loader. The GameTests only run the development setup.
-- A world from 0.0.5.1 still has its mana, spells and karma.
-- Lumos and spell light between two real players: each sees the other's, also after joining late, and Nox fades Lumos for both.
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 31 December 2026: a new mana bar, and a real 0.0.5.1 world (#81, #82, #23)
+
+- The mana bar is one slim bar above the food, as wide as the food row, with the number at its end. `ManaBar` works out its size and place. `tools/items` draws it, so every texture is now our own.
+- A world made with 0.0.5.1 opened in a client on each loader and kept its mana, karma, spells, duels, items, position, old street and Mr. Ollivander. NeoForge logs that it skips the old attachments; the data is converted anyway.
+- In the same runs: all 20 spells, learning from a book, the spell selector, F1, Lumos after quitting and reopening, the Nether, and dying.
 
 ### 31 December 2026: one hidden Diagon Alley (#67)
 
@@ -122,16 +124,3 @@ Waiting for the user: after the release, pasting `docs/curseforge.md` into its p
 - Holding right click no longer switches Lumos on and off. The spell selector has a Wand light button: Smooth, Fast or Off.
 - An independent review is closed. Left as it is: the packet holds at most 1,024 lit players, and only the 16 nearest are drawn.
 - Checked in a real client on each loader. Fabric also went through the Nether, a death and rejoining. Not checked: two real players.
-
-### 30 December 2026: the first 3D wand (#31)
-
-- `tools/wands` writes the Phoenix Wand's model, texture and wiki icon, and a preview sheet. The generator owns those files, so the wand is no longer in `HarryPotterItemModelProvider`.
-- Model boxes turn 22.5 degrees, never 45. At 45 degrees Minecraft picks each section's light at random, which left dark patches that only the real client showed.
-- Checked: screenshots from a real client on each loader, taken by a temporary script: both hands, third person, item frame, dropped and hotbar. The generator gives the same files twice.
-- If the NeoForge client can't find a monitor, set `earlyWindowControl = false` in `neoforge/run/config/fml.toml`.
-
-### 30 December 2026: player wiki, and the bugs it found (#28, #55)
-
-- The data run also writes `wiki/data/mod.json`: spells, wands, items, trades, commands, mana, karma and titles, read from the running code. `tools/wiki` turns it into 29 pages.
-- Reading every spell for the wiki found bugs, all fixed and listed in the changelog.
-- Left as it is: walking gives as much mana as standing (#56). Mr. Ollivander only sells two level 5 trades (#46). Avada Kedavra kills Creative players and wears the main hand item even when the wand is in the other hand (#48).

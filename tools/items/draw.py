@@ -526,6 +526,32 @@ def karma(name):
     return canvas.image()
 
 
+def mana(name):
+    inside = data.MANA_ROWS[name]
+    if name != "bar":
+        canvas = Canvas(data.MANA_WIDTH, len(inside))
+        for y, ink in enumerate(inside):
+            for x in range(data.MANA_WIDTH):
+                canvas.put(x, y, ink)
+        return canvas.image()
+    left, right = 5, 5 + data.MANA_WIDTH + 5
+    canvas = Canvas(right + 1, 9)
+    for x in range(left + 1, right):
+        canvas.put(x, 1, data.MANA_RIM)
+        canvas.put(x, 7, data.MANA_RIM)
+        for y, ink in enumerate(inside):
+            cap = x < left + 3 or x > right - 3
+            canvas.put(x, y + 2, data.MANA_CAP[y] if cap else ink)
+    for y in range(2, 7):
+        canvas.put(left, y, data.MANA_RIM)
+        canvas.put(right, y, data.MANA_RIM)
+    for y, line in enumerate(rows(data.MANA_DROP)):
+        for x, c in enumerate(line):
+            if c != ".":
+                canvas.put(x, y, data.MANA_INKS[c])
+    return canvas.image()
+
+
 def particle(art):
     lines = rows(art)
     out = Canvas(len(lines), len(lines))
