@@ -13,6 +13,7 @@ public record WizardStats(int duelsWon, int duelsLost, int spellsCast, int kills
     public record Title(String name, int duelsWon, int spellsCast) {
     }
 
+    private static final String ID = "harrypottermod:stats";
     public static final String FIRST_TITLE = "Apprentice Wizard";
 
     public static final List<Title> TITLES = List.of(
@@ -36,11 +37,11 @@ public record WizardStats(int duelsWon, int duelsLost, int spellsCast, int kills
             count("protegoUses").forGetter(WizardStats::protegoUses),
             count("expelliarmusUses").forGetter(WizardStats::expelliarmusUses),
             count("accioUses").forGetter(WizardStats::accioUses),
-            Codec.STRING.lenientOptionalFieldOf("currentTitle", FIRST_TITLE).forGetter(WizardStats::currentTitle)
+            SavedFields.field(ID, "currentTitle", Codec.STRING, FIRST_TITLE).forGetter(WizardStats::currentTitle)
     ).apply(instance, WizardStats::new));
 
     private static MapCodec<Integer> count(String name) {
-        return Codec.INT.lenientOptionalFieldOf(name, 0);
+        return SavedFields.field(ID, name, Codec.INT, 0);
     }
 
     public WizardStats withDuelWon() {

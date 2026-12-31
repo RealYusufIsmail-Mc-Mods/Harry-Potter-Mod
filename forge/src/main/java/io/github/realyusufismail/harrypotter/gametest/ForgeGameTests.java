@@ -128,6 +128,30 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void droppedFieldsAreLogged(GameTestHelper helper) {
+        GameTestChecks.droppedFieldsAreLogged(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void ignoredOldTagIsWarnedAbout(GameTestHelper helper) {
+        GameTestChecks.ignoredOldTagIsWarnedAbout(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void oldStarterKitFlagsStayApart(GameTestHelper helper) {
+        GameTestChecks.oldStarterKitFlagsStayApart(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void convertedPlayerGetsNoSecondKit(GameTestHelper helper) {
+        GameTestChecks.convertedPlayerGetsNoSecondKit(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void newPlayerStartsWithDefaults(GameTestHelper helper) {
         GameTestChecks.newPlayerStartsWithDefaults(helper, player(helper));
         helper.succeed();

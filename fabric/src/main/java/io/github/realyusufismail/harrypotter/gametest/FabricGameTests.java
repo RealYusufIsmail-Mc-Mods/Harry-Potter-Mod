@@ -98,6 +98,30 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void droppedFieldsAreLogged(GameTestHelper helper) {
+        GameTestChecks.droppedFieldsAreLogged(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void ignoredOldTagIsWarnedAbout(GameTestHelper helper) {
+        GameTestChecks.ignoredOldTagIsWarnedAbout(helper, player(helper), player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void oldStarterKitFlagsStayApart(GameTestHelper helper) {
+        GameTestChecks.oldStarterKitFlagsStayApart(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void convertedPlayerGetsNoSecondKit(GameTestHelper helper) {
+        GameTestChecks.convertedPlayerGetsNoSecondKit(helper, player(helper));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void newPlayerStartsWithDefaults(GameTestHelper helper) {
         GameTestChecks.newPlayerStartsWithDefaults(helper, player(helper));
         helper.succeed();

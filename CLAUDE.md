@@ -86,7 +86,7 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - Register through `RegistrationProvider`. Fabric registers straight away, in the order of `HarryPotterMod.init()`, so never call `.get()` while a class loads.
 - A new event needs a common method and a call from each loader. A new GameTest needs a line in each loader's test class.
 - Only `client` and `gui` may use `net.minecraft.client`. Anything else crashes a dedicated server.
-- New player data is a new `PlayerDataType` in `WizardDataTypes`: an immutable value with a codec whose fields are all lenient. It is lost on death unless it has `keepOnDeath()`. Never rename an id.
+- New player data is a new `PlayerDataType` in `WizardDataTypes`: an immutable value with a codec whose fields are all lenient, made with `SavedFields.field` so a dropped one is logged. It is lost on death unless it has `keepOnDeath()`. Never rename an id.
 - Only mana, the selected spell and known spells have `syncToOwner`. Karma and stats are not sent.
 - A spell that works calls `SpellBroadcast`. It sends one `SpellEffectPacket` to the caster and everyone near, which drives both the light and the effect.
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.

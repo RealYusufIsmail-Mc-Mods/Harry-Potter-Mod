@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 public final class OldSaves {
     private static final String OLD = "harrypottermod";
@@ -36,7 +37,11 @@ public final class OldSaves {
         keep(keep, playerTag, LEGACY_KEPT);
         boolean converted = playerTag.getCompound(CORE).getAllKeys().stream().anyMatch(key -> key.startsWith(PREFIX));
         if (converted) {
-            keep(keep, playerTag, OLD);
+            if (playerTag.contains(OLD)) {
+                keep(keep, playerTag, OLD);
+                HarryPotterMod.LOGGER.warn("{} ({}) has data in the new layout and in the old {} tag. The old tag is "
+                        + "ignored and left in the player file", player.getGameProfile().getName(), player.getUUID(), OLD);
+            }
             return keep;
         }
 
@@ -48,12 +53,12 @@ public final class OldSaves {
             } else {
                 old.broken.add(OLD);
             }
-            old.report(keep, OLD, saved);
+            old.report(keep, saved);
         } else {
             CompoundTag legacy = legacy(playerTag);
             if (!legacy.isEmpty()) {
                 old.fromNeoForge(legacy);
-                old.report(keep, LEGACY_KEPT, legacy);
+                old.report(keep, legacy);
             }
         }
         return keep;
@@ -66,14 +71,14 @@ public final class OldSaves {
         }
     }
 
-    private void report(CompoundTag keep, String key, Tag saved) {
+    private void report(CompoundTag keep, Tag saved) {
         if (broken.isEmpty()) {
             return;
         }
-        keep.put(key, saved.copy());
+        keep.put(LEGACY_KEPT, saved.copy());
         HarryPotterMod.LOGGER.error("Could not convert {} in the old save of {} ({}). The rest was converted, and "
                         + "the old data stays in the player file under {}", String.join(", ", broken),
-                player.getGameProfile().getName(), player.getUUID(), key);
+                player.getGameProfile().getName(), player.getUUID(), LEGACY_KEPT);
     }
 
     private static CompoundTag legacy(CompoundTag playerTag) {
@@ -94,6 +99,9 @@ public final class OldSaves {
         starterKit(data, "first_join", "received_handbook");
 
         Optional<WayBack> wayBack = part(data, "way_back").flatMap(tag -> {
+            Stream.of("x", "y", "z", "yaw")
+                    .filter(key -> tag.contains(key) && !tag.contains(key, Tag.TAG_ANY_NUMERIC))
+                    .forEach(key -> broken.add("way_back." + key));
             Optional<WayBack> read = WayBack.CODEC.parse(NbtOps.INSTANCE, tag).result();
             if (read.isEmpty()) {
                 broken.add("way_back");

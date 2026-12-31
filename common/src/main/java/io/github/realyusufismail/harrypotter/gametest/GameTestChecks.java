@@ -1,5 +1,10 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.Appender;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
 import io.github.realyusufismail.harrypotter.capabilities.AlleyVisit;
 import io.github.realyusufismail.harrypotter.capabilities.Duel;
 import io.github.realyusufismail.harrypotter.capabilities.Karma;
@@ -491,12 +496,19 @@ public final class GameTestChecks {
 
         ManaHelper.setMana(loaded, 12);
         CompoundTag saved = loaded.saveWithoutId(new CompoundTag());
-        helper.assertValueEqual(saved.getCompound(HarryPotterMod.MODID), data, "the old data after converting");
+        helper.assertFalse(saved.contains(HarryPotterMod.MODID), "The old tag was saved again");
+        helper.assertValueEqual(saved.getCompound("harrypottermod:legacy"), data, "the old data after converting");
         again.load(saved);
         helper.assertValueEqual(ManaHelper.getMana(again), 12, "mana, which must not be converted twice");
         respawned.restoreFrom(again, false);
-        helper.assertValueEqual(respawned.saveWithoutId(new CompoundTag()).getCompound(HarryPotterMod.MODID), data,
+        helper.assertValueEqual(respawned.saveWithoutId(new CompoundTag()).getCompound("harrypottermod:legacy"), data,
                 "the old data after death");
+
+        CompoundTag lost = snbt(OldSaveFixtures.FULL);
+        lost.getCompound(HarryPotterMod.MODID).getCompound("way_back").putString("x", "far");
+        loadOldSave(helper, again, lost);
+        helper.assertValueEqual(again.saveWithoutId(new CompoundTag()).getCompound("harrypottermod:legacy"),
+                lost.getCompound(HarryPotterMod.MODID), "the old data with an unreadable way back");
 
         CompoundTag legacy = snbt(OldSaveFixtures.LEGACY_NEOFORGE);
         legacy.getCompound("neoforge:attachments").putInt("harrypottermod:karma", 4);
@@ -511,7 +523,7 @@ public final class GameTestChecks {
         notACompound.putString(HarryPotterMod.MODID, "nonsense");
         loaded.load(notACompound);
         assertDefaults(helper, loaded);
-        helper.assertValueEqual(loaded.saveWithoutId(new CompoundTag()).getString(HarryPotterMod.MODID), "nonsense",
+        helper.assertValueEqual(loaded.saveWithoutId(new CompoundTag()).getString("harrypottermod:legacy"), "nonsense",
                 "data that is not a compound");
     }
 
@@ -534,6 +546,89 @@ public final class GameTestChecks {
         helper.assertValueEqual(WizardStatsHelper.getStats(loaded).accioUses(), 0, "accio uses");
         helper.assertValueEqual(WizardDataTypes.ALLEY.get(loaded), new AlleyVisit(Optional.empty(), 2), "alley");
         helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(loaded), new StarterKit(true, false), "starter kit");
+    }
+
+    public static void droppedFieldsAreLogged(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+        fill(saved);
+        WizardDataTypes.ALLEY.set(saved, OLD_ALLEY_VISIT);
+        CompoundTag tag = saved.saveWithoutId(new CompoundTag());
+        CompoundTag core = tag.getCompound("yusufcore");
+        core.getCompound("harrypottermod:mana").putString("maxMana", "lots");
+        core.getCompound("harrypottermod:karma").putString("karma", "dark");
+        core.getCompound("harrypottermod:stats").putString("accioUses", "many");
+        core.getCompound("harrypottermod:starter_kit").putString("first_join", "yes");
+        core.getCompound("harrypottermod:alley").getCompound("way_back").putString("x", "far");
+
+        List<String> dropped = logged(() -> loaded.load(tag), "using the default").stream()
+                .map(message -> message.substring(0, message.indexOf(", using")))
+                .sorted()
+                .toList();
+
+        helper.assertValueEqual(dropped, List.of(
+                "Could not read accioUses of harrypottermod:stats",
+                "Could not read first_join of harrypottermod:starter_kit",
+                "Could not read karma of harrypottermod:karma",
+                "Could not read maxMana of harrypottermod:mana",
+                "Could not read x of harrypottermod:alley way_back"), "dropped fields");
+        CompoundTag again = loaded.saveWithoutId(new CompoundTag());
+        helper.assertValueEqual(logged(() -> loaded.load(again), "using the default"), List.of(),
+                "warnings for data that can all be read");
+    }
+
+    public static void ignoredOldTagIsWarnedAbout(GameTestHelper helper, ServerPlayer saved, ServerPlayer loaded) {
+        fill(saved);
+        CompoundTag both = saved.saveWithoutId(new CompoundTag());
+        both.merge(snbt(OldSaveFixtures.FULL));
+
+        helper.assertValueEqual(logged(() -> loaded.load(both), "The old tag is ignored").size(), 1,
+                "warnings for a stale old tag");
+        helper.assertTrue(loaded.saveWithoutId(new CompoundTag()).contains(HarryPotterMod.MODID),
+                "The ignored tag was thrown away");
+
+        CompoundTag broken = snbt(OldSaveFixtures.FULL);
+        broken.getCompound(HarryPotterMod.MODID).putString("mana", "lots");
+        loadOldSave(helper, loaded, broken);
+        CompoundTag converted = loaded.saveWithoutId(new CompoundTag());
+        helper.assertValueEqual(logged(() -> loaded.load(converted), "The old tag is ignored"), List.of(),
+                "warnings for data kept by a failed conversion");
+    }
+
+    public static void oldStarterKitFlagsStayApart(GameTestHelper helper, ServerPlayer player) {
+        for (boolean firstJoin : new boolean[]{true, false}) {
+            CompoundTag old = snbt(OldSaveFixtures.FULL);
+            old.getCompound(HarryPotterMod.MODID).putBoolean("first_join", firstJoin);
+            old.getCompound(HarryPotterMod.MODID).putBoolean("received_handbook", !firstJoin);
+            loadOldSave(helper, player, old);
+            helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(player), new StarterKit(firstJoin, !firstJoin),
+                    "flags from 0.2.0");
+
+            CompoundTag legacy = snbt(OldSaveFixtures.LEGACY_NEOFORGE);
+            legacy.getCompound("NeoForgeData").putBoolean("harrypottermod:first_join", firstJoin);
+            legacy.getCompound("NeoForgeData").putBoolean("harrypottermod:received_handbook", !firstJoin);
+            loadOldSave(helper, player, legacy);
+            helper.assertValueEqual(WizardDataTypes.STARTER_KIT.get(player), new StarterKit(firstJoin, !firstJoin),
+                    "flags from the NeoForge layout");
+        }
+    }
+
+    public static void convertedPlayerGetsNoSecondKit(GameTestHelper helper, ServerPlayer player) {
+        CompoundTag old = snbt(OldSaveFixtures.FULL);
+        old.getCompound(HarryPotterMod.MODID).getCompound("mana").putBoolean("hasLumosActive", false);
+        CompoundTag legacy = snbt(OldSaveFixtures.LEGACY_NEOFORGE);
+        legacy.getCompound("neoforge:attachments").getCompound("harrypottermod:mana")
+                .putBoolean("hasLumosActive", false);
+        for (CompoundTag fixture : List.of(old, legacy)) {
+            loadOldSave(helper, player, fixture);
+            PlayerJoinHandler.onPlayerLogin(player);
+            helper.assertValueEqual(count(player, HarryPotterItemsInit.BASIC_WAND.get()), 0, "second wands");
+            helper.assertValueEqual(count(player, HarryPotterItemsInit.WIZARDS_HANDBOOK.get()), 0, "second handbooks");
+        }
+
+        loadOldSave(helper, player, OldSaveFixtures.NEW_PLAYER);
+        PlayerJoinHandler.onPlayerLogin(player);
+        helper.assertValueEqual(count(player, HarryPotterItemsInit.BASIC_WAND.get()), 1, "a new player's wands");
+        helper.assertValueEqual(count(player, HarryPotterItemsInit.WIZARDS_HANDBOOK.get()), 1,
+                "a new player's handbooks");
     }
 
     public static void newPlayerStartsWithDefaults(GameTestHelper helper, ServerPlayer player) {
@@ -6142,10 +6237,37 @@ public final class GameTestChecks {
     }
 
     private static void loadOldSave(GameTestHelper helper, ServerPlayer player, String fixture) {
+        loadOldSave(helper, player, snbt(fixture));
+    }
+
+    private static void loadOldSave(GameTestHelper helper, ServerPlayer player, CompoundTag old) {
         CompoundTag tag = helper.makeMockPlayer(GameType.SURVIVAL).saveWithoutId(new CompoundTag());
         tag.remove("yusufcore");
-        tag.merge(snbt(fixture));
+        tag.merge(old);
         player.load(tag);
+    }
+
+    private static List<String> logged(Runnable action, String containing) {
+        List<String> messages = new ArrayList<>();
+        Logger logger = (Logger) LogManager.getLogger(HarryPotterMod.LOGGER.getName());
+        Appender appender = new AbstractAppender("gametest", null, null, true, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                String message = event.getMessage().getFormattedMessage();
+                if (message.contains(containing)) {
+                    messages.add(message);
+                }
+            }
+        };
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            action.run();
+        } finally {
+            logger.removeAppender(appender);
+            appender.stop();
+        }
+        return messages;
     }
 
     private static void assertOldValues(GameTestHelper helper, ServerPlayer player, AlleyVisit alley, String when) {

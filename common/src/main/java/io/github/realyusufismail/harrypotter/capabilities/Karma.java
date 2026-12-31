@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public record Karma(int karma, int unforgivableCount) {
+    private static final String ID = "harrypottermod:karma";
     public static final int MIN_KARMA = -100;
     public static final int MAX_KARMA = 100;
     public static final int DARK_WIZARD_THRESHOLD = -30;
@@ -12,8 +13,8 @@ public record Karma(int karma, int unforgivableCount) {
     public static final Karma NEUTRAL = new Karma(0, 0);
 
     public static final Codec<Karma> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.INT.lenientOptionalFieldOf("karma", 0).forGetter(Karma::karma),
-            Codec.INT.lenientOptionalFieldOf("unforgivableCount", 0).forGetter(Karma::unforgivableCount)
+            SavedFields.field(ID, "karma", Codec.INT, 0).forGetter(Karma::karma),
+            SavedFields.field(ID, "unforgivableCount", Codec.INT, 0).forGetter(Karma::unforgivableCount)
     ).apply(instance, Karma::new));
 
     public Karma withKarma(int amount) {
