@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.minecraft.core.particles.SimpleParticleType;
 import io.github.realyusufismail.harrypotter.client.renderer.LightOrbRenderer;
 import io.github.realyusufismail.harrypotter.client.renderer.TomRenderer;
+import io.github.realyusufismail.harrypotter.client.renderer.WizardRenderer;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterEntities;
 import io.github.realyusufismail.harrypotter.light.LightStyle;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
@@ -29,6 +30,7 @@ public class HarryPotterFabricClient implements ClientModInitializer {
                     sprites -> SpellParticles.provider(type.get(), sprites));
         }
         EntityRendererRegistry.register(HarryPotterEntities.TOM.get(), TomRenderer::new);
+        EntityRendererRegistry.register(HarryPotterEntities.WIZARD.get(), WizardRenderer::new);
         EntityRendererRegistry.register(HarryPotterEntities.AVADA_KEDAVRA.get(),
                 context -> new LightOrbRenderer<>(context, LightStyle.KILLING_CURSE, 0.8f));
         EntityRendererRegistry.register(HarryPotterEntities.LUMOS_MAXIMA.get(),

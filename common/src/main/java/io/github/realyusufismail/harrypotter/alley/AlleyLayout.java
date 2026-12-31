@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
+import io.github.realyusufismail.harrypotter.blocks.ShopName;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -17,9 +18,10 @@ import net.minecraft.world.phys.Vec3;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.List;
+import java.util.Locale;
 
 public record AlleyLayout(List<Template> templates, BoundingBox bounds, Arch arch, BlockPos arrival,
-                          Keeper ollivander, List<Shop> shops) {
+                          List<BlockPos> entrances, List<BlockPos> lane, Keeper ollivander, List<Shop> shops) {
     public static final ResourceLocation FILE =
             ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "alley/street.json");
 
@@ -33,6 +35,8 @@ public record AlleyLayout(List<Template> templates, BoundingBox bounds, Arch arc
             BOX.fieldOf("bounds").forGetter(AlleyLayout::bounds),
             Arch.CODEC.fieldOf("arch").forGetter(AlleyLayout::arch),
             BlockPos.CODEC.fieldOf("arrival").forGetter(AlleyLayout::arrival),
+            BlockPos.CODEC.listOf().fieldOf("entrances").forGetter(AlleyLayout::entrances),
+            BlockPos.CODEC.listOf().fieldOf("lane").forGetter(AlleyLayout::lane),
             Keeper.CODEC.fieldOf("ollivander").forGetter(AlleyLayout::ollivander),
             Shop.CODEC.listOf().fieldOf("shops").forGetter(AlleyLayout::shops)
     ).apply(street, AlleyLayout::new));
@@ -110,11 +114,21 @@ public record AlleyLayout(List<Template> templates, BoundingBox bounds, Arch arc
         ).apply(counter, Counter::new));
     }
 
-    public record Shop(String name, BlockPos door, Counter counter) {
+    public record Shop(String name, BlockPos door, BlockPos window, Counter counter) {
         private static final Codec<Shop> CODEC = RecordCodecBuilder.create(shop -> shop.group(
                 Codec.STRING.fieldOf("name").forGetter(Shop::name),
                 BlockPos.CODEC.fieldOf("door").forGetter(Shop::door),
+                BlockPos.CODEC.fieldOf("window").forGetter(Shop::window),
                 Counter.CODEC.fieldOf("counter").forGetter(Shop::counter)
         ).apply(shop, Shop::new));
+
+        public ShopName id() {
+            return ShopName.valueOf(name.toUpperCase(Locale.ROOT).replace("'", "").replace("&", "AND")
+                    .replace(' ', '_'));
+        }
+
+        public BlockPos doorstep() {
+            return door.relative(counter.facing());
+        }
     }
 }

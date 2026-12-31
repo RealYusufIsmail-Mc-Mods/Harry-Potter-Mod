@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 ## [0.2.0] - Unreleased
 
+### Added
+- Diagon Alley has people. Fifteen shops have a shopkeeper behind the counter who sells their goods for emeralds, and restocks up to twice a day
+- Witches and wizards in robes and pointed hats come out of the shops and through the arch, walk the street, look in the windows and go in again. They are only there while a player is
+
 ### Changed
 - Diagon Alley is rebuilt. It is now a long, crooked street of sixteen shops you can walk into, ten of them with rooms upstairs, with a square, a fountain, market stalls and Gringotts at the far end
 - If you have visited the street before, the new one takes its place when the world starts. Mr. Ollivander keeps his trades, and dropped items and what was in chests move to the arch. Anything else built in the old street is removed

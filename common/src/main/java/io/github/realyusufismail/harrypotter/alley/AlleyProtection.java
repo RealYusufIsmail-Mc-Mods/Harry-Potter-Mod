@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.alley;
 
+import io.github.realyusufismail.harrypotter.entities.Wizard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.DamageTypeTags;
@@ -95,6 +96,10 @@ public final class AlleyProtection {
         return covers(entity.level()) && DiagonAlley.OLLIVANDER.equals(entity.getUUID());
     }
 
+    public static boolean isPerson(Entity entity) {
+        return isOllivander(entity) || covers(entity.level()) && entity instanceof Wizard;
+    }
+
     public static boolean isFixture(Entity entity) {
         return covers(entity.level()) && (entity instanceof ArmorStand || entity instanceof BlockAttachedEntity
                 || entity instanceof VehicleEntity || entity instanceof EndCrystal);
@@ -104,7 +109,7 @@ public final class AlleyProtection {
         if (!covers(entity.level()) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
-        return isOllivander(entity) || isFixture(entity) && !isBuilder(source.getEntity());
+        return isPerson(entity) || isFixture(entity) && !isBuilder(source.getEntity());
     }
 
     public static boolean refusesEntity(Level level, Entity entity) {

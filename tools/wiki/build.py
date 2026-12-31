@@ -36,6 +36,17 @@ NAV = [
     ("roadmap.html", "Roadmap"),
 ]
 
+VANILLA_NAMES = {
+    "minecraft:axolotl_bucket": "Bucket of axolotl",
+    "minecraft:cod_bucket": "Bucket of cod",
+    "minecraft:leather_chestplate": "Leather tunic",
+    "minecraft:leather_helmet": "Leather cap",
+    "minecraft:leather_leggings": "Leather trousers",
+    "minecraft:map": "Empty map",
+    "minecraft:tropical_fish_bucket": "Bucket of tropical fish",
+    "minecraft:writable_book": "Book and quill",
+}
+
 LEVELS = {1: "Novice", 2: "Apprentice", 3: "Journeyman", 4: "Expert", 5: "Master"}
 
 COMMANDS = {
@@ -209,7 +220,7 @@ class Mod:
 
     def name(self, item_id):
         if not item_id.startswith(MOD):
-            return title_case_id(item_id)
+            return VANILLA_NAMES.get(item_id, title_case_id(item_id))
         return self.lang[f"item.{MOD}.{item_id.split(':')[1]}"]
 
     def spell_name(self, spell_id):
@@ -603,6 +614,10 @@ def pub_page():
 <p>Do not break the arch or that brick. They cannot be put back, and that wall will not open again. You can still use another pub or <code>/diagonalley</code>.</p>"""
 
 
+def slug(name):
+    return name.lower().replace("'", "").replace("&", "and").replace(" ", "_")
+
+
 def diagon_page(mod):
     low, high = mod.street["bounds"]["min"], mod.street["bounds"]["max"]
     middle = mod.street["arch"]["cell"][0]
@@ -633,6 +648,24 @@ def diagon_page(mod):
             )
             rows.append([sells, price, str(trade["maxUses"])])
         trades.append(table(["Sells", "Price", "Times before restock"], rows, f"Level {level}: {level_name}", "trades"))
+    counters = []
+    for shop in mod.shops:
+        offers = mod.data["shops"].get(slug(shop["name"]))
+        if offers is None:
+            continue
+        rows = []
+        for offer in offers:
+            result, cost = offer["result"], offer["cost"]
+            what = mod.name(result["item"])
+            if "colour" in offer:
+                what = f"{offer['colour'].replace('_', ' ').capitalize()} {what.lower()}"
+            if result["count"] > 1:
+                what = f"{result['count']} × {what}"
+            price = plural(cost["count"], title_case_id(cost["item"]).lower())
+            rows.append([esc(what), price, str(offer["maxUses"])])
+        keeper = mod.lang[f"entity.{MOD}.wizard.{slug(shop['name'])}"]
+        caption = esc(shop["name"] if keeper.startswith(shop["name"]) else f"{shop['name']}: {keeper}")
+        counters.append(table(["Sells", "Price", "Times before restock"], rows, caption, "trades"))
     job = " or ".join(title_case_id(b).lower() for b in mod.data["wandmaker"]["jobBlocks"])
     return f"""<h1>Diagon Alley</h1>
 <p>A crooked street of {len(mod.shops)} shops, about {high[2] - low[2] + 1} blocks long and {high[0] - low[0] + 1} wide. Halfway along it opens into a square with a fountain and market stalls. Gringotts, the white bank, stands at the far end.</p>
@@ -644,11 +677,16 @@ def diagon_page(mod):
 <h2 id="back">Going back</h2>
 <p>Walk back through the arch you arrived by. You come out where you came in. That is the yard of the pub, or the place where you typed the command.</p>
 <h2 id="rules">What you can do there</h2>
-<p>Magic protects the street. You cannot break or place blocks, and monsters do not appear. Mr. Ollivander cannot be hurt. Server operators in Creative mode can still build.</p>
+<p>Magic protects the street. You cannot break or place blocks, and monsters do not appear. Nobody who works or shops there can be hurt. Server operators in Creative mode can still build.</p>
+<h2 id="people">Witches and wizards</h2>
+<p>Witches and wizards in robes and pointed hats walk the street while you are there. They come out of the shops and from beside the arch, stop to look in windows and go in again through a door.</p>
 <h2 id="shops">The shops</h2>
-<p>Only Ollivanders has someone who trades. The other shops are there to look at. Every shop has its name on a board over its window and a painted sign that hangs below it.</p>
+<p>Every shop has someone behind the counter. Right-click them to trade. Every shop has its name on a board over its window and a painted sign that hangs below it.</p>
 <p>Gringotts' doors are shut, and the way to Knockturn Alley off the square is boarded up.</p>
 {table(["Shop", "Side", "Upstairs", "Inside"], shops, "Shops on the street, from the arch")}
+<h2 id="sells">Who sells what</h2>
+<p>Shopkeepers take emeralds. Like a villager, they restock what has sold out up to twice a day. Mr. Ollivander sells wandmaker trades, below.</p>
+{''.join(counters)}
 <h2 id="ollivander">Mr. Ollivander</h2>
 <p>He is a level 5 wandmaker, so he only has master trades: two of the ones in the level 5 table, picked at random.</p>
 <h2 id="wandmaker">Make your own wandmaker</h2>

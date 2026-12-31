@@ -17,6 +17,8 @@ BOARD = 69
 UPSTAIRS = 70
 ARCH = (0, FEET, -25)
 ARRIVAL = (0, FEET, -23)
+ENTRANCES = ((-3, FEET, -21), (3, FEET, -21))
+LANE = range(-19, 92, 5)
 NAMESPACE = "harrypottermod"
 SQUARE = range(27, 48)
 SQUARE_MIDDLE = 37
@@ -1205,7 +1207,39 @@ def build():
         for x in (west + 2,) if z % 2 == 0 else (east - 2,):
             lamp_post(town, x, z)
     blocks.connect(town.blocks)
+    town.lane = lane(town)
+    for info, s in zip(town.shops, SHOPS):
+        info["window"] = window_spot(town, s, info)
     return town
+
+
+def free(town, x, z):
+    """Room for a person on the street."""
+    return (town.blocks.get((x, GROUND, z), blocks.AIR).name in blocks.FULL
+            and all(town.blocks.get((x, y, z), blocks.AIR).name == "air" for y in (FEET, FEET + 1)))
+
+
+def lane(town):
+    """The way along the street that people walk, a point every few blocks near the worn stones."""
+    points = []
+    for z in LANE:
+        west, east = faces(z) if -18 < z < 91 else (-6, 6)
+        open_here = [x for x in range(west + 1, east)
+                     if all(free(town, x + dx, z) for dx in (-1, 0, 1))]
+        points.append([min(open_here, key=lambda x: (abs(x - worn_line(z)), -x)), FEET, z])
+    return points
+
+
+def window_spot(town, s, info):
+    """Where to stand to look in a shop window."""
+    front = Front(town, s["side"], (-7 if s["side"] == "west" else 7) + s["offset"], s["z"], s["width"])
+    door = info["door"][2] - s["z"]
+    panes = [u for u in range(1, s["width"] - 1) if abs(u - door) > 1]
+    for u in sorted(panes, key=lambda u: (abs(u - panes[len(panes) // 2]), u)):
+        x, y, z = front.pos(u, FEET, -2)
+        if free(town, x, z):
+            return [x, y, z]
+    raise ValueError(f"no room in front of a window of {s['name']}")
 
 
 def slices(grid, length=16):
@@ -1257,6 +1291,8 @@ def files(town=None):
         "bounds": {"min": [min(axis) for axis in zip(*lows)], "max": [max(axis) for axis in zip(*highs)]},
         "arch": {"cell": list(ARCH), "facing": "south"},
         "arrival": list(ARRIVAL),
+        "entrances": [list(spot) for spot in ENTRANCES],
+        "lane": town.lane,
         "ollivander": town.ollivander,
         "bank_hall": town.bank_hall,
         "bank_panel": town.bank_panel,

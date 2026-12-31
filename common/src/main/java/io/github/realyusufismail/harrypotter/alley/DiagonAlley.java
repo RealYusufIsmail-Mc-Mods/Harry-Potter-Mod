@@ -2,6 +2,7 @@ package io.github.realyusufismail.harrypotter.alley;
 
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.capabilities.WizardData;
+import io.github.realyusufismail.harrypotter.entities.Wizard;
 import io.github.realyusufismail.harrypotter.worldgen.structures.DiagonAlleyStructure.DiagonAlleyPiece;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -159,11 +160,24 @@ public final class DiagonAlley {
             alley.getChunkSource().addRegionTicket(STREET, middle, chunkRadius(server), middle);
             settle(alley, AlleyLayout.of(server));
         }
+        if (site.builtVersion() >= BUILD_VERSION) {
+            peopleTheStreet(alley, server.getTickCount());
+        }
         if (alley.getEntity(OLLIVANDER) instanceof Villager ollivander && ollivander.isAlive()) {
             keepInShop(ollivander, AlleyLayout.of(server));
             if (ollivander.getTradingPlayer() == null && ollivander.shouldRestock()) {
                 ollivander.restock();
             }
+        }
+    }
+
+    private static void peopleTheStreet(ServerLevel alley, int tick) {
+        if (tick % 10 == 0) {
+            AlleyCrowd.tick(alley);
+        }
+        if (tick % 20 == 0) {
+            Shopkeepers.tick(alley);
+            AlleyCrowd.sendOneMore(alley);
         }
     }
 
@@ -247,7 +261,7 @@ public final class DiagonAlley {
                 .setMinY(alley.getMinBuildHeight())
                 .setMaxY(alley.getMaxBuildHeight());
         alley.getEntities((Entity) null, street, entity -> !(entity instanceof Player) && !entity.isPassenger()
-                        && !OLLIVANDER.equals(entity.getUUID()))
+                        && !(entity instanceof Wizard) && !OLLIVANDER.equals(entity.getUUID()))
                 .forEach(entity -> {
                     entity.teleportTo(arrival.x, arrival.y, arrival.z);
                     entity.setDeltaMovement(Vec3.ZERO);
