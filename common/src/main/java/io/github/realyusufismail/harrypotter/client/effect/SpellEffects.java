@@ -6,7 +6,7 @@ import io.github.realyusufismail.harrypotter.entities.AvadaKedavraEntity;
 import io.github.realyusufismail.harrypotter.entities.LumosMaximaEntity;
 import io.github.realyusufismail.harrypotter.light.SpellLights;
 import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.SpellLook;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;

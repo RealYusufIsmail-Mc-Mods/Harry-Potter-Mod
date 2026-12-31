@@ -1,5 +1,11 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
+import io.github.realyusufismail.yusufcore.network.Packets;
+import io.github.realyusufismail.yusufcore.network.PacketRegistration;
+import io.github.realyusufismail.harrypotter.util.ClientAccess;
+import io.github.realyusufismail.harrypotter.light.LitPlayers;
+import java.util.function.IntConsumer;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Appender;
 import org.apache.logging.log4j.core.LogEvent;
@@ -118,8 +124,8 @@ import io.github.realyusufismail.harrypotter.network.LumosPacket;
 import io.github.realyusufismail.harrypotter.light.WandTip;
 import io.github.realyusufismail.harrypotter.network.SelectSpellPacket;
 import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistrationProvider;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellAfterEffects;
 import io.github.realyusufismail.harrypotter.spells.SpellCooldowns;
@@ -701,17 +707,19 @@ public final class GameTestChecks {
         helper.assertValueEqual(WizardDataTypes.DUEL.get(returned), duel, "duel back from the End");
     }
 
-    public static void selectSpellPacketChecksTheId(GameTestHelper helper, ServerPlayer player) {
+    public static void selectSpellPacketChecksTheId(GameTestHelper helper, TestClient client) {
+        ServerPlayer player = Screen.join(helper, client, true).player;
         teach(player, "nox");
 
-        SelectSpellPacket.handle(new SelectSpellPacket("nox"), player);
+        client.send(player, new SelectSpellPacket("nox"));
         helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "nox", "selected known spell");
 
-        SelectSpellPacket.handle(new SelectSpellPacket("not_a_spell"), player);
+        client.send(player, new SelectSpellPacket("not_a_spell"));
         helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "nox", "selection after an unknown id");
 
-        SelectSpellPacket.handle(new SelectSpellPacket("accio"), player);
+        client.send(player, new SelectSpellPacket("accio"));
         helper.assertValueEqual(SelectedSpellHelper.getSelectedSpell(player), "nox", "selection after an unlearned spell");
+        disconnect(player);
     }
 
     public static void loginGivesStarterKitOnce(GameTestHelper helper, ServerPlayer player) {
@@ -5391,10 +5399,53 @@ public final class GameTestChecks {
         return decoded;
     }
 
-    public static void packetsAreRegistered(GameTestHelper helper, Predicate<CustomPacketPayload> registered) {
-        for (CustomPacketPayload packet : List.of(new LumosPacket(List.of()),
-                effect(1, "stupefy", List.of(), 0, 0), new OpenHandbookPacket(0))) {
-            helper.assertTrue(registered.test(packet), packet.type().id() + " is not registered");
+    public static void packetsAreRegistered(GameTestHelper helper) {
+        Map<String, Boolean> goesToTheServer = Packets.registered().stream()
+                .filter(packet -> packet.type().id().getNamespace().equals(HarryPotterMod.MODID))
+                .collect(Collectors.toMap(packet -> packet.type().id().getPath(), PacketRegistration::toServer));
+        helper.assertValueEqual(goesToTheServer, Map.of("select_spell", true, "lumos", false, "spell_effect", false,
+                "open_handbook", false), "packets and whether they go to the server");
+    }
+
+    public static void packetsReachAModdedClient(GameTestHelper helper, TestClient client) {
+        Screen modded = Screen.join(helper, client, true);
+        Screen unmodded = Screen.join(helper, client, false);
+        for (CustomPacketPayload packet : List.of(new LumosPacket(List.of(modded.player.getUUID())),
+                effect(1, "stupefy", List.of(new Vec3(1, 2, 3)), 0, 0), new OpenHandbookPacket(3))) {
+            String id = packet.type().id().toString();
+            modded.packets.clear();
+            helper.assertTrue(Packets.sendToPlayer(modded.player, packet), id + " was not sent");
+            helper.assertValueEqual(modded.payloads(helper).stream()
+                    .filter(each -> each.type().id().equals(packet.type().id()))
+                    .toList(), List.of(packet), id + " as the client reads it");
+            helper.assertFalse(Packets.sendToPlayer(unmodded.player, packet),
+                    id + " was sent to a client without the mod");
+        }
+        disconnect(modded.player);
+        disconnect(unmodded.player);
+    }
+
+    public static void clientPacketsReachTheirHandlers(GameTestHelper helper) {
+        Set<UUID> lit = LitPlayers.get();
+        IntConsumer handbook = ClientAccess.openHandbook;
+        Consumer<SpellEffectPacket> effects = ClientAccess.showSpellEffect;
+        List<Object> shown = new ArrayList<>();
+        try {
+            ClientAccess.openHandbook = shown::add;
+            ClientAccess.showSpellEffect = shown::add;
+            UUID wizard = UUID.randomUUID();
+            SpellEffectPacket effect = effect(1, "stupefy", List.of(), 0, 0);
+
+            LumosPacket.handle(new LumosPacket(List.of(wizard)));
+            OpenHandbookPacket.handle(new OpenHandbookPacket(3));
+            SpellEffectPacket.handle(effect);
+
+            helper.assertValueEqual(LitPlayers.get(), Set.of(wizard), "wizards with Lumos on");
+            helper.assertValueEqual(shown, List.of(3, effect), "what the client was asked to show");
+        } finally {
+            LitPlayers.set(lit);
+            ClientAccess.openHandbook = handbook;
+            ClientAccess.showSpellEffect = effects;
         }
     }
 
@@ -6309,11 +6360,31 @@ public final class GameTestChecks {
         return WizardDataTypes.ALLEY.get(player).wayBack().orElse(null);
     }
 
+    public static List<ResourceLocation> packetIds() {
+        return Packets.registered().stream().map(packet -> packet.type().id()).toList();
+    }
+
+    public static boolean isOurs(ResourceLocation id) {
+        return id.getNamespace().equals(HarryPotterMod.MODID) || id.getNamespace().equals("yusufcore");
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T extends CustomPacketPayload> PacketRegistration<T> packet(ResourceLocation id) {
+        return (PacketRegistration<T>) Packets.registered().stream()
+                .filter(packet -> packet.type().id().equals(id))
+                .findFirst()
+                .orElseThrow();
+    }
+
     public interface TestClient {
         void installPackets(ServerPlayer player);
 
-        default CustomPacketPayload read(CustomPacketPayload wire) {
+        default CustomPacketPayload read(CustomPacketPayload wire, RegistryAccess access) {
             return wire;
+        }
+
+        default void send(ServerPlayer player, CustomPacketPayload payload) {
+            player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(payload));
         }
     }
 
@@ -6357,22 +6428,29 @@ public final class GameTestChecks {
             packets.clear();
             PlayerSync.tick(player.server);
             int received = 0;
-            for (Packet<?> packet : List.copyOf(packets)) {
-                if (packet instanceof ClientboundCustomPayloadPacket custom
-                        && custom.payload().type().id().getNamespace().startsWith("yusufcore")) {
-                    RegistryFriendlyByteBuf buffer =
-                            new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
-                    ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.encode(buffer, custom);
-                    CustomPacketPayload payload = client.read(
-                            ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.decode(buffer).payload());
-                    if (payload instanceof SyncDataPayload data && data.player().equals(player.getUUID())
-                            && data.data().getNamespace().equals(HarryPotterMod.MODID)) {
-                        ClientPackets.receive(data);
-                        received++;
-                    }
+            for (CustomPacketPayload payload : payloads(helper)) {
+                if (payload instanceof SyncDataPayload data && data.player().equals(player.getUUID())
+                        && data.data().getNamespace().equals(HarryPotterMod.MODID)) {
+                    ClientPackets.receive(data);
+                    received++;
                 }
             }
             return received;
+        }
+
+        // What the client would read from the packets sent to it, after a trip over the wire
+        private List<CustomPacketPayload> payloads(GameTestHelper helper) {
+            RegistryAccess access = helper.getLevel().registryAccess();
+            List<CustomPacketPayload> read = new ArrayList<>();
+            for (Packet<?> packet : List.copyOf(packets)) {
+                if (packet instanceof ClientboundCustomPayloadPacket custom && isOurs(custom.payload().type().id())) {
+                    RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), access);
+                    ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.encode(buffer, custom);
+                    read.add(client.read(
+                            ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.decode(buffer).payload(), access));
+                }
+            }
+            return read;
         }
 
         private void assertSent(GameTestHelper helper, int values, String when) {

@@ -4,7 +4,7 @@ import io.github.realyusufismail.harrypotter.capabilities.WizardStatsHelper;
 import io.github.realyusufismail.harrypotter.capabilities.WizardDataTypes;
 import io.github.realyusufismail.harrypotter.capabilities.StarterKit;
 import io.github.realyusufismail.harrypotter.alley.DiagonAlley;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import net.minecraft.world.item.Item;
 import java.util.List;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;

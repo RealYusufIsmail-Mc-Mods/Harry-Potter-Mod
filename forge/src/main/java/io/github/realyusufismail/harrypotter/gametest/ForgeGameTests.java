@@ -1,8 +1,7 @@
 package io.github.realyusufismail.harrypotter.gametest;
 
-import io.github.realyusufismail.harrypotter.network.ForgePackets;
+import net.minecraft.core.RegistryAccess;
 import io.github.realyusufismail.yusufcore.network.ForgeNetworking;
-import io.github.realyusufismail.yusufcore.player.SyncDataPayload;
 import io.netty.buffer.Unpooled;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -39,20 +38,30 @@ public class ForgeGameTests {
     private static final GameTestChecks.TestClient SCREEN = new GameTestChecks.TestClient() {
         @Override
         public void installPackets(ServerPlayer player) {
-            ResourceLocation id = SyncDataPayload.TYPE.id();
             FriendlyByteBuf names = new FriendlyByteBuf(Unpooled.buffer());
-            for (ResourceLocation name : List.of(id, ForgeNetworking.channelName(id))) {
-                names.writeBytes(name.toString().getBytes(StandardCharsets.UTF_8));
-                names.writeByte(0);
+            for (ResourceLocation id : GameTestChecks.packetIds()) {
+                for (ResourceLocation name : List.of(id, ForgeNetworking.channelName(id))) {
+                    names.writeBytes(name.toString().getBytes(StandardCharsets.UTF_8));
+                    names.writeByte(0);
+                }
             }
             player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(
                     ForgePayload.create(ResourceLocation.withDefaultNamespace("register"), names)));
         }
 
         @Override
-        public CustomPacketPayload read(CustomPacketPayload wire) {
+        public CustomPacketPayload read(CustomPacketPayload wire, RegistryAccess access) {
             ForgePayload forge = (ForgePayload) wire;
-            return forge.id().equals(SyncDataPayload.TYPE.id()) ? SyncDataPayload.CODEC.decode(forge.data()) : wire;
+            return (CustomPacketPayload) GameTestChecks.packet(forge.id()).codec()
+                    .decode(new RegistryFriendlyByteBuf(forge.data(), access));
+        }
+
+        @Override
+        public void send(ServerPlayer player, CustomPacketPayload payload) {
+            RegistryFriendlyByteBuf data = new RegistryFriendlyByteBuf(Unpooled.buffer(), player.registryAccess());
+            GameTestChecks.packet(payload.type().id()).codec().encode(data, payload);
+            player.connection.handleCustomPayload(new ServerboundCustomPayloadPacket(
+                    ForgePayload.create(payload.type().id(), data)));
         }
     };
 
@@ -183,7 +192,7 @@ public class ForgeGameTests {
 
     @GameTest(template = EMPTY)
     public static void selectSpellPacketChecksTheId(GameTestHelper helper) {
-        GameTestChecks.selectSpellPacketChecksTheId(helper, player(helper));
+        GameTestChecks.selectSpellPacketChecksTheId(helper, SCREEN);
         helper.succeed();
     }
 
@@ -759,12 +768,19 @@ public class ForgeGameTests {
 
     @GameTest(template = EMPTY)
     public static void packetsAreRegistered(GameTestHelper helper) {
-        GameTestChecks.packetsAreRegistered(helper, packet -> {
-            RegistryFriendlyByteBuf buffer =
-                    new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
-            ForgePackets.CHANNEL.encode(buffer, packet);
-            return buffer.readableBytes() > 0;
-        });
+        GameTestChecks.packetsAreRegistered(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void packetsReachAModdedClient(GameTestHelper helper) {
+        GameTestChecks.packetsReachAModdedClient(helper, SCREEN);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void clientPacketsReachTheirHandlers(GameTestHelper helper) {
+        GameTestChecks.clientPacketsReachTheirHandlers(helper);
         helper.succeed();
     }
 

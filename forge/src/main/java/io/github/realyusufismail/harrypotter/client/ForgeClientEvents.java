@@ -2,7 +2,7 @@ package io.github.realyusufismail.harrypotter.client;
 
 import io.github.realyusufismail.harrypotter.client.effect.SpellParticles;
 import io.github.realyusufismail.harrypotter.core.init.HarryPotterParticles;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;

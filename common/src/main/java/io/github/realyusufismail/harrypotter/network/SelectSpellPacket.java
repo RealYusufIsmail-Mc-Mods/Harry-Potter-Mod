@@ -10,7 +10,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 
 /**
  * Packet sent from client to server when player selects a spell from the GUI.
@@ -31,13 +30,10 @@ public record SelectSpellPacket(String spellId) implements CustomPacketPayload {
         return TYPE;
     }
 
-    public static void handle(SelectSpellPacket packet, Player player) {
-        if (!(player instanceof ServerPlayer serverPlayer)) {
-            return;
-        }
+    public static void handle(SelectSpellPacket packet, ServerPlayer player) {
         if (SpellRegistry.getSpell(packet.spellId).isPresent()
-                && SpellKnowledgeHelper.knowsSpell(serverPlayer, packet.spellId)) {
-            SelectedSpellHelper.setSelectedSpell(serverPlayer, packet.spellId);
+                && SpellKnowledgeHelper.knowsSpell(player, packet.spellId)) {
+            SelectedSpellHelper.setSelectedSpell(player, packet.spellId);
         }
     }
 }

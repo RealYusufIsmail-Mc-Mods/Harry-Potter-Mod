@@ -5,8 +5,8 @@ import io.github.realyusufismail.harrypotter.items.ManaPotionItem;
 import io.github.realyusufismail.harrypotter.items.SpellBookItem;
 import io.github.realyusufismail.harrypotter.items.WandItem;
 import io.github.realyusufismail.harrypotter.items.WizardsHandbookItem;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistrationProvider;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;

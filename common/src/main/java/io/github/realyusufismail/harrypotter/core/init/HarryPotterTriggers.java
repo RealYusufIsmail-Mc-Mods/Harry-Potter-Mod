@@ -3,8 +3,8 @@ package io.github.realyusufismail.harrypotter.core.init;
 import io.github.realyusufismail.harrypotter.HarryPotterMod;
 import io.github.realyusufismail.harrypotter.advancements.NamedTrigger;
 import io.github.realyusufismail.harrypotter.advancements.SpellsKnownTrigger;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistrationProvider;
-import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
+import io.github.realyusufismail.yusufcore.registry.RegistrationProvider;
+import io.github.realyusufismail.yusufcore.registry.RegistryObject;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.registries.Registries;
 

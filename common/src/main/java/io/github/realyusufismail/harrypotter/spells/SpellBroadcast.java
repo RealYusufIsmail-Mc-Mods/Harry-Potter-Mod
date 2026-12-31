@@ -1,7 +1,7 @@
 package io.github.realyusufismail.harrypotter.spells;
 
+import io.github.realyusufismail.yusufcore.network.Packets;
 import io.github.realyusufismail.harrypotter.advancements.WizardProgress;
-import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +15,7 @@ import java.util.function.BiConsumer;
 
 public final class SpellBroadcast {
     public static BiConsumer<ServerPlayer, SpellEffectPacket> sender =
-            (player, packet) -> PacketHandler.sendToPlayer(packet, player);
+            (player, packet) -> Packets.sendToPlayer(player, packet);
 
     private SpellBroadcast() {
     }

@@ -1,5 +1,9 @@
 package io.github.realyusufismail.harrypotter.client;
 
+import io.github.realyusufismail.harrypotter.network.LumosPacket;
+import io.github.realyusufismail.harrypotter.network.OpenHandbookPacket;
+import io.github.realyusufismail.harrypotter.network.SpellEffectPacket;
+import io.github.realyusufismail.yusufcore.network.ClientPackets;
 import io.github.realyusufismail.harrypotter.client.effect.SpellEffects;
 import io.github.realyusufismail.harrypotter.gui.HandbookScreen;
 import io.github.realyusufismail.harrypotter.gui.SpellSelectorScreen;
@@ -12,6 +16,9 @@ public final class HarryPotterClient {
 
     public static void init() {
         WandLight.init();
+        ClientPackets.handle(LumosPacket.TYPE, LumosPacket::handle);
+        ClientPackets.handle(SpellEffectPacket.TYPE, SpellEffectPacket::handle);
+        ClientPackets.handle(OpenHandbookPacket.TYPE, OpenHandbookPacket::handle);
         ClientAccess.showSpellEffect = packet -> {
             WandLight.cast(packet);
             SpellEffects.show(packet);

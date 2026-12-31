@@ -1,8 +1,8 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.yusufcore.network.Packets;
 import io.github.realyusufismail.harrypotter.capabilities.ManaHelper;
 import io.github.realyusufismail.harrypotter.network.LumosPacket;
-import io.github.realyusufismail.harrypotter.network.PacketHandler;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
@@ -36,7 +36,7 @@ public class LumosSpell extends Spell {
     private static final Set<UUID> ACTIVE_LUMOS = ConcurrentHashMap.newKeySet();
 
     public static BiConsumer<ServerPlayer, LumosPacket> sender =
-            (player, packet) -> PacketHandler.sendToPlayer(packet, player);
+            (player, packet) -> Packets.sendToPlayer(player, packet);
 
     public LumosSpell() {
         super("lumos", 5, 40, SpellType.CHARM);
