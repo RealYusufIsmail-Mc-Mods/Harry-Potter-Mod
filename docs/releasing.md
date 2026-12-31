@@ -1,6 +1,6 @@
 # Releasing a version
 
-The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest version is 0.1.0, with a file for each loader.
+The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest version is 0.2.0, with a file for each loader.
 
 ## Before
 

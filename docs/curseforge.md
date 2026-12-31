@@ -10,7 +10,7 @@ uv run --no-project --python 3.12 --with numpy --with pillow --with brotli pytho
 
 Keep it to what the mod does.
 
-## The text for 0.1.0
+## The text for 0.2.0
 
 ````markdown
 [![Downloads](http://cf.way2muchnoise.eu/1426384.svg)](https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod) [![Minecraft versions](http://cf.way2muchnoise.eu/versions/1426384.svg)](https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod/files) [![Licence](https://img.shields.io/badge/License-Apache--2.0-green.svg)](https://github.com/RealYusufIsmail-Mc-Mods/Harry-Potter-Mod/blob/1.21.1/LICENSE)
@@ -53,9 +53,17 @@ A stronger wand makes your spells stronger.
 
 The Leaky Cauldron is a pub in about half of all new villages. In the yard behind it, right-click the brick **three up and two across from the bin** with a wand, and the wall opens. If you have no wand, ask Tom.
 
-Behind the wall is Diagon Alley, where Mr. Ollivander sells wands. Every pub leads to the same street, so players on a server can meet there.
+Behind the wall is Diagon Alley, a crooked street of sixteen shops. Every pub leads to the same street, so players on a server can meet there.
+
+![Diagon Alley: the street, a shop and Gringotts](https://raw.githubusercontent.com/RealYusufIsmail-Mc-Mods/Harry-Potter-Mod/1.21.1/docs/images/next.jpg)
+
+Go into any shop. Mr. Ollivander sells wands, and the other shopkeepers sell their own goods for emeralds. Witches and wizards walk the street and look in the windows. Gringotts is still closed.
 
 The pub only appears in areas you haven't explored yet.
+
+## Never lost
+
+The Wizard's Handbook has a tab for spells, wands, potions, places and duels, and ticks off what to do next. Nineteen advancements lead you from your first spell to buying in every shop.
 
 ## Commands
 
@@ -77,17 +85,17 @@ With Sodium 0.8.15 on NeoForge, use NeoForge 21.1.262 or newer.
 
 **Coming from 0.0.5.1?** Back up your world first. Your spells, mana and karma are converted when you join. Going back to 0.0.5.1 afterwards loses that progress.
 
+**Coming from 0.1.0?** The new Diagon Alley replaces the old one when the world starts. Dropped items and what was in chests move to the arch, and anything else built in the old street is removed.
+
 You can use this mod in modpacks.
 
 ## What's next
 
-![The new Diagon Alley in development](https://raw.githubusercontent.com/RealYusufIsmail-Mc-Mods/Harry-Potter-Mod/1.21.1/docs/images/next.jpg)
-
 These are plans, and none of them is in the mod yet.
 
-- **0.2.0:** a new Diagon Alley with shops you can walk into, witches and wizards, Galleons, Sickles and Knuts, Gringotts and its vaults, and Knockturn Alley
-- **0.3.0:** the wand chooses you, and every spell book can be found in survival
-- **0.4.0:** owls, brooms and magical creatures
+- **0.3.0:** Galleons, Sickles and Knuts, Gringotts and its vaults, Knockturn Alley, and witches and wizards who talk to you
+- **0.4.0:** the wand chooses you, and every spell book can be found in survival
+- **0.5.0:** owls, brooms and magical creatures
 
 ## Source and bugs
 

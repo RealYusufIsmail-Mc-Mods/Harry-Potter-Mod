@@ -4,7 +4,7 @@
 
 A Minecraft mod that adds wands, spells and a piece of the wizarding world. For Minecraft 1.21.1 on Fabric, NeoForge and Forge.
 
-The latest release is 0.1.0, on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod) for all three loaders. Many spell books are only available in Creative mode for now. The [roadmap](docs/design/roadmap.md) shows what comes next.
+The latest release is 0.2.0, on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/harrypotter-mod) for all three loaders. Many spell books are only available in Creative mode for now. The [roadmap](docs/design/roadmap.md) shows what comes next.
 
 ## What's in it
 
@@ -13,7 +13,8 @@ The latest release is 0.1.0, on [CurseForge](https://www.curseforge.com/minecraf
 - **Mana** that refills over time, and potions that restore it
 - **Karma** that drops when you use dark magic
 - **Duels** with other players
-- **Diagon Alley**, a hidden street of sixteen shops behind the Leaky Cauldron, and Mr. Ollivander, who sells wands
+- **Diagon Alley**, a hidden street of sixteen shops behind the Leaky Cauldron, with shopkeepers, shoppers, and Mr. Ollivander, who sells wands
+- **Advancements** that lead you from your first spell to every shop in the street
 
 ## How to play
 

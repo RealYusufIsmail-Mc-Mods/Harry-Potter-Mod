@@ -49,7 +49,7 @@ The rest need real players, ears or a real server, so an agent can't do them (#2
 ### 31 December 2026: the handbook with tabs (#101)
 
 - The `handbook` package holds the content, so a server and the GameTests can load it. `HandbookScreen` and `HandbookEntryView` in `gui` draw it. Every block of text must fit three lines, and a new spell needs `handbook.harrypottermod.about.<id>`.
-- Pictures on Fabric at GUI scales 2 to 4 and 320x240. Not seen: NeoForge and Forge. Not heard: the narrator.
+- Seen on all three loaders in a 0.1.0 world, and on Fabric at GUI scales 2 to 4 and 320x240. Not heard: the narrator.
 
 ### 31 December 2026: advancements (#100)
 
