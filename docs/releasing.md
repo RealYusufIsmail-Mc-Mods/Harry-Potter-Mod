@@ -5,7 +5,7 @@ The mod is on CurseForge as project 1426384 (`harrypotter-mod`). The latest vers
 ## Before
 
 1. Merge every PR for the version into `1.21.1`.
-2. Run `mod-gradle :neoforge:runData`, `mod-gradle build` and `mod-gametest`. The data run must leave no diff.
+2. Run `tools/core/get.sh`, then `mod-gradle :neoforge:runData`, `mod-gradle build` and `mod-gametest`. The data run must leave no diff.
 3. The user plays it on each loader (`mod-gradle :fabric:runClient`, `:neoforge:runClient`, `:forge:runClient`) in a new world and works through "Needs a client check" in the handoff log.
 4. Check `mod_version` in `gradle.properties` and set the date in `CHANGELOG.md`.
 5. Update `docs/design/roadmap.md`.

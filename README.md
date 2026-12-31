@@ -46,6 +46,7 @@ On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api).
 You need JDK 21.
 
 ```bash
+tools/core/get.sh               # once, and when core_commit changes: builds the shared core the mod carries
 ./gradlew build                 # one mod file for each loader, in <loader>/build/libs
 ./gradlew :fabric:runClient     # starts the game with the mod, or use :neoforge or :forge
 ```
