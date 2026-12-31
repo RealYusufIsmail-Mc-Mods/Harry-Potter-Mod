@@ -5,7 +5,7 @@ The moving state of the mod. Keep it under 12,000 bytes. The `handoff` skill say
 ## Now (31 December 2026)
 
 - 0.2.0 is out: uploaded to CurseForge for Fabric, NeoForge and Forge, and tagged `v1.21.1-0.2.0`. CurseForge approves new files itself, which can take a while.
-- Moving onto the shared core (#109), in three PRs: build setup and light (done on `core-move`), then registration and packets, then player data.
+- Moving onto the shared core (#109), in three PRs: build setup and light (done on `core-move`), player data (done on `core-player-data`), and registration, packets and cooldowns.
 - Everything left to do is a GitHub issue, in the milestones Wiki, 0.3.0, 0.4.0 and 0.5.0. `docs/design/roadmap.md` gives the order. Close an issue as soon as its work is done.
 - The repo is public (#27), and the player wiki is online (#29, `docs/wiki.md`).
 - The user hasn't played 0.1.0 or 0.2.0. They have seen pictures of the Phoenix Wand, the new art, Lumos and the mana bar.
@@ -31,7 +31,7 @@ Waiting for the user: the checks under "Needs a client check".
 | 30 Dec 2026 | Wand power multiplies damage, healing and duration. Other spells don't change | It is the number players already see. The Basic Wand is now weaker than before (50%) |
 | 30 Dec 2026 | PRs merge into `1.21.1` without the user's approval, and `main` only changes at a release | The user asked for it, like Ben 10 |
 | 30 Dec 2026 | Fabric, NeoForge and Forge from one codebase, still on 1.21.1 | The user asked for it, like Ben 10. Replaces the NeoForge only decision of 28 December |
-| 30 Dec 2026 | Player data is stored by our own mixin, not by each loader | One implementation and one set of tests. Data from 0.0.5.1 is still read |
+| 31 Dec 2026 | Player data is stored and synced by the core (#109). Old saves are converted once, and data that can't be converted stays in the player file | One copy of the code for every mod. Data from 0.0.5.1 to 0.2.0 is still read |
 | 30 Dec 2026 | Wands and light come before the survival path | The user asked for them now and said to keep going |
 | 30 Dec 2026 | Build our own light engine | The user asked for it. LambDynamicLights has no Forge version and Lumos never controlled it |
 | 28 Dec 2026 | Use the shared `mod-kit` plugin | One setup for every mod |
@@ -47,6 +47,12 @@ The rest need real players, ears or a real server, so an agent can't do them (#2
 - The spell sounds, which nobody has heard since they were fixed (#62).
 
 ## Done (newest first)
+
+### 31 December 2026: player data on the core (#109)
+
+- The values are in `capabilities/WizardDataTypes`, and `OldSaves` converts the 0.2.0 and NeoForge-only layouts. Going back to 0.2.0 after that loses the data.
+- `gametest/OldSaveFixtures` was written by the real 0.2.0 code. Don't regenerate it from current code.
+- The Forge packet channel is at version 2, so a 0.2.0 client is turned away instead of reading messages wrongly.
 
 ### 31 December 2026: build setup and light on the core (#109, part 1)
 

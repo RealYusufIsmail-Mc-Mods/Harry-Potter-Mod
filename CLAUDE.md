@@ -51,10 +51,10 @@ Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
 | `core/init` | Registration, one class for each registry, called from `HarryPotterMod.init()` |
 | `platform` | `RegistrationProvider` and `IPlatformHelper`, which each loader implements |
 | `spells`, `spells/impl` | `Spell`, `SpellRegistry`, and one class for each spell |
-| `capabilities` | Player data: `WizardData` holds mana, karma, known spells, selected spell, stats and the starter kit flags. A helper for each |
-| `mixin` | Stores `WizardData` on the player, saves it and copies it on respawn. Keeps a village to one pub |
+| `capabilities` | Player data: one record and one core `PlayerDataType` for each value, in `WizardDataTypes`. A helper for each, and `OldSaves`, which converts what 0.2.0 and older wrote |
+| `mixin` | Converts old saves, refills mana after death, ends a duel on death and leaving, guards Diagon Alley. Keeps a village to one pub |
 | `items`, `entities`, `blocks` | Items, the Avada Kedavra projectile, Tom, `ArchBricksBlock` (the wall that opens), and `ManaCrystalBlock`, which is not registered |
-| `network` | The packets, and `WizardSync`, which sends changed player data to the client |
+| `network` | The mod's own packets. The core sends the player data |
 | `events` | Joining, respawning, mana regeneration, villagers, trades. Plain methods that each loader calls |
 | `handbook` | What the Wizard's Handbook says. A server can load it, and `gui/HandbookScreen` draws it |
 | `client`, `gui` | HUD, renderers, the spell selector and the handbook screen |
@@ -86,8 +86,8 @@ Visual changes also need `:fabric:runClient`, `:neoforge:runClient` and `:forge:
 - Register through `RegistrationProvider`. Fabric registers straight away, in the order of `HarryPotterMod.init()`, so never call `.get()` while a class loads.
 - A new event needs a common method and a call from each loader. A new GameTest needs a line in each loader's test class.
 - Only `client` and `gui` may use `net.minecraft.client`. Anything else crashes a dedicated server.
-- New player data goes in `WizardData`, in `save` and `load`. It is then kept on death unless `copyFrom` resets it.
-- `WizardSync` sends mana, the selected spell and known spells to the client when they change. Karma and stats are not sent.
+- New player data is a new `PlayerDataType` in `WizardDataTypes`: an immutable value with a codec whose fields are all lenient. It is lost on death unless it has `keepOnDeath()`. Never rename an id.
+- Only mana, the selected spell and known spells have `syncToOwner`. Karma and stats are not sent.
 - A spell that works calls `SpellBroadcast`. It sends one `SpellEffectPacket` to the caster and everyone near, which drives both the light and the effect.
 - The `HitResult` passed to `Spell.cast` only finds blocks. Spells that hit entities do their own search.
 - Creative players never pay mana. `ManaHelper` handles it, so spells don't need to.
