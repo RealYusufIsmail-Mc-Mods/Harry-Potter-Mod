@@ -9,7 +9,7 @@ import net.minecraftforge.network.SimpleChannel;
 public class ForgePackets {
     public static final SimpleChannel CHANNEL = ChannelBuilder
             .named(ResourceLocation.fromNamespaceAndPath(HarryPotterMod.MODID, "main"))
-            .networkProtocolVersion(1)
+            .networkProtocolVersion(2)
             .simpleChannel();
 
     public static void register() {
