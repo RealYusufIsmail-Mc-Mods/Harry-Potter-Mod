@@ -8,17 +8,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.UUID;
 
 public final class DiagonAlley {
@@ -35,6 +40,9 @@ public final class DiagonAlley {
     public static final UUID OLLIVANDER =
             UUID.nameUUIDFromBytes((ID + "/ollivander").getBytes(StandardCharsets.UTF_8));
     private static final int FALL_DEPTH = 8;
+    private static final int STREET_RADIUS = 4;
+    private static final TicketType<ChunkPos> STREET =
+            TicketType.create(ID.toString(), Comparator.comparingLong(ChunkPos::toLong), 100);
 
     private DiagonAlley() {
     }
@@ -49,6 +57,7 @@ public final class DiagonAlley {
             return false;
         }
         build(alley);
+        expectOllivander(alley);
         if (!isInside(player)) {
             WizardData.get(player).setWayBack(comeBackTo);
         }
@@ -62,9 +71,28 @@ public final class DiagonAlley {
 
     public static void build(ServerLevel alley) {
         DiagonAlleySite site = DiagonAlleySite.of(alley);
-        if (site.builtVersion() == 0 || alley.getBlockState(BlockPos.containing(ARRIVAL).below()).isAir()) {
+        if (site.builtVersion() != 0) {
+            return;
+        }
+        Entity ticking = AlleyProtection.setTicking(null);
+        try {
             DiagonAlleyStreet.build(alley);
-            site.setBuiltVersion(BUILD_VERSION);
+        } finally {
+            AlleyProtection.setTicking(ticking);
+        }
+        alley.save(null, true, false);
+        site.setBuiltVersion(BUILD_VERSION);
+        alley.getDataStorage().save();
+    }
+
+    public static void expectOllivander(ServerLevel alley) {
+        DiagonAlleySite.of(alley).setLookingForOllivander(true);
+    }
+
+    public static void tick(MinecraftServer server) {
+        ServerLevel alley = server.getLevel(LEVEL);
+        if (alley != null && DiagonAlleySite.of(alley).isLookingForOllivander()) {
+            lookForOllivander(alley);
         }
     }
 
@@ -74,9 +102,37 @@ public final class DiagonAlley {
             return;
         }
         build(player.serverLevel());
-        player.teleportTo(player.serverLevel(), ARRIVAL.x, ARRIVAL.y, ARRIVAL.z, ARCH_FACING.toYRot(), 0);
+        Vec3 spot = SafeSpot.near(player.serverLevel(), ARRIVAL);
+        if (spot == null) {
+            leave(player);
+            return;
+        }
+        player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, ARCH_FACING.toYRot(), 0);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
+    }
+
+    private static void lookForOllivander(ServerLevel alley) {
+        ChunkPos centre = new ChunkPos(CENTRE);
+        alley.getChunkSource().addRegionTicket(STREET, centre, STREET_RADIUS, centre);
+        DiagonAlleySite site = DiagonAlleySite.of(alley);
+        DiagonAlleyPiece street = DiagonAlleyPiece.hidden(CENTRE, OLLIVANDER);
+        BoundingBox box = street.getBoundingBox();
+        BlockPos home = street.ollivanderPos();
+        Entity found = alley.getEntity(OLLIVANDER);
+        if (found != null && found.isAlive()) {
+            if (!AABB.of(box).setMaxY(CENTRE.getY() + DiagonAlleyStreet.BARRIER_HEIGHT).contains(found.position())) {
+                found.teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+            }
+            site.setLookingForOllivander(false);
+            return;
+        }
+        boolean loaded = ChunkPos.rangeClosed(new ChunkPos(box.minX() >> 4, box.minZ() >> 4),
+                        new ChunkPos(box.maxX() >> 4, box.maxZ() >> 4))
+                .allMatch(chunk -> alley.areEntitiesLoaded(chunk.toLong()));
+        if (loaded && DiagonAlleyPiece.addOllivander(alley, home, OLLIVANDER)) {
+            site.setLookingForOllivander(false);
+        }
     }
 
     private static boolean travel(ServerPlayer player, DimensionTransition transition) {

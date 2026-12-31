@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellTargets;
@@ -70,6 +71,10 @@ public class ReductoSpell extends Spell {
 
         // SECOND: Check for block hit (only if no entity found)
         if (!success && hitResult.getType() == HitResult.Type.BLOCK) {
+            if (AlleyProtection.stopsSpell(player)) {
+                return false;
+            }
+
             BlockHitResult blockHit = (BlockHitResult) hitResult;
             BlockPos targetPos = blockHit.getBlockPos();
             BlockState blockState = level.getBlockState(targetPos);

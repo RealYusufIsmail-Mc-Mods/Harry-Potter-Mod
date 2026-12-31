@@ -362,6 +362,46 @@ public class ForgeGameTests {
     }
 
     @GameTest(template = EMPTY)
+    public static void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsSavedBeforeItIsMarked(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStopsPlayersChangingBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsPlayersChangingBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStopsTheWorldChangingBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsTheWorldChangingBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsThingsInPlace(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsThingsInPlace(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyStopsSpellsThatChangeBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsSpellsThatChangeBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyKeepsMrOllivander(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsMrOllivander(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public static void diagonAlleyGetsYouOutWhenTheFloorIsGone(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGetsYouOutWhenTheFloorIsGone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public static void diagonAlleyCommandTakesYouThere(GameTestHelper helper) {
         GameTestChecks.diagonAlleyCommandTakesYouThere(helper);
         helper.succeed();

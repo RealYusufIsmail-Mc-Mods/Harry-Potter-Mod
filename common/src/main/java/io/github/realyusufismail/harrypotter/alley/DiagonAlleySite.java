@@ -15,6 +15,7 @@ public class DiagonAlleySite extends SavedData {
             DiagonAlleySite::load, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     private int builtVersion;
+    private boolean lookingForOllivander;
 
     public static DiagonAlleySite of(ServerLevel level) {
         return of(level.getDataStorage());
@@ -22,6 +23,14 @@ public class DiagonAlleySite extends SavedData {
 
     public static DiagonAlleySite of(DimensionDataStorage storage) {
         return storage.computeIfAbsent(FACTORY, NAME);
+    }
+
+    public boolean isLookingForOllivander() {
+        return lookingForOllivander;
+    }
+
+    public void setLookingForOllivander(boolean lookingForOllivander) {
+        this.lookingForOllivander = lookingForOllivander;
     }
 
     public int builtVersion() {

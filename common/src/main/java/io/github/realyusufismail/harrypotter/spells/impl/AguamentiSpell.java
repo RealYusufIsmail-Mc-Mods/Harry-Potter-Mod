@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
 import io.github.realyusufismail.harrypotter.spells.SpellType;
@@ -37,6 +38,10 @@ public class AguamentiSpell extends Spell {
     public boolean cast(Player player, Level level, HitResult hitResult, float power) {
         if (level.isClientSide) {
             return true;
+        }
+
+        if (AlleyProtection.stopsSpell(player)) {
+            return false;
         }
 
         BlockPos targetPos = null;

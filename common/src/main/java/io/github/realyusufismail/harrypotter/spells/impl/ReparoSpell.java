@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells.impl;
 
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import java.util.List;
 import io.github.realyusufismail.harrypotter.spells.SpellBroadcast;
 import io.github.realyusufismail.harrypotter.spells.Spell;
@@ -64,7 +65,7 @@ public class ReparoSpell extends Spell {
         BlockState aimedAt = hitResult instanceof BlockHitResult aimed ? level.getBlockState(aimed.getBlockPos()) : null;
 
         // Also try to repair targeted block
-        if (hitResult.getType() == HitResult.Type.BLOCK) {
+        if (hitResult.getType() == HitResult.Type.BLOCK && !AlleyProtection.stops(player)) {
             BlockHitResult blockHit = (BlockHitResult) hitResult;
             BlockPos targetPos = blockHit.getBlockPos();
             BlockState currentState = level.getBlockState(targetPos);
@@ -143,6 +144,10 @@ public class ReparoSpell extends Spell {
                     success = true;
                 }
             }
+        }
+
+        if (!success && hitResult.getType() == HitResult.Type.BLOCK && AlleyProtection.stopsSpell(player)) {
+            return false;
         }
 
         if (!success) {

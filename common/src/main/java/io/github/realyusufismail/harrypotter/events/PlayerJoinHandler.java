@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.events;
 
+import io.github.realyusufismail.harrypotter.alley.DiagonAlley;
 import io.github.realyusufismail.harrypotter.platform.registry.RegistryObject;
 import net.minecraft.world.item.Item;
 import java.util.List;
@@ -23,6 +24,9 @@ public class PlayerJoinHandler {
     public static void onPlayerLogin(ServerPlayer player) {
         WizardData data = WizardData.get(player);
         data.getStats().endDuel();
+        if (DiagonAlley.isInside(player)) {
+            DiagonAlley.expectOllivander(player.serverLevel());
+        }
         LumosSpell.syncLumosStateFromData(player);
         HarryPotterMod.LOGGER.debug("Synced Lumos state for joining player: {}", player.getName().getString());
         giveStarterKit(player, data);

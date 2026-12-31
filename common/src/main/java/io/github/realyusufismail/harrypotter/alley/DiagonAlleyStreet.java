@@ -15,7 +15,7 @@ import net.minecraft.world.phys.AABB;
 
 final class DiagonAlleyStreet {
     private static final int WALL_HEIGHT = 6;
-    private static final int BARRIER_HEIGHT = 20;
+    static final int BARRIER_HEIGHT = 20;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
     private DiagonAlleyStreet() {

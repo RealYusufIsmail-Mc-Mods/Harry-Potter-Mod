@@ -356,6 +356,46 @@ public class FabricGameTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY)
+    public void diagonAlleyIsSavedBeforeItIsMarked(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyIsSavedBeforeItIsMarked(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyStopsPlayersChangingBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsPlayersChangingBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyStopsTheWorldChangingBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsTheWorldChangingBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsThingsInPlace(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsThingsInPlace(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyStopsSpellsThatChangeBlocks(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyStopsSpellsThatChangeBlocks(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyKeepsMrOllivander(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyKeepsMrOllivander(helper);
+    }
+
+    @GameTest(template = EMPTY)
+    public void diagonAlleyGetsYouOutWhenTheFloorIsGone(GameTestHelper helper) {
+        GameTestChecks.diagonAlleyGetsYouOutWhenTheFloorIsGone(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY)
     public void diagonAlleyCommandTakesYouThere(GameTestHelper helper) {
         GameTestChecks.diagonAlleyCommandTakesYouThere(helper);
         helper.succeed();

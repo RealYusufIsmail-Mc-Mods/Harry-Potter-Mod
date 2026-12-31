@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(MappedRegistry.class)
 public class MappedRegistryMixin {
     @ModifyVariable(method = "register(Lnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lnet/minecraft/core/RegistrationInfo;)Lnet/minecraft/core/Holder$Reference;",
-            at = @At("HEAD"), argsOnly = true)
+            at = @At("HEAD"), argsOnly = true, require = 0)
     private RegistrationInfo harrypottermod$diagonAlleyIsNotExperimental(RegistrationInfo info, ResourceKey<?> key) {
         boolean ours = key.location().getNamespace().equals("harrypottermod")
                 && key.location().getPath().equals("diagon_alley");

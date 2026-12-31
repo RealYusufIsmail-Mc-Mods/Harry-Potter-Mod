@@ -155,6 +155,7 @@
   "karma.harrypottermod.light_wizard": "Light Wizard",
   "karma.harrypottermod.neutral": "Neutral",
   "karma.harrypottermod.warning": "WARNING: Unforgivable curses permanently reduce your max health!",
+  "message.harrypottermod.diagonalley.protected": "Magic protects Diagon Alley. You can't change it.",
   "spell.harrypottermod.accio": "Accio",
   "spell.harrypottermod.accio.cast": "Accio spell cast",
   "spell.harrypottermod.accio.desc": "Summons nearby items to you",

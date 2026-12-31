@@ -1,5 +1,6 @@
 package io.github.realyusufismail.harrypotter.spells;
 
+import io.github.realyusufismail.harrypotter.alley.AlleyProtection;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -22,7 +23,9 @@ public final class SpellTargets {
         double closestDistance = Double.MAX_VALUE;
 
         for (T entity : caster.level().getEntitiesOfClass(type, caster.getBoundingBox().inflate(range),
-                entity -> entity != caster && entity.isAlive() && !entity.isSpectator())) {
+                entity -> entity != caster && entity.isAlive() && !entity.isSpectator()
+                        && !AlleyProtection.isOllivander(entity)
+                        && !(AlleyProtection.isFixture(entity) && AlleyProtection.stops(caster)))) {
             Vec3 toEntity = entity.getBoundingBox().getCenter().subtract(eyes);
             double distance = toEntity.length();
             if (distance <= range && distance < closestDistance
