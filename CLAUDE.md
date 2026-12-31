@@ -39,6 +39,7 @@ tools/structures/ writes the Leaky Cauldron and Diagon Alley templates (see docs
 tools/items/ writes the flat item textures, spell marks, selector and karma icons (see docs/items.md)
 tools/sounds/ makes our own spell sounds
 tools/logo/  draws the logo from the Phoenix Wand
+tools/page/  draws the CurseForge page's pictures (see docs/curseforge.md)
 ```
 
 Packages under `common/src/main/java/io/github/realyusufismail/harrypotter/`:
